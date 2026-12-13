@@ -59,11 +59,12 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px)
 .chatside{align-self:start;display:flex;flex-direction:column;gap:10px;min-height:0;min-width:0}
 .chatside .panel.chat{flex:1 1 0}
 .chatside .status{margin:0}.chatside .status:empty{display:none}.chatside .status:not(:empty){background:var(--card);border-radius:12px;padding:8px 12px}
-.chathead{padding:10px 12px;border-bottom:1px solid var(--line)}
-.chathead .chip{background:var(--paper);flex-wrap:wrap;border-radius:14px;padding:6px 8px 6px 12px;font-size:13px}
-.chathead .chip select{flex:1 1 120px;max-width:none;min-width:0}
 .chatside .welcome h1{font-size:30px}
 #log .welcome .prompts button{text-align:left}
+.ws-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0 8px}
+.ws-stats div{background:var(--paper);border-radius:10px;padding:7px 10px;display:grid;min-width:0}
+.ws-stats b{font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ws-stats span{color:var(--soft);font-size:12px}
+.ws-tags{display:flex;flex-wrap:wrap;gap:5px}.ws-tags span{background:var(--paper);border-radius:999px;padding:3px 10px;font-size:12.5px}.ws-tags i{font-style:normal;color:var(--soft)}
 .panel{background:var(--card);border-radius:16px;box-shadow:0 20px 40px -20px #0005;display:flex;flex-direction:column;min-height:0;overflow:hidden}
 #backupPanel{display:block;padding:12px 16px;flex:none;max-height:30%;overflow:auto}#backupPanel[hidden]{display:none}
 #backupPanel h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin:0 0 8px;color:var(--soft)}
@@ -258,6 +259,13 @@ button.mic svg{width:22px;height:22px}
 button.mic.on{background:var(--red);color:#fff;border-color:var(--red);animation:pulse 1.2s infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 8px #ee3b2433}}
 .prompts button{background:var(--paper);color:var(--ink);border:1px solid var(--line);font-weight:600;border-radius:12px;text-align:left}
+.panel.chat{position:relative}
+.aipop{position:absolute;left:12px;right:12px;bottom:112px;z-index:5;background:#101012;border:1px solid #ffffff2a;border-radius:14px;padding:12px;box-shadow:0 16px 40px #000a;display:grid;gap:8px}
+.aipop[hidden]{display:none}
+.aipop h3{margin:0;font-size:12px;letter-spacing:.08em;color:var(--soft)}
+.aipop .chip{flex-wrap:wrap;border-radius:12px;padding:6px 8px 6px 12px}.aipop .chip select{flex:1 1 140px;max-width:none;min-width:0}
+.aipop p{margin:0;font-size:12.5px}
+#aiBtn[aria-expanded="true"]{background:var(--ink);color:var(--card)}
 form#ask{display:flex;gap:10px;padding:12px;border-top:1px solid var(--line);align-items:flex-end}
 .chatside form#ask{flex-wrap:wrap;gap:8px}.chatside form#ask textarea{flex:1 0 100%}.chatside form#ask #send{margin-left:auto}
 form#ask textarea{flex:1;resize:none;border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:46px;max-height:200px;background:var(--paper)}
@@ -300,7 +308,8 @@ main[hidden],.chip[hidden]{display:none}
 .stickhead{padding:10px 12px 0;flex:none;display:flex;align-items:center;gap:10px}
 .stickhead #stickChip{flex:1;min-width:0}
 .stickhead a.about{color:#f2f2f5;font-size:14px}
-.stickhead .bgpal{position:fixed;z-index:70}
+.bgpal.fixed{position:fixed;z-index:70}
+.bs-hint{color:#a3a3ad;font-size:.9em;align-self:center}
 body.hasstick > header{display:none}
 .stickhead #stickChip[hidden]{display:none}
 .chatside .panel{box-shadow:0 20px 40px -20px #0008}
@@ -326,7 +335,7 @@ body.hasstick > header{display:none}
 @media (max-width:820px){main{grid-template-columns:1fr;grid-template-rows:none}.xtransport{grid-template-columns:1fr 1fr}.xfader{grid-column:1/-1;grid-row:2}.xtdeck{flex-wrap:wrap;row-gap:8px}.screenpane{container-type:inline-size}.xdj.big{width:100%}.chatside .panel.chat{min-height:60vh}#backupPanel{max-height:none}}
 /* The corner button (under TRACK FILTER) and the full board it opens. */
 .xdj.inboard .xtransport{display:none}
-.board{position:fixed;inset:0;top:var(--hdr,0px);right:var(--chatw,0px);z-index:50;background:#0e0e10;color:#d9d9de;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.32fr) minmax(0,1fr);
+.board{position:fixed;inset:0;top:var(--hdr,0px);right:var(--chatw,0px);z-index:50;background:var(--boardbg,#0e0e10);color:#d9d9de;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.32fr) minmax(0,1fr);
   gap:.8em;padding:.8em;font:800 clamp(9px,.5vw + .32vh,15px)/1.1 "Roboto Condensed","Arial Narrow",system-ui,sans-serif;letter-spacing:.03em;overflow:auto;user-select:none}
 .board[hidden]{display:none}
 body.boardview{overflow:hidden}
@@ -338,19 +347,16 @@ body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{dis
 .btabs .bdot{width:.55em;height:.55em;border-radius:50%;background:#3a3a40}.btabs .bdot.on{background:#2ecc40;box-shadow:0 0 .5em #2ecc40}
 .bright > .bdeck,.bright > .chatside,.bleft > .bdeck,.bleft > .bstick{flex:1;min-height:0}
 .bleft[data-tab="rs"] > .bdeck,.bleft[data-tab="deck"] > .bstick{display:none}
-.bstick{background:#18181b;border-radius:1em;padding:1.4em;overflow:auto;font:400 15px/1.4 system-ui,sans-serif;letter-spacing:normal;color:#e6e6ea;user-select:text}
-.bs-brand{display:flex;align-items:center;gap:.5em;font:900 1.4em/1 "Roboto Condensed","Arial Narrow",system-ui,sans-serif;letter-spacing:-.01em;color:#fff}
+.bstick{background:#18181b;border-radius:1em;padding:1.3em;overflow:auto;font:400 15px/1.4 system-ui,sans-serif;letter-spacing:normal;color:#e6e6ea;user-select:text;display:flex;flex-direction:column;gap:.8em}
+.bs-brand{display:flex;align-items:center;gap:.5em;font:900 1.4em/1 "Roboto Condensed","Arial Narrow",system-ui,sans-serif;color:#fff;margin-bottom:.2em}
 .bs-mark{width:1.1em;height:1.1em;border-radius:50%;border:.22em solid #ee3b24;box-shadow:inset 0 0 0 .18em #18181b,inset 0 0 0 1em #ee3b24}
-.bs-name{margin:.9em 0 .6em;font-weight:700;font-size:1.05em;color:#a3a3ad}
-.bs-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:.5em}
-.bs-stats div{background:#26262b;border-radius:.7em;padding:.6em .8em;display:grid}
-.bs-stats b{font-size:1.4em;color:#fff;font-variant-numeric:tabular-nums}.bs-stats span{color:#a3a3ad;font-size:.85em}
-.bstick h3{margin:1.2em 0 .5em;font-size:.8em;letter-spacing:.08em;text-transform:uppercase;color:#a3a3ad}
-.bs-tags{display:flex;flex-wrap:wrap;gap:.35em}.bs-tags span{background:#26262b;border-radius:999px;padding:.25em .7em;font-size:.88em}.bs-tags i{font-style:normal;color:#8a8a92}
-.bs-acts{display:grid;gap:.4em}
-.bs-acts button{text-align:left;background:#26262b;color:#f2f2f5;border:1px solid #ffffff1c;border-radius:.7em;padding:.55em .8em;font:600 .95em/1.25 system-ui,sans-serif;cursor:pointer}
-.bs-acts button:hover{background:#303036}
-.bs-note{color:#8a8a92;font-size:.82em;margin:.8em 0 0}
+.bs-card{background:#222226;border-radius:.8em;padding:.9em 1em;display:grid;gap:.5em}
+.bs-card h3{margin:0;font-size:.78em;letter-spacing:.08em;text-transform:uppercase;color:#a3a3ad}
+.bs-card p{margin:0;font-size:.92em;color:#d0d0d6}.bs-card code{font-size:.9em;color:#fff}
+.bs-ok{display:inline-block;width:.55em;height:.55em;border-radius:50%;background:#2ecc40;margin-right:.4em}
+.bs-row{display:flex;flex-wrap:wrap;gap:.4em}
+.bs-row button,.bs-btn{background:#f2f2f5;color:#111;border:1px solid #f2f2f5;border-radius:999px;padding:.4em .9em;font:650 .9em/1.2 system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.bs-row .ghost{background:transparent;color:#f2f2f5;border-color:#ffffff40}
 .bright[data-tab="chat"] > .bdeck,.bright[data-tab="deck"] > .chatside{display:none}
 .board .chatside{position:static;height:auto!important;align-self:stretch;border-radius:1em;background:#18181b;border:0;overflow:hidden;font-size:15px;letter-spacing:normal;font-weight:400;user-select:text}
 .board .bb{background:#26262b;color:#d9d9de;border:1px solid #3a3a40;border-radius:.35em;font:inherit;font-size:.9em;padding:.45em .55em;min-width:3em;cursor:pointer;line-height:1.05}
@@ -543,8 +549,10 @@ body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{dis
   </section>
 
   <section class="panel chat" aria-label="Chat">
-    <div class="chathead">
+    <div class="aipop" id="aiPop" hidden role="dialog" aria-label="AI settings">
+    <h3>AI</h3>
     <div class="chip on" id="aiChip"><span class="dot"></span><span id="aiLabel">Free AI</span><select id="model" hidden aria-label="Model"></select><button class="small ghost" id="signBtn">Pay with AISA</button></div>
+    <p class="muted">Free AI has a daily limit. Sign in to AISA to pick the model and pay AISA for what you use.</p>
     </div>
     <div id="log" aria-live="polite">
       <div class="welcome" id="welcome">
@@ -560,6 +568,9 @@ body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{dis
       <textarea id="input" rows="1" placeholder="Ask for a set, a check, or a playlist change…" aria-label="Message"></textarea>
       <button type="button" class="ghost mic" id="mic" title="Speak instead of typing" aria-label="Speak instead of typing" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V22h2v-3.08A7 7 0 0 0 19 12z" fill="currentColor"/></svg>
+      </button>
+      <button type="button" class="ghost mic" id="aiBtn" title="AI settings (AISA)" aria-label="AI settings" aria-haspopup="dialog" aria-expanded="false" aria-controls="aiPop">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.5 7.5 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.5 7.5 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.5 7.5 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7.5 7.5 0 0 0 1.7-1l2.4 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)" fill="currentColor"/></svg>
       </button>
       <button type="submit" id="send">Send</button>
       <button type="button" class="ghost" id="saveChat" title="Save this conversation on the stick" hidden>Save</button>
@@ -682,9 +693,8 @@ async function openStick(handle, analyze = false) {
   const saved = messages.length ? null : await readSaved(handle);
   document.querySelectorAll("#log .offer").forEach(o => o.remove());   // an offer for the previous stick
   if (saved) offerSaved(saved);
-  else if (!messages.length && !$("log").children.length) showChips(STARTERS);   // no automatic rundown: the prompts wait for a tap
+  else if (!messages.length) renderWelcome();                            // no automatic rundown: the questions wait for a tap
   if (innerWidth >= 900 && !boardOpen()) openBoard();                    // the full board is the default view
-  else if (boardOpen()) renderStickPanel();
 }
 const pickStick = async () => {
   try { await openStick(await showDirectoryPicker({ id: "dj4eva-stick", mode: "read" }), true); }
@@ -722,6 +732,8 @@ function setBg(c, save = true) {
   const dark = .2126 * r + .7152 * g + .0722 * b < .25;
   document.body.style.setProperty("--bg", c);
   document.body.style.setProperty("--fg", dark ? "#f7f2ee" : "#120a08");
+  // The board's space around the decks takes the colour too (black until a colour is picked).
+  c === BG_DEFAULT ? document.body.style.removeProperty("--boardbg") : document.body.style.setProperty("--boardbg", c);
   document.body.classList.toggle("darkbg", dark);
   if (save) c === BG_DEFAULT ? localStorage.removeItem("dj4eva-bg") : localStorage.setItem("dj4eva-bg", c);
   $("bgPal").querySelectorAll(".sw").forEach(s => s.classList.toggle("cur", s.dataset.c === c));
@@ -734,8 +746,12 @@ $("bgColor").oninput = () => setBg($("bgColor").value);
 $("bgReset").onclick = () => setBg(BG_DEFAULT);
 const showPal = open => {
   $("bgPal").hidden = !open; $("bgBtn").setAttribute("aria-expanded", open);
-  const fixed = open && $("bgBtn").closest(".stickhead"), r = $("bgBtn").getBoundingClientRect();   // in the chat panel it opens over everything
-  $("bgPal").style.top = fixed ? r.bottom + 8 + "px" : ""; $("bgPal").style.right = fixed ? Math.max(8, innerWidth - r.right) + "px" : "";
+  // Beside the stick or in the RECORDSTICK tab it opens over everything (those panels clip what spills out).
+  const fixed = open && $("bgBtn").closest(".stickhead, .bstick"), left = fixed && $("bgBtn").closest(".bstick"), r = $("bgBtn").getBoundingClientRect();
+  $("bgPal").classList.toggle("fixed", !!fixed);
+  $("bgPal").style.top = fixed ? r.bottom + 8 + "px" : "";
+  $("bgPal").style.right = fixed && !left ? Math.max(8, innerWidth - r.right) + "px" : left ? "auto" : "";
+  $("bgPal").style.left = left ? r.left + "px" : "";
 };
 $("bgBtn").onclick = e => { e.stopPropagation(); showPal($("bgPal").hidden); };
 document.addEventListener("pointerdown", e => { if (!$("bgPal").hidden && !e.target.closest(".bgpick")) showPal(false); });
@@ -1687,7 +1703,8 @@ function buildBoard() {
   el.innerHTML = `<section class="bleft" id="bleft" data-tab="deck">
     <div class="btabs" role="tablist" aria-label="Left-hand column"><button type="button" role="tab" data-tab="rs">RECORDSTICK</button><button type="button" role="tab" data-tab="deck"><i class="bdot" id="deck1dot"></i>DECK 1</button></div>
     ${boardDeck(1)}
-    <div class="bstick" id="bstick"></div>
+    <div class="bstick" id="bstick"><div id="rsCards"></div>
+      <section class="bs-card"><h3>Background</h3><div class="bs-row" id="bgSlot"><span class="bs-hint">Pick a colour for the page</span></div></section></div>
   </section>
   <section class="bcenter">
     <div class="bscreen" id="bscreen"></div>
@@ -1713,12 +1730,14 @@ function buildBoard() {
   </section>`;
   document.body.append(el);
   for (const k in PARAMS) drawKnobs(k);
-  el.querySelector("#bright .btabs").onclick = e => { const t = e.target.closest("[data-tab]"); if (t) setRightTab(t.dataset.tab, true); };
   el.querySelector("#bleft .btabs").onclick = e => { const t = e.target.closest("[data-tab]"); if (t) setLeftTab(t.dataset.tab, true); };
   el.querySelector("#bstick").onclick = e => {
-    const b = e.target.closest("button[data-ask]"); if (!b) return;
-    setRightTab("chat", true); ask(b.dataset.ask);
+    const b = e.target.closest("button[data-rs]"); if (!b) return;
+    if (b.dataset.rs === "signin") payWithAisa();
+    else if (b.dataset.rs === "signout") { if (confirm("Sign out of AISA on this browser? Chat goes back to the free AI.")) signOut(); }
+    else if (b.dataset.rs === "model") { setRightTab("chat", true); showAi(true); }
   };
+  el.querySelector("#bright .btabs").onclick = e => { const t = e.target.closest("[data-tab]"); if (t) setRightTab(t.dataset.tab, true); };
   el.addEventListener("click", e => {
     const b = e.target.closest("[data-b]"); if (!b || b.classList.contains("na")) return;
     const n = Number(b.closest(".bdeck")?.dataset.n), act = b.dataset.b;
@@ -1784,21 +1803,25 @@ function setLeftTab(t, save) {
   $("bleft").dataset.tab = t;
   $("bleft").querySelectorAll(".btabs [data-tab]").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === t));
   if (save) localStorage.setItem("dj4eva-lefttab", t);
-  if (t === "rs") renderStickPanel();
+  if (t === "rs") renderRsPanel();
 }
-// The RECORDSTICK tab: what's on the stick at a glance, and one-tap questions for the chat.
-const STICK_ASKS = ["Give me the rundown on my stick", "Am I ready for the gig?", "Check the stick's files", "Find duplicates",
-  "Which tracks have no cues yet?", "Build me a one-hour set", "Back up the stick"];
-function renderStickPanel() {
-  const el = $("bstick"); if (!el || !stick) return;
-  const o = stick.overview || {}, pls = o.playlists_on_stick || [], bpm = o.bpm_range ? `${Math.round(o.bpm_range[0])}–${Math.round(o.bpm_range[1])}` : "–";
+// The RECORDSTICK tab: the AI sign-in, and recordstick for Claude and other AI apps (the skill, the MCP server, the code).
+function renderRsPanel() {
+  const el = $("rsCards"); if (!el) return;
+  const a = auth(), model = a && $("model").value && !$("model").value.startsWith("__") ? $("model").value : "";
+  const free = !house.on ? "The free AI is off today." : `Free AI${house.remaining !== null ? `: ${house.remaining} of ${house.daily} questions left today` : ""}.`;
   el.innerHTML = `<div class="bs-brand"><span class="bs-mark" aria-hidden="true"></span>recordstick</div>
-    <div class="bs-name">${esc(stick.label)}</div>
-    <div class="bs-stats"><div><b>${(o.tracks ?? 0).toLocaleString()}</b><span>tracks</span></div><div><b>${o.hours ?? 0}</b><span>hours</span></div>
-      <div><b>${bpm}</b><span>BPM</span></div><div><b>${pls.length}</b><span>playlists</span></div></div>
-    <h3>Top genres</h3><div class="bs-tags">${(o.top_genres || []).slice(0, 10).map(([g, n]) => `<span>${esc(g)} <i>${n}</i></span>`).join("")}</div>
-    <h3>Ask about this stick</h3><div class="bs-acts">${STICK_ASKS.map(a => `<button type="button" data-ask="${esc(a)}">${esc(a)}</button>`).join("")}</div>
-    <p class="bs-note">Answers appear in the USB tab.</p>`;
+    <section class="bs-card"><h3>AI for the chat</h3>${a
+      ? `<p><span class="bs-ok"></span>Signed in to <b>AISA</b>${model ? ` · <code>${esc(model)}</code>` : ""}. You pay AISA for what you use.</p>
+         <div class="bs-row"><button type="button" data-rs="model">Change model</button><button type="button" class="ghost" data-rs="signout">Sign out of AISA</button></div>`
+      : `<p>${esc(free)} Sign in to AISA for no daily limit and your choice of model; you pay AISA for what you use.</p>
+         <div class="bs-row"><button type="button" data-rs="signin">Pay with AISA</button></div>`}</section>
+    <section class="bs-card"><h3>Skill</h3><p>Teaches Claude how to work with a rekordbox stick: themed sets, checks, playlist changes.</p>
+      <div class="bs-row"><a class="bs-btn" href="/recordstick-skill.zip" download>Download the skill</a><a class="bs-btn ghost" href="/skill.md" target="_blank" rel="noopener">Read it</a></div></section>
+    <section class="bs-card"><h3>MCP server</h3><p>recordstick's tools in Claude Desktop and other MCP apps, reading the stick on your computer.</p>
+      <div class="bs-row"><a class="bs-btn" href="/recordstick.mcpb" download title="Open it, click Install, pick your stick">Add to Claude Desktop</a><a class="bs-btn ghost" href="/about/#i">Other apps</a></div></section>
+    <section class="bs-card"><h3>GitHub</h3><p>Free and open source (AGPL). Issues and pull requests welcome.</p>
+      <div class="bs-row"><a class="bs-btn" href="https://github.com/opencolin/dj4eva-library" target="_blank" rel="noopener">opencolin/dj4eva-library</a></div></section>`;
 }
 function openBoard() {
   board ||= buildBoard();
@@ -1806,6 +1829,7 @@ function openBoard() {
   board.hidden = false; $("bscreen").append($("xdj")); $("xdj").classList.add("inboard");
   $("bright").append($("chatSide")); setRightTab(localStorage.getItem("dj4eva-righttab") || "chat");
   setLeftTab(localStorage.getItem("dj4eva-lefttab") || "deck");
+  $("bgSlot").prepend(document.querySelector(".bgpick"));
   $("viewBtn").title = $("viewBtn").ariaLabel = "Back to the compact view";
   placeBoard(); drawScreen(); drawBoard(); $("xdj").focus();
 }
@@ -1813,7 +1837,8 @@ function closeBoard() {
   if (!boardOpen()) return;
   if (document.fullscreenElement === board) document.exitFullscreen();
   board.hidden = true; document.querySelector(".screenpane").prepend($("xdj")); $("xdj").classList.remove("inboard");
-  $("workspace").append($("chatSide"));
+  $("workspace").append($("chatSide")); showPal(false);
+  document.querySelector(".stickhead #stickChip").after(document.querySelector(".bgpick"));
   document.body.classList.remove("boardview"); document.documentElement.style.removeProperty("--hdr");
   $("viewBtn").title = $("viewBtn").ariaLabel = "Full board";
   drawScreen(); fitChat(); $("xdj").focus();
@@ -2110,7 +2135,7 @@ function offerSaved(saved) {
     const go = e.target.closest("[data-go]")?.dataset.go; if (!go || busy) return;
     box.remove();
     if (go === "continue") { messages = saved.messages.map(m => ({ ...m })); drawConversation(messages); updateSave(); }
-    else showChips(STARTERS);
+    else renderWelcome();
   };
 }
 function conversationPage(saved) {
@@ -2451,10 +2476,15 @@ function renderAuth() {
   $("signBtn").title = "Sign in to AISA: no daily limit, pick the model, pay AISA for what you use";
   $("model").hidden = !a;
   if (a) loadModels();
+  if ($("bstick") && $("bleft").dataset.tab === "rs") renderRsPanel();
 }
 fetch("/api/chat").then(r => r.ok ? r.json() : null).then(h => { if (h) { house = h; renderAuth(); } }).catch(() => {});
 function payWithAisa() { startSignin().catch(e => showError(e.message)); }
 $("signBtn").onclick = () => payWithAisa();
+const showAi = open => { $("aiPop").hidden = !open; $("aiBtn").setAttribute("aria-expanded", open); if (open) $("aiPop").style.bottom = $("ask").offsetHeight + 8 + "px"; };
+$("aiBtn").onclick = e => { e.stopPropagation(); showAi($("aiPop").hidden); };
+document.addEventListener("pointerdown", e => { if (!$("aiPop").hidden && !e.target.closest("#aiPop, #aiBtn")) showAi(false); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("aiPop").hidden) { showAi(false); $("aiBtn").focus(); } });
 // Sign-ins to the providers this page used to offer (OpenRouter, API keys and others) no longer apply.
 if (auth() && auth().provider !== "aisa") setAuth(null);
 if (!("showDirectoryPicker" in window)) { $("connectBtn").disabled = true; setStickStatus("This browser can't open a USB stick from a web page. Use Chrome, Edge, Brave, Arc or Opera on a computer."); }
@@ -2533,6 +2563,21 @@ function md(text) {
   return html + (list ? `</${list}>` : "");
 }
 // Two or three things to tap instead of typing. The model ends each reply with ">> a | b | c".
+// The chat's welcome: the stick at a glance, and questions to send with one tap.
+const STICK_ASKS = ["Give me the rundown on my stick", "Am I ready for the gig?", "Check the stick's files", "Find duplicates",
+  "Which tracks have no cues yet?", "Build me a one-hour set", "Back up the stick"];
+function renderWelcome() {
+  $("welcome")?.remove();
+  const w = document.createElement("div"); w.className = "welcome"; w.id = "welcome";
+  const o = stick?.overview || {}, pls = o.playlists_on_stick || [], bpm = o.bpm_range ? `${Math.round(o.bpm_range[0])}–${Math.round(o.bpm_range[1])}` : "–";
+  w.innerHTML = `<h1>What are you playing tonight?</h1>` + (stick ? `
+    <div class="ws-stats"><div><b>${(o.tracks ?? 0).toLocaleString()}</b><span>tracks</span></div><div><b>${o.hours ?? 0}</b><span>hours</span></div>
+      <div><b>${bpm}</b><span>BPM</span></div><div><b>${pls.length}</b><span>playlists</span></div></div>
+    <div class="ws-tags" aria-label="Top genres">${(o.top_genres || []).slice(0, 10).map(([g, n]) => `<span>${esc(g)} <i>${n}</i></span>`).join("")}</div>` : "") +
+    `<div class="prompts">${STICK_ASKS.map(a => `<button type="button" data-ask="${esc(a)}">${esc(a)}</button>`).join("")}</div>`;
+  w.onclick = e => { const b = e.target.closest("button[data-ask]"); if (b) ask(b.dataset.ask); };
+  $("log").prepend(w);
+}
 const STARTERS = ["Give me the rundown on my stick", "Build me an hour of Christmas house", "Which tracks have no cues yet?"];
 function showChips(list) {
   document.querySelectorAll("#log .chips").forEach(c => c.remove());
@@ -2599,7 +2644,7 @@ $("ask").onsubmit = e => { e.preventDefault(); const t = $("input").value; $("in
 $("input").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("ask").requestSubmit(); } };
 $("input").oninput = () => { $("input").style.height = "auto"; $("input").style.height = $("input").scrollHeight + "px"; };
 $("prompts").onclick = e => { if (e.target.tagName === "BUTTON") ask(e.target.textContent); };
-$("newChat").onclick = () => { messages = []; $("log").innerHTML = ""; showChips(STARTERS); updateSave(); };
+$("newChat").onclick = () => { messages = []; $("log").innerHTML = ""; renderWelcome(); updateSave(); };
 
 // Speak instead of typing (Chrome's speech recognition; Chrome sends the audio to Google to turn it into text).
 const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
