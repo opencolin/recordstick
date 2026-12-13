@@ -155,11 +155,12 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px)
 .xfader input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:30px;margin-top:-12px;border-radius:3px;
   background:linear-gradient(90deg,#3a3a40 0 45%,#e8e8ec 45% 55%,#3a3a40 55%);border:1px solid #55555c;box-shadow:0 2px 3px #000a}
 .xfader input::-moz-range-thumb{width:22px;height:30px;border-radius:3px;background:linear-gradient(90deg,#3a3a40 0 45%,#e8e8ec 45% 55%,#3a3a40 55%);border:1px solid #55555c}
-.xtdeck{display:flex;gap:16px;align-items:center}
+.xtdeck{display:flex;gap:clamp(8px,1.4cqw,16px);align-items:center}
 /* Mirrored: PLAY on the outside edges (deck 1 far left, deck 2 far right), CUE just inside each. */
 .xtdeck:first-child .xcue{order:1}
+.xtdeck:first-child .xeq{order:2}
 .xtdeck:last-child{justify-content:flex-end}
-.xtransport button{width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#2c2c31,#141416);color:#d9d9de;
+.xtransport button{width:clamp(44px,5.6cqw,64px);height:clamp(44px,5.6cqw,64px);border-radius:50%;background:radial-gradient(circle at 50% 40%,#2c2c31,#141416);color:#d9d9de;
   border:3px solid #3a3a40;box-shadow:0 3px 0 #050506,inset 0 1px 0 #ffffff14;font:inherit;font-size:15px;font-weight:800;letter-spacing:.06em;
   display:grid;place-items:center;cursor:pointer;padding:0}
 .xtransport button:active{transform:translateY(2px);box-shadow:0 1px 0 #050506}
@@ -167,6 +168,15 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px)
 .xtransport .xcue{border-color:#6a4610;color:#e0a040}
 .xtransport .xplay{border-color:#1f5a2a;color:#5fd477}
 .xtransport .xcue.lit{border-color:#ff9500;color:#ffc04d;box-shadow:0 3px 0 #050506,0 0 14px #ff950088}
+/* EQ knobs: HI / MID / LOW per deck, -26 dB to +6 dB with 0 dB at twelve o'clock. */
+.xeq{display:flex;gap:clamp(4px,.8cqw,10px)}
+.xknob{display:grid;justify-items:center;gap:3px;cursor:ns-resize;touch-action:none;outline:none;color:#8a8a92;font-size:10px;font-weight:800;letter-spacing:.08em}
+.xknob i{--a:0deg;width:clamp(28px,3.4cqw,40px);aspect-ratio:1;border-radius:50%;position:relative;
+  background:radial-gradient(circle at 50% 35%,#4a4a52,#1c1c20 70%);border:2px solid #0a0a0b;box-shadow:0 2px 3px #000a,0 0 0 3px #2a2a2f}
+.xknob i::after{content:"";position:absolute;inset:3px;border-radius:50%;transform:rotate(var(--a));
+  background:linear-gradient(#f2f2f5,#f2f2f5) 50% 0/3px 40% no-repeat}
+.xknob:focus-visible i{box-shadow:0 2px 3px #000a,0 0 0 3px #2ecc40}
+.xknob.off i::after{background-image:linear-gradient(#ff9500,#ff9500)}
 .xtransport .xplay.lit{border-color:#2ecc40;color:#8dff9f;box-shadow:0 3px 0 #050506,0 0 14px #2ecc4088}
 .xside button{flex:1 1 0;min-width:4.6em;line-height:1.15}
 .xkeys button{flex:1 0 auto;background:#2b2b30;color:#e6e6ea;border:1px solid #111;border-bottom-width:3px;border-radius:5px;padding:9px 8px;font:inherit;font-size:13px;font-weight:800;letter-spacing:.04em;cursor:pointer}
@@ -244,11 +254,20 @@ button.huge{font-size:20px;padding:16px 30px;min-height:60px}
 .steps li::before{content:counter(s);display:block;font-stretch:70%;font-weight:900;font-size:30px;line-height:1;margin-bottom:6px}
 .fine{font-size:14px;max-width:70ch}
 main[hidden],.chip[hidden]{display:none}
+/* Dark like the player: the chat sidebar (backups, status, chat) and the stick chip in the header. */
+.chatside,#stickChip{--ink:#f2f2f5;--paper:#26262b;--card:#18181b;--line:#ffffff1c;--soft:#a3a3ad;--ok:#2ecc40;--bad:#ff6b5e;color:var(--ink)}
+#stickChip{background:#18181b}
+.chatside .panel{box-shadow:0 20px 40px -20px #0008}
+.chatside .chip select{background:#101012;color:var(--ink);border-color:#ffffff2a}
+.chatside .msg.ai hr{border-top-color:#ffffff22}
+.chatside a{color:#ffb4a8}
+.chatside button:focus-visible,.chatside textarea:focus-visible,.chatside select:focus-visible{outline-color:#2ecc40}
+.chatside form#ask textarea::placeholder{color:#8a8a92}
 .moved{background:var(--ink);color:#fff;padding:8px max(3vw,14px);font-size:14px}
 .moved a{color:#fff;font-weight:700}
 .moved[hidden]{display:none}
 @media (max-width:820px){.steps{grid-template-columns:1fr}}
-@media (max-width:820px){main{grid-template-columns:1fr;grid-template-rows:none}.screenpane{container-type:inline-size}.xdj.big{width:100%}.chatside .panel.chat{min-height:60vh}#backupPanel{max-height:none}}
+@media (max-width:820px){main{grid-template-columns:1fr;grid-template-rows:none}.xtransport{grid-template-columns:1fr 1fr}.xfader{grid-column:1/-1;grid-row:2}.xtdeck{flex-wrap:wrap;row-gap:8px}.screenpane{container-type:inline-size}.xdj.big{width:100%}.chatside .panel.chat{min-height:60vh}#backupPanel{max-height:none}}
 </style>
 </head>
 <body>
@@ -329,6 +348,7 @@ main[hidden],.chip[hidden]{display:none}
       </div>
       <div class="xtransport" aria-label="Deck transport">
         <div class="xtdeck">
+          <div class="xeq" aria-label="Deck 1 EQ"><div class="xknob" role="slider" tabindex="0" data-deck="1" data-band="hi" aria-label="Deck 1 HI EQ" aria-valuemin="-26" aria-valuemax="6" aria-valuenow="0" title="Deck 1 HI: drag up or down, scroll, or arrow keys; double-click resets"><i></i><span>HI</span></div><div class="xknob" role="slider" tabindex="0" data-deck="1" data-band="mid" aria-label="Deck 1 MID EQ" aria-valuemin="-26" aria-valuemax="6" aria-valuenow="0" title="Deck 1 MID: drag up or down, scroll, or arrow keys; double-click resets"><i></i><span>MID</span></div><div class="xknob" role="slider" tabindex="0" data-deck="1" data-band="low" aria-label="Deck 1 LOW EQ" aria-valuemin="-26" aria-valuemax="6" aria-valuenow="0" title="Deck 1 LOW: drag up or down, scroll, or arrow keys; double-click resets"><i></i><span>LOW</span></div></div>
           <button type="button" class="xcue" data-cue="1" title="Cue deck 1: playing, back to the cue point; paused, set the cue here; hold at the cue to preview">CUE</button>
           <button type="button" class="xplay" data-play="1" title="Play or pause deck 1 (Space plays the active deck)" aria-label="Play or pause deck 1"><svg viewBox="0 0 48 24" aria-hidden="true"><path d="M4 4l12 8-12 8z" fill="currentColor"/><path d="M28 4h4v16h-4zm8 0h4v16h-4z" fill="currentColor"/></svg></button>
         </div>
@@ -337,6 +357,7 @@ main[hidden],.chip[hidden]{display:none}
           <input type="range" id="xfader" min="-1" max="1" step="0.01" value="0" aria-label="Crossfader between deck 1 and deck 2">
         </label>
         <div class="xtdeck">
+          <div class="xeq" aria-label="Deck 2 EQ"><div class="xknob" role="slider" tabindex="0" data-deck="2" data-band="hi" aria-label="Deck 2 HI EQ" aria-valuemin="-26" aria-valuemax="6" aria-valuenow="0" title="Deck 2 HI: drag up or down, scroll, or arrow keys; double-click resets"><i></i><span>HI</span></div><div class="xknob" role="slider" tabindex="0" data-deck="2" data-band="mid" aria-label="Deck 2 MID EQ" aria-valuemin="-26" aria-valuemax="6" aria-valuenow="0" title="Deck 2 MID: drag up or down, scroll, or arrow keys; double-click resets"><i></i><span>MID</span></div><div class="xknob" role="slider" tabindex="0" data-deck="2" data-band="low" aria-label="Deck 2 LOW EQ" aria-valuemin="-26" aria-valuemax="6" aria-valuenow="0" title="Deck 2 LOW: drag up or down, scroll, or arrow keys; double-click resets"><i></i><span>LOW</span></div></div>
           <button type="button" class="xcue" data-cue="2" title="Cue deck 2: playing, back to the cue point; paused, set the cue here; hold at the cue to preview">CUE</button>
           <button type="button" class="xplay" data-play="2" title="Play or pause deck 2 (Space plays the active deck)" aria-label="Play or pause deck 2"><svg viewBox="0 0 48 24" aria-hidden="true"><path d="M4 4l12 8-12 8z" fill="currentColor"/><path d="M28 4h4v16h-4zm8 0h4v16h-4z" fill="currentColor"/></svg></button>
         </div>
@@ -843,12 +864,59 @@ function cuePoint(n) {
 const atCue = n => Math.abs(audioOf(n).currentTime - cuePoint(n)) < 0.04;
 let activeDeck = 1;
 const audioOf = n => $("audio" + n);
+// The mixer: each deck runs audio element -> LOW -> MID -> HI -> crossfader gain -> speakers. The Web Audio graph is
+// built on the first PLAY or CUE (browsers only start audio after a click). Blob URLs are same-origin, so it hears them.
+const EQ_BANDS = { low: { type: "lowshelf", f: 250 }, mid: { type: "peaking", f: 1000, q: 0.9 }, hi: { type: "highshelf", f: 3500 } };
+const eqDb = { 1: { hi: 0, mid: 0, low: 0 }, 2: { hi: 0, mid: 0, low: 0 } };
+let mix = null;
+function ensureAudio() {
+  if (!mix) {
+    const ctx = new AudioContext(); mix = { ctx };
+    for (const n of [1, 2]) {
+      let node = ctx.createMediaElementSource(audioOf(n)); const eq = {};
+      for (const b of ["low", "mid", "hi"]) {
+        const f = Object.assign(ctx.createBiquadFilter(), { type: EQ_BANDS[b].type });
+        f.frequency.value = EQ_BANDS[b].f; if (EQ_BANDS[b].q) f.Q.value = EQ_BANDS[b].q; f.gain.value = eqDb[n][b];
+        node.connect(f); node = f; eq[b] = f;
+      }
+      const gain = ctx.createGain(); node.connect(gain); gain.connect(ctx.destination);
+      audioOf(n).volume = 1; mix[n] = { eq, gain };
+    }
+    applyFader();
+  }
+  if (mix.ctx.state === "suspended") mix.ctx.resume();
+}
 // Crossfader: constant power, so the middle plays both decks at full and the ends cut the far deck off.
 function applyFader() {
   const x = Number($("xfader").value);                    // -1 = deck 1 only, 0 = both, 1 = deck 2 only
-  audioOf(1).volume = x <= 0 ? 1 : Math.cos(x * Math.PI / 2);
-  audioOf(2).volume = x >= 0 ? 1 : Math.cos(-x * Math.PI / 2);
+  const v = { 1: x <= 0 ? 1 : Math.cos(x * Math.PI / 2), 2: x >= 0 ? 1 : Math.cos(-x * Math.PI / 2) };
+  for (const n of [1, 2]) mix ? mix[n].gain.gain.setTargetAtTime(v[n], mix.ctx.currentTime, 0.01) : audioOf(n).volume = v[n];
 }
+function setEq(n, band, db) {
+  db = Math.round(Math.max(-26, Math.min(6, db)) * 2) / 2; eqDb[n][band] = db;
+  if (mix) mix[n].eq[band].gain.setTargetAtTime(db, mix.ctx.currentTime, 0.01);
+  const k = document.querySelector(`.xknob[data-deck="${n}"][data-band="${band}"]`);
+  k.querySelector("i").style.setProperty("--a", (db < 0 ? db / 26 : db / 6) * 135 + "deg");
+  k.classList.toggle("off", db !== 0);
+  k.setAttribute("aria-valuenow", db); k.setAttribute("aria-valuetext", `${db > 0 ? "+" : ""}${db} dB`);
+  k.title = `Deck ${n} ${band.toUpperCase()}: ${db > 0 ? "+" : ""}${db} dB. Drag up or down, scroll, or arrow keys; double-click resets`;
+}
+document.querySelectorAll(".xknob").forEach(k => {
+  const n = k.dataset.deck, b = k.dataset.band;
+  k.onpointerdown = e => {
+    e.preventDefault(); k.focus(); k.setPointerCapture(e.pointerId);
+    const y0 = e.clientY, d0 = eqDb[n][b];
+    k.onpointermove = m => setEq(n, b, d0 + (y0 - m.clientY) * 32 / 160);
+    k.onpointerup = k.onpointercancel = () => { k.onpointermove = null; };
+  };
+  k.onwheel = e => { e.preventDefault(); setEq(n, b, eqDb[n][b] - Math.sign(e.deltaY)); };
+  k.ondblclick = () => setEq(n, b, 0);
+  k.onkeydown = e => {
+    const step = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key];
+    if (step) { e.preventDefault(); e.stopPropagation(); setEq(n, b, eqDb[n][b] + step * (e.shiftKey ? 3 : 1)); }
+    else if (e.key === "0" || e.key === "Home") { e.preventDefault(); e.stopPropagation(); setEq(n, b, 0); }
+  };
+});
 $("xfader").value = localStorage.getItem("dj4eva-xfader") || 0;
 $("xfader").oninput = () => { applyFader(); localStorage.setItem("dj4eva-xfader", $("xfader").value); };
 $("xfader").ondblclick = () => { $("xfader").value = 0; $("xfader").oninput(); };
@@ -1017,6 +1085,7 @@ function toggle(n) {
   const a = audioOf(n), d = decks[n]; if (!d.track || !a.src) return;
   activeDeck = n;
   if (d.previewing) { d.previewing = false; drawDeck(n); return; }   // PLAY while holding CUE: keep playing on release
+  if (a.paused) ensureAudio();
   a.paused ? a.play().catch(() => cantPlay(n)) : a.pause();
 }
 /* CUE, as on the player: while playing, back to the cue point and pause; paused at the cue point, play for as long as
@@ -1025,7 +1094,7 @@ function cueDown(n) {
   const a = audioOf(n), d = decks[n]; if (!d.track || !a.src) return;
   activeDeck = n;
   if (!a.paused) { a.pause(); a.currentTime = cuePoint(n); }
-  else if (atCue(n)) { d.previewing = true; a.play().catch(() => { d.previewing = false; }); }
+  else if (atCue(n)) { ensureAudio(); d.previewing = true; a.play().catch(() => { d.previewing = false; }); }
   else d.cue = a.currentTime;
   drawDeck(1); drawDeck(2); drawWaves();
 }
@@ -1789,7 +1858,7 @@ finishSignin().catch(e => showError(e.message));
 
 // For automated tests on a local copy: open a stick from bytes instead of the picker.
 if (/(^|\.)your(e)?nevergonnabelieveit\.com$/.test(location.hostname)) $("moved").hidden = false;
-if (location.hostname === "localhost" || location.hostname === "127.0.0.1") window.dj4eva = { engine, openStick, runTool, get stick() { return stick; }, get web() { return web; }, get py() { return py; } };
+if (location.hostname === "localhost" || location.hostname === "127.0.0.1") window.dj4eva = { engine, openStick, runTool, get mix() { return mix; }, get stick() { return stick; }, get web() { return web; }, get py() { return py; } };
 </script>
 </body>
 </html>
