@@ -314,6 +314,8 @@ main[hidden],.chip[hidden]{display:none}
 .bs-hint{color:#a3a3ad;font-size:.9em;align-self:center}
 body.hasstick > header{display:none}
 .stickhead #stickChip[hidden]{display:none}
+.zoomout{background:#f2f2f5;color:#111;border:0;border-radius:999px;padding:9px 16px;font:700 14px system-ui,sans-serif;cursor:pointer;flex:none}
+body:not(.hasstick) .zoomout,body.boardview .zoomout{display:none}
 .chatside .panel{box-shadow:0 20px 40px -20px #0008}
 .chatside .chip select{background:#101012;color:var(--ink);border-color:#ffffff2a}
 .chatside .msg.ai hr{border-top-color:#ffffff22}
@@ -578,7 +580,7 @@ body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{dis
     </section>
   </section>
   <aside class="chatside" id="chatSide" aria-label="USB stick and chat">
-  <div class="stickhead"><div class="chip" id="stickChip" hidden><span class="dot"></span><span id="stickLabel">No stick open</span><input id="stickName" hidden maxlength="24" spellcheck="false" aria-label="Stick name"><button type="button" class="pencil" id="renameBtn" hidden title="Rename the stick" aria-label="Rename the stick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M13.5 6.5l4 4" stroke="currentColor" stroke-width="2"/></svg></button><button class="small" id="pickBtn">Eject</button></div></div>
+  <div class="stickhead"><button type="button" class="zoomout" id="zoomOut" title="Zoom out to the full board">Zoom</button><div class="chip" id="stickChip" hidden><span class="dot"></span><span id="stickLabel">No stick open</span><input id="stickName" hidden maxlength="24" spellcheck="false" aria-label="Stick name"><button type="button" class="pencil" id="renameBtn" hidden title="Rename the stick" aria-label="Rename the stick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M13.5 6.5l4 4" stroke="currentColor" stroke-width="2"/></svg></button><button class="small" id="pickBtn">Eject</button></div></div>
   <div class="status" id="checkStatus"></div>
   <section class="panel scroll" id="backupPanel" aria-label="Backups" hidden>
     <h2>Backups on this computer</h2>
@@ -714,7 +716,7 @@ async function openStick(handle, analyze = false) {
   await idbPut("stick", handle);
   $("stickChip").classList.add("on");
   $("stickChip").hidden = false; $("connect").hidden = true; $("workspace").hidden = false;
-  document.body.classList.add("hasstick"); document.querySelector(".stickhead").append(document.querySelector(".bgpick"));   // About stays in the hidden top bar
+  document.body.classList.add("hasstick"); document.querySelector(".stickhead").append(document.querySelector(".bgpick"), $("zoomOut"));   // About stays in the hidden top bar
   $("stickLabel").textContent = stick.label; $("renameBtn").hidden = false;
   $("pickBtn").textContent = "Eject"; $("pickBtn").title = "Close this stick here; then eject it on your computer";
   renderPlaylists();
@@ -1905,7 +1907,7 @@ function closeBoard() {
   if (document.fullscreenElement === board) document.exitFullscreen();
   board.hidden = true; document.querySelector(".screenpane").prepend($("xdj")); $("xdj").classList.remove("inboard");
   $("workspace").append($("chatSide")); showPal(false); homeModel();
-  document.querySelector(".stickhead #stickChip").after(document.querySelector(".bgpick"));
+  document.querySelector(".stickhead #stickChip").after(document.querySelector(".bgpick"), $("zoomOut"));
   document.body.classList.remove("boardview"); document.documentElement.style.removeProperty("--hdr");
   $("viewBtn").title = $("viewBtn").ariaLabel = "Zoom out";
   drawScreen(); fitChat(); $("xdj").focus();
@@ -2964,6 +2966,7 @@ async function ejectStick() {
   $("ejectName").textContent = name; $("ejectDlg").showModal();
 }
 $("pickBtn").onclick = ejectStick;
+$("zoomOut").onclick = () => openBoard();
 $("viewBtn").onclick = e => { e.stopPropagation(); boardOpen() ? closeBoard() : openBoard(); };
 addEventListener("resize", placeBoard);
 $("autoBtn").onclick = async () => {
