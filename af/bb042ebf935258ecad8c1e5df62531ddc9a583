@@ -1,0 +1,27 @@
+LICENSE
+  s_12b5c3c389ea74::t_0d1455c46907b5 1-661
+NOTICE.md
+  s_12b5c3c389ea74::t_6912207ae3c9f8 1-30
+README.md
+  s_12b5c3c389ea74::t_5e55fd77f69d80 130-136
+pyproject.toml
+  s_12b5c3c389ea74::t_809d8179fe640c 6-7
+site/index.html
+  s_12b5c3c389ea74::t_8883484355b338 279
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "afbb042ebf935258ecad8c1e5df62531ddc9a583",
+  "prompts": {},
+  "sessions": {
+    "s_12b5c3c389ea74": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1cfa920e-977e-4b7e-8b8e-8b67335d2795",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}
