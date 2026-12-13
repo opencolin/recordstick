@@ -611,15 +611,18 @@ body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{dis
 .board:not(.ch2) .bchans{grid-template-columns:.55fr 1fr 1fr .55fr}
 .bfade .bmeter{width:.5em}
 .bxf{padding:0 .3em}.bxfader{flex:1;width:auto}
-.bmaster{width:24%;display:flex;gap:.5em;min-width:0}
+.bmaster{width:17%;display:flex;gap:.5em;min-width:0}
 .bmleft{flex:1;display:flex;flex-direction:column;gap:.5em;min-width:0}
 /* MASTER runs the full height of the mixer, like the channel strips. */
 
 .bfx{font-size:.85em}
 .bfx{display:grid;gap:.35em;background:#1e1e22;border-radius:.5em;padding:.5em}
-.bfx-lcd{background:#000;border:1px solid #2a2a30;border-radius:.3em;padding:.4em;display:flex;gap:.6em;align-items:baseline;justify-content:space-between;color:#7fdcff}
+.bfx-lcd{background:#000;border:1px solid #2a2a30;border-radius:.3em;padding:.4em;display:flex;flex-wrap:wrap;gap:.1em .6em;align-items:baseline;justify-content:space-between;color:#7fdcff}
+.bfx-lcd small{flex-basis:100%}
 .bfx-lcd small{color:#9da0a8}
-.bfx-row{display:flex;gap:.3em;align-items:center;flex-wrap:wrap}
+/* A narrow column: each row's buttons share its width instead of wrapping. */
+.bfx-row{display:flex;gap:.3em;align-items:center;flex-wrap:nowrap}
+.board .bfx-row > .bb{flex:1;min-width:0;padding-left:.2em;padding-right:.2em}
 .bfx-row > b{font-size:.8em;color:#8a8a92}
 .board .bfxon.on{background:#5c1010;border-color:#ff3b30;color:#ffb0aa}
 
