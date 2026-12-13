@@ -315,7 +315,7 @@ a.about{font-weight:650;text-decoration:none}a.about:hover{text-decoration:under
 .hp-prompt{max-width:640px;width:100%;font-size:16px;box-sizing:border-box}
 .hp-prompt code{font-size:15px}
 button.huge{font-size:20px;padding:16px 30px;min-height:60px}
-.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:0;margin:34px 0 22px;list-style:none;counter-reset:s}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:0;margin:0 0 22px;list-style:none;counter-reset:s}
 .steps li{background:var(--paper);border-radius:14px;padding:14px 16px;counter-increment:s;font-size:15px}
 .steps li::before{content:counter(s);display:block;font-stretch:70%;font-weight:900;font-size:30px;line-height:1;margin-bottom:6px}
 .fine{font-size:14px;max-width:70ch}
@@ -516,12 +516,18 @@ body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{dis
 <section id="connect" aria-labelledby="connectTitle">
   <div class="connect-in">
     <h1 id="connectTitle">Plug in your USB stick.</h1>
-    <p class="lede">recordstick reads your rekordbox library right here in the browser and tells you what's on it, what's missing and what to fix before your next gig. Then ask it to build a playlist from your music, like <i>“an hour of Christmas house for Friday.”</i></p>
+    <p class="lede">Check your rekordbox stick before the gig, right in your browser. Then ask for a set: <i>“an hour of Christmas house for Friday.”</i></p>
     <div class="connect-cta">
       <button class="huge" id="connectBtn">Connect your stick</button>
       <button class="huge ghost" id="reopenBtn" hidden></button>
     </div>
     <p class="status bad" id="connectStatus"></p>
+  </div>
+  <figure class="shots" aria-label="Screenshots of recordstick">
+    <img class="shot-board" src="/img/board.webp" width="1440" height="900" alt="recordstick's full board: two decks, a mixer, the player screen browsing a House playlist, and the chat">
+    <img class="shot-compact" src="/img/compact.webp" width="1354" height="752" alt="The zoomed-in view: the player screen beside the chat, with suggested prompts">
+  </figure>
+  <div class="connect-in">
     <ol class="steps">
       <li><b>Plug in</b> the stick you play from: one exported from rekordbox for CDJs or XDJs.</li>
       <li><b>Pick the drive itself</b> (for example <i>SANDISK USB</i>), not a folder on it, and click <i>View files</i> or <i>Allow</i>.</li>
@@ -533,10 +539,6 @@ body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{dis
     </div>
     <p class="fine">The AI only sees track details it asks for (artist, title, BPM, key), sent through our server to AISA and not kept. Nothing on the stick changes unless you click yes. Free: 20 messages a day on us, or <a href="#" id="ownAi">pay with AISA</a> for as many as you like. <a href="/about/">What is this?</a></p>
   </div>
-  <figure class="shots" aria-label="Screenshots of recordstick">
-    <img class="shot-board" src="/img/board.webp" width="1440" height="900" alt="recordstick's full board: two decks, a mixer, the player screen browsing a House playlist, and the chat">
-    <img class="shot-compact" src="/img/compact.webp" width="1354" height="752" alt="The zoomed-in view: the player screen beside the chat, with suggested prompts">
-  </figure>
 </section>
 
 <div class="moved" id="moved" hidden>This app has moved to <a href="https://recordstick.com/">recordstick.com</a>. Backups you made at this address stay here: use <b>Save</b> next to each one to keep a copy.</div>
