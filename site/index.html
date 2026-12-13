@@ -539,6 +539,14 @@ body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{dis
 .bmeter i:nth-child(-n+2).on{background:#ff3b30}
 .bxf{grid-column:1/-1;display:flex;align-items:center;gap:.6em;justify-content:center;color:#8a8a92;font-size:.85em}
 .bxfader{width:45%;accent-color:#d9d9de}
+/* Like the hardware: each strip's level meter and channel fader run the full height beside its knobs,
+   and the crossfader runs the full width of the channels. */
+.bch{display:grid;grid-template-columns:auto auto;grid-template-rows:auto repeat(5,minmax(0,1fr)) auto;align-items:center;justify-content:center;column-gap:.5em;padding:.4em .3em}
+.bch > .bfade{align-self:stretch}
+.bch > :not(.bfade){grid-column:1;justify-self:center}
+.bch > .bfade{grid-column:2;grid-row:1/8;min-height:0}
+.bfade .bmeter{width:.5em}
+.bxf{padding:0 .3em}.bxfader{flex:1;width:auto}
 .bmaster{width:30%;display:flex;flex-direction:column;gap:.5em;min-width:0}
 .bfx{display:grid;gap:.35em;background:#1e1e22;border-radius:.5em;padding:.5em}
 .bfx-lcd{background:#000;border:1px solid #2a2a30;border-radius:.3em;padding:.4em;display:flex;gap:.6em;align-items:baseline;justify-content:space-between;color:#7fdcff}
