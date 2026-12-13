@@ -4,13 +4,19 @@
 // conversation; this function adds its own system prompt and tools, caps the reply size, and limits
 // each visitor (by IP) to HOUSE_DAILY_MESSAGES of their own messages a day, plus a ceiling on model
 // calls so tool loops can't be used to get around it. Nothing is stored except those counters.
+//
+// Known limits: the counters live in Vercel's runtime cache, which has no atomic increment, so a burst of
+// parallel requests can overshoot by about the burst size; and a client can label requests as tool
+// follow-ups so they don't use up "messages". Both stay under CALLS_PER_DAY (every request counts there).
+// The hard guard against abuse is the spending limit on the AISA key. For exact limits, move the counters
+// to a store with atomic increments (e.g. Upstash Redis INCR).
 import { getCache } from "@vercel/functions";
 import { SYSTEM, TOOLS } from "../site/agent.js";
 
 const BASE = (process.env.HOUSE_BASE_URL || "https://api.aisa.one/v1").replace(/\/+$/, "");
 const DAILY = Number(process.env.HOUSE_DAILY_MESSAGES || 20);
-const CALLS_PER_MESSAGE = 16;                 // the page stops a turn after 16 model calls
-const MAX_BODY = 600_000;                     // characters of conversation
+const CALLS_PER_DAY = Number(process.env.HOUSE_DAILY_CALLS || 200);  // every request counts here, whatever it claims to be
+const MAX_BODY = 250_000;                     // characters of conversation (about 60k tokens)
 const ORIGINS = [/^https:\/\/(www\.)?yourenevergonnabelieveit\.com$/, /^https:\/\/dj4eva-library-[\w-]+\.vercel\.app$/,
   /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/];
 const UA = "DJ4EVA/1.0 (house AI; +https://yourenevergonnabelieveit.com)";
@@ -63,7 +69,7 @@ export async function POST(request) {
   const isNewMessage = clean[clean.length - 1].role === "user";
   let used = await msgs.get();
   const callCount = await calls.get();
-  if ((isNewMessage && used >= DAILY) || callCount >= DAILY * CALLS_PER_MESSAGE) {
+  if ((isNewMessage && used >= DAILY) || callCount >= CALLS_PER_DAY) {
     return json(429, { error: "house_limit", remaining: 0,
       message: `That's today's ${DAILY} free messages. Sign in with your own account to keep going, or come back tomorrow.` });
   }
