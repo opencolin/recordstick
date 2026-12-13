@@ -401,7 +401,7 @@ body.hasstick > header{display:none}
 .stickhead #stickChip[hidden]{display:none}
 .zoomout{background:#f2f2f5;color:#111;border:0;border-radius:50%;width:32px;height:32px;padding:0;display:grid;place-items:center;cursor:pointer;flex:none}.zoomout svg{width:18px;height:18px}
 .stickhead > .bgpick > button{width:28px;height:28px}
-body:not(.hasstick) .zoomout,body.boardview .zoomout{display:none}
+body:not(.hasstick):not(.boardhome) .zoomout,body.boardview .zoomout{display:none}
 @media (max-width:899px){.zoomout,#viewBtn{display:none!important}}
 .chatside .panel{box-shadow:0 20px 40px -20px #0008}
 .chatside .chip select{background:#101012;color:var(--ink);border-color:#ffffff2a}
@@ -441,7 +441,6 @@ body:not(.hasstick) .zoomout,body.boardview .zoomout{display:none}
 #xconnect .status:empty{display:none}
 #xconnect .pickhint{margin:3cqw 0 0;max-width:none;zoom:calc(100cqw / 900px)}
 #xconnect .pickhint figcaption{font-size:22px}
-body:not(.hasstick) #viewBtn{opacity:.4;pointer-events:none}
 .board{position:fixed;inset:0;top:var(--hdr,0px);right:var(--chatw,0px);z-index:50;background:var(--boardbg,#0e0e10);color:#d9d9de;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.32fr) minmax(0,1fr);
   gap:.8em;padding:.8em;font:800 clamp(9px,.5vw + .32vh,15px)/1.1 "Roboto Condensed","Arial Narrow",system-ui,sans-serif;letter-spacing:.03em;overflow:auto;user-select:none}
 .board[hidden]{display:none}
@@ -2106,7 +2105,7 @@ function homeContentBack() {
 const NARROW = matchMedia("(max-width:899px)");
 let boardWanted = false;      // open when the window got narrow: comes back when it widens again
 NARROW.addEventListener("change", () => {
-  if (NARROW.matches) { boardWanted = boardOpen(); if (boardWanted) closeBoard(); }
+  if (NARROW.matches) { boardWanted = boardOpen(); if (boardWanted) closeBoard(); else syncHome(); }
   else if ((boardWanted && stick) || (!stick && canBoardHome())) { boardWanted = false; openBoard(); }
   renderWelcome?.();
 });
@@ -2125,12 +2124,14 @@ function openBoard() {
 }
 // No stick on a computer: the stick half of the hero moves into the player's screen.
 const canBoardHome = () => !NARROW.matches && "showDirectoryPicker" in window;
+// No stick on a computer: the player's screen asks for it, on the board and zoomed in alike.
 function syncHome() {
-  const home = !stick && boardOpen(), hs = document.querySelector(".half-stick");
+  const home = !stick && canBoardHome(), hs = document.querySelector(".half-stick");
   document.body.classList.toggle("boardhome", home);
   if (home && hs.parentNode !== $("xconnect")) $("xconnect").append(hs);
   if (!home && hs.parentNode !== document.querySelector(".split")) document.querySelector(".split").prepend(hs);
   $("xconnect").hidden = !home;
+  if (!stick) { $("connect").hidden = home; $("workspace").hidden = !home || boardOpen(); }
   if (home) placeBoard();
 }
 function closeBoard(keepFull = false) {
@@ -3224,7 +3225,6 @@ $("zoomOut").onclick = () => openBoard();
 // ZOOM only switches between the board and the screen: in full screen, the new view takes over full screen.
 $("viewBtn").onclick = e => {
   e.stopPropagation();
-  if (!stick) return;
   const full = !!document.fullscreenElement;
   boardOpen() ? closeBoard(full) : openBoard();
   if (full) (boardOpen() ? board : $("xdj")).requestFullscreen?.().catch(() => {});
