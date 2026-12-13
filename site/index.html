@@ -499,6 +499,10 @@ body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{dis
 .board .bfxon.on{background:#5c1010;border-color:#ff3b30;color:#ffb0aa}
 .bmst{flex:1;display:flex;gap:.4em;align-items:stretch;flex-wrap:wrap;align-content:flex-start;min-height:0}
 .bmst .bmeter{height:6em}
+/* 2CH / 4CH: 2CH hides channels 3 and 4 and the DECK 3/4 buttons, so the two live channels get the room. */
+.bchmode{flex:1 1 100%;display:flex;gap:.3em}.bchmode .bb{flex:1}
+.board.ch2 .bch.na,.board.ch2 .bd-head > button.na{display:none}
+.board.ch2 .bchans{grid-template-columns:repeat(2,1fr)}
 @media (max-width:900px){.board{grid-template-columns:1fr;grid-auto-rows:auto}.bscreen{flex:none;height:60vw}.bd-jogcol{height:22em}}
 
 /* Hardware look: moulded keys that sit up off the panel and sink when pressed; rubber pads lit from inside. */
@@ -1834,7 +1838,7 @@ function buildBoard() {
           <div class="bfx-row">${knob("fxlevel", "LEVEL/DEPTH")}<button class="bb bfxon" data-b="fxon" title="Echo on or off (the tail rings out)">ON/OFF</button></div>
           <div class="bfx-row bfx-na"><button ${NA("Only ECHO is in the browser version so far")}>REVERB</button><button ${NA("Only ECHO is in the browser version so far")}>FLANGER</button><button ${NA("Only ECHO is in the browser version so far")}>ROLL</button></div>
         </div>
-        <div class="bmst">${knob("master", "MASTER")}${meterHtml("M")}
+        <div class="bmst"><div class="bchmode" id="chMode" role="group" aria-label="Mixer channels"><button type="button" class="bb" data-cm="2" title="Two channels: the decks this board plays">2CH</button><button type="button" class="bb" data-cm="4" title="Four channels, like the club mixer (channels 3 and 4 are inputs the browser doesn't have)">4CH</button></div>${knob("master", "MASTER")}${meterHtml("M")}
           <button ${NA("Booth output isn't in the browser version")}>BOOTH</button><button ${NA("Headphones need a second sound output: not in the browser version")}>PHONES</button><button ${NA("The microphone input isn't in the browser version")}>MIC</button></div>
       </div>
     </div>
@@ -1854,6 +1858,9 @@ function buildBoard() {
     else if (b.dataset.rs === "signin") payWithAisa();
     else if (b.dataset.rs === "signout") { if (confirm("Sign out of AISA on this browser? Chat goes back to the free AI.")) signOut(); }
   };
+  const setChMode = m => { el.classList.toggle("ch2", m === "2"); el.querySelectorAll("#chMode [data-cm]").forEach(b => b.classList.toggle("on", b.dataset.cm === m)); localStorage.setItem("dj4eva-ch", m); };
+  setChMode(localStorage.getItem("dj4eva-ch") || "4");
+  el.querySelector("#chMode").onclick = e => { const b = e.target.closest("[data-cm]"); if (b) setChMode(b.dataset.cm); };
   el.querySelector("#bright .btabs").onclick = e => { const t = e.target.closest("[data-tab]"); if (t) setRightTab(t.dataset.tab, true); };
   el.addEventListener("click", e => {
     const b = e.target.closest("[data-b]"); if (!b || b.classList.contains("na")) return;
