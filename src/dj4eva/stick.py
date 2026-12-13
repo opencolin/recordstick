@@ -12,6 +12,7 @@ import json
 import os
 import shutil
 import subprocess
+import tempfile
 import time
 from pathlib import Path
 
@@ -72,8 +73,22 @@ def _sha(p: Path) -> str:
 
 def _files(base: Path):
     for p in sorted(base.rglob("*")):
-        if p.is_file() and not p.name.startswith("._"):
+        if p.is_file() and not p.is_symlink() and not p.name.startswith("._"):
             yield p
+
+
+def _atomic_write(dst: Path, data: bytes) -> None:
+    """Write to a fresh, uniquely named file next to dst (never an existing path or link), then swap it in."""
+    fd, tmp = tempfile.mkstemp(prefix=".dj4eva-", dir=dst.parent)
+    try:
+        with os.fdopen(fd, "wb") as f:
+            f.write(data)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, dst)
+    except BaseException:
+        Path(tmp).unlink(missing_ok=True)
+        raise
 
 
 def backup(root: str | Path, full: bool = False, dest: Path | None = None, note: str = "") -> dict:
@@ -91,7 +106,7 @@ def backup(root: str | Path, full: bool = False, dest: Path | None = None, note:
         rel = p.relative_to(root / "PIONEER")
         target = out / "PIONEER" / rel
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(p, target)
+        shutil.copy2(p, target, follow_symlinks=False)
         digest = _sha(p)
         if _sha(target) != digest:
             raise StickError(f"backup copy of {rel} does not match the stick")
@@ -137,9 +152,9 @@ def restore(backup_dir: str | Path, root: str | Path) -> dict:
     for rel, info in m["files"].items():
         dst = root / "PIONEER" / rel
         dst.parent.mkdir(parents=True, exist_ok=True)
-        tmp = dst.with_name(dst.name + ".dj4eva-restore")
-        shutil.copy2(backup_dir / "PIONEER" / rel, tmp)
-        os.replace(tmp, dst)
+        if dst.is_symlink() or not dst.parent.resolve().is_relative_to(pioneer):
+            raise StickError(f"{rel} is a link or outside PIONEER/; not restoring it")
+        _atomic_write(dst, (backup_dir / "PIONEER" / rel).read_bytes())
         if _sha(dst) != info["sha256"]:
             raise StickError(f"{rel} does not match the backup after restoring")
     return {"restored": len(m["files"]), "from": str(backup_dir), "to": str(root)}
@@ -200,18 +215,14 @@ def put_playlist(root: str | Path, name: str, file_paths: list[str], note: str =
     new = w.to_bytes()
     verify_added_playlist(old, new, w.touched, pid, name, 0, ids)
     bk = backup(root, note=note or f"before adding playlist {name!r}")
-    tmp = target.with_name("export.pdb.dj4eva-new")
     try:
-        with open(tmp, "wb") as f:
-            f.write(new)
-            f.flush()
-            os.fsync(f.fileno())
-        os.replace(tmp, target)
+        if target.is_symlink():
+            raise StickError("export.pdb is a link; refusing to write through it")
+        _atomic_write(target, new)
         if target.read_bytes() != new:
             raise StickError("the stick returned different bytes than were written")
         second = _rekordcrate_check(target, name)
     except Exception as e:
-        tmp.unlink(missing_ok=True)
         restore(bk["backup"], root)
         raise StickError(f"write failed and the backup was put back: {e}") from e
     return {"stick": str(root), "playlist": name, "playlist_id": pid, "tracks": len(ids),
