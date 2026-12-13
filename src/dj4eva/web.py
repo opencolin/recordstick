@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from . import onelibrary, stick
+from . import browse as _browse, onelibrary, stick
 from .library import Library
 from .pdb import Pdb
 from .pdbwrite import PdbWriteError
@@ -70,6 +70,15 @@ def plan_change(changes_json: str) -> str:
     pending.write_bytes(out["new"])
     return json.dumps({"changed": True, "changes": out["changes"], "pages_changed": sorted(out["touched"]),
                        "bytes": len(out["new"])})
+
+
+def browse(req_json: str = "{}") -> str:
+    """One level of the stick screen (see browse.py), as JSON."""
+    return json.dumps(_browse.browse(lib(), _pdb().read_bytes(), json.loads(req_json or "{}")), ensure_ascii=False)
+
+
+def summary() -> str:
+    return json.dumps(_browse.summary(lib(), _pdb().read_bytes()))
 
 
 def playlist_tracks(pid) -> str:

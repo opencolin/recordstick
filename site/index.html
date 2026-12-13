@@ -39,34 +39,70 @@ aside h2:first-child{margin-top:0}
 .big{font-stretch:75%;font-weight:850;font-size:26px;line-height:1.05}
 .muted{color:var(--soft);font-size:13px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
-/* Playlists, drawn like a player's browse screen: one level at a time, step into folders. */
-.deck{margin-top:6px}
-.screen{background:#0d0d0f;color:#e9e9ea;border-radius:10px;overflow:hidden;border:3px solid #1d1d20;font-size:14px}
-.screen .bar{background:#2a2a2e;color:#cfcfd3;font-size:11px;font-weight:700;letter-spacing:.08em;padding:6px 10px;display:flex;gap:8px;align-items:center;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.screen .rows{max-height:340px;overflow-y:auto}
-.screen .row{display:flex;align-items:center;gap:9px;width:100%;padding:6px 10px;background:none;color:inherit;border:0;border-bottom:1px solid #1c1c20;border-radius:0;text-align:left;font-weight:500;font-size:14px;cursor:pointer}
-.screen .row:hover{background:#26262b}
-.screen .row svg{width:16px;height:16px;flex:none;color:#9a9aa2}
-.screen .row .name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.screen .row .meta{color:#8c8c94;font-size:12px;font-variant-numeric:tabular-nums;flex:none}
-.screen .row .sub{display:block;color:#8c8c94;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.screen .row.back{color:#cfcfd3;font-size:13px}
-.screen .row.playing{background:var(--red);color:#fff}
-.screen .row.playing svg,.screen .row.playing .meta,.screen .row.playing .sub{color:#fff}
-.screen .empty{padding:12px 10px;color:#8c8c94;font-size:13px}
-.player{background:#0d0d0f;color:#e9e9ea;border-radius:10px;margin-top:8px;padding:10px 12px}
-.player[hidden]{display:none}
-.player .now{display:flex;flex-direction:column;min-width:0}
-.player .now b,.player .now span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.player .now span{color:#9a9aa2;font-size:13px}
-.player .controls{display:flex;align-items:center;gap:6px;margin-top:8px}
-.player .ctl{background:none;border:0;color:#e9e9ea;padding:4px;border-radius:50%;width:32px;height:32px;display:grid;place-items:center}
-.player .ctl.big{background:var(--red);color:#fff;width:38px;height:38px}
-.player .ctl svg{width:20px;height:20px}
-.player .time{font-size:12px;color:#9a9aa2;font-variant-numeric:tabular-nums}
-.player input[type=range]{flex:1;accent-color:var(--red);min-width:40px}
-.np-note{font-size:12px;color:#ffb4a8;margin-top:6px}
-.np-note:empty{display:none}
+/* The stick screen, laid out like a CDJ/XDJ browse screen: breadcrumb header, eight rows with a cursor bar,
+   one right-hand column, and a two-deck strip underneath. Compact in the sidebar; true 5:3 in big mode. */
+.xdj{--rh:27px;--fs:13px;--hh:26px;position:relative;background:#000;color:#f1f1f3;border-radius:8px;overflow:hidden;
+  border:4px solid #232326;font-family:"Roboto Condensed","Arial Narrow",system-ui,sans-serif;font-stretch:condensed;
+  font-size:var(--fs);outline:none;user-select:none;margin-top:6px}
+.xdj:focus-visible{border-color:#6b6b72}
+.xhead{height:var(--hh);display:flex;align-items:center;gap:6px;padding:0 6px 0 8px;background:#000;border-bottom:1px solid #2a2a2e}
+.xcrumb{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#d8dbe2;font-weight:700;letter-spacing:.02em}
+.xpos{color:#7d7d86;font-size:.85em;font-variant-numeric:tabular-nums}
+.xcolbtn,.xbig{background:#1d1d21;color:#d8dbe2;border:1px solid #3a3a40;border-radius:3px;padding:0 6px;height:calc(var(--hh) - 8px);font:inherit;font-size:.82em;font-weight:700;letter-spacing:.04em}
+.xbig{width:calc(var(--hh) - 6px);padding:0;display:grid;place-items:center}
+.xbig svg{width:70%;height:70%}
+.xlist{height:calc(var(--rh) * 8);position:relative;overflow:hidden}
+.xrow{height:var(--rh);display:flex;align-items:center;gap:7px;padding:0 8px;white-space:nowrap;cursor:pointer;background:#000}
+.xrow:nth-child(even){background:#151517}
+.xrow svg{width:1.15em;height:1.15em;flex:none;color:#9da0a8}
+.xrow .l{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.xrow .r{flex:none;max-width:42%;overflow:hidden;text-overflow:ellipsis;color:#b9bcc4;font-variant-numeric:tabular-nums;text-align:right}
+.xrow.played .l,.xrow.played .r{color:#41d36b}
+.xrow.cur{background:#d8d8da;color:#000}
+.xrow.cur svg,.xrow.cur .r{color:#222}
+.xrow.cur.played .l{color:#0b6b27}
+.xrow .on{flex:none;font-size:.75em;font-weight:800;padding:0 4px;border-radius:2px;background:#1f4fd1;color:#fff}
+.xscroll{position:absolute;right:1px;top:0;width:3px;background:#5d5d66;border-radius:2px}
+.xempty{padding:10px;color:#8a8a93}
+.xsum{padding:10px 12px;line-height:1.7}
+.xsum b{font-size:1.25em}
+.xdecks{display:grid;grid-template-columns:1fr;border-top:2px solid #2a2a2e}
+.xdeck{min-width:0;border-top:1px solid #222;cursor:default}
+.xdeck .dt{height:calc(var(--rh) * .85);display:flex;align-items:center;gap:6px;padding:0 8px;background:#0e2c78;color:#fff;font-weight:700;white-space:nowrap;overflow:hidden}
+.xdeck .dt span{overflow:hidden;text-overflow:ellipsis}
+.xdeck.active .dt{background:#1f4fd1}
+.xdeck .db{display:flex;align-items:center;gap:8px;padding:3px 8px}
+.xdeck .dno{font-size:.78em;font-weight:800;color:#9da0a8;cursor:pointer;border:1px solid #3a3a40;border-radius:3px;padding:0 4px}
+.xdeck.active .dno{color:#fff;border-color:#fff}
+.xdeck .drem{display:flex;flex-direction:column;line-height:1}
+.xdeck .drem small,.xdeck .dbpm small{font-size:.62em;color:#9da0a8;letter-spacing:.06em}
+.xdeck .dtime{font-size:1.45em;font-weight:700;font-variant-numeric:tabular-nums}
+.xdeck .dbpm{display:flex;flex-direction:column;align-items:center;line-height:1;border:1px solid #4a4a52;border-radius:3px;padding:2px 5px;margin-left:auto}
+.xdeck .dbpm b{font-variant-numeric:tabular-nums}
+.xdeck .dkey{color:#d8dbe2;font-weight:700;min-width:2.2em;text-align:center}
+.xdeck .dplay{background:#2a2a30;color:#fff;border:1px solid #4a4a52;border-radius:50%;width:calc(var(--rh) * 1.05);height:calc(var(--rh) * 1.05);display:grid;place-items:center;padding:0}
+.xdeck .dplay svg{width:55%;height:55%}
+.xdeck .dbar{height:calc(var(--rh) * .45);margin:0 8px 5px;background:#1b1b1f;position:relative;cursor:pointer;border-radius:2px;overflow:hidden}
+.xdeck .dbar i{position:absolute;inset:0 auto 0 0;background:#3c63c9}
+.xdeck .dbar b{position:absolute;top:0;bottom:0;width:2px;background:#fff}
+.xdeck.end .dtime{animation:blink .5s steps(1) infinite}
+@keyframes blink{50%{color:#ff5a4a}}
+.xmenu{position:absolute;left:12%;right:12%;top:calc(var(--hh) + var(--rh));background:#1a1a1e;border:1px solid #5d5d66;border-radius:4px;box-shadow:0 8px 30px #000a;z-index:3}
+.xmenu[hidden],.xjump[hidden]{display:none}
+.xmenu .mt{padding:6px 10px;color:#9da0a8;font-size:.85em;border-bottom:1px solid #333;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xmenu .mi{height:var(--rh);display:flex;align-items:center;padding:0 10px;cursor:pointer}
+.xmenu .mi.cur{background:#d8d8da;color:#000}
+.xjump{position:absolute;inset:var(--hh) 0 auto 0;height:calc(var(--rh) * 8);display:grid;place-items:center;pointer-events:none;z-index:2}
+.xjump span{font-size:calc(var(--rh) * 3);font-weight:800;background:#000c;border:2px solid #d8d8da;border-radius:8px;min-width:1.4em;text-align:center;padding:0 .2em}
+.xnote{position:absolute;left:6px;right:6px;top:calc(var(--hh) + var(--rh) * 6.6);background:#3a1410;color:#ffd2ca;border:1px solid #8a2a1f;border-radius:4px;padding:4px 8px;font-size:.9em;z-index:2;cursor:pointer}
+.xnote:empty{display:none}
+/* Big screen: the true 5:3 player proportions, scaled to the window. */
+.xdj.big{position:fixed;z-index:50;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;width:min(96vw,calc(92vh * 5 / 3));aspect-ratio:5/3;
+  container-type:inline-size;border-width:min(1.2vw,12px);border-radius:min(1.4vw,14px);--hh:4.4cqw;--fs:2.25cqw;--rh:4.55cqw;box-shadow:0 0 0 100vmax #000c}
+.xdj.big .xdecks{grid-template-columns:1fr 1fr;border-top-width:.4cqw}
+.xdj.big .xdeck + .xdeck{border-left:2px solid #2a2a2e}
+.xdj.big .xdeck .dtime{font-size:2.3em}
+.xdj.big .xdeck .dbar{height:calc(var(--rh) * .9)}
 ul.tree{list-style:none;margin:4px 0;padding-left:0;font-size:14px}
 ul.tree ul{list-style:none;padding-left:16px;margin:0}
 ul.tree li{padding:1px 0;overflow-wrap:anywhere}
@@ -171,23 +207,24 @@ main[hidden],.chip[hidden]{display:none}
       <button class="small ghost" id="checkBtn">Check files</button>
     </div>
     <div class="status" id="checkStatus"></div>
-    <h2>Playlists on the stick</h2>
-    <div class="deck">
-      <div class="screen" id="screen"><div class="bar"><span id="crumb">PLAYLIST</span></div><div class="rows" id="playlists"></div></div>
-      <div class="player" id="player" hidden>
-        <div class="now"><b id="npTitle"></b><span id="npArtist"></span></div>
-        <div class="controls">
-          <button type="button" class="ctl" id="prevBtn" aria-label="Previous track"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z" fill="currentColor"/></svg></button>
-          <button type="button" class="ctl big" id="playBtn" aria-label="Play or pause"><svg viewBox="0 0 24 24"><path id="playIcon" d="M8 5v14l11-7z" fill="currentColor"/></svg></button>
-          <button type="button" class="ctl" id="nextBtn" aria-label="Next track"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z" fill="currentColor"/></svg></button>
-          <span class="time" id="npTime">0:00</span>
-          <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Position in track">
-          <span class="time" id="npLen">0:00</span>
-        </div>
-        <div class="np-note" id="npNote"></div>
-        <audio id="audio" preload="auto"></audio>
+    <h2>On the stick</h2>
+    <section class="xdj" id="xdj" tabindex="0" aria-label="Stick screen: arrow keys move, Enter opens, Backspace goes back, 1 or 2 loads a track">
+      <div class="xhead">
+        <span class="xcrumb" id="crumb">[TOP]</span>
+        <span class="xpos" id="xpos"></span>
+        <button type="button" class="xcolbtn" id="colBtn" title="Change the right-hand column">BPM</button>
+        <button type="button" class="xbig" id="bigBtn" title="Big screen" aria-label="Big screen"><svg viewBox="0 0 24 24"><path d="M4 4h6v2H6v4H4zm10 0h6v6h-2V6h-4zM4 14h2v4h4v2H4zm14 0h2v6h-6v-2h4z" fill="currentColor"/></svg></button>
       </div>
-    </div>
+      <div class="xlist" id="xlist" role="listbox"></div>
+      <div class="xdecks">
+        <div class="xdeck" id="deck1" data-deck="1"></div>
+        <div class="xdeck" id="deck2" data-deck="2"></div>
+      </div>
+      <div class="xmenu" id="xmenu" hidden></div>
+      <div class="xjump" id="xjump" hidden></div>
+      <audio id="audio1" preload="auto"></audio><audio id="audio2" preload="auto"></audio>
+      <div class="xnote" id="xnote" role="status"></div>
+    </section>
     <h2>Backups on this computer</h2>
     <div id="backups" class="muted">None yet. Every change to the stick backs up its database here first.</div>
     <h2>Engine</h2>
@@ -365,102 +402,206 @@ const pickStick = async () => {
 $("connectBtn").onclick = pickStick;
 $("ownAi").onclick = e => { e.preventDefault(); $("signinDlg").showModal(); };
 
+/* ---------------- The stick screen (see browse.py for what each level lists) ---------------- */
 const ICON = {
+  cat: `<svg viewBox="0 0 24 24"><path d="M4 5h16v2H4zm0 6h16v2H4zm0 6h16v2H4z" fill="currentColor"/></svg>`,
   folder: `<svg viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="currentColor"/></svg>`,
-  list: `<svg viewBox="0 0 24 24"><path d="M3 5h12v2H3zm0 4h12v2H3zm0 4h8v2H3zm14-8h4v2h-2v8.5a2.5 2.5 0 1 1-2-2.45z" fill="currentColor"/></svg>`,
+  playlist: `<svg viewBox="0 0 24 24"><path d="M3 5h12v2H3zm0 4h12v2H3zm0 4h8v2H3zm14-8h4v2h-2v8.5a2.5 2.5 0 1 1-2-2.45z" fill="currentColor"/></svg>`,
+  group: `<svg viewBox="0 0 24 24"><path d="M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zm0 10c4.4 0 8 1.8 8 4v2H4v-2c0-2.2 3.6-4 8-4z" fill="currentColor"/></svg>`,
   track: `<svg viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3z" fill="currentColor"/></svg>`,
-  back: `<svg viewBox="0 0 24 24"><path d="M15.4 7.4 14 6l-6 6 6 6 1.4-1.4L10.8 12z" fill="currentColor"/></svg>`,
-  more: `<svg viewBox="0 0 24 24"><path d="M8.6 16.6 13.2 12 8.6 7.4 10 6l6 6-6 6z" fill="currentColor"/></svg>`,
+  play: `<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>`,
+  pause: `<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z" fill="currentColor"/></svg>`,
 };
-let nav = [];          // the path the DJ has stepped into: [{name, items} | {name, pid, tracks}]
-function renderPlaylists(keepPlace = false) {
-  if (!stick) return;
-  const tree = JSON.parse(web.call("list_stick_playlists")).tree || [];
-  if (!keepPlace) nav = [];
-  // Re-find the folders on the current path in the fresh tree, so a change on the stick shows up in place.
-  let items = tree; const path = [];
-  for (const step of nav) {
-    const n = items.find(x => x.id === step.id);
-    if (!n) break;
-    if (n.folder !== undefined) { path.push({ id: n.id, name: n.folder, items: n.items }); items = n.items; }
-    else { path.push({ id: n.id, name: n.playlist, pid: n.id }); break; }
-  }
-  nav = path;
-  drawScreen(tree);
+const COLUMNS = [["bpm", "BPM"], ["key", "KEY"], ["artist", "ARTIST"], ["time", "TIME"], ["album", "ALBUM"], ["genre", "GENRE"], ["rating", "RATING"]];
+const ROWS = 8;
+let nav = [];                    // levels: {req, title, rows, sorted, cur, top}
+let col = localStorage.getItem("dj4eva-col") || "bpm";
+let summaryOpen = false, menu = null;
+const played = new Set();
+const plural = (n, w) => `${n.toLocaleString()} ${w}${n === 1 ? "" : "s"}`;
+const mmss = s => !isFinite(s) || s < 0 ? "0:00" : `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+
+function level(req) {
+  const d = JSON.parse(web.browse(JSON.stringify(req || {})));
+  return { req: req || {}, title: d.title, rows: d.rows, sorted: d.sorted, cur: 0, top: 0 };
 }
-function drawScreen(tree = JSON.parse(web.call("list_stick_playlists")).tree || []) {
-  const here = nav[nav.length - 1];
-  $("crumb").textContent = ["Playlist", ...nav.map(n => n.name)].join("  ›  ");
-  const back = nav.length ? `<button type="button" class="row back" data-act="back">${ICON.back}<span class="name">Back</span></button>` : "";
-  if (here?.pid) {
-    const tracks = JSON.parse(web.playlist_tracks(here.pid));
-    here.tracks = tracks;
-    $("playlists").innerHTML = back + (tracks.length ? tracks.map((t, i) =>
-      `<button type="button" class="row${player.pid === here.pid && player.i === i ? " playing" : ""}" data-act="play" data-i="${i}">${ICON.track}<span class="name">${esc(t.title || "(untitled)")}<span class="sub">${esc(t.artist || "")}</span></span><span class="meta">${t.bpm ? Math.round(t.bpm) : ""} ${esc(t.camelot || t.key || "")}</span></button>`).join("")
-      : `<div class="empty">This playlist is empty.</div>`);
+function renderPlaylists(keepPlace = false) {         // (re)load the screen; keepPlace after the stick changed
+  if (!stick) return;
+  if (!keepPlace || !nav.length) { nav = [level({})]; summaryOpen = false; menu = null; drawScreen(); return; }
+  nav = nav.map(l => { try { const n = level(l.req); n.cur = Math.min(l.cur, Math.max(0, n.rows.length - 1)); n.top = Math.min(l.top, n.cur); return n; } catch { return null; } });
+  const bad = nav.indexOf(null); if (bad >= 0) nav = nav.slice(0, Math.max(1, bad));
+  drawScreen();
+}
+function rightCol(r) {
+  if (r.t !== "track") return r.count == null ? "" : r.count.toLocaleString();
+  const v = r[col];
+  if (col === "bpm") return v ? (Math.round(v * 10) / 10).toFixed(1) : "";
+  if (col === "time") return mmss(v);
+  if (col === "rating") return v ? "★".repeat(Math.min(5, Math.round(v))) : "";
+  return v || "";
+}
+function drawScreen() {
+  const L = nav[nav.length - 1];
+  if (!L) return;
+  $("crumb").textContent = nav.length === 1 ? `[${stick?.name || "USB"}]` : `[${L.title || ""}]`;
+  $("colBtn").textContent = (COLUMNS.find(c => c[0] === col) || COLUMNS[0])[1];
+  $("xpos").textContent = L.rows.length > ROWS ? `${L.cur + 1}/${L.rows.length}` : "";
+  if (summaryOpen) {
+    const s = JSON.parse(web.summary());
+    $("xlist").innerHTML = `<div class="xsum"><b>${esc(stick.name)}</b><br>${plural(s.tracks, "track")} · ${plural(s.playlists, "playlist")} · ${plural(s.folders, "folder")}<br>${s.hours.toLocaleString()} hours · ${plural(s.artists, "artist")}<br><span style="color:#8a8a93">Press Back or Enter to return.</span></div>`;
     return;
   }
-  const items = here ? here.items : tree;
-  $("playlists").innerHTML = back + (items.length ? items.map(n => n.folder !== undefined
-    ? `<button type="button" class="row" data-act="open" data-id="${n.id}">${ICON.folder}<span class="name">${esc(n.folder)}</span>${ICON.more}</button>`
-    : `<button type="button" class="row" data-act="open" data-id="${n.id}">${ICON.list}<span class="name">${esc(n.playlist)}</span><span class="meta">${n.tracks}</span></button>`).join("")
-    : `<div class="empty">${nav.length ? "This folder is empty." : "No playlists on the stick yet."}</div>`);
-  $("playlists")._items = items;
+  if (L.cur < L.top) L.top = L.cur;
+  if (L.cur >= L.top + ROWS) L.top = L.cur - ROWS + 1;
+  const slice = L.rows.slice(L.top, L.top + ROWS);
+  $("xlist").innerHTML = slice.length ? slice.map((r, k) => {
+    const i = L.top + k, icon = ICON[r.t] || ICON.cat, isTrack = r.t === "track";
+    const on = isTrack && (decks[1].track?.id === r.id ? `<span class="on">1</span>` : "") + (decks[2].track?.id === r.id ? `<span class="on">2</span>` : "");
+    return `<div class="xrow${i === L.cur ? " cur" : ""}${isTrack && played.has(r.id) ? " played" : ""}" data-i="${i}" role="option" aria-selected="${i === L.cur}">${icon}<span class="l">${esc(isTrack ? r.title || "(untitled)" : r.label)}</span>${on || ""}<span class="r">${esc(rightCol(r))}</span></div>`;
+  }).join("") + (L.rows.length > ROWS ? `<div class="xscroll" style="top:${L.top / L.rows.length * 100}%;height:${Math.max(4, ROWS / L.rows.length * 100)}%"></div>` : "")
+    : `<div class="xempty">${nav.length === 1 ? "Nothing here." : "This list is empty."}</div>`;
 }
-$("playlists").onclick = e => {
-  const row = e.target.closest(".row"); if (!row) return;
-  const act = row.dataset.act;
-  if (act === "back") { nav.pop(); drawScreen(); }
-  else if (act === "open") {
-    const n = $("playlists")._items.find(x => x.id === Number(row.dataset.id));
-    nav.push(n.folder !== undefined ? { id: n.id, name: n.folder, items: n.items } : { id: n.id, name: n.playlist, pid: n.id });
-    drawScreen(); $("playlists").scrollTop = 0;
-  } else if (act === "play") {
-    const here = nav[nav.length - 1];
-    playFrom(here.tracks, Number(row.dataset.i), here.pid);
-  }
-};
+function move(by) { const L = nav[nav.length - 1]; if (!L.rows.length) return; L.cur = Math.max(0, Math.min(L.rows.length - 1, L.cur + by)); drawScreen(); }
+function enter() {
+  if (summaryOpen) { summaryOpen = false; drawScreen(); return; }
+  const L = nav[nav.length - 1], r = L.rows[L.cur];
+  if (!r) return;
+  if (r.t === "track") return openMenu(r);
+  try { nav.push(level(r.go)); } catch (e) { $("xnote").textContent = pyErr(e); }
+  drawScreen();
+}
+function back(toTop = false) {
+  if (menu) return closeMenu();
+  if (summaryOpen) { summaryOpen = false; drawScreen(); return; }
+  if (nav.length === 1) { summaryOpen = true; drawScreen(); return; }   // BACK at the top: the stick at a glance
+  nav = toTop ? nav.slice(0, 1) : nav.slice(0, -1);
+  drawScreen();
+}
+let jumpTimer;
+function letterJump(ch) {
+  const L = nav[nav.length - 1];
+  if (!L.sorted) return;
+  const want = ch.toLowerCase(), label = r => (r.t === "track" ? r.title : r.label || "").trim().toLowerCase();
+  const isAlpha = /[a-z]/.test(want);
+  const i = L.rows.findIndex(r => { const c = label(r)[0] || ""; return isAlpha ? c >= want && /[a-z]/.test(c) : /[0-9]/.test(want) ? c >= want : false; });
+  if (i >= 0) { L.cur = i; L.top = i; drawScreen(); }
+  $("xjump").innerHTML = `<span>${esc(ch.toUpperCase())}</span>`; $("xjump").hidden = false;
+  clearTimeout(jumpTimer); jumpTimer = setTimeout(() => $("xjump").hidden = true, 700);
+}
 
-/* ---------------- Playing music: straight from the stick, nothing leaves the computer ---------------- */
-const player = { list: null, i: -1, pid: null, track: null, url: null };
-const mmss = s => !isFinite(s) ? "0:00" : `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+/* The track menu: what pressing the selector on a track opens. */
+function openMenu(r) {
+  menu = { r, cur: 0, items: [["Load to deck 1", () => load(1, r)], ["Load to deck 2", () => load(2, r)], ["Cancel", () => {}]] };
+  drawMenu();
+}
+function drawMenu() {
+  $("xmenu").innerHTML = `<div class="mt">♪ ${esc(menu.r.title || "(untitled)")}${menu.r.artist ? " · " + esc(menu.r.artist) : ""}</div>` +
+    menu.items.map((m, i) => `<div class="mi${i === menu.cur ? " cur" : ""}" data-m="${i}">${esc(m[0])}</div>`).join("");
+  $("xmenu").hidden = false;
+}
+function closeMenu() { menu = null; $("xmenu").hidden = true; $("xdj").focus(); }
+function pickMenu(i) { const m = menu.items[i]; closeMenu(); m[1](); }
+
+$("xlist").onclick = e => {
+  const row = e.target.closest(".xrow");
+  if (summaryOpen) { summaryOpen = false; drawScreen(); return; }
+  if (!row) return;
+  const L = nav[nav.length - 1]; L.cur = Number(row.dataset.i); drawScreen(); enter();
+};
+$("xlist").addEventListener("wheel", e => { e.preventDefault(); move(Math.sign(e.deltaY) * (Math.abs(e.deltaY) > 60 ? 2 : 1)); }, { passive: false });
+$("xnote").onclick = () => { $("xnote").textContent = ""; };
+$("xmenu").onclick = e => { const m = e.target.closest(".mi"); if (m) pickMenu(Number(m.dataset.m)); };
+$("colBtn").onclick = e => { e.stopPropagation(); const i = COLUMNS.findIndex(c => c[0] === col); col = COLUMNS[(i + 1) % COLUMNS.length][0]; localStorage.setItem("dj4eva-col", col); drawScreen(); };
+$("bigBtn").onclick = () => { $("xdj").classList.toggle("big"); $("bigBtn").title = $("xdj").classList.contains("big") ? "Back to the sidebar" : "Big screen"; $("xdj").focus(); };
+$("xdj").addEventListener("keydown", e => {
+  if (e.target !== $("xdj") || e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key;
+  if (menu) {
+    if (k === "ArrowDown" || k === "ArrowUp") { menu.cur = (menu.cur + (k === "ArrowDown" ? 1 : -1) + menu.items.length) % menu.items.length; drawMenu(); }
+    else if (k === "Enter" || k === "ArrowRight") pickMenu(menu.cur);
+    else if (k === "Escape" || k === "Backspace" || k === "ArrowLeft") closeMenu();
+    else return;
+    e.preventDefault(); return;
+  }
+  const L = nav[nav.length - 1], r = L?.rows[L.cur];
+  if (k === "ArrowDown") move(1);
+  else if (k === "ArrowUp") move(-1);
+  else if (k === "PageDown") move(ROWS);
+  else if (k === "PageUp") move(-ROWS);
+  else if (k === "Home") move(-1e9);
+  else if (k === "End") move(1e9);
+  else if (k === "Enter" || k === "ArrowRight") enter();
+  else if (k === "Backspace" || k === "ArrowLeft") back(e.shiftKey);
+  else if (k === "Escape") { if ($("xdj").classList.contains("big") && nav.length === 1 && !summaryOpen) $("bigBtn").click(); else back(); }
+  else if ((k === "1" || k === "2") && r?.t === "track") load(Number(k), r);
+  else if (k === " ") toggle(activeDeck);
+  else if (k.length === 1 && /[a-z0-9]/i.test(k)) letterJump(k);
+  else return;
+  e.preventDefault();
+});
+
+/* ---------------- Two decks: tracks play straight from the stick, nothing leaves the computer ---------------- */
+const decks = { 1: { track: null, url: null }, 2: { track: null, url: null } };
+let activeDeck = 1;
+const audioOf = n => $("audio" + n);
+function drawDeck(n) {
+  const d = decks[n], t = d.track, a = audioOf(n), el = $("deck" + n);
+  el.classList.toggle("active", activeDeck === n);
+  const remain = t ? (a.duration || t.time || 0) - a.currentTime : 0;
+  const pct = t && a.duration ? a.currentTime / a.duration * 100 : 0;
+  el.classList.toggle("end", !!t && !a.paused && remain < 30);
+  el.innerHTML = `<div class="dt">♪ <span>${t ? esc(t.title || "(untitled)") + (t.artist ? " — " + esc(t.artist) : "") : "No track loaded"}</span></div>
+    <div class="db"><span class="dno" data-act="select">DECK ${n}</span>
+      <span class="drem"><small>REMAIN</small><b class="dtime">${t ? "-" + mmss(remain) : "-:--"}</b></span>
+      <span class="dkey">${t ? esc(t.key || "") : ""}</span>
+      <span class="dbpm"><b>${t?.bpm ? t.bpm.toFixed(1) : "---"}</b><small>BPM</small></span>
+      <button type="button" class="dplay" data-act="play" aria-label="Play or pause deck ${n}" ${t ? "" : "disabled"}>${a.paused ? ICON.play : ICON.pause}</button></div>
+    <div class="dbar" data-act="seek" title="${a.paused ? "Click to jump here" : "Pause to jump (needle lock, like the player)"}"><i style="width:${pct}%"></i><b style="left:${pct}%"></b></div>`;
+}
 async function fileOnStick(path) {
   const parts = path.replace(/^\//, "").split("/"), name = parts.pop();
   const dir = await dirAt(stick.handle, parts);
   return (await dir.getFileHandle(name)).getFile();
 }
-async function playFrom(list, i, pid = null) {
-  if (!list?.[i]) return;
-  const t = list[i], audio = $("audio");
-  Object.assign(player, { list, i, pid, track: t });
-  $("player").hidden = false; $("npNote").textContent = "";
-  $("npTitle").textContent = t.title || "(untitled)"; $("npArtist").textContent = [t.artist, t.bpm && `${Math.round(t.bpm)} BPM`, t.camelot || t.key].filter(Boolean).join(" · ");
-  drawScreen();
+async function load(n, t) {
+  const d = decks[n], a = audioOf(n);
+  activeDeck = n; d.track = t; $("xnote").textContent = "";
+  a.pause(); a.removeAttribute("src");
+  drawDeck(n); drawDeck(n === 1 ? 2 : 1); drawScreen();
   let file;
   try { file = await fileOnStick(t.path); }
-  catch { $("npNote").textContent = "The browser can't open this file on the stick (it may have hidden characters in its name, or be missing)."; return; }
-  if (player.track !== t) return;          // the DJ already picked another track
-  if (player.url) URL.revokeObjectURL(player.url);
-  player.url = URL.createObjectURL(file);
-  audio.src = player.url;
-  try { await audio.play(); }
-  catch (e) {
-    if (e.name === "AbortError") return;
-    $("npNote").textContent = /\.aiff?$/i.test(t.path) ? "Chrome can't play AIFF files. The player can." : "This browser can't play this file (" + (t.path.split(".").pop() || "?").toUpperCase() + ").";
-  }
+  catch { $("xnote").textContent = `Deck ${n}: the browser can't open this file on the stick (hidden characters in its name, or it's missing).`; return; }
+  if (d.track !== t) return;
+  if (d.url) URL.revokeObjectURL(d.url);
+  d.url = URL.createObjectURL(file); a.src = d.url;
+  try { await a.play(); }
+  catch (e) { if (e.name !== "AbortError") cantPlay(n); }
 }
-function playTrack(t) { playFrom([t], 0); }
-$("audio").onplay = $("audio").onpause = () => $("playIcon").setAttribute("d", $("audio").paused ? "M8 5v14l11-7z" : "M6 5h4v14H6zm8 0h4v14h-4z");
-$("audio").ontimeupdate = () => {
-  const a = $("audio"); $("npTime").textContent = mmss(a.currentTime); $("npLen").textContent = mmss(a.duration);
-  if (!$("seek").matches(":active")) $("seek").value = a.duration ? Math.round(a.currentTime / a.duration * 1000) : 0;
-};
-$("audio").onerror = () => { if (player.track) $("npNote").textContent = /\.aiff?$/i.test(player.track.path) ? "Chrome can't play AIFF files. The player can." : "This browser can't play this file."; };
-$("audio").onended = () => playFrom(player.list, player.i + 1, player.pid);
-$("seek").oninput = () => { const a = $("audio"); if (a.duration) a.currentTime = $("seek").value / 1000 * a.duration; };
-$("playBtn").onclick = () => { const a = $("audio"); if (!a.src) return; a.paused ? a.play() : a.pause(); };
-$("prevBtn").onclick = () => { const a = $("audio"); if (a.currentTime > 3 || player.i === 0) a.currentTime = 0; else playFrom(player.list, player.i - 1, player.pid); };
-$("nextBtn").onclick = () => playFrom(player.list, player.i + 1, player.pid);
+function cantPlay(n) {
+  const t = decks[n].track; if (!t) return;
+  $("xnote").textContent = /\.aiff?$/i.test(t.path) ? `Deck ${n}: Chrome can't play AIFF files. The player can.` : `Deck ${n}: this browser can't play this file (${(t.path.split(".").pop() || "?").toUpperCase()}).`;
+}
+function toggle(n) { const a = audioOf(n); if (!decks[n].track || !a.src) return; a.paused ? a.play() : a.pause(); }
+for (const n of [1, 2]) {
+  const a = audioOf(n);
+  a.onplay = a.onpause = a.onended = () => drawDeck(n);
+  a.onloadedmetadata = () => drawDeck(n);
+  a.ontimeupdate = () => {
+    if (a.currentTime > 1 && decks[n].track && !played.has(decks[n].track.id)) { played.add(decks[n].track.id); drawScreen(); }
+    drawDeck(n);
+  };
+  a.onerror = () => { if (a.getAttribute("src")) cantPlay(n); };
+  $("deck" + n).onclick = e => {
+    const act = e.target.closest("[data-act]")?.dataset.act;
+    activeDeck = n; drawDeck(1); drawDeck(2);
+    if (act === "play") toggle(n);
+    else if (act === "seek" && a.paused && a.duration) {
+      const box = e.target.closest(".dbar").getBoundingClientRect();
+      a.currentTime = (e.clientX - box.left) / box.width * a.duration; drawDeck(n);
+    }
+  };
+  drawDeck(n);
+}
 const setStickStatus = (text, cls = "") => { const el = stick ? $("checkStatus") : $("connectStatus"); el.textContent = text; el.className = "status " + cls; };
 
 $("pickBtn").onclick = pickStick;
