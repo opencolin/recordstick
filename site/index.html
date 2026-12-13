@@ -430,17 +430,26 @@ body:not(.hasstick):not(.boardhome) .zoomout,body.boardview .zoomout{display:non
 /* The corner button (under TRACK FILTER) and the full board it opens. */
 .xdj.inboard .xtransport{display:none}
 /* Homepage on a computer: the board, with its player screen asking for the stick. */
-#xconnect{position:absolute;inset:0;z-index:6;background:var(--bg,#ee3b24);color:#f7f2ee;--ink:#f7f2ee;overflow:auto;display:flex;align-items:center;padding:3cqw 5cqw;font-size:max(9px,1.6cqw)}
+/* Like the player's own screen when no media is in: black, the SOURCE bar, the stick as the lit row. */
+#xconnect{position:absolute;inset:0;z-index:6;background:#000;color:#f1f1f3;--ink:#f1f1f3;overflow:auto;display:flex;flex-direction:column}
 #xconnect[hidden]{display:none}
+#xconnect .xnomedia{color:#9da0a8;font-weight:700;letter-spacing:.04em}
+#xconnect .xcbody{flex:1;display:flex;align-items:center;padding:2.5cqw 4cqw}
 #xconnect .half-stick{padding:0;width:100%}
-#xconnect .half h1{font-size:8.4cqw;margin:0 0 .2em;line-height:.95;white-space:nowrap}
-#xconnect .lede{font-size:2.5cqw;line-height:1.3;margin:0 0 .9em;max-width:none}
-#xconnect .connect-cta{gap:1.5cqw}
-#xconnect button.huge{font-size:4.2cqw;min-height:0;padding:2.4cqw 6cqw;border-radius:1cqw}
+#xconnect .half h1{font-size:6.6cqw;margin:0 0 .25em;line-height:1;white-space:nowrap;color:#fff}
+#xconnect .lede{font-size:2.5cqw;line-height:1.35;margin:0 0 1.1em;max-width:none;color:#b9bcc4}
+#xconnect .lede em,#xconnect .lede i{color:#f1f1f3}
+#xconnect .connect-cta{gap:1.5cqw;display:grid;grid-auto-flow:row}
+body #xconnect button.huge{width:100%;justify-content:space-between;font-size:3.6cqw;min-height:0;padding:1.6cqw 2.4cqw;border-radius:2px;
+  background:#d8d8da;color:#000;border:0;box-shadow:none;text-shadow:none}
+body #xconnect button.huge::after{content:"▶";font-size:.8em}
+body #xconnect button.huge:hover:not(:disabled){background:#fff;color:#000}
+body #xconnect button.huge:active:not(:disabled){transform:none;box-shadow:none;background:#bdbdc0}
+body #xconnect #reopenBtn{background:#151517;color:#f1f1f3}
 #xconnect .status{font-size:1.9cqw;margin:.6em 0 0}
 #xconnect .status:empty{display:none}
-#xconnect .pickhint{margin:3cqw 0 0;max-width:none;zoom:calc(100cqw / 900px)}
-#xconnect .pickhint figcaption{font-size:22px}
+#xconnect .pickhint{margin:2.5cqw 0 0;max-width:none;zoom:calc(100cqw / 1000px)}
+#xconnect .pickhint figcaption{font-size:22px;color:#b9bcc4}
 .board{position:fixed;inset:0;top:var(--hdr,0px);right:var(--chatw,0px);z-index:50;background:var(--boardbg,#0e0e10);color:#d9d9de;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.32fr) minmax(0,1fr);
   gap:.8em;padding:.8em;font:800 clamp(9px,.5vw + .32vh,15px)/1.1 "Roboto Condensed","Arial Narrow",system-ui,sans-serif;letter-spacing:.03em;overflow:auto;user-select:none}
 .board[hidden]{display:none}
@@ -744,7 +753,7 @@ body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{dis
           <button type="button" class="xcolbtn" id="colBtn" title="Change the right-hand column">BPM</button>
         </div>
         <div class="xlist" id="xlist" role="listbox"></div>
-        <div class="xconnect" id="xconnect" hidden></div>
+        <div class="xconnect" id="xconnect" hidden><div class="xhead"><span class="xcrumb">SOURCE</span><span class="xnomedia">NO MEDIA</span></div><div class="xcbody"></div></div>
         <input class="xq" id="xq" type="search" placeholder="Type to search title, artist, album" autocomplete="off" spellcheck="false" hidden>
         <div class="xwaves" id="xwaves" hidden>
           <div class="wv"><div class="wl"><b>DECK 1</b><span class="wk" id="wk1"></span><span class="wb" id="wb1"></span></div><canvas id="wave1"></canvas></div>
@@ -2131,7 +2140,8 @@ const canBoardHome = () => !NARROW.matches && "showDirectoryPicker" in window;
 function syncHome() {
   const home = !stick && canBoardHome(), hs = document.querySelector(".half-stick");
   document.body.classList.toggle("boardhome", home);
-  if (home && hs.parentNode !== $("xconnect")) $("xconnect").append(hs);
+  const slot = $("xconnect").querySelector(".xcbody");
+  if (home && hs.parentNode !== slot) slot.append(hs);
   if (!home && hs.parentNode !== document.querySelector(".split")) document.querySelector(".split").prepend(hs);
   $("xconnect").hidden = !home;
   if (!stick) { $("connect").hidden = home; $("workspace").hidden = !home || boardOpen(); }
