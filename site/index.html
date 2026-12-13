@@ -12,7 +12,7 @@
 :root{--red:#ee3b24;--ink:#120a08;--paper:#fff8f2;--card:#fff;--line:#12090822;--soft:#5b3a33;--ok:#0a7a32;--bad:#b3261e}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--red);color:var(--ink);font:15px/1.5 Archivo,system-ui,sans-serif;display:flex;flex-direction:column}
+body{margin:0;background:var(--bg,var(--red));color:var(--ink);font:15px/1.5 Archivo,system-ui,sans-serif;display:flex;flex-direction:column}
 code,pre,.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
 a{color:inherit}
 button,select,input,textarea{font:inherit;color:inherit}
@@ -25,6 +25,22 @@ button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-vis
 header{display:flex;align-items:center;gap:14px;padding:12px max(3vw,14px);flex-wrap:wrap}
 .logo{font-stretch:62%;font-weight:900;font-size:24px;text-decoration:none;display:flex;gap:9px;align-items:center;margin-right:auto}
 .logo svg{width:28px;height:28px}
+/* Background colour picker: a swatch in the header opening a small palette. Header text flips light on dark colours. */
+header{color:var(--fg,var(--ink))}
+.bgpick{position:relative}
+.bgpick > button{width:30px;height:30px;padding:0;border-radius:50%;border:2px solid currentColor;
+  background:conic-gradient(#ee3b24,#f5c400,#1f9d55,#0fa3a3,#2563eb,#7c3aed,#e83e8c,#ee3b24)}
+.bgpal{position:absolute;right:0;top:38px;z-index:20;background:#18181b;border-radius:14px;padding:12px;box-shadow:0 16px 40px #0008;
+  display:grid;grid-template-columns:repeat(6,30px);gap:8px;color:#f2f2f5;font-size:12px}
+.bgpal[hidden]{display:none}
+body.darkbg #connect{--ink:#f7f2ee;color:var(--ink)}
+body.darkbg #connect button,body.darkbg #connect .addbtn:hover{color:#120a08}
+body.darkbg #connect .steps li{--ink:#120a08;color:var(--ink)}
+.bgpal .sw{width:30px;height:30px;padding:0;border-radius:50%;border:2px solid #ffffff30}
+.bgpal .sw.cur{border-color:#fff;box-shadow:0 0 0 2px #2ecc40}
+.bgpal label{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin-top:2px}
+.bgpal input[type=color]{width:44px;height:28px;padding:0;border:1px solid #ffffff40;border-radius:6px;background:none;cursor:pointer}
+.bgpal .reset{margin-left:auto;background:transparent;color:#f2f2f5;border:1.5px solid #ffffff60;font-size:12px;padding:2px 10px}
 .logo small{font-stretch:100%;font-weight:650;font-size:13px;margin-left:4px}
 .chip{display:flex;align-items:center;gap:8px;background:var(--paper);border-radius:999px;padding:4px 6px 4px 14px;font-size:14px;font-weight:600}
 .chip .dot{width:9px;height:9px;border-radius:50%;background:#bbb;flex:none}
@@ -279,9 +295,11 @@ main[hidden],.chip[hidden]{display:none}
 <div class="banner" id="unsupported" hidden>This needs Chrome, Edge, Brave, Arc or Opera on a computer. Safari, Firefox and phones can't open a USB stick from a web page.</div>
 <header>
   <a class="logo" href="/" aria-label="recordstick home">
-    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#120a08"/><circle cx="16" cy="16" r="9" fill="none" stroke="#ee3b24" stroke-width="2"/><circle cx="16" cy="16" r="3" fill="#ee3b24"/></svg>
+    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="currentColor"/><circle cx="16" cy="16" r="9" fill="none" stroke="#ee3b24" stroke-width="2"/><circle cx="16" cy="16" r="3" fill="#ee3b24"/></svg>
     recordstick
   </a>
+  <div class="bgpick"><button type="button" id="bgBtn" title="Background colour" aria-label="Background colour" aria-haspopup="true" aria-expanded="false"></button>
+    <div class="bgpal" id="bgPal" hidden role="dialog" aria-label="Background colour"></div></div>
   <a class="about" href="/about/">About</a>
   <div class="chip" id="stickChip" hidden><span class="dot"></span><span id="stickLabel">No stick open</span><button class="small" id="pickBtn">Change</button></div>
 </header>
@@ -517,6 +535,30 @@ const pickStick = async () => {
   catch (e) { if (e.name !== "AbortError") setStickStatus(`${e.name}: ${e.message}`, "bad"); }
 };
 $("connectBtn").onclick = pickStick;
+
+/* ---------------- Background colour ---------------- */
+const BG_DEFAULT = "#ee3b24";
+const BG_SWATCHES = ["#ee3b24", "#ff7a1a", "#f5c400", "#1f9d55", "#0fa3a3", "#2563eb", "#7c3aed", "#e83e8c", "#f3ead8", "#8a8a92", "#2a2a30", "#0b0b0d"];
+function setBg(c, save = true) {
+  const n = parseInt(c.slice(1), 16), [r, g, b] = [n >> 16, n >> 8 & 255, n & 255].map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; });
+  const dark = .2126 * r + .7152 * g + .0722 * b < .25;
+  document.body.style.setProperty("--bg", c);
+  document.body.style.setProperty("--fg", dark ? "#f7f2ee" : "#120a08");
+  document.body.classList.toggle("darkbg", dark);
+  if (save) c === BG_DEFAULT ? localStorage.removeItem("dj4eva-bg") : localStorage.setItem("dj4eva-bg", c);
+  $("bgPal").querySelectorAll(".sw").forEach(s => s.classList.toggle("cur", s.dataset.c === c));
+  $("bgColor").value = c;
+}
+$("bgPal").innerHTML = BG_SWATCHES.map(c => `<button type="button" class="sw" data-c="${c}" style="background:${c}" aria-label="Background ${c}" title="${c}"></button>`).join("") +
+  `<label>Any colour <input type="color" id="bgColor"><button type="button" class="reset" id="bgReset">Reset</button></label>`;
+$("bgPal").onclick = e => { const s = e.target.closest(".sw"); if (s) setBg(s.dataset.c); };
+$("bgColor").oninput = () => setBg($("bgColor").value);
+$("bgReset").onclick = () => setBg(BG_DEFAULT);
+const showPal = open => { $("bgPal").hidden = !open; $("bgBtn").setAttribute("aria-expanded", open); };
+$("bgBtn").onclick = e => { e.stopPropagation(); showPal($("bgPal").hidden); };
+document.addEventListener("pointerdown", e => { if (!$("bgPal").hidden && !e.target.closest(".bgpick")) showPal(false); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("bgPal").hidden) { showPal(false); $("bgBtn").focus(); } });
+setBg(localStorage.getItem("dj4eva-bg") || BG_DEFAULT, false);
 $("ownAi").onclick = e => { e.preventDefault(); payWithAisa(); };
 
 /* ---------------- The stick screen (see browse.py for what each level lists) ---------------- */
