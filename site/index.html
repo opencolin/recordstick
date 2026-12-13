@@ -246,6 +246,10 @@ ul.tree .n{color:var(--soft);font-size:12px}
 .msg.me{align-self:flex-end;background:var(--paper);padding:10px 14px;border-radius:14px 14px 4px 14px}
 .msg.ai hr{border:0;border-top:1px solid #0002;margin:14px 0}.msg.ai p{margin:.4em 0}.msg.ai ul,.msg.ai ol{margin:.3em 0;padding-left:1.3em}
 .msg.err{color:var(--bad);font-weight:600}
+.aictl{display:flex;align-items:center;gap:6px;align-self:center;min-width:0}
+.aictl .dot,.aictl #aiLabel{display:none}
+.aictl #signBtn{background:#2ecc40;color:#06210b;border:0;border-radius:999px;padding:12px 16px;font-weight:750;white-space:nowrap;cursor:pointer}
+.aictl select{max-width:170px;background:#111113;color:#f2f2f5;border:1px solid #ffffff30;border-radius:999px;padding:11px 12px;font:600 14px system-ui,sans-serif}
 .msg.aisacard{background:#222226;border:1px solid #ffffff24;border-radius:14px;padding:14px 16px;display:grid;gap:8px;justify-items:start}
 .msg.aisacard p{margin:0;color:#d0d0d6}
 .msg.aisacard button{background:#2ecc40;color:#06210b;border:0;border-radius:999px;padding:10px 18px;font-weight:750;cursor:pointer}
@@ -264,13 +268,6 @@ button.mic svg{width:22px;height:22px}
 button.mic.on{background:var(--red);color:#fff;border-color:var(--red);animation:pulse 1.2s infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 8px #ee3b2433}}
 .prompts button{background:var(--paper);color:var(--ink);border:1px solid var(--line);font-weight:600;border-radius:12px;text-align:left}
-.panel.chat{position:relative}
-.aipop{position:absolute;left:12px;right:12px;bottom:112px;z-index:5;background:#101012;border:1px solid #ffffff2a;border-radius:14px;padding:12px;box-shadow:0 16px 40px #000a;display:grid;gap:8px}
-.aipop[hidden]{display:none}
-.aipop h3{margin:0;font-size:12px;letter-spacing:.08em;color:var(--soft)}
-.aipop .chip{flex-wrap:wrap;border-radius:12px;padding:6px 8px 6px 12px}.aipop .chip select{flex:1 1 140px;max-width:none;min-width:0}
-.aipop p{margin:0;font-size:12.5px}
-#aiBtn[aria-expanded="true"]{background:var(--ink);color:var(--card)}
 form#ask{display:flex;gap:10px;padding:12px;border-top:1px solid var(--line);align-items:flex-end}
 .chatside form#ask{flex-wrap:wrap;gap:8px}.chatside form#ask textarea{flex:1 0 100%}.chatside form#ask #send{margin-left:auto}
 form#ask textarea{flex:1;resize:none;border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:46px;max-height:200px;background:var(--paper)}
@@ -589,11 +586,6 @@ body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{dis
   </section>
 
   <section class="panel chat" aria-label="Chat">
-    <div class="aipop" id="aiPop" hidden role="dialog" aria-label="AI settings">
-    <h3>AI</h3>
-    <div class="chip on" id="aiChip"><span class="dot"></span><span id="aiLabel">Free AI</span><select id="model" hidden aria-label="Model"></select><button class="small ghost" id="signBtn">Pay with AISA</button></div>
-    <p class="muted">Free AI has a daily limit. Sign in to AISA to pick the model and pay AISA for what you use.</p>
-    </div>
     <div id="log" aria-live="polite">
       <div class="welcome" id="welcome">
         <h1>What are you playing tonight?</h1>
@@ -609,9 +601,7 @@ body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{dis
       <button type="button" class="ghost mic" id="mic" title="Speak instead of typing" aria-label="Speak instead of typing" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V22h2v-3.08A7 7 0 0 0 19 12z" fill="currentColor"/></svg>
       </button>
-      <button type="button" class="ghost mic" id="aiBtn" title="AI settings (AISA)" aria-label="AI settings" aria-haspopup="dialog" aria-expanded="false" aria-controls="aiPop">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.5 7.5 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.5 7.5 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.5 7.5 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7.5 7.5 0 0 0 1.7-1l2.4 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)" fill="currentColor"/></svg>
-      </button>
+      <span class="aictl on" id="aiChip" title="The AI for the chat"><span class="dot"></span><span id="aiLabel">Free AI</span><select id="model" hidden aria-label="Model"></select><button type="button" id="signBtn">Pay with AISA</button></span>
       <button type="submit" id="send">Send</button>
       <button type="button" class="ghost" id="saveChat" title="Save this conversation on the stick" hidden>Save</button>
       <button type="button" class="ghost" id="newChat" title="Start over">New</button>
@@ -2559,14 +2549,6 @@ function renderAuth() {
 fetch("/api/chat").then(r => r.ok ? r.json() : null).then(h => { if (h) { house = h; renderAuth(); } }).catch(() => {});
 function payWithAisa() { startSignin().catch(e => showError(e.message)); }
 $("signBtn").onclick = () => payWithAisa();
-const showAi = open => { $("aiPop").hidden = !open; $("aiBtn").setAttribute("aria-expanded", open); if (open) $("aiPop").style.bottom = $("ask").offsetHeight + 8 + "px"; };
-$("aiBtn").onclick = e => {
-  e.stopPropagation();
-  if (boardOpen()) { setLeftTab("rs", true); $("rsCards").scrollIntoView({ block: "nearest" }); ($("model").hidden ? document.querySelector('[data-rs="signin"]') : $("model"))?.focus(); }
-  else showAi($("aiPop").hidden);
-};
-document.addEventListener("pointerdown", e => { if (!$("aiPop").hidden && !e.target.closest("#aiPop, #aiBtn")) showAi(false); });
-document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("aiPop").hidden) { showAi(false); $("aiBtn").focus(); } });
 // Sign-ins to the providers this page used to offer (OpenRouter, API keys and others) no longer apply.
 if (auth() && auth().provider !== "aisa") setAuth(null);
 if (!("showDirectoryPicker" in window)) { $("connectBtn").disabled = true; setStickStatus("This browser can't open a USB stick from a web page. Use Chrome, Edge, Brave, Arc or Opera on a computer."); }
