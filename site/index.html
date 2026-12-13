@@ -27,7 +27,8 @@ header{display:flex;align-items:center;gap:14px;padding:12px max(3vw,14px);flex-
 .logo svg{width:28px;height:28px}
 /* Background colour picker: a swatch in the header opening a small palette. Header text flips light on dark colours. */
 header{color:var(--fg,var(--ink))}
-body.boardview header{position:relative;z-index:60}   /* the colour palette opens over the board */
+/* The board fills the window: its recordstick tab has the logo and the colour button, so the page header goes. */
+body.boardview header{display:none}
 .bgpick{position:relative}
 body:not(.hasstick) header .bgpick{display:none}   /* no colour picker on the landing page */
 .bgpick > button{width:30px;height:30px;padding:0;border-radius:50%;border:2px solid currentColor;
