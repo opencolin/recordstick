@@ -64,8 +64,12 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px)
 .chatside .welcome h1{font-size:30px}
 #log .welcome .prompts button{text-align:left}
 .panel{background:var(--card);border-radius:16px;box-shadow:0 20px 40px -20px #0005;display:flex;flex-direction:column;min-height:0;overflow:hidden}
-#backupPanel{display:block;padding:12px 16px;flex:none;max-height:30%;overflow:auto}#backupPanel[hidden]{display:none}
-#backupPanel h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin:0 0 8px;color:var(--soft)}
+.bkrow{position:relative;display:flex;align-items:center;gap:8px;padding:8px 12px;flex:none}.bkrow[hidden]{display:none}
+.bkrow > button{background:transparent;color:#f2f2f5;border:1px solid #ffffff40;border-radius:999px;padding:6px 14px;font:650 13px system-ui,sans-serif;cursor:pointer}
+.bkrow > button:hover{background:#ffffff14}.bkrow > button[hidden]{display:none}
+.bkrow #backupNote{font-size:12px;margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bkmenu{position:absolute;left:12px;right:12px;top:100%;z-index:10;background:#101012;border:1px solid #ffffff2a;border-radius:12px;padding:6px 12px;box-shadow:0 16px 40px #000a;max-height:50vh;overflow:auto}
+.bkmenu[hidden]{display:none}
 .big{font-stretch:75%;font-weight:850;font-size:26px;line-height:1.05}
 .muted{color:var(--soft);font-size:13px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
@@ -591,9 +595,11 @@ body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{dis
   <aside class="chatside" id="chatSide" aria-label="USB stick and chat">
   <div class="stickhead"><button type="button" class="zoomout" id="zoomOut" title="Zoom out to the full board">Zoom</button><div class="chip" id="stickChip" hidden><span class="dot"></span><span id="stickLabel">No stick open</span><input id="stickName" hidden maxlength="24" spellcheck="false" aria-label="Stick name"><button type="button" class="pencil" id="renameBtn" hidden title="Rename the stick" aria-label="Rename the stick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M13.5 6.5l4 4" stroke="currentColor" stroke-width="2"/></svg></button><button class="small" id="pickBtn">Eject</button></div></div>
   <div class="status" id="checkStatus"></div>
-  <section class="panel scroll" id="backupPanel" aria-label="Backups" hidden>
-    <h2>Backups on this computer</h2>
-    <div id="backups" class="muted">None yet. Every change to the stick backs up its database here first.</div>
+  <section class="bkrow" id="backupPanel" aria-label="Backups" hidden>
+    <button type="button" id="backupBtn" title="Copy the stick's rekordbox database to this computer">Back up</button>
+    <button type="button" id="restoreBtn" hidden aria-haspopup="true" aria-expanded="false" title="Put the stick back as it was in a backup">Restore</button>
+    <span class="muted" id="backupNote"></span>
+    <div class="bkmenu" id="backups" hidden role="menu" aria-label="Backups on this computer"></div>
   </section>
 
   <section class="panel chat" aria-label="Chat">
@@ -2150,19 +2156,31 @@ async function listBackups() {
   return out.sort((a, b) => b.manifest.made.localeCompare(a.manifest.made));
 }
 
+// Back up and Restore beside the stick. Restore appears once this stick has a backup on this computer,
+// and lists them (newest first) to restore one or save its export.pdb.
 async function renderBackups() {
-  const all = (await listBackups()).filter(b => !stick || b.manifest.stick === stick.name);
-  $("backupPanel").hidden = !all.length;     // shown once a change to the stick has made a backup
-  if (!all.length) return;
-  $("backups").className = "";
+  $("backupPanel").hidden = !stick;
+  if (!stick) return;
+  const all = (await listBackups()).filter(b => b.manifest.stick === stick.name);
+  $("restoreBtn").hidden = !all.length;
+  $("backupNote").textContent = all.length ? `Last backup ${new Date(all[0].manifest.made).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}` : "No backups yet";
   $("backups").innerHTML = all.slice(0, 12).map((b, i) => `<div class="backup"><span>${esc(new Date(b.manifest.made).toLocaleString())}<br><span class="muted">${esc(b.manifest.note || "")}</span></span>` +
-    `<span><button class="small ghost" data-dl="${i}">Save</button> <button class="small ghost" data-restore="${i}">Restore</button></span></div>`).join("");
+    `<span><button class="small ghost" data-dl="${i}" title="Download this backup's export.pdb">Save</button> <button class="small" data-restore="${i}">Restore</button></span></div>`).join("");
   $("backups").querySelectorAll("[data-dl]").forEach(btn => btn.onclick = async () => {
     const b = all[+btn.dataset.dl], bytes = await readFile(b.dir, "export.pdb");
     const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([bytes])), download: `${b.name}-export.pdb` }); a.click();
   });
-  $("backups").querySelectorAll("[data-restore]").forEach(btn => btn.onclick = () => restoreBackup(all[+btn.dataset.restore]));
+  $("backups").querySelectorAll("[data-restore]").forEach(btn => btn.onclick = () => { showBackups(false); restoreBackup(all[+btn.dataset.restore]); });
 }
+const showBackups = open => { $("backups").hidden = !open; $("restoreBtn").setAttribute("aria-expanded", open); };
+$("restoreBtn").onclick = e => { e.stopPropagation(); showBackups($("backups").hidden); };
+document.addEventListener("pointerdown", e => { if (!$("backups").hidden && !e.target.closest("#backups, #restoreBtn")) showBackups(false); });
+$("backupBtn").onclick = async () => {
+  const b = $("backupBtn"); b.disabled = true; b.textContent = "Backing up…";
+  try { await backupStick("backed up by hand"); await renderBackups(); b.textContent = "Backed up"; }
+  catch (e) { showError("Backup failed: " + e.message); b.textContent = "Back up"; }
+  setTimeout(() => { b.textContent = "Back up"; b.disabled = false; }, 1500);
+};
 
 /* ---------------- Save the conversation on the stick, and pick it up again later ---------------- */
 // Two files at the top of the stick, next to PIONEER (never inside it); players ignore files like these.
