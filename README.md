@@ -79,7 +79,7 @@ with `--allow-stick-writes`.
 ## Install
 
 You need [uv](https://docs.astral.sh/uv/). Everything else is fetched on first run.
-Landing page with copy-paste setup for each client: https://yourenevergonnabelieveit.com
+Landing page with copy-paste setup for each client: https://recordstick.com
 
 **Claude Desktop**: Settings → Developer → Edit Config, then add:
 

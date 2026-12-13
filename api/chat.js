@@ -19,9 +19,9 @@ const CALLS_PER_DAY = Number(process.env.HOUSE_DAILY_CALLS || 200);  // every re
 const MAX_BODY = 250_000;                     // characters of conversation (about 60k tokens)
 // The site, this team's preview deployments, and localhost outside production. Origin is only a speed bump
 // (scripts can send any Origin); the daily caps and the AISA spending limit are what actually limit cost.
-const ORIGINS = [/^https:\/\/(www\.)?yourenevergonnabelieveit\.com$/, /^https:\/\/dj4eva-library(-[a-z0-9]+)?-dablclub\.vercel\.app$/,
+const ORIGINS = [/^https:\/\/(www\.)?(recordstick|rekordstick|yourenevergonnabelieveit)\.com$/, /^https:\/\/dj4eva-library(-[a-z0-9]+)?-dablclub\.vercel\.app$/,
   ...(process.env.VERCEL_ENV === "production" ? [] : [/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/])];
-const UA = "DJ4EVA/1.0 (house AI; +https://yourenevergonnabelieveit.com)";
+const UA = "DJ4EVA/1.0 (house AI; +https://recordstick.com)";
 
 let model = process.env.HOUSE_MODEL || null;
 const memory = new Map();                     // fallback when the runtime cache isn't there (local runs)
@@ -59,7 +59,7 @@ export function OPTIONS(request) {
 export async function POST(request) {
   const key = process.env.AISA_HOUSE_KEY;
   const origin = allowed(request);
-  if (!origin) return json("", 403, { error: "origin", message: "Use the app at yourenevergonnabelieveit.com." });
+  if (!origin) return json("", 403, { error: "origin", message: "Use the app at recordstick.com." });
   if (!key) return json(origin, 503, { error: "house_off", message: "The free house AI isn't switched on. Sign in with your own account to chat." });
 
   const raw = await request.text();
