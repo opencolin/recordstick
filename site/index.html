@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>You’re never gonna believe it by DJ4EVA</title>
-<meta name="claude:search" content="A landing page for You’re never gonna believe it by DJ4EVA, an MCP server that lets Claude or ChatGPT search a DJ's rekordbox USB stick and build themed playlists. It shows a chat where Claude builds a Christmas playlist, the resulting tracklist as a waveform strip, how it works in four steps, example prompts for DJs, the seven tools, upcoming USB stick backup and write tools, and Add to Claude, Add to ChatGPT and Add MCP install steps. Bold red poster style with black type.">
+<meta name="claude:search" content="A landing page for You’re never gonna believe it by DJ4EVA, an MCP server that lets Claude or ChatGPT search a DJ's rekordbox USB stick and build themed playlists. It shows a chat where Claude builds a Christmas playlist, the resulting tracklist as a waveform strip, how it works in four steps, example prompts for DJs, the tools, USB stick backup, check, playlist-to-stick and restore tools, and Add to Claude, Add to ChatGPT and Add MCP install steps. Bold red poster style with black type.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -162,7 +162,7 @@ footer .in{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
     <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="9" width="20" height="14" rx="3" fill="currentColor"/><rect x="22" y="12" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M6 16h2M10 13v6M13 11v10M16 14v4" stroke="var(--red)" stroke-width="2" stroke-linecap="round"/></svg>
     <span>You’re never gonna believe it<small>by DJ4EVA</small></span>
   </a>
-  <div class="links"><a href="#examples">Examples</a><a href="#how">How it works</a><a href="#tools">Tools</a><a href="#install">Install</a><a href="#next">Coming next</a><a href="#faq">FAQ</a></div>
+  <div class="links"><a href="#examples">Examples</a><a href="#how">How it works</a><a href="#tools">Tools</a><a href="#install">Install</a><a href="#next">Stick tools</a><a href="#faq">FAQ</a></div>
 </nav>
 
 <header class="band" id="top" style="padding-top:0">
@@ -174,7 +174,7 @@ footer .in{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
       <div class="facts">
         <div><b>15,617</b><span>tracks read in 0.1 s</span></div>
         <div><b>0.3 s</b><span>per theme search</span></div>
-        <div><b>0</b><span>writes to your stick</span></div>
+        <div><b>0</b><span>stick writes without your yes</span></div>
       </div>
     </div>
 
@@ -237,7 +237,7 @@ footer .in{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
 
 <section class="band" id="tools" aria-labelledby="tt">
   <div class="in">
-    <h2 id="tt">Seven tools, all local</h2>
+    <h2 id="tt">Thirteen tools, all local</h2>
     <p>Runs on your computer over stdio. Reads <code>PIONEER/rekordbox/export.pdb</code> directly, so you don't need rekordbox installed, and it works from a backup copy when the stick is in your bag.</p>
     <div class="tools" id="toolgrid"></div>
   </div>
@@ -256,9 +256,9 @@ footer .in{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
 <section class="band paper" id="next" aria-labelledby="nx">
   <div class="in two">
     <div>
-      <h2 id="nx">Coming next: it looks after your stick too</h2>
-      <p>We built a 15,617-track USB stick without rekordbox, backing up before every write and checking after. Those steps are going into the server as tools, so you can ask your AI to do them safely.</p>
-      <p class="note" style="font-size:15px">In progress, not in the current release. Watch the <a href="https://github.com/opencolin/dj4eva-library">GitHub repo</a>.</p>
+      <h2 id="nx">New: it looks after your stick too</h2>
+      <p>We built a 15,617-track USB stick without rekordbox, backing up before every write and checking after. Those steps are now tools, so your AI can do them safely: “put that Christmas set on my stick” just works.</p>
+      <p class="note" style="font-size:15px">Anything that changes the stick asks you first. Tracks must already be on the stick; copying new music on is not supported yet. Back up the whole <code>PIONEER</code> folder once before you start, to be safe.</p>
     </div>
     <div class="nextlist" id="nextlist"></div>
   </div>
@@ -267,10 +267,10 @@ footer .in{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
 <section class="band" id="faq" aria-labelledby="f">
   <div class="in">
     <h2 id="f">Questions</h2>
-    <details open><summary>Does it change my USB stick?</summary><p>No. It opens export.pdb read-only. The only files it writes are playlist files in its own output folder, and only after you approve the list.</p></details>
+    <details open><summary>Does it change my USB stick?</summary><p>Only when you say so. Searching and building playlists never touch it. Putting a playlist on the stick or restoring a backup asks you first, backs up the stick's database to your computer, changes only the playlist rows, and puts the backup back automatically if any check fails.</p></details>
     <details><summary>Does my music leave my computer?</summary><p>The server runs locally and never uploads audio. Track names, artists and tempos it returns go to whichever AI client you connect, as part of your chat.</p></details>
     <details><summary>Which players and sticks work?</summary><p>Any stick exported in the classic rekordbox device format (export.pdb), which CDJ and XDJ players read. The newer encrypted OneLibrary format on its own isn't supported yet.</p></details>
-    <details><summary>How do I get a playlist onto the stick?</summary><p>Each save writes a .paths.txt list of tracks on the stick. Feed it to your USB export tool to add it as a rekordbox playlist; the tracks are already on the stick, so nothing is copied.</p></details>
+    <details><summary>How do I get a playlist onto the stick?</summary><p>Say “put it on my stick”. The <code>put_playlist_on_stick</code> tool adds it to the stick's rekordbox database, so it shows up on CDJs and XDJs. The tracks are already on the stick, so nothing is copied.</p></details>
     <details><summary>Can it hear what a track sounds like?</summary><p>Not yet. It works from metadata only. Audio similarity is on the list.</p></details>
   </div>
 </section>
@@ -323,7 +323,13 @@ const TOOLS = [["library_overview","Track count, hours, BPM range, genres, keys 
   ["order_for_mixing","A mixable order with every transition explained: tempo change and key move."],
   ["save_playlist","Writes .m3u8, a USB-ready path list and .json, after you approve."],
   ["get_tracks","Full details for any track: file path, comment, album, year."],
-  ["reload_library","Re-reads export.pdb after you export new music to the stick."]];
+  ["reload_library","Re-reads export.pdb after you export new music to the stick."],
+  ["list_sticks","Finds every mounted stick with a rekordbox library, with free space."],
+  ["check_stick","Read-only health check: missing audio, missing analysis, broken playlist entries."],
+  ["backup_stick","Copies the stick's database (or all of PIONEER/) to your computer, checksummed."],
+  ["list_stick_backups","Every backup it has made, newest first."],
+  ["put_playlist_on_stick","Adds a playlist to the stick so it shows up on the decks. Asks first, backs up first."],
+  ["restore_stick_backup","Puts a backup back on the stick, file by file, checked. Asks first."]];
 document.getElementById("toolgrid").innerHTML = TOOLS.map(t => `<div><code>${t[0]}</code><p>${t[1]}</p></div>`).join("");
 
 const CFG = {command: "uvx", args: ["--from", REPO, "dj4eva-mcp"], env: {DJ4EVA_PDB: PDB, DJ4EVA_ROOT: ROOT}};
@@ -373,7 +379,7 @@ const EX = [
   ["Closing a boat party", "Build me 45 minutes for sunrise on the boat, 118 to 122 BPM, warm and melodic.", "find_theme_tracks · sunrise"],
   ["Halloween warm-up", "Spooky titles only for the first hour of a Halloween night. Nothing over 124 BPM.", "find_theme_tracks · halloween"],
   ["Rescue a mix", "I'm playing Paul Johnson's Santa Claus. What can come next without a key clash?", "search_tracks · keys + BPM"],
-  ["Know your stick", "Give me a rundown of my stick: biggest genres, BPM spread, and where I'm thin.", "library_overview"],
+  ["Before the gig", "Check my stick for anything broken, then put tonight's Christmas set on it so it shows on the decks.", "check_stick · put_playlist_on_stick"],
   ["Theme of your own", "Disco night: anything with boogie, funk or disco in the title or genre. Order it for mixing.", "find_theme_tracks · your words"],
   ["Gig-specific", "I'm playing in Brooklyn on Friday. Pull every track about New York.", "find_theme_tracks · new-york"],
   ["Dig an artist", "Every Daft Punk track and remix I have between 120 and 130 BPM.", "search_tracks"],
@@ -383,10 +389,10 @@ const ex = document.getElementById("exgrid");
 ex.innerHTML = EX.map((e, i) => `<button type="button" id="ex-${i}"><span class="when">${esc(e[0])}</span><q>${esc(e[1])}</q><span class="how"><code>${esc(e[2])}</code><span class="ok">Copy</span></span></button>`).join("");
 ex.querySelectorAll("button").forEach((b, i) => b.addEventListener("click", () => copy(EX[i][1], b.querySelector(".ok"), "Copy")));
 
-const NEXT = [["Back up before anything", "A full snapshot of the stick's library folder, with a checksum for every file, before any write."],
-  ["Check a stick", "Opens the library like a player would and lists missing audio, missing waveforms and broken playlist entries."],
+const NEXT = [["Back up before anything", "A copy of the stick's database on your computer, with a checksum for every file, before any write."],
+  ["Check a stick", "Opens the library like a player would and lists missing audio, missing analysis files and broken playlist entries."],
   ["Put a playlist on the stick", "The themed playlist you just approved goes onto the stick as a rekordbox playlist. Tracks already there are not copied again."],
-  ["Restore in one step", "If a check fails after a write, the snapshot goes back automatically and you're told what happened."]];
+  ["Restore in one step", "Every write is verified and read back; if any check fails, the backup goes back automatically and you're told what happened."]];
 document.getElementById("nextlist").innerHTML = NEXT.map(n => `<div><b>${esc(n[0])}</b><p>${esc(n[1])}</p></div>`).join("");
 
 }

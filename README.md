@@ -5,8 +5,9 @@ An MCP server (package `dj4eva-library`) for DJs.
 Ask Claude (or any MCP client) about the music on your rekordbox USB stick, and have it build themed playlists:
 "make me an hour of Christmas house", "songs about New York", "a spooky set for Halloween around 124 BPM".
 
-It reads `PIONEER/rekordbox/export.pdb` directly (no rekordbox needed) and never writes to the stick.
-The only files it writes are playlists, in `~/DJ4EVA/playlists` by default.
+It reads `PIONEER/rekordbox/export.pdb` directly (no rekordbox needed). Searching and building playlists never
+touch the stick; playlist files go to `~/DJ4EVA/playlists` by default. It can also look after the stick: check it,
+back it up, put a playlist on it so it shows on CDJs and XDJs, and restore a backup. Those last two ask first.
 
 ## How a themed playlist gets made
 
@@ -35,6 +36,29 @@ It only sees text metadata. It does not listen to the audio.
 | `order_for_mixing` | A mixable order, with each transition explained |
 | `save_playlist` | Writes the playlist files (only after you approve) |
 | `reload_library` | Re-reads export.pdb after a new export |
+| `list_sticks` | Mounted sticks with a rekordbox library, and free space |
+| `check_stick` | Read-only health check: missing audio, missing analysis, broken playlist entries |
+| `backup_stick` | Copies `PIONEER/rekordbox` (or all of `PIONEER/` with `full`) to `~/DJ4EVA/backups`, checksummed |
+| `list_stick_backups` | Backups made so far |
+| `put_playlist_on_stick` | Adds a playlist to the stick's export.pdb. Needs `confirm=true` |
+| `restore_stick_backup` | Puts a backup back on the stick. Needs `confirm=true` |
+
+### How a write to the stick works
+
+`put_playlist_on_stick` only adds rows to the playlist tables of `export.pdb`; it changes nothing else.
+
+1. The new database is built in memory and verified: every page still checks out, only the pages it meant to
+   change differ, all tracks and other playlists read back the same, and the new playlist reads back exactly.
+2. The stick's `PIONEER/rekordbox` folder is copied to `~/DJ4EVA/backups` with a SHA-256 per file.
+3. The new file is written next to the old one and swapped in, then read back. If
+   [rekordcrate](https://github.com/Holzhaus/rekordcrate) is installed (or `DJ4EVA_REKORDCRATE` points at it),
+   it must read the new file too.
+4. If anything fails, the backup goes back on the stick and you get the reason.
+
+Limits: tracks must already be on the stick (no copying new music yet); an export with no playlists at all is not
+supported; only `export.pdb` is updated (players that read it, such as CDJs and the XDJ-XZ, see the playlist; the
+newer `exportLibrary.db` is left as it was). Over HTTP the two write tools are off unless you start the server
+with `--allow-stick-writes`.
 
 ## Install
 
@@ -75,6 +99,8 @@ Settings:
 - `DJ4EVA_PDB` (required): the stick's export.pdb, or a backup copy of it so you can browse without the stick.
 - `DJ4EVA_ROOT`: where the stick mounts, so playlist paths point at the real audio files.
 - `DJ4EVA_PLAYLISTS`: where playlists are saved (default `~/DJ4EVA/playlists`).
+- `DJ4EVA_BACKUPS`: where stick backups go (default `~/DJ4EVA/backups`).
+- `DJ4EVA_REKORDCRATE`: optional path to a rekordcrate binary, used as a second check after each stick write.
 
 ## Putting a playlist on the stick
 

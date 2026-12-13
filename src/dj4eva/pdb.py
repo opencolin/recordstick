@@ -48,13 +48,17 @@ class Track:
     file_path: str  # relative to the stick root, e.g. /Contents/Artist/Album/x.mp3
     isrc: str = ""
     remixer: str = ""
+    analyze_path: str = ""  # ANLZ file, relative to the stick root
     playlists: list[str] = field(default_factory=list)
 
 
 class Pdb:
-    def __init__(self, path: str):
-        with open(path, "rb") as f:
-            self.d = f.read()
+    def __init__(self, source: "str | bytes"):
+        if isinstance(source, (bytes, bytearray)):
+            self.d = bytes(source)
+        else:
+            with open(source, "rb") as f:
+                self.d = f.read()
         self.page_size, self.ntables = struct.unpack_from("<II", self.d, 4)
         self.tables: dict[int, tuple[int, int]] = {}
         for i in range(self.ntables):
@@ -156,6 +160,7 @@ class Pdb:
                 file_path=s(20),
                 isrc=s(0),
                 remixer=artists.get(g(0x2C), ""),
+                analyze_path=s(14),
                 playlists=sorted(set(in_lists.get(tid, []))),
             ))
         return out
