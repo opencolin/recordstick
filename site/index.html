@@ -323,11 +323,14 @@ main[hidden],.chip[hidden]{display:none}
 .board[hidden]{display:none}
 body.boardview{overflow:hidden}
 body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{display:none}.xview svg .min{display:none}
-body.boardview .xchat{display:grid}.xchat{display:none}
-body.boardview.boardchat{--chatw:min(440px,32vw)}
-body.boardchat .board{grid-template-columns:minmax(0,.85fr) minmax(0,1.5fr) minmax(0,.85fr)}
-body.boardview:not(.boardchat) .chatside{display:none}
-body.boardview .chatside{position:fixed;top:var(--hdr,0px);right:0;bottom:0;width:var(--chatw);height:auto!important;align-self:stretch;z-index:51;border-radius:0;background:#18181b;border-left:1px solid #ffffff14}
+.bright{display:flex;flex-direction:column;gap:.5em;min-width:0;min-height:0}
+.btabs{display:grid;grid-template-columns:1fr 1fr;gap:.3em;flex:none}
+.btabs button{background:#1e1e22;color:#9da0a8;border:1px solid #3a3a40;border-radius:.5em;padding:.75em;font:inherit;font-size:1.15em;letter-spacing:.06em;cursor:pointer;display:flex;gap:.5em;align-items:center;justify-content:center}
+.btabs button[aria-selected="true"]{background:#2c2c32;color:#fff;border-color:#6a6a74;box-shadow:inset 0 -2px 0 #fff}
+.btabs .bdot{width:.55em;height:.55em;border-radius:50%;background:#3a3a40}.btabs .bdot.on{background:#2ecc40;box-shadow:0 0 .5em #2ecc40}
+.bright > .bdeck,.bright > .chatside{flex:1;min-height:0}
+.bright[data-tab="chat"] > .bdeck,.bright[data-tab="deck"] > .chatside{display:none}
+.board .chatside{position:static;height:auto!important;align-self:stretch;border-radius:1em;background:#18181b;border:0;overflow:hidden;font-size:15px;letter-spacing:normal;font-weight:400;user-select:text}
 .board .bb{background:#26262b;color:#d9d9de;border:1px solid #3a3a40;border-radius:.35em;font:inherit;font-size:.9em;padding:.45em .55em;min-width:3em;cursor:pointer;line-height:1.05}
 .board .bb:hover{background:#303036}
 .board .bb.on{background:#2c3d5c;border-color:#3d8bff;color:#cfe2ff}
@@ -459,7 +462,6 @@ body.boardview .chatside{position:fixed;top:var(--hdr,0px);right:0;bottom:0;widt
           <span class="xflag" id="xflag"></span>
           <span class="xpos" id="xpos"></span>
           <button type="button" class="xcolbtn" id="colBtn" title="Change the right-hand column">BPM</button>
-          <button type="button" class="xbig xchat" id="chatBtn" title="Show or hide the chat" aria-label="Show or hide the chat" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v10H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
           <button type="button" class="xbig xview" id="viewBtn" title="Full board" aria-label="Full board"><svg viewBox="0 0 24 24"><g class="max"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 9h18" stroke="currentColor" stroke-width="2"/></g><g class="min"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="7" y="11" width="10" height="5" fill="currentColor"/></g></svg></button>
           <button type="button" class="xbig" id="bigBtn" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 4h6v2H6v4H4zm10 0h6v6h-2V6h-4zM4 14h2v4h4v2H4zm14 0h2v6h-6v-2h4z" fill="currentColor"/></svg></button>
         </div>
@@ -1673,9 +1675,13 @@ function buildBoard() {
       </div>
     </div>
   </section>
-  ${boardDeck(2)}`;
+  <section class="bright" id="bright" data-tab="chat">
+    <div class="btabs" role="tablist" aria-label="Right-hand column"><button type="button" role="tab" data-tab="chat">CHAT</button><button type="button" role="tab" data-tab="deck"><i class="bdot" id="deck2dot"></i>DECK 2</button></div>
+    ${boardDeck(2)}
+  </section>`;
   document.body.append(el);
   for (const k in PARAMS) drawKnobs(k);
+  el.querySelector(".btabs").onclick = e => { const t = e.target.closest("[data-tab]"); if (t) setRightTab(t.dataset.tab, true); };
   el.addEventListener("click", e => {
     const b = e.target.closest("[data-b]"); if (!b || b.classList.contains("na")) return;
     const n = Number(b.closest(".bdeck")?.dataset.n), act = b.dataset.b;
@@ -1731,15 +1737,17 @@ function placeBoard() {
   if (!boardOpen()) return;
   document.documentElement.style.setProperty("--hdr", Math.max(0, document.querySelector("header").getBoundingClientRect().bottom) + "px");
 }
-const chatDocked = () => localStorage.getItem("dj4eva-boardchat") !== "off" && innerWidth >= 1100;
-function setBoardChat(on) {
-  document.body.classList.toggle("boardchat", on); $("chatBtn").setAttribute("aria-pressed", on);
-  $("chatBtn").title = on ? "Hide the chat" : "Show the chat";
+function setRightTab(t, save) {
+  $("bright").dataset.tab = t;
+  $("bright").querySelectorAll(".btabs [data-tab]").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === t));
+  if (save) localStorage.setItem("dj4eva-righttab", t);
+  if (t === "chat") $("log").scrollTop = $("log").scrollHeight;
 }
 function openBoard() {
   board ||= buildBoard();
-  scrollTo(0, 0); document.body.classList.add("boardview"); setBoardChat(chatDocked());
+  scrollTo(0, 0); document.body.classList.add("boardview");
   board.hidden = false; $("bscreen").append($("xdj")); $("xdj").classList.add("inboard");
+  $("bright").append($("chatSide")); setRightTab(localStorage.getItem("dj4eva-righttab") || "chat");
   $("viewBtn").title = $("viewBtn").ariaLabel = "Back to the compact view";
   placeBoard(); drawScreen(); drawBoard(); $("xdj").focus();
 }
@@ -1747,7 +1755,8 @@ function closeBoard() {
   if (!boardOpen()) return;
   if (document.fullscreenElement === board) document.exitFullscreen();
   board.hidden = true; document.querySelector(".screenpane").prepend($("xdj")); $("xdj").classList.remove("inboard");
-  document.body.classList.remove("boardview", "boardchat"); document.documentElement.style.removeProperty("--hdr");
+  $("workspace").append($("chatSide"));
+  document.body.classList.remove("boardview"); document.documentElement.style.removeProperty("--hdr");
   $("viewBtn").title = $("viewBtn").ariaLabel = "Full board";
   drawScreen(); fitChat(); $("xdj").focus();
 }
@@ -1801,6 +1810,7 @@ function drawBoard() {
   }
   const ml = mix && (!audioOf(1).paused || !audioOf(2).paused) ? meterLevel(mix.meter) : 0;
   board.querySelectorAll('[data-meter="M"] i').forEach((s, i) => s.classList.toggle("on", 14 - i < ml));
+  $("deck2dot").classList.toggle("on", !audioOf(2).paused);
   const xf = board.querySelector(".bxfader"); if (document.activeElement !== xf) xf.value = $("xfader").value;
   setText(board.querySelector('[data-v="fxbeat"]'), FX_BEATS[fx.beat][1] + " BEAT");
   setText(board.querySelector('[data-v="fxbpm"]'), fxBpm().toFixed(1) + " BPM");
@@ -2778,7 +2788,6 @@ async function ejectStick() {
 }
 $("pickBtn").onclick = ejectStick;
 $("viewBtn").onclick = e => { e.stopPropagation(); boardOpen() ? closeBoard() : openBoard(); };
-$("chatBtn").onclick = e => { e.stopPropagation(); const on = !document.body.classList.contains("boardchat"); localStorage.setItem("dj4eva-boardchat", on ? "on" : "off"); setBoardChat(on); };
 addEventListener("resize", placeBoard);
 $("autoBtn").onclick = async () => {
   if (auto.on) { stopAutoplay("Autoplay stopped."); return; }
