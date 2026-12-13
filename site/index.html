@@ -29,6 +29,7 @@ header{display:flex;align-items:center;gap:14px;padding:12px max(3vw,14px);flex-
 header{color:var(--fg,var(--ink))}
 body.boardview header{position:relative;z-index:60}   /* the colour palette opens over the board */
 .bgpick{position:relative}
+body:not(.hasstick) header .bgpick{display:none}   /* no colour picker on the landing page */
 .bgpick > button{width:30px;height:30px;padding:0;border-radius:50%;border:2px solid currentColor;
   background:var(--bg,var(--red));box-shadow:0 0 0 2px #0006}
 .bgpal{position:absolute;right:0;top:38px;z-index:20;background:#18181b;border-radius:14px;padding:12px;box-shadow:0 16px 40px #0008;
@@ -738,7 +739,7 @@ async function openStick(handle, analyze = false) {
   await idbPut("stick", handle);
   $("stickChip").classList.add("on");
   $("stickChip").hidden = false; $("connect").hidden = true; $("workspace").hidden = false;
-  document.body.classList.add("hasstick"); (boardOpen() ? $("bgSlot") : document.querySelector(".stickhead")).append(document.querySelector(".bgpick"));   // About stays in the hidden top bar
+  document.body.classList.add("hasstick"); setBg(myBg(), false); (boardOpen() ? $("bgSlot") : document.querySelector(".stickhead")).append(document.querySelector(".bgpick"));   // About stays in the hidden top bar
   document.querySelector(".stickhead").append($("zoomOut"));
   $("stickLabel").textContent = stick.label; $("renameBtn").hidden = false;
   $("pickBtn").textContent = "Eject"; $("pickBtn").title = "Close this stick here; then eject it on your computer";
@@ -831,7 +832,9 @@ const showPal = open => {
 $("bgBtn").onclick = e => { e.stopPropagation(); showPal($("bgPal").hidden); };
 document.addEventListener("pointerdown", e => { if (!$("bgPal").hidden && !e.target.closest(".bgpick")) showPal(false); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("bgPal").hidden) { showPal(false); $("bgBtn").focus(); } });
-setBg(localStorage.getItem("dj4eva-bg") || BG_DEFAULT, false);
+// The landing page is always recordstick red; your own colour comes back once a stick is open.
+const myBg = () => localStorage.getItem("dj4eva-bg") || BG_DEFAULT;
+setBg(BG_DEFAULT, false);
 $("ownAi").onclick = e => { e.preventDefault(); payWithAisa(); };
 
 /* ---------------- The stick screen (see browse.py for what each level lists) ---------------- */
@@ -1928,7 +1931,7 @@ function openBoard() {
   $("bright").append($("chatSide")); setRightTab(localStorage.getItem("dj4eva-righttab") || "chat");
   setLeftTab(localStorage.getItem("dj4eva-lefttab") || "deck");
   $("bgSlot").prepend(document.querySelector(".bgpick"));
-  setBg(localStorage.getItem("dj4eva-bg") || BG_DEFAULT, false);
+  setBg(myBg(), false);
   $("viewBtn").title = $("viewBtn").ariaLabel = "Zoom in on the screen";
   placeBoard(); drawScreen(); drawBoard(); $("xdj").focus();
   if ($("welcome") && stick) renderWelcome();
@@ -3014,7 +3017,7 @@ async function ejectStick() {
   for (const n of [1, 2]) { const a = audioOf(n); a.pause(); a.removeAttribute("src"); a.load(); if (decks[n].url) URL.revokeObjectURL(decks[n].url); Object.assign(decks[n], { track: null, url: null, data: null, cue: null, previewing: false }); }
   await idbPut("stick", null).catch(() => {});
   stick = null; allTracks = null;
-  showPal(false); document.body.classList.remove("hasstick"); document.querySelector("header a.about").before(document.querySelector(".bgpick"));
+  showPal(false); document.body.classList.remove("hasstick"); setBg(BG_DEFAULT, false); document.querySelector("header a.about").before(document.querySelector(".bgpick"));
   $("stickChip").hidden = true; $("stickChip").classList.remove("on"); $("workspace").hidden = true; $("connect").hidden = false; $("reopenBtn").hidden = true;
   setStickStatus(`${name} is closed. Eject it on your computer before unplugging it.`, "ok");
   $("ejectName").textContent = name; $("ejectDlg").showModal();
