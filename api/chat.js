@@ -17,8 +17,10 @@ const BASE = (process.env.HOUSE_BASE_URL || "https://api.aisa.one/v1").replace(/
 const DAILY = Number(process.env.HOUSE_DAILY_MESSAGES || 20);
 const CALLS_PER_DAY = Number(process.env.HOUSE_DAILY_CALLS || 200);  // every request counts here, whatever it claims to be
 const MAX_BODY = 250_000;                     // characters of conversation (about 60k tokens)
-const ORIGINS = [/^https:\/\/(www\.)?yourenevergonnabelieveit\.com$/, /^https:\/\/dj4eva-library-[\w-]+\.vercel\.app$/,
-  /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/];
+// The site, this team's preview deployments, and localhost outside production. Origin is only a speed bump
+// (scripts can send any Origin); the daily caps and the AISA spending limit are what actually limit cost.
+const ORIGINS = [/^https:\/\/(www\.)?yourenevergonnabelieveit\.com$/, /^https:\/\/dj4eva-library(-[a-z0-9]+)?-dablclub\.vercel\.app$/,
+  ...(process.env.VERCEL_ENV === "production" ? [] : [/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/])];
 const UA = "DJ4EVA/1.0 (house AI; +https://yourenevergonnabelieveit.com)";
 
 let model = process.env.HOUSE_MODEL || null;
