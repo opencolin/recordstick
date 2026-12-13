@@ -1744,16 +1744,6 @@ async function token() {
   return auth().token;
 }
 
-async function signOut() {
-  const a = auth();
-  if (a?.provider === "aisa" && a.kind === "oauth") {
-    const client = JSON.parse(localStorage.getItem("dj4eva-aisa-client") || "null");
-    if (client) fetch(AISA_AUTH + "/oauth/token/revoke", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({ token: a.refresh || a.token, client_id: client.client_id }) }).catch(() => {});
-  }
-  setAuth(null);
-}
-
 const modelKey = () => "dj4eva-model2-" + auth().provider;   // "2": the default moved to a cheaper model (Dec 2026)
 async function loadModels() {
   const a = auth(); if (!a) return;
@@ -1794,14 +1784,15 @@ function renderAuth() {
     : !house.on ? "Free AI is off today"
     : `Free AI${house.remaining !== null ? ` · ${house.remaining} of ${house.daily} left today` : ""}`;
   $("aiChip").classList.toggle("on", !!a || (house.on && house.remaining !== 0));
-  $("signBtn").textContent = a ? "Back to free AI" : "Pay with AISA";
-  $("signBtn").title = a ? "Sign out of AISA and use the free AI" : "Sign in to AISA: no daily limit, pick the model, pay AISA for what you use";
+  $("signBtn").hidden = !!a;           // once paying with AISA there's nothing to switch back to here
+  $("signBtn").textContent = "Pay with AISA";
+  $("signBtn").title = "Sign in to AISA: no daily limit, pick the model, pay AISA for what you use";
   $("model").hidden = !a;
   if (a) loadModels();
 }
 fetch("/api/chat").then(r => r.ok ? r.json() : null).then(h => { if (h) { house = h; renderAuth(); } }).catch(() => {});
 function payWithAisa() { startSignin().catch(e => showError(e.message)); }
-$("signBtn").onclick = () => auth() ? signOut() : payWithAisa();
+$("signBtn").onclick = () => payWithAisa();
 // Sign-ins to the providers this page used to offer (OpenRouter, API keys and others) no longer apply.
 if (auth() && auth().provider !== "aisa") setAuth(null);
 if (!("showDirectoryPicker" in window)) { $("connectBtn").disabled = true; setStickStatus("This browser can't open a USB stick from a web page. Use Chrome, Edge, Brave, Arc or Opera on a computer."); }
