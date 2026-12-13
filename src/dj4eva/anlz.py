@@ -98,6 +98,42 @@ def read(dat_path: str | Path) -> dict:
             "memory_cues": [c for c in cues if c["slot"] == "memory"], "beat_grid": grid}
 
 
+def waveforms(dat_path: str | Path) -> dict:
+    """The waveforms the player draws, as raw entry bytes (base64), from the .DAT and .EXT files:
+
+    - preview (PWAV, .DAT): 400 columns, one byte each: height in the low 5 bits, whiteness in the top 3.
+    - blue (PWV3, .EXT): the scrolling waveform, 150 columns a second, same byte layout.
+    - color (PWV5, .EXT): the same in colour, two bytes each (big-endian): red bits 13-15, green 10-12,
+      blue 7-9, height 2-6.
+    Plus the beat grid as beat times in ms with the beat number in the bar (PQTZ)."""
+    import base64
+    dat_path = Path(dat_path)
+    out: dict = {}
+
+    def entries(d, pos, lh, lt, size_at=None, count_at=12):
+        n = struct.unpack_from(">I", d, pos + count_at)[0]
+        width = struct.unpack_from(">I", d, pos + size_at)[0] if size_at is not None else 1
+        return base64.b64encode(d[pos + lh:pos + lh + min(n * width, lt - lh)]).decode()
+    d = dat_path.read_bytes()
+    beats = []
+    for tag, pos, lh, lt in _tags(d):
+        if tag == b"PWAV":
+            out["preview"] = entries(d, pos, lh, lt)
+        elif tag == b"PQTZ":
+            n = struct.unpack_from(">I", d, pos + 20)[0]
+            beats = [struct.unpack_from(">HHI", d, pos + lh + 8 * i) for i in range(min(n, (lt - lh) // 8))]
+    out["beats"] = [[num, ms] for num, _tempo, ms in beats]
+    ext = dat_path.with_suffix(".EXT")
+    if ext.is_file():
+        e = ext.read_bytes()
+        for tag, pos, lh, lt in _tags(e):
+            if tag == b"PWV3":
+                out["blue"] = entries(e, pos, lh, lt, size_at=12, count_at=16)
+            elif tag == b"PWV5":
+                out["color"] = entries(e, pos, lh, lt, size_at=12, count_at=16)
+    return out
+
+
 def has_cues(dat_path: str | Path) -> bool:
     """Quick check: does this track have any cue points?"""
     p = Path(dat_path)

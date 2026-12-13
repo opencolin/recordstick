@@ -36,39 +36,64 @@ main{flex:1;display:grid;grid-template-columns:minmax(260px,330px) minmax(0,1fr)
 .side{display:flex;flex-direction:column;gap:14px;min-height:0}
 .side .panel{display:block;padding:14px 18px;flex:none}
 .side .panel.scroll{overflow:auto}
-#stickPanel{max-height:34vh}
 #backupPanel{flex:1 1 auto;min-height:90px}
 .side h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin:0 0 8px;color:var(--soft)}
 .big{font-stretch:75%;font-weight:850;font-size:26px;line-height:1.05}
 .muted{color:var(--soft);font-size:13px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
-/* The stick screen, laid out like a CDJ/XDJ browse screen: breadcrumb header, eight rows with a cursor bar,
-   one right-hand column, and a two-deck strip underneath. Compact in the sidebar; true 5:3 in big mode. */
-.xdj{--rh:27px;--fs:13px;--hh:26px;position:relative;background:#000;color:#f1f1f3;border-radius:8px;overflow:hidden;
-  border:4px solid #232326;font-family:"Roboto Condensed","Arial Narrow",system-ui,sans-serif;font-stretch:condensed;
-  font-size:var(--fs);outline:none;user-select:none;margin-top:6px}
-.xdj:focus-visible{border-color:#6b6b72}
+/* The stick screen, laid out like the XDJ-XZ: a browse display (breadcrumb, eight rows with a cursor bar, one
+   right-hand column, a two-deck strip below) or the deck display (two stacked scrolling waveforms), with the
+   unit's buttons underneath. Compact in the sidebar; true 5:3 display in big mode. */
+.xdj{--rh:27px;--fs:13px;--hh:26px;position:relative;margin-top:6px;outline:none;user-select:none;
+  font-family:"Roboto Condensed","Arial Narrow",system-ui,sans-serif;font-stretch:condensed}
+.xscreen{position:relative;background:#000;color:#f1f1f3;border-radius:8px;overflow:hidden;border:4px solid #232326;font-size:var(--fs)}
+.xdj:focus-visible .xscreen{border-color:#6b6b72}
 .xhead{height:var(--hh);display:flex;align-items:center;gap:6px;padding:0 6px 0 8px;background:#000;border-bottom:1px solid #2a2a2e}
 .xcrumb{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#d8dbe2;font-weight:700;letter-spacing:.02em}
+.xflag{color:#ffb000;font-size:.8em;font-weight:800;letter-spacing:.04em;white-space:nowrap}
 .xpos{color:#7d7d86;font-size:.85em;font-variant-numeric:tabular-nums}
 .xcolbtn,.xbig{background:#1d1d21;color:#d8dbe2;border:1px solid #3a3a40;border-radius:3px;padding:0 6px;height:calc(var(--hh) - 8px);font:inherit;font-size:.82em;font-weight:700;letter-spacing:.04em}
 .xbig{width:calc(var(--hh) - 6px);padding:0;display:grid;place-items:center}
 .xbig svg{width:70%;height:70%}
 .xlist{height:calc(var(--rh) * 8);position:relative;overflow:hidden}
+.xlist.search{padding-top:var(--rh);height:calc(var(--rh) * 7)}
+.xq{position:absolute;left:0;right:0;top:var(--hh);height:var(--rh);border:0;border-bottom:1px solid #3a3a40;border-radius:0;background:#16161a;color:#fff;font:inherit;padding:0 10px;outline:none;z-index:1}
+.xq[hidden],.xwaves[hidden],.xinfo[hidden],.xlist[hidden]{display:none}
 .xrow{height:var(--rh);display:flex;align-items:center;gap:7px;padding:0 8px;white-space:nowrap;cursor:pointer;background:#000}
 .xrow:nth-child(even){background:#151517}
 .xrow svg{width:1.15em;height:1.15em;flex:none;color:#9da0a8}
+.xrow svg.tag{color:#ffb000}
 .xrow .l{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .xrow .r{flex:none;max-width:42%;overflow:hidden;text-overflow:ellipsis;color:#b9bcc4;font-variant-numeric:tabular-nums;text-align:right}
 .xrow.played .l,.xrow.played .r{color:#41d36b}
 .xrow.cur{background:#d8d8da;color:#000}
 .xrow.cur svg,.xrow.cur .r{color:#222}
+.xrow.cur svg.tag{color:#a35f00}
 .xrow.cur.played .l{color:#0b6b27}
 .xrow .on{flex:none;font-size:.75em;font-weight:800;padding:0 4px;border-radius:2px;background:#1f4fd1;color:#fff}
-.xscroll{position:absolute;right:1px;top:0;width:3px;background:#5d5d66;border-radius:2px}
+.xscroll{position:absolute;right:1px;width:3px;background:#5d5d66;border-radius:2px}
 .xempty{padding:10px;color:#8a8a93}
 .xsum{padding:10px 12px;line-height:1.7}
 .xsum b{font-size:1.25em}
+/* The deck display: two scrolling waveforms, deck 1 above deck 2. */
+.xwaves{height:calc(var(--rh) * 8);display:grid;grid-template-rows:1fr 1fr;background:#000}
+.wv{position:relative;border-bottom:1px solid #222}
+.wv canvas{position:absolute;inset:0;width:100%;height:100%}
+.wv span{position:absolute;left:6px;top:4px;font-size:.75em;font-weight:800;color:#9da0a8;background:#000a;padding:0 4px;border-radius:2px}
+/* INFO: a light panel with the track's details; each detail opens that category. */
+.xinfo{position:absolute;left:0;right:0;top:var(--hh);height:calc(var(--rh) * 8);background:#e4e4e6;color:#111;z-index:2;display:grid;grid-template-columns:1fr auto;overflow:hidden}
+.xinfo .fields{overflow:hidden;padding:2px 0}
+.xinfo .f{display:flex;align-items:center;gap:7px;height:calc(var(--rh) * .9);padding:0 10px;white-space:nowrap;overflow:hidden}
+.xinfo .f svg{width:1.05em;height:1.05em;flex:none;color:#555}
+.xinfo .f span{overflow:hidden;text-overflow:ellipsis}
+.xinfo .f[data-go]{cursor:pointer}
+.xinfo .f[data-go]:hover{background:#cfcfd3}
+.xinfo .f.cur{background:#1f1f22;color:#fff}
+.xinfo .f.cur svg{color:#ccc}
+.xinfo .cues{background:#cdcdd1;padding:6px 10px;min-width:30%;font-variant-numeric:tabular-nums;overflow:hidden}
+.xinfo .cues b{display:block;font-size:.8em;letter-spacing:.05em;color:#444;margin-bottom:3px}
+.xinfo .cue{display:flex;gap:6px;align-items:center;height:calc(var(--rh) * .78);white-space:nowrap}
+.xinfo .cue i{display:inline-grid;place-items:center;width:1.3em;height:1.3em;border-radius:2px;color:#000;font-style:normal;font-weight:800;font-size:.85em}
 .xdecks{display:grid;grid-template-columns:1fr;border-top:2px solid #2a2a2e}
 .xdeck{min-width:0;border-top:1px solid #222;cursor:default}
 .xdeck .dt{height:calc(var(--rh) * .85);display:flex;align-items:center;gap:6px;padding:0 8px;background:#0e2c78;color:#fff;font-weight:700;white-space:nowrap;overflow:hidden}
@@ -85,27 +110,38 @@ main{flex:1;display:grid;grid-template-columns:minmax(260px,330px) minmax(0,1fr)
 .xdeck .dkey{color:#d8dbe2;font-weight:700;min-width:2.2em;text-align:center}
 .xdeck .dplay{background:#2a2a30;color:#fff;border:1px solid #4a4a52;border-radius:50%;width:calc(var(--rh) * 1.05);height:calc(var(--rh) * 1.05);display:grid;place-items:center;padding:0}
 .xdeck .dplay svg{width:55%;height:55%}
-.xdeck .dbar{height:calc(var(--rh) * .45);margin:0 8px 5px;background:#1b1b1f;position:relative;cursor:pointer;border-radius:2px;overflow:hidden}
-.xdeck .dbar i{position:absolute;inset:0 auto 0 0;background:#3c63c9}
-.xdeck .dbar b{position:absolute;top:0;bottom:0;width:2px;background:#fff}
+/* The overall waveform, with hot cues (lettered, above) and memory cues (triangles, below). */
+.xdeck .dov{position:relative;height:calc(var(--rh) * 1.15);margin:0 8px 5px;padding:calc(var(--rh) * .3) 0 calc(var(--rh) * .2);cursor:pointer}
+.xdeck .dov canvas{display:block;width:100%;height:100%;background:#111114}
+.xdeck .dpast{position:absolute;left:0;top:calc(var(--rh) * .3);bottom:calc(var(--rh) * .2);background:#000a;pointer-events:none}
+.xdeck .dhead{position:absolute;top:calc(var(--rh) * .25);bottom:calc(var(--rh) * .15);width:2px;margin-left:-1px;background:#fff;pointer-events:none}
+.xdeck .hc{position:absolute;top:0;transform:translateX(-50%);height:calc(var(--rh) * .3);min-width:calc(var(--rh) * .3);padding:0 1px;font-size:.6em;line-height:calc(var(--rh) * .3);font-weight:800;color:#000;text-align:center;border-radius:1px;cursor:pointer}
+.xdeck .mc{position:absolute;bottom:0;transform:translateX(-50%);width:0;height:0;border-left:calc(var(--rh) * .14) solid transparent;border-right:calc(var(--rh) * .14) solid transparent;border-bottom:calc(var(--rh) * .2) solid #ff3b30}
 .xdeck.end .dtime{animation:blink .5s steps(1) infinite}
 @keyframes blink{50%{color:#ff5a4a}}
-.xmenu{position:absolute;left:12%;right:12%;top:calc(var(--hh) + var(--rh));background:#1a1a1e;border:1px solid #5d5d66;border-radius:4px;box-shadow:0 8px 30px #000a;z-index:3}
+.xmenu{position:absolute;left:12%;right:12%;top:calc(var(--hh) + var(--rh) * .5);background:#1a1a1e;border:1px solid #5d5d66;border-radius:4px;box-shadow:0 8px 30px #000a;z-index:3}
 .xmenu[hidden],.xjump[hidden]{display:none}
 .xmenu .mt{padding:6px 10px;color:#9da0a8;font-size:.85em;border-bottom:1px solid #333;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.xmenu .mi{height:var(--rh);display:flex;align-items:center;padding:0 10px;cursor:pointer}
+.xmenu .mi{height:var(--rh);display:flex;align-items:center;padding:0 10px;cursor:pointer;white-space:nowrap}
 .xmenu .mi.cur{background:#d8d8da;color:#000}
 .xjump{position:absolute;inset:var(--hh) 0 auto 0;height:calc(var(--rh) * 8);display:grid;place-items:center;pointer-events:none;z-index:2}
 .xjump span{font-size:calc(var(--rh) * 3);font-weight:800;background:#000c;border:2px solid #d8d8da;border-radius:8px;min-width:1.4em;text-align:center;padding:0 .2em}
-.xnote{position:absolute;left:6px;right:6px;top:calc(var(--hh) + var(--rh) * 6.6);background:#3a1410;color:#ffd2ca;border:1px solid #8a2a1f;border-radius:4px;padding:4px 8px;font-size:.9em;z-index:2;cursor:pointer}
+.xnote{position:absolute;left:6px;right:6px;top:calc(var(--hh) + var(--rh) * 6.6);background:#3a1410;color:#ffd2ca;border:1px solid #8a2a1f;border-radius:4px;padding:4px 8px;font-size:.9em;z-index:4;cursor:pointer}
+.xnote.ok{background:#0f2e1a;color:#c9f5d6;border-color:#1f7a3f}
 .xnote:empty{display:none}
-/* Big screen: the true 5:3 player proportions, scaled to the window. */
-.xdj.big{position:fixed;z-index:50;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;width:min(96vw,calc(92vh * 5 / 3));aspect-ratio:5/3;
-  container-type:inline-size;border-width:min(1.2vw,12px);border-radius:min(1.4vw,14px);--hh:4.4cqw;--fs:2.25cqw;--rh:4.55cqw;box-shadow:0 0 0 100vmax #000c}
+/* The unit's buttons, under the display. */
+.xkeys{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.xkeys button{flex:1 0 auto;background:#2b2b30;color:#e6e6ea;border:1px solid #111;border-bottom-width:3px;border-radius:4px;padding:4px 6px;font:inherit;font-size:11px;font-weight:800;letter-spacing:.04em}
+.xkeys button:active{transform:translateY(1px);border-bottom-width:2px}
+.xkeys button.lit{color:#fff;background:#3d3d44;box-shadow:inset 0 -2px 0 #ffffffcc}
+/* Big screen: the display at the unit's 5:3 proportions, scaled to the window, buttons underneath. */
+.xdj.big{position:fixed;z-index:50;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;width:min(96vw,calc(86vh * 5 / 3));
+  background:#18181b;padding:min(1vw,10px);border-radius:min(1.4vw,14px);box-shadow:0 0 0 100vmax #000c}
+.xdj.big .xscreen{aspect-ratio:5/3;container-type:inline-size;--hh:4.4cqw;--fs:2.25cqw;--rh:4.55cqw;border-width:3px}
 .xdj.big .xdecks{grid-template-columns:1fr 1fr;border-top-width:.4cqw}
 .xdj.big .xdeck + .xdeck{border-left:2px solid #2a2a2e}
 .xdj.big .xdeck .dtime{font-size:2.3em}
-.xdj.big .xdeck .dbar{height:calc(var(--rh) * .9)}
+.xdj.big .xkeys button{font-size:max(11px,1vw);padding:.5vw .6vw}
 ul.tree{list-style:none;margin:4px 0;padding-left:0;font-size:14px}
 ul.tree ul{list-style:none;padding-left:16px;margin:0}
 ul.tree li{padding:1px 0;overflow-wrap:anywhere}
@@ -170,7 +206,7 @@ main[hidden],.chip[hidden]{display:none}
 .moved a{color:#fff;font-weight:700}
 .moved[hidden]{display:none}
 @media (max-width:820px){.steps{grid-template-columns:1fr}}
-@media (max-width:820px){main{grid-template-columns:1fr}#stickPanel,#backupPanel{max-height:none;flex:none}}
+@media (max-width:820px){main{grid-template-columns:1fr}#backupPanel{max-height:none;flex:none}}
 </style>
 </head>
 <body>
@@ -208,33 +244,47 @@ main[hidden],.chip[hidden]{display:none}
 <div class="moved" id="moved" hidden>DJ4EVA has moved to <a href="https://recordstick.com/">recordstick.com</a>. Backups you made at this address stay here: use <b>Save</b> next to each one to keep a copy.</div>
 <main id="workspace" hidden>
   <div class="side">
-  <section class="panel scroll" id="stickPanel" aria-label="Stick">
-    <h2>Stick</h2>
-    <div id="stickInfo" class="muted">Open your USB stick to start. Pick the drive itself (for example <b>SANDISK USB</b>), not a folder on it.</div>
-    <div class="row" id="stickActions" hidden>
-      <button class="small ghost" id="checkBtn">Check files</button>
-    </div>
-    <div class="status" id="checkStatus"></div>
-  </section>
   <section class="panel" aria-label="Playlists on the stick">
     <h2>On the stick</h2>
-    <section class="xdj" id="xdj" tabindex="0" aria-label="Stick screen: arrow keys move, Enter opens, Backspace goes back, 1 or 2 loads a track">
-      <div class="xhead">
-        <span class="xcrumb" id="crumb">[TOP]</span>
-        <span class="xpos" id="xpos"></span>
-        <button type="button" class="xcolbtn" id="colBtn" title="Change the right-hand column">BPM</button>
-        <button type="button" class="xbig" id="bigBtn" title="Big screen" aria-label="Big screen"><svg viewBox="0 0 24 24"><path d="M4 4h6v2H6v4H4zm10 0h6v6h-2V6h-4zM4 14h2v4h4v2H4zm14 0h2v6h-6v-2h4z" fill="currentColor"/></svg></button>
+    <section class="xdj" id="xdj" tabindex="0" aria-label="Stick screen. Arrows move, Enter opens, Backspace goes back, 1 or 2 loads, letters jump; Shift with B, L, I, M, T or F presses that button">
+      <div class="xscreen">
+        <div class="xhead">
+          <span class="xcrumb" id="crumb">[TOP]</span>
+          <span class="xflag" id="xflag"></span>
+          <span class="xpos" id="xpos"></span>
+          <button type="button" class="xcolbtn" id="colBtn" title="Change the right-hand column">BPM</button>
+          <button type="button" class="xbig" id="bigBtn" title="Big screen" aria-label="Big screen"><svg viewBox="0 0 24 24"><path d="M4 4h6v2H6v4H4zm10 0h6v6h-2V6h-4zM4 14h2v4h4v2H4zm14 0h2v6h-6v-2h4z" fill="currentColor"/></svg></button>
+        </div>
+        <div class="xlist" id="xlist" role="listbox"></div>
+        <input class="xq" id="xq" type="search" placeholder="Type to search title, artist, album" autocomplete="off" spellcheck="false" hidden>
+        <div class="xwaves" id="xwaves" hidden>
+          <div class="wv"><canvas id="wave1"></canvas><span>DECK 1</span></div>
+          <div class="wv"><canvas id="wave2"></canvas><span>DECK 2</span></div>
+        </div>
+        <div class="xinfo" id="xinfo" hidden></div>
+        <div class="xdecks">
+          <div class="xdeck" id="deck1" data-deck="1"></div>
+          <div class="xdeck" id="deck2" data-deck="2"></div>
+        </div>
+        <div class="xmenu" id="xmenu" hidden></div>
+        <div class="xjump" id="xjump" hidden></div>
+        <div class="xnote" id="xnote" role="status"></div>
       </div>
-      <div class="xlist" id="xlist" role="listbox"></div>
-      <div class="xdecks">
-        <div class="xdeck" id="deck1" data-deck="1"></div>
-        <div class="xdeck" id="deck2" data-deck="2"></div>
+      <div class="xkeys" id="xkeys">
+        <button type="button" data-k="browse" class="lit" title="Browse or the deck screen (Shift+B)">BROWSE</button>
+        <button type="button" data-k="tags" title="Tag list (Shift+L)">TAG LIST</button>
+        <button type="button" data-k="info" title="Track details (Shift+I)">INFO</button>
+        <button type="button" data-k="menu" title="Sort and settings (Shift+M)">MENU</button>
+        <button type="button" data-k="back" title="Back (Backspace); top (Shift+Backspace)">BACK</button>
+        <button type="button" data-k="tag" title="Tag or untag the track (Shift+T)">TAG TRACK</button>
+        <button type="button" data-k="filter" title="Track filter (Shift+F)">FILTER</button>
+        <button type="button" data-k="load1" title="Load to deck 1 (1)">LOAD 1</button>
+        <button type="button" data-k="load2" title="Load to deck 2 (2)">LOAD 2</button>
       </div>
-      <div class="xmenu" id="xmenu" hidden></div>
-      <div class="xjump" id="xjump" hidden></div>
       <audio id="audio1" preload="auto"></audio><audio id="audio2" preload="auto"></audio>
-      <div class="xnote" id="xnote" role="status"></div>
     </section>
+    <div class="status" id="checkStatus"></div>
+    <button class="small ghost" id="shortcutBtn" hidden title="Puts a small file on the stick that opens recordstick.com">Add a shortcut to this app on the stick</button>
   </section>
   <section class="panel scroll" id="backupPanel" aria-label="Backups">
     <h2>Backups on this computer</h2>
@@ -398,12 +448,9 @@ async function openStick(handle, analyze = false) {
   $("stickChip").hidden = false; $("connect").hidden = true; $("workspace").hidden = false;
   $("stickLabel").textContent = handle.name;
   $("pickBtn").textContent = "Change";
-  $("stickActions").hidden = false;
-  $("stickInfo").innerHTML = `<div class="big">${overview.tracks.toLocaleString()} tracks</div>` +
-    `<div class="muted">${overview.hours} hours · ${overview.bpm_range ? overview.bpm_range.join("–") + " BPM" : ""} · read in ${Math.round(performance.now() - t0)} ms</div>` +
-    (hasOneLibrary ? `<div class="muted" style="margin-top:6px">Also has <code>exportLibrary.db</code> for newer players (CDJ-3000X, OPUS-QUAD): playlist changes go to both.</div>` : "");
   renderPlaylists();
   renderBackups();
+  hasShortcut(handle).then(has => { if (stick?.handle === handle) $("shortcutBtn").hidden = has; });
   if (analyze && !messages.length) ask(ANALYZE);
 }
 const ANALYZE = "I just plugged in my stick. Give me the rundown: what's on it, and anything I should fix before my next gig.";
@@ -421,26 +468,102 @@ const ICON = {
   playlist: `<svg viewBox="0 0 24 24"><path d="M3 5h12v2H3zm0 4h12v2H3zm0 4h8v2H3zm14-8h4v2h-2v8.5a2.5 2.5 0 1 1-2-2.45z" fill="currentColor"/></svg>`,
   group: `<svg viewBox="0 0 24 24"><path d="M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zm0 10c4.4 0 8 1.8 8 4v2H4v-2c0-2.2 3.6-4 8-4z" fill="currentColor"/></svg>`,
   track: `<svg viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3z" fill="currentColor"/></svg>`,
+  tag: `<svg class="tag" viewBox="0 0 24 24"><path d="M3 3h8l10 10-8 8L3 11zm4.5 2.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4z" fill="currentColor"/></svg>`,
+  album: `<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6z" fill="currentColor"/></svg>`,
+  clock: `<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm1 5h-2v6l5 3 1-1.7-4-2.3z" fill="currentColor"/></svg>`,
+  bpm: `<svg viewBox="0 0 24 24"><path d="M9 2h6l4 20H5zm2 2-1 6h4l-1-6z" fill="currentColor"/></svg>`,
+  key: `<svg viewBox="0 0 24 24"><path d="M7 14a5 5 0 1 1 4.9-6H22v4h-2v3h-3v-3h-5.1A5 5 0 0 1 7 14zm0-3a2 2 0 1 0 0-4 2 2 0 0 0 0 4z" fill="currentColor"/></svg>`,
+  star: `<svg viewBox="0 0 24 24"><path d="m12 2 3 7h7l-5.6 4.3 2 7.2L12 16.3 5.6 20.5l2-7.2L2 9h7z" fill="currentColor"/></svg>`,
+  genre: `<svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z" fill="currentColor"/></svg>`,
+  note: `<svg viewBox="0 0 24 24"><path d="M4 4h16v12H8l-4 4z" fill="currentColor"/></svg>`,
   play: `<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>`,
   pause: `<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z" fill="currentColor"/></svg>`,
 };
 const COLUMNS = [["bpm", "BPM"], ["key", "KEY"], ["artist", "ARTIST"], ["time", "TIME"], ["album", "ALBUM"], ["genre", "GENRE"], ["rating", "RATING"]];
-const ROWS = 8;
-let nav = [];                    // levels: {req, title, rows, sorted, cur, top}
+const SORTS = [["", "Original order"], ["title", "Title"], ["artist", "Artist"], ["album", "Album"], ["bpm", "BPM"], ["key", "Key"], ["time", "Time"], ["rating", "Rating"]];
+const HOTCUE = { A: "#2ecc40", B: "#2ecc40", C: "#2ecc40", D: "#2ecc40", E: "#ff9f1a", F: "#ff9f1a", G: "#ff9f1a", H: "#ff9f1a" };
+const ROWS = 8, TAG_MAX = 100;
+let nav = [];                    // levels: {req, title, base, rows, sorted, sort, cur, top, search?, tags?}
 let col = localStorage.getItem("dj4eva-col") || "bpm";
-let summaryOpen = false, menu = null;
+let waveMode = localStorage.getItem("dj4eva-wave") || "blue";
+let summaryOpen = false, menu = null, info = null, deckView = false;
+let filter = null;               // {deck}: only tracks near that deck's BPM (±6%) in a compatible key
+let allTracks = null;            // every track row, fetched once, for search and the tag list
+let tags = [];                   // the tag list: track ids, in tagging order
 const played = new Set();
 const plural = (n, w) => `${n.toLocaleString()} ${w}${n === 1 ? "" : "s"}`;
 const mmss = s => !isFinite(s) || s < 0 ? "0:00" : `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+const say = (text, ok = false) => { $("xnote").textContent = text; $("xnote").classList.toggle("ok", ok); };
 
-function level(req) {
-  const d = JSON.parse(web.browse(JSON.stringify(req || {})));
-  return { req: req || {}, title: d.title, rows: d.rows, sorted: d.sorted, cur: 0, top: 0 };
+const tagsKey = () => "dj4eva-tags:" + (stick?.name || "");
+function loadTags() { try { tags = JSON.parse(localStorage.getItem(tagsKey()) || "[]"); } catch { tags = []; } }
+function saveTags() { localStorage.setItem(tagsKey(), JSON.stringify(tags)); }
+function trackIndex() {
+  if (!allTracks) {
+    allTracks = JSON.parse(web.browse(JSON.stringify({ cat: "track" }))).rows;
+    allTracks.byId = new Map(allTracks.map(t => [t.id, t]));
+  }
+  return allTracks;
 }
+
+/* Camelot keys that mix: the same key, one step round the wheel, or the relative major/minor. */
+function keysMix(a, b) {
+  const pa = /^(\d{1,2})([AB])$/.exec(a || ""), pb = /^(\d{1,2})([AB])$/.exec(b || "");
+  if (!pa || !pb) return !!a && a === b;
+  const na = +pa[1], nb = +pb[1], d = Math.min((na - nb + 12) % 12, (nb - na + 12) % 12);
+  return pa[2] === pb[2] ? d <= 1 : d === 0;
+}
+function passes(r) {
+  if (!filter || r.t !== "track") return true;
+  const m = decks[filter.deck].track;
+  if (!m) return true;
+  return !!r.bpm && !!m.bpm && Math.abs(r.bpm - m.bpm) / m.bpm <= 0.06 && keysMix(r.key, m.key);
+}
+function searchRows(q) {
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length) return [];
+  return trackIndex().filter(t => {
+    t._s ??= `${t.title} ${t.artist} ${t.album} ${t.genre}`.toLowerCase();
+    return words.every(w => t._s.includes(w));
+  });
+}
+function sortValue(r, k) { const v = r[k]; return typeof v === "string" ? v.toLowerCase() : v ?? -1; }
+function refresh(L, keep = false) {
+  let rows = L.search ? searchRows(L.query || "") : L.tags ? tags.map(i => trackIndex().byId.get(i)).filter(Boolean) : L.base;
+  rows = rows.filter(passes);
+  if (L.sort) {
+    const k = L.sort, keyRank = r => { const m = /^(\d{1,2})([AB])$/.exec(r.key || ""); return m ? +m[1] * 2 + (m[2] === "B") : 99; };
+    rows = [...rows].sort((a, b) => {
+      const x = k === "key" ? keyRank(a) : sortValue(a, k), y = k === "key" ? keyRank(b) : sortValue(b, k);
+      return x < y ? -1 : x > y ? 1 : sortValue(a, "title") < sortValue(b, "title") ? -1 : 1;
+    });
+  }
+  L.rows = rows;
+  if (!keep) { L.cur = 0; L.top = 0; }
+  L.cur = Math.max(0, Math.min(L.cur, rows.length - 1));
+}
+function level(req) {
+  req = req || {};
+  let L;
+  if (req.cat === "search") L = { req, title: "SEARCH", sorted: true, search: true, query: req.query || "" };
+  else if (req.cat === "tags") L = { req, title: "TAG LIST", sorted: false, tags: true };
+  else {
+    const d = JSON.parse(web.browse(JSON.stringify(req)));
+    if (!req.cat) d.rows.push({ t: "cat", label: "SEARCH", go: { cat: "search" } }, { t: "cat", label: "TAG LIST", go: { cat: "tags" } });
+    L = { req, title: d.title, base: d.rows, sorted: d.sorted };
+  }
+  Object.assign(L, { cur: 0, top: 0, sort: "" });
+  refresh(L);
+  return L;
+}
+const here = () => nav[nav.length - 1];
+const hasTracks = L => L && (L.search || L.tags || (L.base || []).some(r => r.t === "track"));
+
 function renderPlaylists(keepPlace = false) {         // (re)load the screen; keepPlace after the stick changed
   if (!stick) return;
-  if (!keepPlace || !nav.length) { nav = [level({})]; summaryOpen = false; menu = null; drawScreen(); return; }
-  nav = nav.map(l => { try { const n = level(l.req); n.cur = Math.min(l.cur, Math.max(0, n.rows.length - 1)); n.top = Math.min(l.top, n.cur); return n; } catch { return null; } });
+  allTracks = null;
+  if (!keepPlace || !nav.length) { loadTags(); nav = [level({})]; summaryOpen = false; menu = null; info = null; drawScreen(); return; }
+  nav = nav.map(l => { try { const n = level(l.req); Object.assign(n, { sort: l.sort, query: l.query, cur: l.cur, top: l.top }); refresh(n, true); return n; } catch { return null; } });
   const bad = nav.indexOf(null); if (bad >= 0) nav = nav.slice(0, Math.max(1, bad));
   drawScreen();
 }
@@ -453,81 +576,189 @@ function rightCol(r) {
   return v || "";
 }
 function drawScreen() {
-  const L = nav[nav.length - 1];
+  const L = here();
   if (!L) return;
+  document.querySelector('#xkeys [data-k="browse"]').classList.toggle("lit", !deckView);
+  document.querySelector('#xkeys [data-k="filter"]').classList.toggle("lit", !!filter);
+  document.querySelector('#xkeys [data-k="info"]').classList.toggle("lit", !!info);
+  $("xflag").textContent = filter ? `FILTER · DECK ${filter.deck}` : "";
+  $("xlist").hidden = deckView; $("xwaves").hidden = !deckView;
+  $("xq").hidden = deckView || !L.search || summaryOpen;
+  $("colBtn").hidden = deckView;
+  if (deckView) { $("crumb").textContent = "[DECKS]"; $("xpos").textContent = ""; drawWaves(); return; }
   $("crumb").textContent = nav.length === 1 ? `[${stick?.name || "USB"}]` : `[${L.title || ""}]`;
   $("colBtn").textContent = (COLUMNS.find(c => c[0] === col) || COLUMNS[0])[1];
-  $("xpos").textContent = L.rows.length > ROWS ? `${L.cur + 1}/${L.rows.length}` : "";
+  const rowsShown = L.search ? ROWS - 1 : ROWS;
+  $("xlist").classList.toggle("search", !!L.search && !summaryOpen);
+  $("xpos").textContent = L.rows.length > rowsShown ? `${L.cur + 1}/${L.rows.length}` : "";
   if (summaryOpen) {
     const s = JSON.parse(web.summary());
-    $("xlist").innerHTML = `<div class="xsum"><b>${esc(stick.name)}</b><br>${plural(s.tracks, "track")} · ${plural(s.playlists, "playlist")} · ${plural(s.folders, "folder")}<br>${s.hours.toLocaleString()} hours · ${plural(s.artists, "artist")}<br><span style="color:#8a8a93">Press Back or Enter to return.</span></div>`;
+    $("xlist").innerHTML = `<div class="xsum"><b>${esc(stick.name)}</b><br>${plural(s.tracks, "track")} · ${plural(s.playlists, "playlist")} · ${plural(s.folders, "folder")}<br>${s.hours.toLocaleString()} hours · ${plural(s.artists, "artist")} · ${plural(tags.length, "tagged track")}<br><span style="color:#8a8a93">Press Back or Enter to return.</span></div>`;
     return;
   }
   if (L.cur < L.top) L.top = L.cur;
-  if (L.cur >= L.top + ROWS) L.top = L.cur - ROWS + 1;
-  const slice = L.rows.slice(L.top, L.top + ROWS);
+  if (L.cur >= L.top + rowsShown) L.top = L.cur - rowsShown + 1;
+  const slice = L.rows.slice(L.top, L.top + rowsShown);
+  const empty = L.search ? (L.query ? "No tracks match." : "") : L.tags ? "No tagged tracks. Press TAG TRACK on a track to add it." : filter ? "No tracks pass the filter." : nav.length === 1 ? "Nothing here." : "This list is empty.";
   $("xlist").innerHTML = slice.length ? slice.map((r, k) => {
-    const i = L.top + k, icon = ICON[r.t] || ICON.cat, isTrack = r.t === "track";
-    const on = isTrack && (decks[1].track?.id === r.id ? `<span class="on">1</span>` : "") + (decks[2].track?.id === r.id ? `<span class="on">2</span>` : "");
-    return `<div class="xrow${i === L.cur ? " cur" : ""}${isTrack && played.has(r.id) ? " played" : ""}" data-i="${i}" role="option" aria-selected="${i === L.cur}">${icon}<span class="l">${esc(isTrack ? r.title || "(untitled)" : r.label)}</span>${on || ""}<span class="r">${esc(rightCol(r))}</span></div>`;
-  }).join("") + (L.rows.length > ROWS ? `<div class="xscroll" style="top:${L.top / L.rows.length * 100}%;height:${Math.max(4, ROWS / L.rows.length * 100)}%"></div>` : "")
-    : `<div class="xempty">${nav.length === 1 ? "Nothing here." : "This list is empty."}</div>`;
+    const i = L.top + k, isTrack = r.t === "track";
+    const icon = isTrack && tags.includes(r.id) ? ICON.tag : ICON[r.t] || ICON.cat;
+    const on = isTrack ? (decks[1].track?.id === r.id ? `<span class="on">1</span>` : "") + (decks[2].track?.id === r.id ? `<span class="on">2</span>` : "") : "";
+    return `<div class="xrow${i === L.cur ? " cur" : ""}${isTrack && played.has(r.id) ? " played" : ""}" data-i="${i}" role="option" aria-selected="${i === L.cur}">${icon}<span class="l">${esc(isTrack ? r.title || "(untitled)" : r.label)}</span>${on}<span class="r">${esc(rightCol(r))}</span></div>`;
+  }).join("") + (L.rows.length > rowsShown ? `<div class="xscroll" style="top:${(L.search ? 1 : 0) * 100 / ROWS + L.top / L.rows.length * rowsShown * 100 / ROWS}%;height:${Math.max(4, rowsShown / L.rows.length * rowsShown * 100 / ROWS)}%"></div>` : "")
+    : (empty ? `<div class="xempty">${empty}</div>` : "");
 }
-function move(by) { const L = nav[nav.length - 1]; if (!L.rows.length) return; L.cur = Math.max(0, Math.min(L.rows.length - 1, L.cur + by)); drawScreen(); }
+function move(by) { const L = here(); if (!L.rows.length) return; L.cur = Math.max(0, Math.min(L.rows.length - 1, L.cur + by)); drawScreen(); }
+function go(req) {
+  try { nav.push(level(req)); } catch (e) { say(pyErr(e)); return; }
+  deckView = false; drawScreen();
+  if (here().search) $("xq").value = here().query || "", setTimeout(() => $("xq").focus(), 0);
+}
 function enter() {
   if (summaryOpen) { summaryOpen = false; drawScreen(); return; }
-  const L = nav[nav.length - 1], r = L.rows[L.cur];
+  const r = here().rows[here().cur];
   if (!r) return;
-  if (r.t === "track") return openMenu(r);
-  try { nav.push(level(r.go)); } catch (e) { $("xnote").textContent = pyErr(e); }
-  drawScreen();
+  if (r.t === "track") return trackMenu(r);
+  go(r.go);
 }
 function back(toTop = false) {
   if (menu) return closeMenu();
+  if (info) return closeInfo();
+  if (deckView) { deckView = false; drawScreen(); return; }
   if (summaryOpen) { summaryOpen = false; drawScreen(); return; }
   if (nav.length === 1) { summaryOpen = true; drawScreen(); return; }   // BACK at the top: the stick at a glance
   nav = toTop ? nav.slice(0, 1) : nav.slice(0, -1);
-  drawScreen();
+  drawScreen(); $("xdj").focus();
 }
 let jumpTimer;
 function letterJump(ch) {
-  const L = nav[nav.length - 1];
-  if (!L.sorted) return;
-  const want = ch.toLowerCase(), label = r => (r.t === "track" ? r.title : r.label || "").trim().toLowerCase();
-  const isAlpha = /[a-z]/.test(want);
-  const i = L.rows.findIndex(r => { const c = label(r)[0] || ""; return isAlpha ? c >= want && /[a-z]/.test(c) : /[0-9]/.test(want) ? c >= want : false; });
+  const L = here();
+  const field = L.sort && ["title", "artist", "album"].includes(L.sort) ? L.sort : !L.sort && L.sorted ? "title" : null;
+  if (!field) return;
+  const want = ch.toLowerCase(), first = r => ((r.t === "track" ? r[field] : r.label) || "").trim().toLowerCase()[0] || "";
+  const alpha = /[a-z]/.test(want);
+  const i = L.rows.findIndex(r => { const c = first(r); return alpha ? /[a-z]/.test(c) && c >= want : c >= want && /[0-9]/.test(c); });
   if (i >= 0) { L.cur = i; L.top = i; drawScreen(); }
   $("xjump").innerHTML = `<span>${esc(ch.toUpperCase())}</span>`; $("xjump").hidden = false;
   clearTimeout(jumpTimer); jumpTimer = setTimeout(() => $("xjump").hidden = true, 700);
 }
+const currentTrack = () => { const L = here(), r = L?.rows[L.cur]; return !deckView && !summaryOpen && r?.t === "track" ? r : null; };
 
-/* The track menu: what pressing the selector on a track opens. */
-function openMenu(r) {
-  menu = { r, cur: 0, items: [["Load to deck 1", () => load(1, r)], ["Load to deck 2", () => load(2, r)], ["Cancel", () => {}]] };
-  drawMenu();
-}
+/* ---- Menus: the track menu (selector pressed on a track), MENU, and TRACK FILTER ---- */
+function openMenu(title, items) { menu = { title, items, cur: 0 }; drawMenu(); }
 function drawMenu() {
-  $("xmenu").innerHTML = `<div class="mt">♪ ${esc(menu.r.title || "(untitled)")}${menu.r.artist ? " · " + esc(menu.r.artist) : ""}</div>` +
-    menu.items.map((m, i) => `<div class="mi${i === menu.cur ? " cur" : ""}" data-m="${i}">${esc(m[0])}</div>`).join("");
+  $("xmenu").innerHTML = `<div class="mt">${esc(menu.title)}</div>` + menu.items.map((m, i) => `<div class="mi${i === menu.cur ? " cur" : ""}" data-m="${i}">${esc(m[0])}</div>`).join("");
   $("xmenu").hidden = false;
 }
 function closeMenu() { menu = null; $("xmenu").hidden = true; $("xdj").focus(); }
 function pickMenu(i) { const m = menu.items[i]; closeMenu(); m[1](); }
+function trackMenu(r) {
+  openMenu(`♪ ${r.title || "(untitled)"}${r.artist ? " · " + r.artist : ""}`, [
+    ["Load to deck 1", () => load(1, r)], ["Load to deck 2", () => load(2, r)], ["Info and cue list", () => openInfo(r)],
+    [tags.includes(r.id) ? "Remove from tag list" : "Add to tag list", () => toggleTag(r)], ["Cancel", () => {}]]);
+}
+function mainMenu() {
+  const L = here(), items = [];
+  if (!deckView && hasTracks(L)) items.push([`Sort: ${(SORTS.find(s => s[0] === L.sort) || SORTS[0])[1]}`, () => openMenu("Sort by", SORTS.map(([k, label]) => [label + (k === L.sort ? "  ✓" : ""), () => { L.sort = k; refresh(L); drawScreen(); }]))]);
+  items.push([`Waveform colour: ${waveMode === "blue" ? "Blue" : "RGB"}`, () => { waveMode = waveMode === "blue" ? "rgb" : "blue"; localStorage.setItem("dj4eva-wave", waveMode); drawOverview(1); drawOverview(2); drawWaves(); }]);
+  if (L?.tags && tags.length) items.push(["Save tag list as a playlist", saveTagList], ["Clear the tag list", () => { tags = []; saveTags(); refresh(L); drawScreen(); }]);
+  items.push(["Cancel", () => {}]);
+  openMenu("MENU", items);
+}
+function filterMenu() {
+  const opt = n => { const t = decks[n].track; return t ? `Match deck ${n}: ${t.bpm ? t.bpm.toFixed(1) + " BPM ±6%" : "no BPM"}, keys that mix with ${t.key || "?"}` : `Match deck ${n} (no track loaded)`; };
+  openMenu("TRACK FILTER", [
+    [opt(1), () => setFilter(1)], [opt(2), () => setFilter(2)], [filter ? "Filter off" : "Cancel", () => setFilter(null)]]);
+}
+function setFilter(n) {
+  if (n && !decks[n].track) { say(`Load a track on deck ${n} first: the filter matches its BPM and key.`); return; }
+  filter = n ? { deck: n } : null;
+  for (const L of nav) refresh(L);
+  drawScreen();
+}
+function toggleTag(r) {
+  if (!r) return;
+  const i = tags.indexOf(r.id);
+  if (i >= 0) tags.splice(i, 1);
+  else if (tags.length >= TAG_MAX) { say(`The tag list is full (${TAG_MAX} tracks, like the player's). Remove one first.`); return; }
+  else tags.push(r.id);
+  saveTags();
+  if (here().tags) refresh(here(), true);
+  drawScreen();
+}
+async function saveTagList() {
+  const name = `Tag list ${new Date().toLocaleDateString(undefined, { month: "short", day: "numeric" })}`;
+  say("Saving the tag list as a playlist…", true);
+  const out = await changePlaylists([{ op: "create", name, ids: tags }]);
+  if (out.written) say(`Saved as the playlist “${name}” (${plural(tags.length, "track")}).`, true);
+  else say(out.cancelled ? "" : out.error || out.note || "Nothing was written.");
+}
 
+/* ---- INFO: the highlighted (or loaded) track's details; each one opens that category ---- */
+function openInfo(r) {
+  r ||= currentTrack() || decks[activeDeck].track;
+  if (!r) { say("Highlight a track, or load one on a deck, to see its details."); return; }
+  info = { r, cur: -1, cues: null };
+  drawInfo(); drawScreen();
+  deckData(r).then(d => { if (info?.r === r) { info.cues = d; drawInfo(); } });
+}
+function infoFields(r) {
+  return [
+    [ICON.track, r.title || "(untitled)", null], [ICON.group, r.artist, r.artist && { cat: "artist", value: r.artist }],
+    [ICON.album, r.album, r.album && { cat: "album", value: r.album }], [ICON.genre, r.genre, r.genre && { cat: "genre", value: r.genre }],
+    [ICON.clock, mmss(r.time), null], [ICON.bpm, r.bpm ? `${r.bpm.toFixed(2)} BPM` : "", r.bpm && { cat: "bpm", value: Math.round(r.bpm) }],
+    [ICON.key, r.key, r.key && { cat: "key", value: r.key }], [ICON.star, "★".repeat(r.rating || 0) + "☆".repeat(5 - (r.rating || 0)), null],
+    [ICON.note, [r.year, r.label, r.comment].filter(Boolean).join(" · "), null],
+  ].filter(f => f[1]);
+}
+function drawInfo() {
+  if (!info) { $("xinfo").hidden = true; return; }
+  const r = info.r, d = info.cues;
+  const cues = !d ? `<div class="cue">Reading cues…</div>` : !d.available ? `<div class="cue">No analysis file</div>`
+    : [...d.hot_cues.map(c => `<div class="cue"><i style="background:${c.color || HOTCUE[c.slot] || "#2ecc40"}">${esc(c.slot)}</i>${esc(c.time)}${c.loop_ms ? " loop" : ""}</div>`),
+       ...d.memory_cues.map(c => `<div class="cue"><i style="background:#ff3b30;color:#fff">M</i>${esc(c.time)}</div>`)].join("") || `<div class="cue">No cues</div>`;
+  $("xinfo").innerHTML = `<div class="fields">${infoFields(r).map(([icon, text, go], i) =>
+    `<div class="f${i === info.cur ? " cur" : ""}"${go ? ` data-go='${esc(JSON.stringify(go))}' title="Show the tracks with this"` : ""}>${icon}<span>${esc(text)}</span></div>`).join("")}</div>
+    <div class="cues"><b>CUE / LOOP</b>${cues}</div>`;
+  $("xinfo").hidden = false;
+}
+function closeInfo() { info = null; $("xinfo").hidden = true; drawScreen(); $("xdj").focus(); }
+$("xinfo").onclick = e => { const f = e.target.closest("[data-go]"); if (!f) return; const goTo = JSON.parse(f.dataset.go); closeInfo(); go(goTo); };
+
+/* ---- Buttons and keys ---- */
+function press(k, shift = false) {
+  say("");
+  if (k === "browse") { if (info) closeInfo(); deckView = !deckView; drawScreen(); }
+  else if (k === "tags") { if (info) closeInfo(); deckView = false; nav = [nav[0]]; go({ cat: "tags" }); }
+  else if (k === "info") info ? closeInfo() : openInfo();
+  else if (k === "menu") mainMenu();
+  else if (k === "back") back(shift);
+  else if (k === "tag") currentTrack() ? toggleTag(currentTrack()) : say("Highlight a track to tag it.");
+  else if (k === "filter") filterMenu();
+  else if (k === "load1" || k === "load2") { const r = currentTrack() || (info && info.r); r ? load(k === "load1" ? 1 : 2, r) : say("Highlight a track to load it."); }
+}
+$("xkeys").onclick = e => { const b = e.target.closest("button[data-k]"); if (b) { press(b.dataset.k, e.shiftKey); if (!here()?.search) $("xdj").focus(); } };
 $("xlist").onclick = e => {
-  const row = e.target.closest(".xrow");
   if (summaryOpen) { summaryOpen = false; drawScreen(); return; }
-  if (!row) return;
-  const L = nav[nav.length - 1]; L.cur = Number(row.dataset.i); drawScreen(); enter();
+  const row = e.target.closest(".xrow"); if (!row) return;
+  here().cur = Number(row.dataset.i); drawScreen(); enter();
 };
 $("xlist").addEventListener("wheel", e => { e.preventDefault(); move(Math.sign(e.deltaY) * (Math.abs(e.deltaY) > 60 ? 2 : 1)); }, { passive: false });
-$("xnote").onclick = () => { $("xnote").textContent = ""; };
 $("xmenu").onclick = e => { const m = e.target.closest(".mi"); if (m) pickMenu(Number(m.dataset.m)); };
+$("xnote").onclick = () => say("");
 $("colBtn").onclick = e => { e.stopPropagation(); const i = COLUMNS.findIndex(c => c[0] === col); col = COLUMNS[(i + 1) % COLUMNS.length][0]; localStorage.setItem("dj4eva-col", col); drawScreen(); };
-$("bigBtn").onclick = () => { $("xdj").classList.toggle("big"); $("bigBtn").title = $("xdj").classList.contains("big") ? "Back to the sidebar" : "Big screen"; $("xdj").focus(); };
-$("xdj").addEventListener("keydown", e => {
-  if (e.target !== $("xdj") || e.metaKey || e.ctrlKey || e.altKey) return;
-  const k = e.key;
+$("bigBtn").onclick = () => {
+  $("xdj").classList.toggle("big");
+  $("bigBtn").title = $("xdj").classList.contains("big") ? "Back to the sidebar" : "Big screen";
+  requestAnimationFrame(() => { drawOverview(1); drawOverview(2); drawWaves(); });
+  $("xdj").focus();
+};
+$("xq").oninput = () => { const L = here(); L.query = L.req.query = $("xq").value; refresh(L); drawScreen(); };
+const SHIFT_KEYS = { B: "browse", L: "tags", I: "info", M: "menu", T: "tag", F: "filter" };
+function onKey(e) {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key, inSearch = e.target === $("xq");
+  if (inSearch && !["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Enter", "Escape"].includes(k)) return;
   if (menu) {
     if (k === "ArrowDown" || k === "ArrowUp") { menu.cur = (menu.cur + (k === "ArrowDown" ? 1 : -1) + menu.items.length) % menu.items.length; drawMenu(); }
     else if (k === "Enter" || k === "ArrowRight") pickMenu(menu.cur);
@@ -535,40 +766,142 @@ $("xdj").addEventListener("keydown", e => {
     else return;
     e.preventDefault(); return;
   }
-  const L = nav[nav.length - 1], r = L?.rows[L.cur];
-  if (k === "ArrowDown") move(1);
+  if (info) {
+    const n = infoFields(info.r).length;
+    if (k === "ArrowDown" || k === "ArrowUp") { info.cur = (info.cur + (k === "ArrowDown" ? 1 : -1) + n) % n; drawInfo(); }
+    else if (k === "Enter" || k === "ArrowRight") { const f = $("xinfo").querySelectorAll(".f")[info.cur]; if (f?.dataset.go) f.click(); }
+    else if (k === "Escape" || k === "Backspace" || k === "ArrowLeft" || (e.shiftKey && k === "I")) closeInfo();
+    else return;
+    e.preventDefault(); return;
+  }
+  const r = currentTrack();
+  if (e.shiftKey && SHIFT_KEYS[k]) press(SHIFT_KEYS[k]);
+  else if (k === "ArrowDown") move(1);
   else if (k === "ArrowUp") move(-1);
   else if (k === "PageDown") move(ROWS);
   else if (k === "PageUp") move(-ROWS);
-  else if (k === "Home") move(-1e9);
-  else if (k === "End") move(1e9);
-  else if (k === "Enter" || k === "ArrowRight") enter();
+  else if (k === "Home" && !inSearch) move(-1e9);
+  else if (k === "End" && !inSearch) move(1e9);
+  else if (k === "Enter" || (k === "ArrowRight" && !inSearch)) enter();
+  else if (k === "Escape" && inSearch && $("xq").value) { $("xq").value = ""; $("xq").oninput(); }
   else if (k === "Backspace" || k === "ArrowLeft") back(e.shiftKey);
-  else if (k === "Escape") { if ($("xdj").classList.contains("big") && nav.length === 1 && !summaryOpen) $("bigBtn").click(); else back(); }
-  else if ((k === "1" || k === "2") && r?.t === "track") load(Number(k), r);
+  else if (k === "Escape") { if ($("xdj").classList.contains("big") && nav.length === 1 && !summaryOpen && !deckView) $("bigBtn").click(); else back(); }
+  else if ((k === "1" || k === "2") && r) load(Number(k), r);
   else if (k === " ") toggle(activeDeck);
-  else if (k.length === 1 && /[a-z0-9]/i.test(k)) letterJump(k);
+  else if (k.length === 1 && /[a-z0-9]/i.test(k) && !e.shiftKey) letterJump(k);
   else return;
   e.preventDefault();
-});
+}
+$("xdj").addEventListener("keydown", e => { if (e.target === $("xdj") || e.target === $("xq")) onKey(e); });
 
 /* ---------------- Two decks: tracks play straight from the stick, nothing leaves the computer ---------------- */
-const decks = { 1: { track: null, url: null }, 2: { track: null, url: null } };
+const decks = { 1: { track: null, url: null, data: null }, 2: { track: null, url: null, data: null } };
 let activeDeck = 1;
 const audioOf = n => $("audio" + n);
+const b64 = s => s ? Uint8Array.from(atob(s), c => c.charCodeAt(0)) : null;
+const dataCache = new Map();
+async function deckData(t) {        // cues, beat grid and waveforms from the stick's analysis files
+  if (dataCache.has(t.id)) return dataCache.get(t.id);
+  let d = { available: false };
+  try {
+    await copyAnalysis([t.id]);
+    d = JSON.parse(web.deck_data(t.id));
+    if (d.available) { d.preview = b64(d.preview); d.blue = b64(d.blue); d.color = b64(d.color); }
+  } catch {}
+  dataCache.set(t.id, d);
+  return d;
+}
+function buildDeck(n) {
+  $("deck" + n).innerHTML = `<div class="dt">♪ <span class="dtt"></span></div>
+    <div class="db"><span class="dno" data-act="select">DECK ${n}</span>
+      <span class="drem"><small>REMAIN</small><b class="dtime"></b></span>
+      <span class="dkey"></span>
+      <span class="dbpm"><b></b><small>BPM</small></span>
+      <button type="button" class="dplay" data-act="play" aria-label="Play or pause deck ${n}"></button></div>
+    <div class="dov" data-act="seek"><canvas></canvas><div class="dpast"></div><div class="dmarks"></div><b class="dhead"></b></div>`;
+}
+function duration(n) { const a = audioOf(n); return a.duration || decks[n].track?.time || 0; }
 function drawDeck(n) {
   const d = decks[n], t = d.track, a = audioOf(n), el = $("deck" + n);
   el.classList.toggle("active", activeDeck === n);
-  const remain = t ? (a.duration || t.time || 0) - a.currentTime : 0;
-  const pct = t && a.duration ? a.currentTime / a.duration * 100 : 0;
+  const len = duration(n), remain = t ? len - a.currentTime : 0, pct = t && len ? Math.min(100, a.currentTime / len * 100) : 0;
   el.classList.toggle("end", !!t && !a.paused && remain < 30);
-  el.innerHTML = `<div class="dt">♪ <span>${t ? esc(t.title || "(untitled)") + (t.artist ? " — " + esc(t.artist) : "") : "No track loaded"}</span></div>
-    <div class="db"><span class="dno" data-act="select">DECK ${n}</span>
-      <span class="drem"><small>REMAIN</small><b class="dtime">${t ? "-" + mmss(remain) : "-:--"}</b></span>
-      <span class="dkey">${t ? esc(t.key || "") : ""}</span>
-      <span class="dbpm"><b>${t?.bpm ? t.bpm.toFixed(1) : "---"}</b><small>BPM</small></span>
-      <button type="button" class="dplay" data-act="play" aria-label="Play or pause deck ${n}" ${t ? "" : "disabled"}>${a.paused ? ICON.play : ICON.pause}</button></div>
-    <div class="dbar" data-act="seek" title="${a.paused ? "Click to jump here" : "Pause to jump (needle lock, like the player)"}"><i style="width:${pct}%"></i><b style="left:${pct}%"></b></div>`;
+  el.querySelector(".dtt").textContent = t ? (t.title || "(untitled)") + (t.artist ? " — " + t.artist : "") : "No track loaded";
+  el.querySelector(".dtime").textContent = t ? "-" + mmss(remain) : "-:--";
+  el.querySelector(".dkey").textContent = t?.key || "";
+  el.querySelector(".dbpm b").textContent = t?.bpm ? t.bpm.toFixed(1) : "---";
+  const btn = el.querySelector(".dplay"); btn.disabled = !t; btn.innerHTML = a.paused ? ICON.play : ICON.pause;
+  el.querySelector(".dpast").style.width = pct + "%";
+  el.querySelector(".dhead").style.left = pct + "%";
+  el.querySelector(".dov").title = a.paused ? "Click to jump here" : "Pause to jump (needle lock, like the player)";
+}
+function fitCanvas(c) {
+  const r = c.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+  const w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
+  if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  return c.getContext("2d");
+}
+const BLUE = w => `rgb(${40 + w * 25},${100 + w * 18},255)`;   // whiteness 0–7 → deep blue to near white
+function colorAt(v) { return [((v >> 13) & 7) * 36, ((v >> 10) & 7) * 36, ((v >> 7) & 7) * 36, (v >> 2) & 31]; }
+function drawOverview(n) {
+  const el = $("deck" + n), c = el.querySelector(".dov canvas"), d = decks[n].data;
+  const ctx = fitCanvas(c), W = c.width, H = c.height;
+  ctx.clearRect(0, 0, W, H);
+  el.querySelector(".dmarks").innerHTML = "";
+  if (!d?.available) return;
+  if (waveMode === "rgb" && d.color) {
+    const count = d.color.length / 2;
+    for (let x = 0; x < W; x++) {
+      const i0 = Math.floor(x / W * count), i1 = Math.max(i0 + 1, Math.floor((x + 1) / W * count));
+      let best = 0, bv = 0;
+      for (let i = i0; i < i1; i++) { const v = (d.color[i * 2] << 8) | d.color[i * 2 + 1], h = (v >> 2) & 31; if (h >= best) { best = h; bv = v; } }
+      const [r, g, b, h] = colorAt(bv); ctx.fillStyle = `rgb(${r},${g},${b})`;
+      const bh = h / 31 * H; ctx.fillRect(x, H - bh, 1, bh);
+    }
+  } else if (d.preview) {
+    const count = d.preview.length;
+    for (let x = 0; x < W; x++) {
+      const v = d.preview[Math.min(count - 1, Math.floor(x / W * count))];
+      ctx.fillStyle = BLUE(v >> 5); const bh = (v & 31) / 31 * H; ctx.fillRect(x, H - bh, 1, bh);
+    }
+  }
+  const len = duration(n) * 1000 || 1;
+  el.querySelector(".dmarks").innerHTML =
+    d.hot_cues.map(q => `<span class="hc" data-ms="${q.ms}" title="Hot cue ${esc(q.slot)} · ${esc(q.time)}" style="left:${q.ms / len * 100}%;background:${q.color || HOTCUE[q.slot] || "#2ecc40"}">${esc(q.slot)}</span>`).join("") +
+    d.memory_cues.map(q => `<span class="mc" title="Memory cue · ${esc(q.time)}" style="left:${q.ms / len * 100}%"></span>`).join("");
+}
+function drawWaves() {               // the deck display: a zoomed waveform that scrolls past a fixed playhead
+  if (!deckView) return;
+  for (const n of [1, 2]) {
+    const c = $("wave" + n), ctx = fitCanvas(c), W = c.width, H = c.height, d = decks[n].data, a = audioOf(n);
+    ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
+    const mid = H / 2, span = 150 * 8, centre = a.currentTime * 150, per = span / W;   // 8 seconds across, 150 columns a second
+    if (d?.available && (d.blue || d.color)) {
+      const rgb = waveMode === "rgb" && d.color, count = rgb ? d.color.length / 2 : d.blue.length;
+      for (let x = 0; x < W; x++) {
+        const i = Math.floor(centre + (x - W / 2) * per);
+        if (i < 0 || i >= count) continue;
+        let h, style;
+        if (rgb) { const v = (d.color[i * 2] << 8) | d.color[i * 2 + 1]; const [r, g, b, hh] = colorAt(v); h = hh; style = `rgb(${r},${g},${b})`; }
+        else { const v = d.blue[i]; h = v & 31; style = BLUE(v >> 5); }
+        const bh = h / 31 * (H * .46); ctx.fillStyle = style; ctx.fillRect(x, mid - bh, 1, bh * 2);
+      }
+      for (const [num, ms] of d.beats || []) {          // beat grid: bars in red, beats in white
+        const x = W / 2 + (ms / 1000 * 150 - centre) / per;
+        if (x < 0 || x > W) continue;
+        const tw = Math.max(2, Math.round(W / 500));
+        ctx.fillStyle = num === 1 ? "#ff3b30" : "#ffffffaa"; ctx.fillRect(Math.round(x - tw / 2), 0, num === 1 ? tw * 1.5 : tw, H * (num === 1 ? .16 : .09));
+      }
+      for (const q of d.hot_cues || []) {
+        const x = W / 2 + (q.ms / 1000 * 150 - centre) / per;
+        if (x < 0 || x > W) continue;
+        ctx.fillStyle = q.color || HOTCUE[q.slot] || "#2ecc40"; ctx.fillRect(Math.round(x), 0, Math.max(2, Math.round(W / 400)), H);
+      }
+    } else if (decks[n].track) {
+      ctx.fillStyle = "#555"; ctx.font = `${Math.round(H * .14)}px system-ui`; ctx.fillText("No waveform (no analysis file)", 10, H - 10);
+    }
+    ctx.fillStyle = "#fff"; ctx.fillRect(Math.round(W / 2) - 1, 0, 2, H);
+  }
 }
 async function fileOnStick(path) {
   const parts = path.replace(/^\//, "").split("/"), name = parts.pop();
@@ -577,19 +910,20 @@ async function fileOnStick(path) {
 }
 async function load(n, t) {
   const d = decks[n], a = audioOf(n);
-  activeDeck = n; d.track = t; $("xnote").textContent = "";
-  a.pause(); a.removeAttribute("src");
-  drawDeck(n); drawDeck(n === 1 ? 2 : 1); drawScreen();
+  activeDeck = n; d.track = t; d.data = null; say("");
+  a.pause(); a.removeAttribute("src"); a.load();
+  drawDeck(1); drawDeck(2); drawOverview(n); drawScreen();
+  deckData(t).then(data => { if (d.track === t) { d.data = data; drawOverview(n); drawWaves(); } });
   let file;
   try { file = await fileOnStick(t.path); }
-  catch { $("xnote").textContent = `Deck ${n}: the browser can't open this file on the stick (hidden characters in its name, or it's missing).`; return; }
+  catch { say(`Deck ${n}: the browser can't open this file on the stick (hidden characters in its name, or it's missing).`); return; }
   if (d.track !== t) return;
   let blob = file;
   // Chrome can't play AIFF: rewrap its audio as WAV in memory (same samples, different wrapper).
   const head = new Uint8Array(await file.slice(0, 12).arrayBuffer());
   if (isAiff(head)) {
     try { blob = new Blob([aiffToWav(new Uint8Array(await file.arrayBuffer()))], { type: "audio/wav" }); }
-    catch (e) { $("xnote").textContent = `Deck ${n}: couldn't read this AIFF file (${e.message}).`; return; }
+    catch (e) { say(`Deck ${n}: couldn't read this AIFF file (${e.message}).`); return; }
     if (d.track !== t) return;
   }
   if (d.url) URL.revokeObjectURL(d.url);
@@ -599,29 +933,37 @@ async function load(n, t) {
 }
 function cantPlay(n) {
   const t = decks[n].track; if (!t) return;
-  $("xnote").textContent = `Deck ${n}: this browser can't play this file (${(t.path.split(".").pop() || "?").toUpperCase()}).`;
+  say(`Deck ${n}: this browser can't play this file (${(t.path.split(".").pop() || "?").toUpperCase()}).`);
 }
 function toggle(n) { const a = audioOf(n); if (!decks[n].track || !a.src) return; a.paused ? a.play() : a.pause(); }
+function frame() {                 // keep the waveforms and times moving while anything plays
+  if (!audioOf(1).paused || !audioOf(2).paused) { drawDeck(1); drawDeck(2); drawWaves(); }
+  requestAnimationFrame(frame);
+}
 for (const n of [1, 2]) {
   const a = audioOf(n);
-  a.onplay = a.onpause = a.onended = () => drawDeck(n);
-  a.onloadedmetadata = () => drawDeck(n);
+  buildDeck(n);
+  a.onplay = a.onpause = a.onended = a.onseeked = () => { drawDeck(n); drawWaves(); };
+  a.onloadedmetadata = () => { drawDeck(n); drawOverview(n); };
   a.ontimeupdate = () => {
     if (a.currentTime > 1 && decks[n].track && !played.has(decks[n].track.id)) { played.add(decks[n].track.id); drawScreen(); }
-    drawDeck(n);
   };
   a.onerror = () => { if (a.getAttribute("src")) cantPlay(n); };
   $("deck" + n).onclick = e => {
-    const act = e.target.closest("[data-act]")?.dataset.act;
+    const hc = e.target.closest(".hc");
     activeDeck = n; drawDeck(1); drawDeck(2);
+    if (hc) { if (a.src) { a.currentTime = Number(hc.dataset.ms) / 1000; drawDeck(n); drawWaves(); } return; }
+    const act = e.target.closest("[data-act]")?.dataset.act;
     if (act === "play") toggle(n);
-    else if (act === "seek" && a.paused && a.duration) {
-      const box = e.target.closest(".dbar").getBoundingClientRect();
-      a.currentTime = (e.clientX - box.left) / box.width * a.duration; drawDeck(n);
+    else if (act === "seek" && a.paused && a.src && duration(n)) {
+      const box = e.target.closest(".dov").getBoundingClientRect();
+      a.currentTime = Math.max(0, Math.min(1, (e.clientX - box.left) / box.width)) * duration(n); drawDeck(n); drawWaves();
     }
   };
   drawDeck(n);
 }
+addEventListener("resize", () => { drawOverview(1); drawOverview(2); drawWaves(); });
+requestAnimationFrame(frame);
 const setStickStatus = (text, cls = "") => { const el = stick ? $("checkStatus") : $("connectStatus"); el.textContent = text; el.className = "status " + cls; };
 
 $("pickBtn").onclick = pickStick;
@@ -668,7 +1010,6 @@ async function checkStick(limit = 20) {
     (cantCheck.length ? `, ${cantCheck.length} the browser can't check (hidden characters in the name)` : ""), out.missing_audio ? "bad" : "ok");
   return out;
 }
-$("checkBtn").onclick = () => checkStick();
 
 /* Copy analysis files into the in-memory stick so the cue tools can read them. */
 async function copyAnalysis(ids) {
@@ -733,6 +1074,44 @@ async function renderBackups() {
   });
   $("backups").querySelectorAll("[data-restore]").forEach(btn => btn.onclick = () => restoreBackup(all[+btn.dataset.restore]));
 }
+
+/* ---------------- A shortcut on the stick, so the DJ can always find the app again ---------------- */
+// Two small files at the top of the stick, next to PIONEER (never inside it): an .html page that opens the app
+// in any browser on any computer, and a standard .url internet shortcut. Players ignore files like these.
+const SHORTCUT_HTML = "Open DJ4EVA.html", SHORTCUT_URL = "Open DJ4EVA.url", APP_URL = "https://recordstick.com/";
+async function hasShortcut(handle) {
+  try { await handle.getFileHandle(SHORTCUT_HTML); return true; } catch { return false; }
+}
+function shortcutPage() {
+  return `<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Open DJ4EVA</title>
+<meta http-equiv="refresh" content="0; url=${APP_URL}">
+<style>body{font:18px system-ui,sans-serif;background:#ee3b24;color:#120a08;display:grid;place-items:center;min-height:90vh;margin:0}
+main{max-width:34em;padding:24px}a{color:#120a08;font-weight:700}</style></head>
+<body><main><h1>DJ4EVA</h1>
+<p>Opening <a href="${APP_URL}">${APP_URL.replace(/^https:\/\/|\/$/g, "")}</a>…</p>
+<p>It reads this stick in Chrome, Edge, Brave, Arc or Opera on a computer. If this opened in another browser, copy the address into one of those.</p>
+</main><script>location.replace(${JSON.stringify(APP_URL)})<\/script></body></html>
+`;
+}
+async function addShortcut() {
+  const ok = await confirmChange(`Add a shortcut to ${stick.name}?`,
+    `<p>This puts two small files at the top of the stick, next to the <code>PIONEER</code> folder:</p>
+     <ul><li><b>${SHORTCUT_HTML}</b>: double-click it on any computer to open DJ4EVA.</li>
+     <li><b>${SHORTCUT_URL}</b>: the same, as a standard web shortcut.</li></ul>
+     <p class="muted">Nothing in the <code>PIONEER</code> folder changes, and players ignore files like these. Together they take about 1 KB.</p>`);
+  if (!ok) return;
+  try {
+    for (const [name, text] of [[SHORTCUT_HTML, shortcutPage()], [SHORTCUT_URL, `[InternetShortcut]\r\nURL=${APP_URL}\r\n`]]) {
+      const fh = await stick.handle.getFileHandle(name, { create: true });
+      const w = await fh.createWritable(); await w.write(text); await w.close();
+      if (await (await fh.getFile()).text() !== text) throw new Error(`${name} reads back different`);
+    }
+    $("shortcutBtn").hidden = true;
+    setStickStatus(`Added “${SHORTCUT_HTML}” to the stick: double-click it to open DJ4EVA.`, "ok");
+  } catch (e) { setStickStatus(`Couldn't add the shortcut: ${e.message}`, "bad"); }
+}
+$("shortcutBtn").onclick = addShortcut;
 
 /* ---------------- Writing to the stick ---------------- */
 function confirmChange(title, html) {

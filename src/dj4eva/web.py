@@ -81,6 +81,16 @@ def summary() -> str:
     return json.dumps(_browse.summary(lib(), _pdb().read_bytes()))
 
 
+def deck_data(track_id) -> str:
+    """Cues, beat grid and waveforms for one track (its analysis files must be copied in first)."""
+    from . import anlz
+    t = lib().tracks[int(track_id)]
+    f = lib().anlz_file(t)
+    if f is None:
+        return json.dumps({"available": False})
+    return json.dumps({"available": True, **anlz.read(f), **anlz.waveforms(f)})
+
+
 def playlist_tracks(pid) -> str:
     """One playlist's tracks in the order the player plays them, as JSON."""
     _tree, lists, _order = stick.playlist_state(_pdb().read_bytes())

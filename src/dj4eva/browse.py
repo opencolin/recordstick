@@ -24,7 +24,8 @@ def _fold(s: str) -> str:
 def track_row(t) -> dict:
     return {"t": "track", "id": t.id, "title": t.title or "", "artist": t.artist or "", "album": t.album or "",
             "genre": t.genre or "", "bpm": round(t.bpm, 2) if t.bpm else None, "key": camelot(t.key) or t.key or "",
-            "time": t.duration_s or 0, "rating": t.rating or 0, "path": t.file_path}
+            "time": t.duration_s or 0, "rating": t.rating or 0, "year": t.year or None, "label": t.label or "",
+            "comment": (t.comment or "")[:200], "path": t.file_path}
 
 
 def _tracks(ts, sort=True) -> list[dict]:
