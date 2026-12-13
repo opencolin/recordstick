@@ -143,6 +143,12 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px)
 .xdj{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"top top" "screen side" "bottom bottom";gap:6px}
 .xdj > .xscreen{grid-area:screen}.xtop{grid-area:top}.xside{grid-area:side;flex-direction:column}.xbottom{grid-area:bottom}
 .xkeys{display:flex;gap:6px}
+/* Each deck's CUE and PLAY/PAUSE beside its LOAD, lit like the player: CUE orange at the cue point, PLAY green while playing. */
+.xbottom .xdeckkeys{flex:1 1 0;display:flex;gap:6px;min-width:0}.xbottom .xdeckkeys [data-k]{flex:1 1 auto}
+.xkeys .xcue,.xkeys .xplay{flex:none;width:5.2em;display:grid;place-items:center}
+.xkeys .xplay svg{width:2.6em;height:1.3em}
+.xkeys .xcue.lit{color:#ffb020;box-shadow:inset 0 0 0 2px #ff9500;background:#3a2c18}
+.xkeys .xplay.lit{color:#5dff7a;box-shadow:inset 0 0 0 2px #2ecc40;background:#1d3a22}
 .xside button{flex:1 1 0;min-width:4.6em;line-height:1.15}
 .xkeys button{flex:1 0 auto;background:#2b2b30;color:#e6e6ea;border:1px solid #111;border-bottom-width:3px;border-radius:5px;padding:9px 8px;font:inherit;font-size:13px;font-weight:800;letter-spacing:.04em;cursor:pointer}
 .xkeys button:active{transform:translateY(1px);border-bottom-width:2px}
@@ -291,8 +297,16 @@ main[hidden],.chip[hidden]{display:none}
         <button type="button" data-k="filter" title="Track filter (Shift+F)">TRACK<br>FILTER</button>
       </div>
       <div class="xkeys xbottom">
-        <button type="button" data-k="load1" title="Load to deck 1 (1)">LOAD 1</button>
-        <button type="button" data-k="load2" title="Load to deck 2 (2)">LOAD 2</button>
+        <div class="xdeckkeys">
+          <button type="button" class="xcue" data-cue="1" title="Cue deck 1: playing, back to the cue point; paused, set the cue here; hold at the cue to preview">CUE</button>
+          <button type="button" class="xplay" data-play="1" title="Play or pause deck 1 (Space plays the active deck)" aria-label="Play or pause deck 1"><svg viewBox="0 0 48 24" aria-hidden="true"><path d="M4 4l12 8-12 8z" fill="currentColor"/><path d="M28 4h4v16h-4zm8 0h4v16h-4z" fill="currentColor"/></svg></button>
+          <button type="button" data-k="load1" title="Load to deck 1 (1)">LOAD 1</button>
+        </div>
+        <div class="xdeckkeys">
+          <button type="button" class="xcue" data-cue="2" title="Cue deck 2: playing, back to the cue point; paused, set the cue here; hold at the cue to preview">CUE</button>
+          <button type="button" class="xplay" data-play="2" title="Play or pause deck 2 (Space plays the active deck)" aria-label="Play or pause deck 2"><svg viewBox="0 0 48 24" aria-hidden="true"><path d="M4 4l12 8-12 8z" fill="currentColor"/><path d="M28 4h4v16h-4zm8 0h4v16h-4z" fill="currentColor"/></svg></button>
+          <button type="button" data-k="load2" title="Load to deck 2 (2)">LOAD 2</button>
+        </div>
       </div>
       <audio id="audio1" preload="auto"></audio><audio id="audio2" preload="auto"></audio>
     </section>
@@ -835,7 +849,14 @@ function onKey(e) {
 $("xdj").addEventListener("keydown", e => { if (e.target === $("xdj") || e.target === $("xq")) onKey(e); });
 
 /* ---------------- Two decks: tracks play straight from the stick, nothing leaves the computer ---------------- */
-const decks = { 1: { track: null, url: null, data: null }, 2: { track: null, url: null, data: null } };
+const decks = { 1: { track: null, url: null, data: null, cue: null }, 2: { track: null, url: null, data: null, cue: null } };
+/* The cue point, in seconds: one you set with CUE, else the track's first memory cue (as the player does on load), else the start. */
+function cuePoint(n) {
+  const d = decks[n]; if (d.cue != null) return d.cue;
+  const mem = (d.data?.memory_cues || []).map(q => q.ms).sort((a, b) => a - b)[0];
+  return mem != null ? mem / 1000 : 0;
+}
+const atCue = n => Math.abs(audioOf(n).currentTime - cuePoint(n)) < 0.04;
 let activeDeck = 1;
 const audioOf = n => $("audio" + n);
 const b64 = s => s ? Uint8Array.from(atob(s), c => c.charCodeAt(0)) : null;
@@ -873,6 +894,9 @@ function drawDeck(n) {
   // Swap the icon only when play/pause changes: rebuilding it every frame while playing swallowed clicks on it.
   const btn = el.querySelector(".dplay"), state = a.paused ? "play" : "pause"; btn.disabled = !t;
   if (btn.dataset.state !== state) { btn.dataset.state = state; btn.innerHTML = ICON[state]; }
+  const ready = !!t && !!a.src;
+  document.querySelector(`#xdj [data-play="${n}"]`)?.classList.toggle("lit", ready && !a.paused);
+  document.querySelector(`#xdj [data-cue="${n}"]`)?.classList.toggle("lit", ready && (a.paused ? atCue(n) : !!decks[n].previewing));
   el.querySelector(".dpast").style.width = pct + "%";
   el.querySelector(".dhead").style.left = pct + "%";
   el.querySelector(".dov").title = a.paused ? "Click to jump here" : "Pause to jump (needle lock, like the player)";
@@ -965,10 +989,15 @@ async function fileOnStick(path) {
 }
 async function load(n, t) {
   const d = decks[n], a = audioOf(n);
-  activeDeck = n; d.track = t; d.data = null; say("");
+  activeDeck = n; d.track = t; d.data = null; d.cue = null; say("");
   a.pause(); a.removeAttribute("src"); a.load();
   drawDeck(1); drawDeck(2); drawOverview(n); drawScreen();
-  deckData(t).then(data => { if (d.track === t) { d.data = data; drawOverview(n); drawWaves(); } });
+  deckData(t).then(data => {
+    if (d.track !== t) return;
+    d.data = data;
+    if (a.src && a.paused && a.currentTime === 0 && d.cue == null) a.currentTime = cuePoint(n);   // park on the first memory cue
+    drawOverview(n); drawWaves(); drawDeck(n);
+  });
   let file;
   try { file = await fileOnStick(t.path); }
   catch { say(`Deck ${n}: the browser can't open this file on the stick (hidden characters in its name, or it's missing).`); return; }
@@ -983,14 +1012,41 @@ async function load(n, t) {
   }
   if (d.url) URL.revokeObjectURL(d.url);
   d.url = URL.createObjectURL(blob); a.src = d.url;
-  try { await a.play(); }
-  catch (e) { if (e.name !== "AbortError") cantPlay(n); }
+  // Like the player: a loaded track waits at its cue point for PLAY.
+  a.addEventListener("loadedmetadata", () => { if (d.track === t && a.paused) { a.currentTime = cuePoint(n); drawDeck(n); drawWaves(); } }, { once: true });
 }
 function cantPlay(n) {
   const t = decks[n].track; if (!t) return;
   say(`Deck ${n}: this browser can't play this file (${(t.path.split(".").pop() || "?").toUpperCase()}).`);
 }
-function toggle(n) { const a = audioOf(n); if (!decks[n].track || !a.src) return; a.paused ? a.play() : a.pause(); }
+function toggle(n) {
+  const a = audioOf(n), d = decks[n]; if (!d.track || !a.src) return;
+  activeDeck = n;
+  if (d.previewing) { d.previewing = false; drawDeck(n); return; }   // PLAY while holding CUE: keep playing on release
+  a.paused ? a.play().catch(() => cantPlay(n)) : a.pause();
+}
+/* CUE, as on the player: while playing, back to the cue point and pause; paused at the cue point, play for as long as
+   it is held; paused anywhere else, make this the cue point. */
+function cueDown(n) {
+  const a = audioOf(n), d = decks[n]; if (!d.track || !a.src) return;
+  activeDeck = n;
+  if (!a.paused) { a.pause(); a.currentTime = cuePoint(n); }
+  else if (atCue(n)) { d.previewing = true; a.play().catch(() => { d.previewing = false; }); }
+  else d.cue = a.currentTime;
+  drawDeck(1); drawDeck(2); drawWaves();
+}
+function cueUp(n) {
+  const a = audioOf(n), d = decks[n]; if (!d.previewing) return;
+  d.previewing = false; a.pause(); a.currentTime = cuePoint(n); drawDeck(n); drawWaves();
+}
+for (const n of [1, 2]) {
+  const cue = document.querySelector(`#xdj [data-cue="${n}"]`);
+  cue.onpointerdown = e => { e.preventDefault(); cue.setPointerCapture(e.pointerId); cueDown(n); };
+  cue.onpointerup = cue.onpointercancel = () => cueUp(n);
+  cue.onkeydown = e => { if ((e.key === "Enter" || e.key === " ") && !e.repeat) { e.preventDefault(); e.stopPropagation(); cueDown(n); } };
+  cue.onkeyup = e => { if (e.key === "Enter" || e.key === " ") { e.stopPropagation(); cueUp(n); } };
+  document.querySelector(`#xdj [data-play="${n}"]`).onclick = e => { e.stopPropagation(); toggle(n); $("xdj").focus(); };
+}
 function frame() {                 // keep the waveforms and times moving while anything plays
   if (!audioOf(1).paused || !audioOf(2).paused) { drawDeck(1); drawDeck(2); drawWaves(); }
   requestAnimationFrame(frame);
