@@ -305,7 +305,8 @@ a.about{font-weight:650;text-decoration:none}a.about:hover{text-decoration:under
 .half-ai{background:#120a08;--ink:#f7f2ee;color:var(--ink);box-shadow:0 24px 60px #0005}
 #connect .half h1{font-size:clamp(40px,5.4vw,84px)}
 .half-ai .hp-prompt{max-width:none}
-.ai-cta{margin-top:22px}
+.ai-cta{margin:0 0 26px}
+.ai-alt{margin:0 0 10px;font-weight:600}
 .gptbtn{display:inline-flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;padding:16px 30px;min-height:60px;box-sizing:border-box;border-radius:999px;background:#f7f2ee;color:#120a08;text-decoration:none}
 .gptbtn:hover{background:#fff}
 @media (max-width:900px){.split{grid-template-columns:1fr}.half-stick{padding:0}}
@@ -536,11 +537,13 @@ body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{dis
       <p class="status bad" id="connectStatus"></p>
     </div>
     <div class="half half-ai" aria-labelledby="aiTitle">
-      <h1 id="aiTitle">Plug your music into ChatGPT.</h1>
-      <p class="lede">Or Claude, Cursor or Codex. Paste this into your AI app and it sets recordstick up for you:</p>
+      <h1 id="aiTitle">Plug your music into Claude.</h1>
+      <p class="lede">Add recordstick to Claude Desktop: open the file it downloads and click <i>Install</i>, then pick your stick.</p>
+      <div class="connect-cta ai-cta"><a class="huge gptbtn" id="claudeBtn" href="/recordstick.mcpb" download title="Downloads the recordstick extension for Claude Desktop">Connect Claude</a></div>
+      <p class="ai-alt">Using Claude Code, Cursor or Codex? Paste this in:</p>
       <div class="bs-prompt hp-prompt"><code id="homePrompt">Set up recordstick for me: read https://recordstick.com/skill.md and follow it to connect my rekordbox USB stick.</code><button type="button" id="homeCopy">Copy</button></div>
-      <div class="connect-cta ai-cta"><a class="huge gptbtn" id="gptBtn" href="https://chatgpt.com/" target="_blank" rel="noopener" title="Opens ChatGPT with the setup prompt filled in">Connect ChatGPT</a></div>
     </div>
+  </div>
   </div>
   <figure class="shots" aria-label="Screenshots of recordstick">
     <img class="shot-board" src="/img/board.webp" width="1440" height="900" alt="recordstick's full board: two decks, a mixer, the player screen browsing a House playlist, and the chat">
@@ -1913,7 +1916,6 @@ function setLeftTab(t, save) {
   if (t === "rs") renderRsPanel(); else homeModel();
 }
 const SETUP_PROMPT = $("homePrompt").textContent;   // one copy of the prompt: the front page's
-$("gptBtn").href = "https://chatgpt.com/?q=" + encodeURIComponent($("homePrompt").textContent);   // opens ChatGPT with the prompt typed in
 $("homeCopy").onclick = e => navigator.clipboard.writeText(SETUP_PROMPT).then(() => { e.target.textContent = "Copied"; setTimeout(() => e.target.textContent = "Copy", 1500); }, () => getSelection().selectAllChildren($("homePrompt")));
 // The model picker lives in the chat's AI panel, and moves into the RECORDSTICK tab while that's showing.
 const homeModel = () => $("aiChip").insertBefore($("model"), $("signBtn"));
