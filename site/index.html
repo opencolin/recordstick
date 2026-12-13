@@ -292,6 +292,16 @@ main[hidden],.chip[hidden]{display:none}
 .moved{background:var(--ink);color:#fff;padding:8px max(3vw,14px);font-size:14px}
 .moved a{color:#fff;font-weight:700}
 .moved[hidden]{display:none}
+/* One unit: the player and the chat side by side with no page colour between them (wide windows). */
+@media (min-width:821px){
+  main{gap:0}
+  .screenpane{justify-content:flex-end}
+  .xdj.big:not(:fullscreen){border-radius:14px 0 0 14px}
+  .chatside{background:#18181b;border-radius:0 14px 14px 0;gap:0;border-left:1px solid #ffffff14;overflow:hidden}
+  .chatside > *{border-radius:0;box-shadow:none}
+  .chatside > * + *{border-top:1px solid #ffffff14}
+  .chatside .status:not(:empty){border-radius:0}
+}
 @media (max-width:820px){.steps{grid-template-columns:1fr}}
 @media (max-width:820px){main{grid-template-columns:1fr;grid-template-rows:none}.xtransport{grid-template-columns:1fr 1fr}.xfader{grid-column:1/-1;grid-row:2}.xtdeck{flex-wrap:wrap;row-gap:8px}.screenpane{container-type:inline-size}.xdj.big{width:100%}.chatside .panel.chat{min-height:60vh}#backupPanel{max-height:none}}
 </style>
