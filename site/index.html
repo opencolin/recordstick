@@ -140,8 +140,11 @@ main{flex:1;display:grid;grid-template-columns:minmax(260px,330px) minmax(0,1fr)
 .xnote.ok{background:#0f2e1a;color:#c9f5d6;border-color:#1f7a3f}
 .xnote:empty{display:none}
 /* The unit's buttons, under the display. */
-.xkeys{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
-.xkeys button{flex:1 0 auto;background:#2b2b30;color:#e6e6ea;border:1px solid #111;border-bottom-width:3px;border-radius:4px;padding:4px 6px;font:inherit;font-size:11px;font-weight:800;letter-spacing:.04em}
+.xdj{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"top top" "screen side" "bottom bottom";gap:6px}
+.xdj > .xscreen{grid-area:screen}.xtop{grid-area:top}.xside{grid-area:side;flex-direction:column}.xbottom{grid-area:bottom}
+.xkeys{display:flex;gap:6px}
+.xside button{flex:1 1 0;min-width:4.6em;line-height:1.15}
+.xkeys button{flex:1 0 auto;background:#2b2b30;color:#e6e6ea;border:1px solid #111;border-bottom-width:3px;border-radius:5px;padding:9px 8px;font:inherit;font-size:13px;font-weight:800;letter-spacing:.04em;cursor:pointer}
 .xkeys button:active{transform:translateY(1px);border-bottom-width:2px}
 .xkeys button.lit{color:#fff;background:#3d3d44;box-shadow:inset 0 -2px 0 #ffffffcc}
 /* Big screen: the display at the unit's 5:3 proportions, scaled to the window, buttons underneath. */
@@ -151,7 +154,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(260px,330px) minmax(0,1fr)
 .xdj.big .xdecks{grid-template-columns:1fr 1fr;border-top-width:.4cqw}
 .xdj.big .xdeck + .xdeck{border-left:2px solid #2a2a2e}
 .xdj.big .xdeck .dtime{font-size:2.3em}
-.xdj.big .xkeys button{font-size:max(11px,1vw);padding:.5vw .6vw}
+.xdj.big .xkeys button{font-size:max(13px,1.1vw);padding:.8vw .8vw}
 ul.tree{list-style:none;margin:4px 0;padding-left:0;font-size:14px}
 ul.tree ul{list-style:none;padding-left:16px;margin:0}
 ul.tree li{padding:1px 0;overflow-wrap:anywhere}
@@ -253,6 +256,12 @@ main[hidden],.chip[hidden]{display:none}
   <div class="side">
   <section class="stickpanel" aria-label="Playlists on the stick">
     <section class="xdj" id="xdj" tabindex="0" aria-label="Stick screen. Arrows move, Enter opens, Backspace goes back, 1 or 2 loads, letters jump; Shift with B, L, I, M, T or F presses that button">
+      <div class="xkeys xtop">
+        <button type="button" data-k="browse" class="lit" title="Browse or the deck screen (Shift+B)">BROWSE</button>
+        <button type="button" data-k="tags" title="Tag list (Shift+L)">TAG LIST</button>
+        <button type="button" data-k="info" title="Track details (Shift+I)">INFO</button>
+        <button type="button" data-k="menu" title="Sort and settings (Shift+M)">MENU</button>
+      </div>
       <div class="xscreen">
         <div class="xhead">
           <span class="xcrumb" id="crumb">[TOP]</span>
@@ -276,14 +285,12 @@ main[hidden],.chip[hidden]{display:none}
         <div class="xjump" id="xjump" hidden></div>
         <div class="xnote" id="xnote" role="status"></div>
       </div>
-      <div class="xkeys" id="xkeys">
-        <button type="button" data-k="browse" class="lit" title="Browse or the deck screen (Shift+B)">BROWSE</button>
-        <button type="button" data-k="tags" title="Tag list (Shift+L)">TAG LIST</button>
-        <button type="button" data-k="info" title="Track details (Shift+I)">INFO</button>
-        <button type="button" data-k="menu" title="Sort and settings (Shift+M)">MENU</button>
+      <div class="xkeys xside">
         <button type="button" data-k="back" title="Back (Backspace); top (Shift+Backspace)">BACK</button>
-        <button type="button" data-k="tag" title="Tag or untag the track (Shift+T)">TAG TRACK</button>
-        <button type="button" data-k="filter" title="Track filter (Shift+F)">FILTER</button>
+        <button type="button" data-k="tag" title="Tag or untag the track (Shift+T)">TAG<br>TRACK</button>
+        <button type="button" data-k="filter" title="Track filter (Shift+F)">TRACK<br>FILTER</button>
+      </div>
+      <div class="xkeys xbottom">
         <button type="button" data-k="load1" title="Load to deck 1 (1)">LOAD 1</button>
         <button type="button" data-k="load2" title="Load to deck 2 (2)">LOAD 2</button>
       </div>
@@ -601,9 +608,9 @@ function rightCol(r) {
 function drawScreen() {
   const L = here();
   if (!L) return;
-  document.querySelector('#xkeys [data-k="browse"]').classList.toggle("lit", !deckView);
-  document.querySelector('#xkeys [data-k="filter"]').classList.toggle("lit", !!filter);
-  document.querySelector('#xkeys [data-k="info"]').classList.toggle("lit", !!info);
+  document.querySelector('#xdj [data-k="browse"]').classList.toggle("lit", !deckView);
+  document.querySelector('#xdj [data-k="filter"]').classList.toggle("lit", !!filter);
+  document.querySelector('#xdj [data-k="info"]').classList.toggle("lit", !!info);
   $("xflag").textContent = filter ? `FILTER · DECK ${filter.deck}` : "";
   $("xlist").hidden = deckView; $("xwaves").hidden = !deckView;
   $("xq").hidden = deckView || !L.search || summaryOpen;
@@ -760,7 +767,7 @@ function press(k, shift = false) {
   else if (k === "filter") filterMenu();
   else if (k === "load1" || k === "load2") { const r = currentTrack() || (info && info.r); r ? load(k === "load1" ? 1 : 2, r) : say("Highlight a track to load it."); }
 }
-$("xkeys").onclick = e => { const b = e.target.closest("button[data-k]"); if (b) { press(b.dataset.k, e.shiftKey); if (!here()?.search) $("xdj").focus(); } };
+document.querySelectorAll("#xdj .xkeys").forEach(k => k.onclick = e => { const b = e.target.closest("button[data-k]"); if (b) { press(b.dataset.k, e.shiftKey); if (!here()?.search) $("xdj").focus(); } });
 $("xlist").onclick = e => {
   if (summaryOpen) { summaryOpen = false; drawScreen(); return; }
   const row = e.target.closest(".xrow"); if (!row) return;
