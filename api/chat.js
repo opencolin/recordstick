@@ -41,14 +41,24 @@ async function counter(name) {
   return { get, set };
 }
 
+let corsFor = "";   // the allowed origin of the current request, echoed so localhost development works
+const cors = () => corsFor ? { "access-control-allow-origin": corsFor, "access-control-expose-headers": "x-house-remaining", vary: "origin" } : {};
 const json = (status, body, headers = {}) => new Response(JSON.stringify(body), { status,
-  headers: { "content-type": "application/json", "cache-control": "no-store", ...headers } });
+  headers: { "content-type": "application/json", "cache-control": "no-store", ...cors(), ...headers } });
+
+export function OPTIONS(request) {
+  const origin = request.headers.get("origin") || "";
+  if (!ORIGINS.some(re => re.test(origin))) return new Response(null, { status: 403 });
+  return new Response(null, { status: 204, headers: { "access-control-allow-origin": origin, "access-control-allow-methods": "GET, POST",
+    "access-control-allow-headers": "content-type", "access-control-max-age": "600", vary: "origin" } });
+}
 
 export async function POST(request) {
   const key = process.env.AISA_HOUSE_KEY;
   if (!key) return json(503, { error: "house_off", message: "The free house AI isn't switched on. Sign in with your own account to chat." });
   const origin = request.headers.get("origin") || "";
-  if (!ORIGINS.some(re => re.test(origin))) return json(403, { error: "origin", message: "Use the app at yourenevergonnabelieveit.com." });
+  corsFor = ORIGINS.some(re => re.test(origin)) ? origin : "";
+  if (!corsFor) return json(403, { error: "origin", message: "Use the app at yourenevergonnabelieveit.com." });
 
   const raw = await request.text();
   if (raw.length > MAX_BODY) return json(413, { error: "too_long", message: "This chat is too long for the house AI. Start a new chat." });
@@ -92,10 +102,12 @@ export async function POST(request) {
     return json(upstream.status === 429 ? 429 : 502, { error: "upstream", remaining,
       message: upstream.status === 429 ? "The house AI is busy. Try again in a minute." : `The house AI had a problem (${upstream.status}). Try again.` });
   }
-  return new Response(text, { status: 200, headers: { "content-type": "application/json", "cache-control": "no-store", "x-house-remaining": String(remaining) } });
+  return new Response(text, { status: 200, headers: { "content-type": "application/json", "cache-control": "no-store", "x-house-remaining": String(remaining), ...cors() } });
 }
 
 export async function GET(request) {
+  const origin = request.headers.get("origin") || "";
+  corsFor = ORIGINS.some(re => re.test(origin)) ? origin : "";
   // How many free messages this visitor has left today, for the page's header.
   const ip = (request.headers.get("x-real-ip") || request.headers.get("x-forwarded-for") || "unknown").split(",")[0].trim();
   const used = await (await counter(`m:${new Date().toISOString().slice(0, 10)}:${ip}`)).get();
