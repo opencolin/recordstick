@@ -51,3 +51,22 @@ def test_key_and_tempo_compatibility():
 def test_angel_does_not_match_angelo():
     m = christmas()
     assert m({"title": "Fallen Angel"}) and m({"artist": "Steve Angello"}) is None
+
+
+def test_terms_are_capped_and_star_only_at_end():
+    from dj4eva.themes import clean_terms
+    assert clean_terms(["a*b*", "  snow* ", "", "x" * 500]) == ["ab*", "snow*", "x" * 60]
+    assert len(clean_terms(["t"] * 1000)) == 200
+
+
+def test_hostile_pattern_is_fast():
+    import time
+    m = build_matcher(["a*" * 30 + "b"], [], [])
+    t = time.time()
+    m({"title": "a" * 5000})
+    assert time.time() - t < 0.5
+
+
+def test_playlist_lines_have_no_newlines():
+    from dj4eva.library import _line
+    assert _line("Song\n/etc/passwd\r\n#EXTINF") == "Song /etc/passwd #EXTINF"

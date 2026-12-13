@@ -5,6 +5,7 @@ playlist files in the playlist folder (default ~/DJ4EVA/playlists).
 """
 from __future__ import annotations
 
+import os
 from typing import Annotated
 
 from mcp.server.mcpserver import MCPServer
@@ -108,16 +109,32 @@ def reload_library() -> dict:
 
 
 def main():
-    """stdio by default (Claude Desktop, Claude Code, Codex, Cursor). --http [port] serves streamable HTTP
-    at http://127.0.0.1:<port>/mcp, for clients such as ChatGPT that need a URL (put a tunnel in front)."""
+    """stdio by default (Claude Desktop, Claude Code, Codex, Cursor).
+
+    --http [port] serves streamable HTTP for clients such as ChatGPT that need a URL. The endpoint path carries a
+    random secret (printed at startup; set DJ4EVA_HTTP_SECRET to keep one across restarts), so a tunnel address
+    alone is not enough to reach it. save_playlist is off over HTTP unless --allow-save is given.
+    """
+    import secrets
     import sys
-    if "--http" in sys.argv:
-        i = sys.argv.index("--http")
-        port = int(sys.argv[i + 1]) if len(sys.argv) > i + 1 and sys.argv[i + 1].isdigit() else 8765
-        lib()  # fail fast if DJ4EVA_PDB is missing
-        mcp.run("streamable-http", host="127.0.0.1", port=port)
-    else:
+    if "--http" not in sys.argv:
         mcp.run()
+        return
+    i = sys.argv.index("--http")
+    port = int(sys.argv[i + 1]) if len(sys.argv) > i + 1 and sys.argv[i + 1].isdigit() else 8765
+    secret = os.environ.get("DJ4EVA_HTTP_SECRET") or secrets.token_urlsafe(24)
+    if len(secret) < 16 or not secret.replace("-", "").replace("_", "").isalnum():
+        raise SystemExit("DJ4EVA_HTTP_SECRET must be at least 16 letters, digits, - or _")
+    if "--allow-save" not in sys.argv:
+        mcp.remove_tool("save_playlist")
+    lib()  # fail fast if DJ4EVA_PDB is missing
+    path = f"/mcp/{secret}"
+    print(f"\nDJ4EVA library over HTTP on 127.0.0.1:{port}\n"
+          f"Connector URL = your tunnel address + {path}\n"
+          f"Keep it private: anyone with it can read your track list while this runs.\n"
+          f"Saving playlists is {'ON' if '--allow-save' in sys.argv else 'OFF (add --allow-save to turn it on)'}.\n",
+          file=sys.stderr, flush=True)
+    mcp.run("streamable-http", host="127.0.0.1", port=port, streamable_http_path=path)
 
 
 if __name__ == "__main__":

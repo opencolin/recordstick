@@ -63,9 +63,11 @@ claude mcp add dj4eva -e DJ4EVA_PDB="/Volumes/SANDISK USB/PIONEER/rekordbox/expo
   -e DJ4EVA_ROOT="/Volumes/SANDISK USB" -- uvx --from git+https://github.com/opencolin/dj4eva-library dj4eva-mcp
 ```
 
-**ChatGPT** needs a URL, so run the server in HTTP mode (`dj4eva-mcp --http`, serves `http://127.0.0.1:8765/mcp`),
-put a tunnel in front (`cloudflared tunnel --url http://127.0.0.1:8765`), then add the tunnel URL + `/mcp`
-as a connector in ChatGPT's developer mode. Anyone with the tunnel address can read your track list while it runs.
+**ChatGPT** needs a URL, so run the server in HTTP mode (`dj4eva-mcp --http`). It listens on `127.0.0.1:8765`
+at a path with a random secret, `/mcp/<secret>`, printed at startup (set `DJ4EVA_HTTP_SECRET` to keep the same one).
+Put a tunnel in front (`cloudflared tunnel --url http://127.0.0.1:8765`), then add the tunnel URL + that path as a
+connector in ChatGPT's developer mode. Requests without the secret get a 404. Over HTTP, `save_playlist` is off
+unless you pass `--allow-save`. Treat the full URL like a password while it runs.
 
 Settings:
 - `DJ4EVA_PDB` (required): the stick's export.pdb, or a backup copy of it so you can browse without the stick.

@@ -319,7 +319,7 @@ const INSTALL = {
   -e DJ4EVA_ROOT="${ROOT}" \\
   -- uvx --from ${REPO} dj4eva-mcp`]],
   "ChatGPT": [
-    ["1. Start the server in HTTP mode on your computer.",
+    ["1. Start the server in HTTP mode on your computer. It prints a private path like /mcp/Xy7…; keep that window open.",
 `DJ4EVA_PDB="${PDB}" DJ4EVA_ROOT="${ROOT}" \\
   uvx --from ${REPO} dj4eva-mcp --http`],
     ["2. In a second terminal, give it a public https address (Cloudflare's free quick tunnel).",
@@ -332,8 +332,8 @@ command = "uvx"
 args = ["--from", "${REPO}", "dj4eva-mcp"]
 env = { DJ4EVA_PDB = "${PDB}", DJ4EVA_ROOT = "${ROOT}" }`]]};
 const EXTRA = {
-  "ChatGPT": `<ol class="steps2" start="3"><li>In ChatGPT, open Settings → Apps &amp; Connectors → Advanced settings and turn on Developer mode.</li><li>Choose Create, name it DJ4EVA, paste the tunnel address with <code>/mcp</code> on the end (like <code>https://something.trycloudflare.com/mcp</code>) and pick No authentication.</li><li>In a new chat, add DJ4EVA from the + menu and ask away.</li></ol>
-  <p class="warn">While the tunnel runs, anyone with its address can read your track list (never the audio). Close both terminals when you're done; you get a new address next time.</p>`,
+  "ChatGPT": `<ol class="steps2" start="3"><li>In ChatGPT, open Settings → Apps &amp; Connectors → Advanced settings and turn on Developer mode.</li><li>Choose Create, name it DJ4EVA, paste the tunnel address followed by the private path from step 1 (like <code>https://something.trycloudflare.com/mcp/Xy7…</code>) and pick No authentication: the private path is the key.</li><li>In a new chat, add DJ4EVA from the + menu and ask away.</li></ol>
+  <p class="warn">Over ChatGPT it can read and search but not save playlists, unless you start it with <code>--allow-save</code>. Treat the full address like a password: anyone who has it can read your track list (never the audio) while it runs. Close both terminals when you're done; the next run gets a new address and path.</p>`,
   "Any MCP client": `<div class="one"><a href="${CURSOR}">Add to Cursor</a><a href="${VSCODE}">Add to VS Code</a></div><p style="color:#c9b3aa;font-size:14px">One-click links open the editor with the default stick paths filled in; edit them there.</p>`,
   "Claude": ""};
 const names = Object.keys(INSTALL);

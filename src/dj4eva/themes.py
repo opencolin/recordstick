@@ -98,11 +98,7 @@ def norm(text: str) -> str:
 
 
 def compile_term(term: str) -> re.Pattern | None:
-    t = "*".join(norm(part) for part in term.split("*")).strip()
-    if not t:
-        return None
-    pat = re.escape(t).replace(r"\*", "[a-z0-9]*").replace(r"\ ", r"\s+")
-    return re.compile(r"(?<![a-z0-9])" + pat + r"(?![a-z0-9])")
+    return _alternation([term])
 
 
 def resolve_theme(name: str) -> Theme | None:
@@ -117,13 +113,30 @@ class Match:
     reasons: list[str]
 
 
-def _alternation(terms: list[str]) -> re.Pattern | None:
-    """One regex for a whole term list, word-bounded once (much faster than one per term)."""
-    inner = []
-    for t in terms:
-        t = "*".join(norm(part) for part in t.split("*")).strip()
+MAX_TERMS, MAX_TERM_LEN = 200, 60
+
+
+def clean_terms(terms: list[str] | None) -> list[str]:
+    """Terms come from the calling model: keep them short and few, with at most one * at the end."""
+    out = []
+    for t in (terms or [])[:MAX_TERMS]:
+        t = str(t)[:MAX_TERM_LEN]
+        star = t.rstrip().endswith("*")
+        t = t.replace("*", "").strip()
         if t:
-            inner.append(re.escape(t).replace(r"\*", "[a-z0-9]*").replace(r"\ ", r"\s+"))
+            out.append(t + ("*" if star else ""))
+    return out
+
+
+def _alternation(terms: list[str]) -> re.Pattern | None:
+    """One regex for a whole term list, word-bounded once (much faster than one per term).
+    A trailing * matches the rest of the word possessively, so it cannot backtrack."""
+    inner = []
+    for t in clean_terms(terms):
+        star = t.endswith("*")
+        t = norm(t.rstrip("*"))
+        if t:
+            inner.append(re.escape(t).replace(r"\ ", r"\s+") + ("[a-z0-9]*+" if star else ""))
     if not inner:
         return None
     inner.sort(key=len, reverse=True)  # prefer the longest phrase

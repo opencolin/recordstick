@@ -9,7 +9,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 from .pdb import Pdb, Track
-from .themes import THEMES, build_matcher, norm, resolve_theme
+from .themes import THEMES, build_matcher, clean_terms, norm, resolve_theme
 
 # Camelot wheel: key name -> (number, letter)
 _MINOR = ["Abm", "Ebm", "Bbm", "Fm", "Cm", "Gm", "Dm", "Am", "Em", "Bm", "F#m", "Dbm"]
@@ -46,6 +46,11 @@ def bpm_gap(a: float, b: float) -> float:
     if not a or not b:
         return 0.0
     return min(abs(a - b * f) / a * 100 for f in (0.5, 1, 2))
+
+
+def _line(text: str) -> str:
+    """One playlist line: no newlines or other control characters that could add entries."""
+    return re.sub(r"[\x00-\x1f\x7f\u2028\u2029]+", " ", str(text)).strip()
 
 
 def _folder(path: str) -> str:
@@ -140,9 +145,9 @@ class Library:
                      genres: list[str] | None = None, bpm_min: float | None = None, bpm_max: float | None = None,
                      include_maybe: bool = True, limit: int = 300) -> dict:
         base = resolve_theme(theme) if use_built_in else None
-        strong = list(base.strong if base else []) + list(extra_terms or [])
-        weak = list(base.weak if base else []) + list(weak_terms or [])
-        exclude = list(base.exclude if base else []) + list(exclude_terms or [])
+        strong = list(base.strong if base else []) + clean_terms(extra_terms)
+        weak = list(base.weak if base else []) + clean_terms(weak_terms)
+        exclude = list(base.exclude if base else []) + clean_terms(exclude_terms)
         if not strong and not weak:
             return {"error": f'No built-in lexicon for "{theme}". Pass extra_terms (and weak_terms) with the '
                              "words and phrases that signal this theme, in several languages.",
@@ -214,11 +219,11 @@ class Library:
         tracks = [self.tracks[i] for i in ids]
         abs_path = lambda t: os.path.join(self.root, t.file_path.lstrip("/"))
         with open(f"{base}.m3u8", "w", encoding="utf-8") as f:
-            f.write(f"#EXTM3U\n#PLAYLIST:{name}\n")
+            f.write(f"#EXTM3U\n#PLAYLIST:{_line(name)}\n")
             for t in tracks:
-                f.write(f"#EXTINF:{t.duration_s},{t.artist} - {t.title}\n{abs_path(t)}\n")
+                f.write(f"#EXTINF:{t.duration_s},{_line(t.artist)} - {_line(t.title)}\n{_line(abs_path(t))}\n")
         with open(f"{base}.paths.txt", "w", encoding="utf-8") as f:  # one path per line (tkit-driver playlist input)
-            f.write("".join(abs_path(t) + "\n" for t in tracks))
+            f.write("".join(_line(abs_path(t)) + "\n" for t in tracks))
         with open(f"{base}.json", "w", encoding="utf-8") as f:
             json.dump({"name": name, "notes": notes, "created": time.strftime("%Y-%m-%d %H:%M"),
                        "source": self.pdb_path, "tracks": [asdict(t) for t in tracks]}, f, ensure_ascii=False, indent=1)
