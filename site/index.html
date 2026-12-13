@@ -472,6 +472,8 @@ body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{dis
 .bscreen{flex:0 0 min(calc((100cqw - 112px) / 1.447 + 132px), 68%);container-type:size;display:flex;justify-content:center;min-height:0}
 .board .xdj.big{width:min(100cqw,calc((100cqh - 132px) * 1.447 + 112px));margin:0;border-radius:14px}
 .bmixer{flex:1;display:flex;gap:.6em;background:#18181b;border-radius:1em;padding:.6em;min-height:0}
+/* The strips need about 31em of height (knobs, fader, crossfader): on a short window they shrink to fit instead of running under the crossfader. */
+.bmixer{container-type:size}.bmixer > *{font-size:min(1em, calc(100cqh / 31))}
 .bchans{flex:1;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:minmax(0,1fr) auto;gap:.3em .4em;min-width:0}
 .bch{display:flex;flex-direction:column;align-items:center;gap:.25em;min-height:0;padding:.2em 0;border-radius:.5em;background:#1e1e22}
 .bch > b{font-size:.8em;color:#8a8a92}
