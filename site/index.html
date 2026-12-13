@@ -295,6 +295,7 @@ main[hidden],.chip[hidden]{display:none}
 
 <script type="module">
 import { SYSTEM, TOOLS, LABELS } from "./agent.js";
+import { isAiff, aiffToWav } from "./aiff.js";
 const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/";
 const REDIRECT = new URL("./", location.href).href;          // .../app/
 const AISA_AUTH = "https://clerk.aisa.one";
@@ -579,14 +580,22 @@ async function load(n, t) {
   try { file = await fileOnStick(t.path); }
   catch { $("xnote").textContent = `Deck ${n}: the browser can't open this file on the stick (hidden characters in its name, or it's missing).`; return; }
   if (d.track !== t) return;
+  let blob = file;
+  // Chrome can't play AIFF: rewrap its audio as WAV in memory (same samples, different wrapper).
+  const head = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+  if (isAiff(head)) {
+    try { blob = new Blob([aiffToWav(new Uint8Array(await file.arrayBuffer()))], { type: "audio/wav" }); }
+    catch (e) { $("xnote").textContent = `Deck ${n}: couldn't read this AIFF file (${e.message}).`; return; }
+    if (d.track !== t) return;
+  }
   if (d.url) URL.revokeObjectURL(d.url);
-  d.url = URL.createObjectURL(file); a.src = d.url;
+  d.url = URL.createObjectURL(blob); a.src = d.url;
   try { await a.play(); }
   catch (e) { if (e.name !== "AbortError") cantPlay(n); }
 }
 function cantPlay(n) {
   const t = decks[n].track; if (!t) return;
-  $("xnote").textContent = /\.aiff?$/i.test(t.path) ? `Deck ${n}: Chrome can't play AIFF files. The player can.` : `Deck ${n}: this browser can't play this file (${(t.path.split(".").pop() || "?").toUpperCase()}).`;
+  $("xnote").textContent = `Deck ${n}: this browser can't play this file (${(t.path.split(".").pop() || "?").toUpperCase()}).`;
 }
 function toggle(n) { const a = audioOf(n); if (!decks[n].track || !a.src) return; a.paused ? a.play() : a.pause(); }
 for (const n of [1, 2]) {
