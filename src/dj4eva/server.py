@@ -10,12 +10,13 @@ import os
 from typing import Annotated
 
 import functools
+from pathlib import Path
 
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import Field
 
-from . import stick
+from . import addtracks, stick, trackinfo
 from .library import Library
 from . import names
 
@@ -36,7 +37,16 @@ any time. put_playlist_on_stick, change_stick_playlists and restore_stick_backup
 tell the DJ exactly what will change (stick, playlists, track counts, or which backup), get a clear yes,
 then call with confirm=true. Batch related playlist edits into one change_stick_playlists call. Every write
 backs up the stick's database first and puts it back automatically if a check fails. Only call eject_stick
-when the DJ asks to eject."""
+when the DJ asks to eject.
+
+Adding music: add_tracks_to_stick copies music files from this computer onto the stick as a new playlist,
+analysed (BPM, beat grid, key, waveforms) so players treat it like a rekordbox export. Show the DJ the plan
+(files, size, playlist name), get a yes, call with confirm=true, then poll add_tracks_status every 20-30 s
+and report progress. Only music the DJ already has on this computer; this server never downloads audio.
+
+Track info: find_messy_tracks finds tracks with broken titles, missing artists or genres. suggest_track_info
+looks them up in Deezer and YouTube Music (text metadata only). Show the DJ a short table of current ->
+proposed values, let them pick, then call fix_track_info with only the approved edits and confirm=true."""
 
 mcp = MCPServer("recordstick", instructions=INSTRUCTIONS)
 _lib: Library | None = None
@@ -153,7 +163,8 @@ def _plain_errors(fn):
     def wrap(*a, **k):
         try:
             return fn(*a, **k)
-        except (stick.StickError, stick.PdbWriteError, ValueError, OSError) as e:
+        except (stick.StickError, stick.PdbWriteError, addtracks.AddTracksError, trackinfo.TrackInfoError,
+                ValueError, OSError) as e:
             raise ToolError(str(e)) from e
     return wrap
 
@@ -296,6 +307,82 @@ def restore_stick_backup(
         return {"needs_confirmation": True, "stick": r, "backup": backup,
                 "message": "This overwrites the stick's files with the backup. Ask the DJ, then call with confirm=true."}
     return stick.restore(backup, r)
+
+
+@mcp.tool()
+@_plain_errors
+def add_tracks_to_stick(
+    files: Annotated[list[str], Field(description="Absolute paths of music files on this computer (mp3, m4a/aac, wav, aiff, flac)")],
+    playlist: Annotated[str, Field(description="Name of the new playlist they go into on the stick")],
+    confirm: Annotated[bool, Field(description="true only after the DJ said yes to this exact copy")] = False,
+    root: Annotated[str | None, Field(description="Stick mount point; default RECORDSTICK_ROOT or the only stick mounted")] = None,
+) -> dict:
+    """Copy music from this computer onto the stick as a new playlist, with analysis files (BPM, beat grid,
+    key, waveforms) so CDJs and XDJs play it like a rekordbox export. Adds only: everything already on the
+    stick stays as it is, and that is checked afterwards. Backs up PIONEER/ first and puts it back if
+    anything fails. Runs in the background: returns a job_id for add_tracks_status. Without confirm it only
+    checks the files and free space."""
+    r = _stick_root(root)
+    if not confirm:
+        p = addtracks.plan(r, files, playlist)
+        addtracks.driver_path()
+        return {"needs_confirmation": True, **p,
+                "message": "Tell the DJ what will be copied, then call again with confirm=true."}
+    return addtracks.start(r, files, playlist)
+
+
+@mcp.tool()
+@_plain_errors
+def add_tracks_status(job_id: str) -> dict:
+    """Progress of an add_tracks_to_stick job: step, tracks analysed, and the result or error when finished."""
+    out = addtracks.status(job_id)
+    if out["state"] == "done" and os.path.abspath(lib().pdb_path).startswith(os.path.abspath(out["stick"])):
+        lib().reload()
+    return out
+
+
+@mcp.tool()
+@_plain_errors
+def find_messy_tracks(
+    limit: Annotated[int, Field(description="Most tracks to list")] = 50,
+    ids: Annotated[list[int] | None, Field(description="Only check these track ids")] = None,
+    root: Annotated[str | None, Field(description="Stick mount point; default RECORDSTICK_ROOT or the only stick mounted")] = None,
+) -> dict:
+    """Read-only: tracks on the stick with messy info (HTML codes like &#39;, 'Artist - Title' in the title,
+    '(Official Video)', missing artist or genre, file-name titles), with fixes worked out from the text."""
+    return trackinfo.find_messy(_stick_root(root), limit, ids)
+
+
+@mcp.tool()
+@_plain_errors
+def suggest_track_info(
+    ids: Annotated[list[int], Field(description="Track ids to look up (up to 50)")],
+    sources: Annotated[list[str] | None, Field(description="'deezer' and/or 'ytmusic'; default both")] = None,
+    root: Annotated[str | None, Field(description="Stick mount point; default RECORDSTICK_ROOT or the only stick mounted")] = None,
+) -> dict:
+    """Look tracks up in Deezer and YouTube Music by title and artist and propose title, artist, album and
+    genre. Fetches text metadata only, never audio. Changes nothing."""
+    return trackinfo.suggest(_stick_root(root), ids, sources)
+
+
+@mcp.tool()
+@_plain_errors
+def fix_track_info(
+    edits: Annotated[list[dict], Field(description="Approved edits: {id, title?, artist?, album?, genre?}")],
+    confirm: Annotated[bool, Field(description="true only after the DJ approved these exact edits")] = False,
+    root: Annotated[str | None, Field(description="Stick mount point; default RECORDSTICK_ROOT or the only stick mounted")] = None,
+) -> dict:
+    """Write approved title, artist, album and genre edits to the stick (export.pdb and exportLibrary.db) as
+    one verified write. Backs up first; puts the backup back if any check fails."""
+    r = _stick_root(root)
+    if not confirm:
+        new, done, added = trackinfo.plan_edits(stick.pdb_path(Path(r)).read_bytes(), edits)
+        return {"needs_confirmation": True, "stick": r, "edits": done, "new_names": added,
+                "message": "Show the DJ these edits, then call again with confirm=true."}
+    out = trackinfo.apply(r, edits)
+    if os.path.abspath(lib().pdb_path).startswith(os.path.abspath(r)):
+        lib().reload()
+    return out
 
 
 def main():

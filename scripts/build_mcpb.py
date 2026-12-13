@@ -71,7 +71,7 @@ name = "recordstick-claude"
 version = "{VERSION}"
 description = "recordstick MCP server, packaged for Claude Desktop"
 requires-python = ">=3.11"
-dependencies = ["mcp>=1.20", "sqlcipher3-wheels>=0.5.5"]
+dependencies = ["mcp>=1.20", "sqlcipher3-wheels>=0.5.5", "ytmusicapi>=1.10"]
 
 [tool.uv]
 package = false

@@ -71,9 +71,10 @@ the database key come from [DJSync](https://github.com/Pikkol0/djsync) (GPL-3.0)
    it must read the new file too.
 4. If anything fails, the backup goes back on the stick and you get the reason.
 
-Limits: tracks must already be on the stick (no copying new music yet); an export with no playlists at all is not
-supported; only `export.pdb` is updated (players that read it, such as CDJs and the XDJ-XZ, see the playlist; the
-newer `exportLibrary.db` is left as it was). Over HTTP the stick write tools and eject are off unless you start the server
+Limits: an export with no playlists at all is not supported. Copying new music onto the stick
+(`add_tracks_to_stick`) needs the `tkit-driver` program from tools/tkit-driver (built on DJ USB Tkit, AGPL-3.0).
+YouTube Music suggestions for track info need the `metadata` extra (`ytmusicapi`); Deezer needs nothing.
+Over HTTP the stick write tools and eject are off unless you start the server
 with `--allow-stick-writes`.
 
 ## Install

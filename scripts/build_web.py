@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "src" / "dj4eva"
 OUT = ROOT / "site" / "py-bundle.json"
-SKIP = {"server.py"}  # needs the MCP SDK; the web app has its own tool loop
+SKIP = {"server.py", "addtracks.py"}  # MCP SDK; a local program. The web app has its own tool loop
 
 
 def bundle() -> dict:

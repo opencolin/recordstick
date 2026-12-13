@@ -1,0 +1,15 @@
+# Headless driver for DJ USB Tkit's backend: recordstick's add_tracks_to_stick runs it to copy, analyse and
+# export music onto a stick. Build: cargo build --release, then set RECORDSTICK_TKIT_DRIVER to
+# target/release/tkit-driver. Needs cmake (for the Opus audio library). Pinned to the DJ USB Tkit commit it
+# was tested with; Cargo.lock keeps the dependency versions it was tested with.
+[package]
+name = "tkit-driver"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "AGPL-3.0-or-later"
+
+[dependencies]
+backend = { git = "https://github.com/haivala/dj-usb-tkit", rev = "d083a2dfb09bdf5940c3605fcd00095446baa25d" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

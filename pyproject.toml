@@ -11,6 +11,10 @@ dependencies = [
     "sqlcipher3-wheels>=0.5.5",
 ]
 
+[project.optional-dependencies]
+# YouTube Music suggestions for track info (search only, no audio). Deezer needs nothing extra.
+metadata = ["ytmusicapi>=1.10"]
+
 [project.scripts]
 recordstick-mcp = "dj4eva.server:main"
 dj4eva-mcp = "dj4eva.server:main"  # the old name, kept so existing setups still start

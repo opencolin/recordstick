@@ -168,8 +168,34 @@ don't claim a track sounds a certain way.
 
 Every write backs up the stick's database first, checks the result and puts the backup back if a check fails.
 Changes go into `export.pdb` and, if the stick has one, `exportLibrary.db`, so older players (such as the XDJ-XZ)
-and newer ones (such as the CDJ-3000X) see the same playlists. Tracks must already be on the stick: copying new
-audio onto it isn't supported.
+and newer ones (such as the CDJ-3000X) see the same playlists. These tools work with tracks already on the
+stick; to put new music on, use `add_tracks_to_stick`.
+
+### Adding music to the stick
+
+`add_tracks_to_stick` copies music files from this computer (mp3, m4a/aac, wav, aiff, flac) onto the stick as a
+new playlist, with analysis files (BPM, beat grid, key, waveforms) so players treat them like a rekordbox export.
+It only adds: everything already on the stick is checked afterwards and must be unchanged.
+
+1. Call it without `confirm` first: it checks the files and the free space. Tell the user how many files, how
+   many MB and the playlist name. OGG, Opus and WMA files are refused (players can't read them).
+2. After a clear yes, call it with `confirm=true`. It backs up all of `PIONEER/`, then runs in the background
+   and returns a `job_id`.
+3. Call `add_tracks_status` every 20-30 seconds and tell the user the step. When it ends, report the tracks
+   added or the error. A failed job puts the backup back by itself.
+
+It needs the `tkit-driver` program (set `RECORDSTICK_TKIT_DRIVER`); if it is missing the tool says so.
+Use only music the user already has on this computer. This server never downloads audio.
+
+### Cleaning up track info
+
+1. `find_messy_tracks` lists tracks with HTML codes (`&#39;`), "Artist - Title" in the title, "(Official Video)",
+   missing artists or genres, and file-name titles, with fixes worked out from the text. It changes nothing.
+2. `suggest_track_info` looks up to 50 tracks at a time in Deezer and YouTube Music (text metadata only, never
+   audio) and proposes title, artist, album and genre, with a match score.
+3. Show the user a short table of current and proposed values. Let them pick.
+4. Call `fix_track_info` with only the approved edits (`{id, title?, artist?, album?, genre?}`) and
+   `confirm=true`. It writes both databases in one verified write and puts the backup back if a check fails.
 
 `backup_stick` is safe any time. Call `eject_stick` only when the user asks to eject, and tell them it's safe to
 unplug only after it succeeds.
