@@ -164,6 +164,9 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px)
 .xdj{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"top top" "screen side" "bottom corner" "transport transport";gap:6px}
 .xdj > .xscreen{grid-area:screen}.xtop{grid-area:top}.xside{grid-area:side;flex-direction:column}.xbottom{grid-area:bottom}
 .xkeys{display:flex;gap:6px}
+.xcorner{grid-area:corner}
+.xkeys #autoBtn{padding-top:2px;padding-bottom:2px;line-height:1.05;min-width:4.6em}
+.xkeys #autoBtn.on{color:#fff;background:#1d3f74;border-color:#0b1a33;box-shadow:inset 0 -2px 0 #3d8bff}
 /* CUE and PLAY/PAUSE as on the unit: big round buttons at the bottom-left of each deck, each with a lit ring
    (CUE orange at the cue point, PLAY green while playing; dim otherwise). */
 .xtransport{grid-area:transport;display:grid;grid-template-columns:1fr minmax(130px,200px) 1fr;gap:12px;align-items:center;padding:4px 2px 2px}
@@ -314,14 +317,11 @@ main[hidden],.chip[hidden]{display:none}
 @media (max-width:820px){.steps{grid-template-columns:1fr}}
 @media (max-width:820px){main{grid-template-columns:1fr;grid-template-rows:none}.xtransport{grid-template-columns:1fr 1fr}.xfader{grid-column:1/-1;grid-row:2}.xtdeck{flex-wrap:wrap;row-gap:8px}.screenpane{container-type:inline-size}.xdj.big{width:100%}.chatside .panel.chat{min-height:60vh}#backupPanel{max-height:none}}
 /* The corner button (under TRACK FILTER) and the full board it opens. */
-.xboardbtn{grid-area:corner;display:grid;place-items:center;align-content:center;gap:2px;background:#26262b;color:#d8dbe2;border:1px solid #3a3a40;border-radius:6px;
-  font:inherit;font-size:12px;font-weight:800;letter-spacing:.04em;padding:4px;cursor:pointer}
-.xboardbtn svg{width:22px;height:22px}
-.xboardbtn:hover{background:#303036}
 .xdj.inboard .xtransport{display:none}
 .board{position:fixed;inset:0;z-index:50;background:#0e0e10;color:#d9d9de;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.32fr) minmax(0,1fr);
   gap:.8em;padding:.8em;font:800 clamp(9px,.5vw + .32vh,15px)/1.1 "Roboto Condensed","Arial Narrow",system-ui,sans-serif;letter-spacing:.03em;overflow:auto;user-select:none}
 .board[hidden]{display:none}
+.board .bclose{position:absolute;top:.5em;left:50%;transform:translateX(-50%);z-index:2;background:#26262b;color:#d9d9de;border:1px solid #3a3a40;border-radius:.35em;font:inherit;padding:.3em .8em;cursor:pointer}
 .board .bb{background:#26262b;color:#d9d9de;border:1px solid #3a3a40;border-radius:.35em;font:inherit;font-size:.9em;padding:.45em .55em;min-width:3em;cursor:pointer;line-height:1.05}
 .board .bb:hover{background:#303036}
 .board .bb.on{background:#2c3d5c;border-color:#3d8bff;color:#cfe2ff}
@@ -479,7 +479,9 @@ main[hidden],.chip[hidden]{display:none}
         <button type="button" data-k="load1" title="Load to deck 1 (1)">LOAD 1</button>
         <button type="button" data-k="load2" title="Load to deck 2 (2)">LOAD 2</button>
       </div>
-      <button type="button" class="xboardbtn" id="boardBtn" title="Open the full board"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="7" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="17" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 8v8" stroke="currentColor" stroke-width="1.6"/></svg><span>BOARD</span></button>
+      <div class="xkeys xcorner">
+        <button type="button" id="autoBtn" title="AUTO PLAY: play the list on screen from the highlighted track, crossfading from deck to deck with beat sync. Press again to stop">AUTO<br>PLAY</button>
+      </div>
       <div class="xtransport" aria-label="Deck transport">
         <div class="xtdeck">
           <div class="xeqwrap"><button type="button" class="xeqbtn" data-eq="1" aria-expanded="false" aria-controls="xeq1" title="Show deck 1 EQ (HI, MID, LOW)">EQ</button><div class="xeq" id="xeq1" hidden aria-label="Deck 1 EQ"><div class="xknob" role="slider" tabindex="0" data-p="eq1hi"><i></i><span>HI</span></div><div class="xknob" role="slider" tabindex="0" data-p="eq1mid"><i></i><span>MID</span></div><div class="xknob" role="slider" tabindex="0" data-p="eq1low"><i></i><span>LOW</span></div></div></div>
@@ -1610,7 +1612,7 @@ function boardChannel(n, live) {
 function buildBoard() {
   const el = document.createElement("div");
   el.className = "board"; el.id = "board"; el.hidden = true; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Full board");
-  el.innerHTML = `${boardDeck(1)}
+  el.innerHTML = `<button type="button" class="bclose" data-b="close" title="Close the board (Esc)">✕ CLOSE</button>${boardDeck(1)}
   <section class="bcenter">
     <div class="bscreen" id="bscreen"></div>
     <div class="bmixer">
@@ -1634,6 +1636,7 @@ function buildBoard() {
   for (const k in PARAMS) drawKnobs(k);
   el.addEventListener("click", e => {
     const b = e.target.closest("[data-b]"); if (!b || b.classList.contains("na")) return;
+    if (b.dataset.b === "close") return closeBoard();
     const n = Number(b.closest(".bdeck")?.dataset.n), act = b.dataset.b;
     if (act === "loopin") loopIn(n); else if (act === "loopout") loopOut(n); else if (act === "reloop") reloop(n);
     else if (act === "half") resizeLoop(n, 0.5); else if (act === "double") resizeLoop(n, 2); else if (act === "auto") autoLoop(n, 4);
@@ -1686,17 +1689,14 @@ const boardOpen = () => !!board && !board.hidden;
 function openBoard() {
   board ||= buildBoard();
   board.hidden = false; $("bscreen").append($("xdj")); $("xdj").classList.add("inboard");
-  $("boardBtn").title = "Close the full board (Esc)"; $("boardBtn").querySelector("span").textContent = "CLOSE";
   drawScreen(); drawBoard(); $("xdj").focus();
 }
 function closeBoard() {
   if (!boardOpen()) return;
   if (document.fullscreenElement === board) document.exitFullscreen();
   board.hidden = true; document.querySelector(".screenpane").prepend($("xdj")); $("xdj").classList.remove("inboard");
-  $("boardBtn").title = "Open the full board"; $("boardBtn").querySelector("span").textContent = "BOARD";
   drawScreen(); fitChat(); $("xdj").focus();
 }
-$("boardBtn").onclick = e => { e.stopPropagation(); boardOpen() ? closeBoard() : openBoard(); };
 document.addEventListener("keydown", e => { if (e.key === "Escape" && boardOpen() && !menu && !info && document.activeElement?.id !== "xq") { e.preventDefault(); closeBoard(); } });
 const meterBuf = new Float32Array(1024);
 function meterLevel(an) {
@@ -2547,7 +2547,7 @@ const setXfader = v => { $("xfader").value = Math.max(-1, Math.min(1, v)); $("xf
 let auto = { on: false };
 function stopAutoplay(why) {
   if (!auto.on) return;
-  clearInterval(auto.timer); auto = { on: false };
+  clearInterval(auto.timer); auto = { on: false }; $("autoBtn").classList.remove("on");
   if (why) say(why);
 }
 async function startAutoplay(tracks, mixS = 16, name = "") {
@@ -2565,7 +2565,7 @@ async function startAutoplay(tracks, mixS = 16, name = "") {
     if (err) { stopAutoplay(); return err; }
   }
   await preloadNext();
-  auto.timer = setInterval(autoTick, 200);
+  auto.timer = setInterval(autoTick, 200); $("autoBtn").classList.add("on");
   say(`AUTOPLAY${name ? " · " + name : ""}: ${tracks.length} tracks, ${auto.mix} s crossfades. Pause the playing deck to stop.`, true);
   return { playing: deckStatus(auto.deck), queue: tracks.length, mix_seconds: auto.mix, skipped: auto.skipped };
 }
@@ -2724,6 +2724,15 @@ async function ejectStick() {
   $("ejectName").textContent = name; $("ejectDlg").showModal();
 }
 $("pickBtn").onclick = ejectStick;
+$("autoBtn").onclick = async () => {
+  if (auto.on) { stopAutoplay("Autoplay stopped."); return; }
+  const L = here(), rows = (L?.rows || []).filter(r => r.path), at = L?.rows?.[L.cur];
+  if (!rows.length) return say("Open a playlist or a list of tracks, then press AUTO PLAY.");
+  const from = at?.path ? rows.indexOf(at) : 0;
+  const err = await startAutoplay(rows.slice(Math.max(0, from)), 16, L.title || "");
+  if (err?.error) say(err.error);
+  $("xdj").focus();
+};
 $("ejectOk").onclick = () => $("ejectDlg").close();
 
 if (location.hostname === "localhost" || location.hostname === "127.0.0.1") window.dj4eva = { get auto() { return auto; }, runDeck: deckTool, engine, openStick, runTool, load, decks, get mix() { return mix; }, get stick() { return stick; }, get web() { return web; }, get py() { return py; } };
