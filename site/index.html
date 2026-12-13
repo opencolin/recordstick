@@ -550,7 +550,7 @@ body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{dis
     <div class="half half-ai" aria-labelledby="aiTitle">
       <h1 id="aiTitle">Plug your music into Claude or Codex.</h1>
       <p class="lede">One click opens your AI app with the setup already typed in. Send it and it connects your stick.</p>
-      <div class="connect-cta ai-cta"><a class="huge gptbtn" id="claudeBtn" href="#">Claude</a><a class="huge gptbtn" id="codexBtn" href="#">Codex</a><button type="button" class="huge gptbtn" id="homeCopy" title="Copies the setup prompt to paste into any AI app">Copy Prompt</button></div>
+      <div class="connect-cta ai-cta"><a class="huge gptbtn" id="claudeBtn" href="#">Claude</a><a class="huge gptbtn" id="codexBtn" href="#">Codex</a><button type="button" class="huge gptbtn" id="homeCopy" title="Copies the setup prompt to paste into any AI app">Copy</button></div>
       <template id="homePrompt">Set up recordstick for me: read https://recordstick.com/skill.md and follow it to connect my rekordbox USB stick.</template>
     </div>
   </div>
@@ -1931,7 +1931,7 @@ function setLeftTab(t, save) {
 const SETUP_PROMPT = $("homePrompt").content.textContent;   // one copy of the prompt: the front page's
 $("claudeBtn").href = "claude://code/new?q=" + encodeURIComponent(SETUP_PROMPT);   // opens Claude Code with the prompt typed in
 $("codexBtn").href = "codex://new?prompt=" + encodeURIComponent(SETUP_PROMPT);       // opens Codex with the prompt typed in
-$("homeCopy").onclick = e => navigator.clipboard.writeText(SETUP_PROMPT).then(() => { e.target.textContent = "Copied"; setTimeout(() => e.target.textContent = "Copy Prompt", 1500); }, () => window.prompt("Copy this prompt:", SETUP_PROMPT));
+$("homeCopy").onclick = e => navigator.clipboard.writeText(SETUP_PROMPT).then(() => { e.target.textContent = "Copied"; setTimeout(() => e.target.textContent = "Copy", 1500); }, () => window.prompt("Copy this prompt:", SETUP_PROMPT));
 // The model picker lives in the chat's AI panel, and moves into the RECORDSTICK tab while that's showing.
 const homeModel = () => $("aiChip").insertBefore($("model"), $("signBtn"));
 // The RECORDSTICK tab: the background colour, the AI (sign-in and model), and recordstick for Claude and other AI apps.
