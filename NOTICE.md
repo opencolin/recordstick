@@ -1,7 +1,7 @@
 # Notice
 
 You're never gonna believe it by DJ4EVA (package `dj4eva-library`)
-Copyright (C) 2026 the dj4eva-library contributors — https://github.com/opencolin/dj4eva-library
+Copyright (C) 2026 the recordstick contributors — https://github.com/opencolin/recordstick
 
 This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero
 General Public License as published by the Free Software Foundation, either version 3 of the License, or (at

@@ -95,7 +95,7 @@ Landing page with copy-paste setup for each client: https://recordstick.com
   "mcpServers": {
     "recordstick": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/opencolin/dj4eva-library", "recordstick-mcp"],
+      "args": ["--from", "git+https://github.com/opencolin/recordstick", "recordstick-mcp"],
       "env": {
         "RECORDSTICK_PDB": "/Volumes/SANDISK USB/PIONEER/rekordbox/export.pdb",
         "RECORDSTICK_ROOT": "/Volumes/SANDISK USB"
@@ -109,7 +109,7 @@ Landing page with copy-paste setup for each client: https://recordstick.com
 
 ```bash
 claude mcp add recordstick -e RECORDSTICK_PDB="/Volumes/SANDISK USB/PIONEER/rekordbox/export.pdb" \
-  -e RECORDSTICK_ROOT="/Volumes/SANDISK USB" -- uvx --from git+https://github.com/opencolin/dj4eva-library recordstick-mcp
+  -e RECORDSTICK_ROOT="/Volumes/SANDISK USB" -- uvx --from git+https://github.com/opencolin/recordstick recordstick-mcp
 ```
 
 **ChatGPT** needs a URL, so run the server in HTTP mode (`recordstick-mcp --http`). It listens on `127.0.0.1:8765`

@@ -4,7 +4,7 @@ description: Set up and use recordstick, the MCP server that reads a DJ's rekord
 license: AGPL-3.0-or-later
 metadata:
   homepage: https://recordstick.com
-  source: https://github.com/opencolin/dj4eva-library
+  source: https://github.com/opencolin/recordstick
 ---
 
 # recordstick
@@ -65,7 +65,7 @@ already there, then quit and reopen Claude:
   "mcpServers": {
     "recordstick": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/opencolin/dj4eva-library", "recordstick-mcp"],
+      "args": ["--from", "git+https://github.com/opencolin/recordstick", "recordstick-mcp"],
       "env": {
         "RECORDSTICK_PDB": "<PDB>",
         "RECORDSTICK_ROOT": "<ROOT>"
@@ -81,7 +81,7 @@ On Windows, write the paths with doubled backslashes in JSON (`"E:\\PIONEER\\rek
 
 ```bash
 claude mcp add recordstick -e RECORDSTICK_PDB="<PDB>" -e RECORDSTICK_ROOT="<ROOT>" \
-  -- uvx --from git+https://github.com/opencolin/dj4eva-library recordstick-mcp
+  -- uvx --from git+https://github.com/opencolin/recordstick recordstick-mcp
 ```
 
 **Codex** (`~/.codex/config.toml`):
@@ -89,7 +89,7 @@ claude mcp add recordstick -e RECORDSTICK_PDB="<PDB>" -e RECORDSTICK_ROOT="<ROOT
 ```toml
 [mcp_servers.recordstick]
 command = "uvx"
-args = ["--from", "git+https://github.com/opencolin/dj4eva-library", "recordstick-mcp"]
+args = ["--from", "git+https://github.com/opencolin/recordstick", "recordstick-mcp"]
 env = { RECORDSTICK_PDB = "<PDB>", RECORDSTICK_ROOT = "<ROOT>" }
 ```
 
@@ -99,7 +99,7 @@ env = { RECORDSTICK_PDB = "<PDB>", RECORDSTICK_ROOT = "<ROOT>" }
 behind a temporary tunnel:
 
 1. Terminal 1, keep it open:
-   `RECORDSTICK_PDB="<PDB>" RECORDSTICK_ROOT="<ROOT>" uvx --from git+https://github.com/opencolin/dj4eva-library recordstick-mcp --http`
+   `RECORDSTICK_PDB="<PDB>" RECORDSTICK_ROOT="<ROOT>" uvx --from git+https://github.com/opencolin/recordstick recordstick-mcp --http`
    It prints a private path like `/mcp/Xy7…`.
 2. Terminal 2: `cloudflared tunnel --url http://127.0.0.1:8765` (install cloudflared first if needed). It prints
    an `https://….trycloudflare.com` address.
