@@ -147,6 +147,9 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px)
    (CUE orange at the cue point, PLAY green while playing; dim otherwise). */
 .xtransport{grid-area:transport;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px 2px 2px}
 .xtdeck{display:flex;gap:16px;align-items:center}
+/* Mirrored: PLAY on the outside edges (deck 1 far left, deck 2 far right), CUE just inside each. */
+.xtdeck:first-child .xcue{order:1}
+.xtdeck:last-child{justify-content:flex-end}
 .xtransport button{width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#2c2c31,#141416);color:#d9d9de;
   border:3px solid #3a3a40;box-shadow:0 3px 0 #050506,inset 0 1px 0 #ffffff14;font:inherit;font-size:15px;font-weight:800;letter-spacing:.06em;
   display:grid;place-items:center;cursor:pointer;padding:0}
