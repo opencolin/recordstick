@@ -457,7 +457,10 @@ body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{dis
 .bleft[data-tab="rs"] > .bdeck,.bleft[data-tab="deck"] > .bstick{display:none}
 .bstick{background:#18181b;border-radius:1em;padding:1.3em;overflow:auto;font:400 15px/1.4 system-ui,sans-serif;letter-spacing:normal;color:#e6e6ea;user-select:text;display:flex;flex-direction:column;gap:.8em}
 #rsCards{display:flex;flex-direction:column;gap:.8em}
-/* The RECORDSTICK tab holds the homepage: your AI app, why it's worth it, what the plugin does, questions. */
+/* The RECORDSTICK tab: the colour button, the ChatGPT and Claude buttons, and the FAQ. */
+#bstick .half-ai > h1,#bstick .half-ai > .lede,#bstick #homeCopy,#bstick .why > :not(.w-faq){display:none}
+.bs-view .bgpick > button{display:flex;align-items:center;justify-content:center;gap:.7em;padding:.6em 1em}
+.bs-view .bgpick > button::before{content:"Background colour";font:800 1em/1 "Roboto Condensed","Arial Narrow",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#f2f2f5}
 #bstick{container-type:inline-size}
 #bstick .half-ai{padding:1.2em;border-radius:.8em;background:#222226;box-shadow:none}
 #bstick .half h1{font-size:clamp(26px,9cqw,44px);margin:0 0 .3em}
