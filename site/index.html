@@ -780,7 +780,7 @@ $("stickName").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); e
 $("stickName").onblur = () => endRename(true);
 
 /* ---------------- Background colour ---------------- */
-const BG_DEFAULT = "rgb";                                   // RGB mode: a slow glide round the colour wheel
+const BG_DEFAULT = "#ee3b24";                               // recordstick red; RGB mode is one pick away in the palette
 const BG_SWATCHES = ["#ee3b24", "#ff7a1a", "#f5c400", "#1f9d55", "#0fa3a3", "#2563eb", "#7c3aed", "#e83e8c", "#f3ead8", "#8a8a92", "#2a2a30", "#0b0b0d"];
 // RGB mode: the page and the board's background glide slowly round the colour wheel (about a minute and a half a lap).
 let rgbOn = false;
