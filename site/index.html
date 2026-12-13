@@ -446,6 +446,24 @@ body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{dis
 .bmst{flex:1;display:flex;gap:.4em;align-items:stretch;flex-wrap:wrap;align-content:flex-start;min-height:0}
 .bmst .bmeter{height:6em}
 @media (max-width:900px){.board{grid-template-columns:1fr;grid-auto-rows:auto}.bscreen{flex:none;height:60vw}.bd-jogcol{height:22em}}
+
+/* Hardware look: moulded keys that sit up off the panel and sink when pressed; rubber pads lit from inside. */
+.xkeys button,.board .bb,.btabs button{background:linear-gradient(#3b3b41,#26262b 55%,#202024);border:1px solid #070708;border-radius:6px;
+  box-shadow:inset 0 1px 0 #ffffff2e,inset 0 -2px 2px #0000008c,0 2px 0 #050506,0 3px 6px #000a;text-shadow:0 -1px 0 #000;transition:transform .05s,box-shadow .05s}
+.xkeys button:hover,.board .bb:hover,.btabs button:hover{background:linear-gradient(#43434a,#2b2b31 55%,#232328)}
+.xkeys button:active,.board .bb:active,.btabs button:active{transform:translateY(2px);box-shadow:inset 0 1px 3px #000c,0 0 0 #000;border-bottom-width:1px}
+.xkeys button.lit,.btabs button[aria-selected="true"]{color:#fff;background:linear-gradient(#4a4a52,#323238);box-shadow:inset 0 1px 0 #ffffff40,inset 0 -3px 0 #ffffffd9,0 2px 0 #050506,0 3px 6px #000a}
+.xkeys #autoBtn.on,.board .bb.on{color:#e4efff;background:linear-gradient(#2d5aa0,#1d3f74);border-color:#071225;box-shadow:inset 0 1px 0 #ffffff40,0 0 .7em #3d8bff99,0 2px 0 #050506}
+.board .bb.na{box-shadow:none;background:#1c1c20}
+.bpad{background:radial-gradient(120% 90% at 50% 35%,#2c2c31,#19191c);border:1px solid #060607;border-radius:.45em;
+  box-shadow:inset 0 1px 0 #ffffff1f,inset 0 -3px 5px #000a,0 2px 0 #050506,0 3px 6px #000a;transition:transform .05s,box-shadow .05s}
+.bpad.set{background:radial-gradient(120% 90% at 50% 40%,color-mix(in srgb,var(--c) 55%,#1c1c20),color-mix(in srgb,var(--c) 22%,#121214));border-color:#060607;
+  box-shadow:inset 0 0 .9em color-mix(in srgb,var(--c) 60%,transparent),inset 0 1px 0 #ffffff30,0 2px 0 #050506,0 0 .6em color-mix(in srgb,var(--c) 35%,transparent)}
+.bpad.on{background:radial-gradient(circle at 50% 40%,#fff,var(--c) 60%);box-shadow:0 0 1.2em var(--c),inset 0 1px 0 #fff}
+.bpad:active{transform:translateY(2px);box-shadow:inset 0 2px 5px #000c}
+.bround{background:radial-gradient(circle at 50% 38%,#34343a,#141416 70%);border-width:.28em;
+  box-shadow:inset 0 0 0 2px #0b0b0d,inset 0 2px 3px #ffffff1a,0 0 0 2px #4a4a52,0 0 0 3px #0a0a0b,0 4px 8px #000b;transition:transform .05s}
+.bround:active{transform:translateY(2px) scale(.98)}
 </style>
 </head>
 <body>
