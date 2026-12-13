@@ -428,8 +428,7 @@ body:not(.hasstick) .zoomout,body.boardview .zoomout{display:none}
 @media (max-width:820px){main{grid-template-columns:1fr;grid-template-rows:none;flex:none}main > .screenpane{min-height:auto}.xtransport{grid-template-columns:1fr 1fr}.xfader{grid-column:1/-1;grid-row:2}.xtdeck{flex-wrap:wrap;row-gap:8px}.screenpane{container-type:inline-size}.xdj.big{width:100%}.chatside .panel.chat{min-height:60vh}#backupPanel{max-height:none}}
 /* The corner button (under TRACK FILTER) and the full board it opens. */
 .xdj.inboard .xtransport{display:none}
-/* Homepage on a computer: the board fills the first screen (in the page, so the rest scrolls below it) and its
-   player screen asks for the stick. */
+/* Homepage on a computer: the board, with its player screen asking for the stick. */
 #xconnect{position:absolute;inset:0;z-index:6;background:var(--bg,#ee3b24);color:#f7f2ee;--ink:#f7f2ee;overflow:auto;display:flex;align-items:center;padding:3cqw 5cqw;font-size:max(9px,1.6cqw)}
 #xconnect[hidden]{display:none}
 #xconnect .half-stick{padding:0;width:100%;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:4cqw;align-items:center}
@@ -584,7 +583,12 @@ body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{dis
 .bch > .bfade{grid-column:2;grid-row:1/5;align-self:stretch;min-height:0}
 .bch .xknob{font-size:min(.8em,4.6cqw)}
 .bch .xknob i{width:3em}
-.bvs{writing-mode:vertical-lr;direction:rtl;width:min(1.4em,9cqw);height:100%;min-height:2.5em;margin:0;accent-color:#9da0a8;cursor:ns-resize}
+.bvs{position:relative;writing-mode:vertical-lr;direction:rtl;width:min(1.4em,9cqw);height:100%;margin:0;accent-color:#9da0a8;cursor:ns-resize;background:none}
+/* Scale lines behind each slider, like the printed marks beside a mixer fader; the brighter one is the default. */
+.bvsw{position:relative;display:flex;justify-content:center;height:100%;min-height:2.5em;width:100%}
+.bvsw::before{content:"";position:absolute;inset:.45em 12%;pointer-events:none;
+  background:linear-gradient(#c8c8ce,#c8c8ce) center/100% 2px no-repeat,
+    repeating-linear-gradient(to bottom,#55555d 0 1px,transparent 1px 12.5%) 0 0/100% calc(100% + 1px) no-repeat}
 .bch .xknob{font-size:min(.8em,max(4.6cqw,6.5px))}
 /* Channels 3 and 4 (inputs the browser doesn't have) keep a narrow column of knobs, so 1 and 2 get the room. */
 .bch.na .bsliders{display:none}
@@ -605,7 +609,7 @@ body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{dis
 .bmst{flex:1;display:grid;grid-template-columns:auto auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:.4em;min-height:0}
 .bmst > .bchmode{grid-column:1/-1}
 .bmlev{display:flex;flex-direction:column;align-items:center;gap:.3em;min-height:0}
-.bmlev .bvs{flex:1;height:auto;width:1.4em}
+.bmlev .bvsw{flex:1;height:auto;width:2.4em}.bmlev .bvs{width:1.4em}
 .bmst > .bmeter{align-self:stretch;width:.5em}
 .bmst-na{display:flex;flex-direction:column;gap:.25em;align-self:end;justify-self:end}
 .board .bmst-na .bb{font-size:.65em;padding:.3em .5em}
@@ -1472,13 +1476,16 @@ function drawKnobs(name) {
     k.setAttribute("aria-valuetext", p.fmt(v)); k.setAttribute("aria-label", p.label);
     k.title = `${p.label}: ${p.fmt(v)}. Drag up or down, scroll, or arrow keys; double-click resets`;
   });
-  document.querySelectorAll(`input.bvs[data-p="${name}"]`).forEach(s => { if (document.activeElement !== s) s.value = v; s.title = `${p.label}: ${p.fmt(v)}. Double-click resets`; });
+  document.querySelectorAll(`input.bvs[data-p="${name}"]`).forEach(s => { if (document.activeElement !== s) s.value = toSlider(p, v); s.setAttribute("aria-valuetext", p.fmt(v)); s.title = `${p.label}: ${p.fmt(v)}. Double-click resets`; });
   const eq = /^eq(\d)/.exec(name);
   if (eq) document.querySelectorAll(`.xeqbtn[data-eq="${eq[1]}"]`).forEach(b =>
     b.classList.toggle("on", ["hi", "mid", "low"].some(x => P[`eq${eq[1]}${x}`] !== PARAMS[`eq${eq[1]}${x}`].def)));
 }
+// Sliders sit like the knobs: the default (0 dB, filter off) in the middle, cut below it, boost above it.
+const toSlider = (p, v) => v < p.def ? (v - p.def) / (p.def - p.min) : (v - p.def) / (p.max - p.def);
+const fromSlider = (p, x) => x < 0 ? p.def + x * (p.def - p.min) : p.def + x * (p.max - p.def);
 const vslider = name => { const p = PARAMS[name];
-  return `<input type="range" class="bvs" data-p="${name}" min="${p.min}" max="${p.max}" step="${p.step}" value="${P[name]}" aria-label="${p.label}">`; };
+  return `<span class="bvsw"><input type="range" class="bvs" data-p="${name}" min="-1" max="1" step="0.005" value="${toSlider(p, P[name])}" aria-label="${p.label}"></span>`; };
 const knob = (name, text, cls = "") => `<div class="xknob ${cls}" role="slider" tabindex="0" data-p="${name}"><i></i><span>${text}</span></div>`;
 document.addEventListener("pointerdown", e => {
   const k = e.target.closest(".xknob[data-p]"); if (!k) return;
@@ -1973,7 +1980,7 @@ const meterHtml = id => `<div class="bmeter" data-meter="${id}">${"<i></i>".repe
 function boardChannel(n, live) {
   if (!live) return `<div class="bch na" title="Channel ${n}: external inputs aren't in the browser version"><b>CH ${n}</b>
     <div class="bknobs">${["TRIM", "HI", "MID", "LOW", "COLOR"].map(t => `<div class="xknob"><i></i><span>${t}</span></div>`).join("")}</div>
-    <div class="bsliders">${'<input type="range" class="bvs" disabled aria-hidden="true">'.repeat(5)}</div>
+    <div class="bsliders">${'<span class="bvsw"><input type="range" class="bvs" disabled aria-hidden="true"></span>'.repeat(5)}</div>
     <button class="bb">CUE</button><div class="bfade">${meterHtml("x")}<input type="range" class="bfader" disabled aria-label="Channel ${n} fader"></div></div>`;
   return `<div class="bch" data-ch="${n}"><b>CH ${n}</b>
     <div class="bknobs">${knob(`trim${n}`, "TRIM")}${knob(`eq${n}hi`, "HI")}${knob(`eq${n}mid`, "MID")}${knob(`eq${n}low`, "LOW")}${knob(`color${n}`, "COLOR", "bcolor")}</div>
@@ -2026,7 +2033,7 @@ function buildBoard() {
   };
   const setChMode = m => { el.classList.toggle("ch2", m === "2"); el.querySelectorAll("#chMode [data-cm]").forEach(b => b.classList.toggle("on", b.dataset.cm === m)); localStorage.setItem("dj4eva-chmode", m); };
   setChMode(localStorage.getItem("dj4eva-chmode") || "2");
-  el.addEventListener("input", e => { const s = e.target.closest("input.bvs[data-p]"); if (s) setParam(s.dataset.p, Number(s.value)); });
+  el.addEventListener("input", e => { const s = e.target.closest("input.bvs[data-p]"); if (s) setParam(s.dataset.p, fromSlider(PARAMS[s.dataset.p], Number(s.value))); });
   el.addEventListener("dblclick", e => { const s = e.target.closest("input.bvs[data-p]"); if (s) setParam(s.dataset.p, PARAMS[s.dataset.p].def); });
   el.querySelector("#chMode").onclick = e => { const b = e.target.closest("[data-cm]"); if (b) setChMode(b.dataset.cm); };
   el.querySelector("#bright .btabs").onclick = e => { const t = e.target.closest("[data-tab]"); if (t) setRightTab(t.dataset.tab, true); };
