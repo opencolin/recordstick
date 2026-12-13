@@ -246,6 +246,10 @@ ul.tree .n{color:var(--soft);font-size:12px}
 .msg.me{align-self:flex-end;background:var(--paper);padding:10px 14px;border-radius:14px 14px 4px 14px}
 .msg.ai hr{border:0;border-top:1px solid #0002;margin:14px 0}.msg.ai p{margin:.4em 0}.msg.ai ul,.msg.ai ol{margin:.3em 0;padding-left:1.3em}
 .msg.err{color:var(--bad);font-weight:600}
+.msg.aisacard{background:#222226;border:1px solid #ffffff24;border-radius:14px;padding:14px 16px;display:grid;gap:8px;justify-items:start}
+.msg.aisacard p{margin:0;color:#d0d0d6}
+.msg.aisacard button{background:#2ecc40;color:#06210b;border:0;border-radius:999px;padding:10px 18px;font-weight:750;cursor:pointer}
+.msg.aisacard .muted{font-size:13px}
 details.tool{font:12.5px/1.4 "JetBrains Mono",monospace;border:1px solid var(--line);border-radius:10px;padding:6px 10px;max-width:78ch}
 details.tool summary{cursor:pointer}
 details.tool pre{white-space:pre-wrap;max-height:260px;overflow:auto;margin:6px 0 0;font-size:12px}
@@ -2603,7 +2607,7 @@ async function completeHouse() {
     let j = {}; try { j = await r.json(); } catch {}
     if (j.error === "house_limit" || j.error === "house_off") {
       if (j.error === "house_limit") { house.remaining = 0; renderAuth(); }
-      const e = new Error(j.message); e.offerOwnAi = true; throw e;
+      const e = new Error(j.message); e.offerOwnAi = true; e.houseOff = j.error === "house_off"; throw e;
     }
     if (r.status >= 500 && attempt < 2) { await sleep(1500 * (attempt + 1)); continue; }
     throw new Error(j.message || `The free AI had a problem (${r.status}).`);
@@ -2672,6 +2676,14 @@ function add(cls, html) {
   $("log").append(el); $("log").scrollTop = $("log").scrollHeight; return el;
 }
 function showError(text) { add("err", esc(text)); }
+// Out of free messages (or the free AI is off): one card with the way to keep going.
+function offerAisa(off) {
+  document.querySelectorAll("#log .aisacard").forEach(c => c.remove());
+  const c = add("aisacard", `<b>${off ? "The free AI is off today." : "That's all of today's free messages."}</b>
+    <p>Sign in to AISA to keep going: no daily limit, your choice of model, and you pay AISA only for what you use. New to AISA? You can sign up on the same page.</p>
+    <button type="button">Sign in or sign up for AISA</button><span class="muted">Or come back tomorrow for more free messages.</span>`);
+  c.querySelector("button").onclick = payWithAisa;
+}
 function addTool(name, args, result) {
   const d = document.createElement("details"); d.className = "tool";
   const brief = result?.error ? ` · ${result.error}` : result?.cancelled ? " · not approved" : result?.written ? " · written" : result?.summary ? ` · ${result.summary}` : "";
@@ -2684,6 +2696,10 @@ async function ask(text) {
   if (busy || !text.trim()) return;
   busy = true; $("send").disabled = true; showChips(null); let suggestions = [];
   document.querySelectorAll("#log .offer").forEach(o => o.remove());
+  if (!auth() && (house.remaining === 0 || !house.on)) {             // no free messages left: don't send, show the way to keep going
+    offerAisa(!house.on); $("input").value = text;                   // the question stays in the box to send after signing in
+    busy = false; $("send").disabled = false; return;
+  }
   add("me", esc(text));
   messages.push({ role: "user", content: text });
   const wait = add("thinking", "Thinking…");
@@ -2708,8 +2724,8 @@ async function ask(text) {
       wait.textContent = "Thinking…";
     }
   } catch (e) {
-    showError(e.message);
-    if (e.offerOwnAi) { const b = add("ai", `<button class="small">Pay with AISA</button>`); b.querySelector("button").onclick = payWithAisa; }
+    if (e.offerOwnAi) { messages.pop(); offerAisa(e.houseOff); }      // the question wasn't answered: ask it again after signing in
+    else showError(e.message);
   }
   wait.remove(); busy = false; $("send").disabled = false;
   showChips(suggestions); updateSave();
