@@ -1,0 +1,39 @@
+site/.well-known/ai-catalog.json
+  s_12b5c3c389ea74::t_3de6848a4ff1b6 1-51
+site/.well-known/ard.json
+  s_12b5c3c389ea74::t_09af38684feb58 1-51
+site/.well-known/mcp/server-card.json
+  s_12b5c3c389ea74::t_7377032e7af3ba 1-29
+site/agents.md
+  s_12b5c3c389ea74::t_53bfa9d72d16ae 1-17
+site/index.html
+  s_12b5c3c389ea74::t_21d13287d51111 8-22,118-124,180,271-281,294,400-427
+site/index.md
+  s_12b5c3c389ea74::t_dc77f9939fef3a 1-79
+site/llms-full.txt
+  s_12b5c3c389ea74::t_a866a0b92041b5 1-152
+site/llms.md
+  s_12b5c3c389ea74::t_b84c2f3a044b55 1-35
+site/llms.txt
+  s_12b5c3c389ea74::t_5d10b2ab0667e9 1-35
+site/robots.txt
+  s_12b5c3c389ea74::t_2cf925828bd42a 1-6
+site/sitemap.xml
+  s_12b5c3c389ea74::t_0ade41c8913909 1-8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c015b6fedf3e7ce9c38b12e70e644d28be179dd5",
+  "prompts": {},
+  "sessions": {
+    "s_12b5c3c389ea74": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1cfa920e-977e-4b7e-8b8e-8b67335d2795",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}
