@@ -327,12 +327,26 @@ main[hidden],.chip[hidden]{display:none}
 .board[hidden]{display:none}
 body.boardview{overflow:hidden}
 body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{display:none}.xview svg .min{display:none}
-.bright{display:flex;flex-direction:column;gap:.5em;min-width:0;min-height:0}
+.bleft,.bright{display:flex;flex-direction:column;gap:.5em;min-width:0;min-height:0}
 .btabs{display:grid;grid-template-columns:1fr 1fr;gap:.3em;flex:none}
 .btabs button{background:#1e1e22;color:#9da0a8;border:1px solid #3a3a40;border-radius:.5em;padding:.75em;font:inherit;font-size:1.15em;letter-spacing:.06em;cursor:pointer;display:flex;gap:.5em;align-items:center;justify-content:center}
 .btabs button[aria-selected="true"]{background:#2c2c32;color:#fff;border-color:#6a6a74;box-shadow:inset 0 -2px 0 #fff}
 .btabs .bdot{width:.55em;height:.55em;border-radius:50%;background:#3a3a40}.btabs .bdot.on{background:#2ecc40;box-shadow:0 0 .5em #2ecc40}
-.bright > .bdeck,.bright > .chatside{flex:1;min-height:0}
+.bright > .bdeck,.bright > .chatside,.bleft > .bdeck,.bleft > .bstick{flex:1;min-height:0}
+.bleft[data-tab="rs"] > .bdeck,.bleft[data-tab="deck"] > .bstick{display:none}
+.bstick{background:#18181b;border-radius:1em;padding:1.4em;overflow:auto;font:400 15px/1.4 system-ui,sans-serif;letter-spacing:normal;color:#e6e6ea;user-select:text}
+.bs-brand{display:flex;align-items:center;gap:.5em;font:900 1.4em/1 "Roboto Condensed","Arial Narrow",system-ui,sans-serif;letter-spacing:-.01em;color:#fff}
+.bs-mark{width:1.1em;height:1.1em;border-radius:50%;border:.22em solid #ee3b24;box-shadow:inset 0 0 0 .18em #18181b,inset 0 0 0 1em #ee3b24}
+.bs-name{margin:.9em 0 .6em;font-weight:700;font-size:1.05em;color:#a3a3ad}
+.bs-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:.5em}
+.bs-stats div{background:#26262b;border-radius:.7em;padding:.6em .8em;display:grid}
+.bs-stats b{font-size:1.4em;color:#fff;font-variant-numeric:tabular-nums}.bs-stats span{color:#a3a3ad;font-size:.85em}
+.bstick h3{margin:1.2em 0 .5em;font-size:.8em;letter-spacing:.08em;text-transform:uppercase;color:#a3a3ad}
+.bs-tags{display:flex;flex-wrap:wrap;gap:.35em}.bs-tags span{background:#26262b;border-radius:999px;padding:.25em .7em;font-size:.88em}.bs-tags i{font-style:normal;color:#8a8a92}
+.bs-acts{display:grid;gap:.4em}
+.bs-acts button{text-align:left;background:#26262b;color:#f2f2f5;border:1px solid #ffffff1c;border-radius:.7em;padding:.55em .8em;font:600 .95em/1.25 system-ui,sans-serif;cursor:pointer}
+.bs-acts button:hover{background:#303036}
+.bs-note{color:#8a8a92;font-size:.82em;margin:.8em 0 0}
 .bright[data-tab="chat"] > .bdeck,.bright[data-tab="deck"] > .chatside{display:none}
 .board .chatside{position:static;height:auto!important;align-self:stretch;border-radius:1em;background:#18181b;border:0;overflow:hidden;font-size:15px;letter-spacing:normal;font-weight:400;user-select:text}
 .board .bb{background:#26262b;color:#d9d9de;border:1px solid #3a3a40;border-radius:.35em;font:inherit;font-size:.9em;padding:.45em .55em;min-width:3em;cursor:pointer;line-height:1.05}
@@ -665,6 +679,7 @@ async function openStick(handle, analyze = false) {
   if (saved) offerSaved(saved);
   else if (!messages.length && !$("log").children.length) showChips(STARTERS);   // no automatic rundown: the prompts wait for a tap
   if (innerWidth >= 900 && !boardOpen()) openBoard();                    // the full board is the default view
+  else if (boardOpen()) renderStickPanel();
 }
 const pickStick = async () => {
   try { await openStick(await showDirectoryPicker({ id: "dj4eva-stick", mode: "read" }), true); }
@@ -1660,7 +1675,11 @@ function boardChannel(n, live) {
 function buildBoard() {
   const el = document.createElement("div");
   el.className = "board"; el.id = "board"; el.hidden = true; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Full board");
-  el.innerHTML = `${boardDeck(1)}
+  el.innerHTML = `<section class="bleft" id="bleft" data-tab="deck">
+    <div class="btabs" role="tablist" aria-label="Left-hand column"><button type="button" role="tab" data-tab="rs">RECORDSTICK</button><button type="button" role="tab" data-tab="deck"><i class="bdot" id="deck1dot"></i>DECK 1</button></div>
+    ${boardDeck(1)}
+    <div class="bstick" id="bstick"></div>
+  </section>
   <section class="bcenter">
     <div class="bscreen" id="bscreen"></div>
     <div class="bmixer">
@@ -1685,7 +1704,12 @@ function buildBoard() {
   </section>`;
   document.body.append(el);
   for (const k in PARAMS) drawKnobs(k);
-  el.querySelector(".btabs").onclick = e => { const t = e.target.closest("[data-tab]"); if (t) setRightTab(t.dataset.tab, true); };
+  el.querySelector("#bright .btabs").onclick = e => { const t = e.target.closest("[data-tab]"); if (t) setRightTab(t.dataset.tab, true); };
+  el.querySelector("#bleft .btabs").onclick = e => { const t = e.target.closest("[data-tab]"); if (t) setLeftTab(t.dataset.tab, true); };
+  el.querySelector("#bstick").onclick = e => {
+    const b = e.target.closest("button[data-ask]"); if (!b) return;
+    setRightTab("chat", true); ask(b.dataset.ask);
+  };
   el.addEventListener("click", e => {
     const b = e.target.closest("[data-b]"); if (!b || b.classList.contains("na")) return;
     const n = Number(b.closest(".bdeck")?.dataset.n), act = b.dataset.b;
@@ -1747,11 +1771,32 @@ function setRightTab(t, save) {
   if (save) localStorage.setItem("dj4eva-righttab", t);
   if (t === "chat") $("log").scrollTop = $("log").scrollHeight;
 }
+function setLeftTab(t, save) {
+  $("bleft").dataset.tab = t;
+  $("bleft").querySelectorAll(".btabs [data-tab]").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === t));
+  if (save) localStorage.setItem("dj4eva-lefttab", t);
+  if (t === "rs") renderStickPanel();
+}
+// The RECORDSTICK tab: what's on the stick at a glance, and one-tap questions for the chat.
+const STICK_ASKS = ["Give me the rundown on my stick", "Am I ready for the gig?", "Check the stick's files", "Find duplicates",
+  "Which tracks have no cues yet?", "Build me a one-hour set", "Back up the stick"];
+function renderStickPanel() {
+  const el = $("bstick"); if (!el || !stick) return;
+  const o = stick.overview || {}, pls = o.playlists_on_stick || [], bpm = o.bpm_range ? `${Math.round(o.bpm_range[0])}–${Math.round(o.bpm_range[1])}` : "–";
+  el.innerHTML = `<div class="bs-brand"><span class="bs-mark" aria-hidden="true"></span>recordstick</div>
+    <div class="bs-name">${esc(stick.label)}</div>
+    <div class="bs-stats"><div><b>${(o.tracks ?? 0).toLocaleString()}</b><span>tracks</span></div><div><b>${o.hours ?? 0}</b><span>hours</span></div>
+      <div><b>${bpm}</b><span>BPM</span></div><div><b>${pls.length}</b><span>playlists</span></div></div>
+    <h3>Top genres</h3><div class="bs-tags">${(o.top_genres || []).slice(0, 10).map(([g, n]) => `<span>${esc(g)} <i>${n}</i></span>`).join("")}</div>
+    <h3>Ask about this stick</h3><div class="bs-acts">${STICK_ASKS.map(a => `<button type="button" data-ask="${esc(a)}">${esc(a)}</button>`).join("")}</div>
+    <p class="bs-note">Answers appear in the USB tab.</p>`;
+}
 function openBoard() {
   board ||= buildBoard();
   scrollTo(0, 0); document.body.classList.add("boardview");
   board.hidden = false; $("bscreen").append($("xdj")); $("xdj").classList.add("inboard");
   $("bright").append($("chatSide")); setRightTab(localStorage.getItem("dj4eva-righttab") || "chat");
+  setLeftTab(localStorage.getItem("dj4eva-lefttab") || "deck");
   $("viewBtn").title = $("viewBtn").ariaLabel = "Back to the compact view";
   placeBoard(); drawScreen(); drawBoard(); $("xdj").focus();
 }
@@ -1814,7 +1859,7 @@ function drawBoard() {
   }
   const ml = mix && (!audioOf(1).paused || !audioOf(2).paused) ? meterLevel(mix.meter) : 0;
   board.querySelectorAll('[data-meter="M"] i').forEach((s, i) => s.classList.toggle("on", 14 - i < ml));
-  $("deck2dot").classList.toggle("on", !audioOf(2).paused);
+  $("deck2dot").classList.toggle("on", !audioOf(2).paused); $("deck1dot").classList.toggle("on", !audioOf(1).paused);
   const xf = board.querySelector(".bxfader"); if (document.activeElement !== xf) xf.value = $("xfader").value;
   setText(board.querySelector('[data-v="fxbeat"]'), FX_BEATS[fx.beat][1] + " BEAT");
   setText(board.querySelector('[data-v="fxbpm"]'), fxBpm().toFixed(1) + " BPM");
