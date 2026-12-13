@@ -298,6 +298,17 @@ a.about{font-weight:650;text-decoration:none}a.about:hover{text-decoration:under
 #connect{flex:1;display:flex;align-items:center;padding:clamp(16px,4vw,56px) max(5vw,16px) 40px}
 #connect[hidden]{display:none}
 .connect-in{max-width:880px;min-width:0}
+/* Split hero: the stick on the left, your AI app on the right. */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:clamp(16px,2vw,28px);align-items:stretch}
+.half{min-width:0;border-radius:clamp(16px,2vw,28px);padding:clamp(20px,3vw,44px)}
+.half-stick{padding-left:0}
+.half-ai{background:#120a08;--ink:#f7f2ee;color:var(--ink);box-shadow:0 24px 60px #0005}
+#connect .half h1{font-size:clamp(40px,5.4vw,84px)}
+.half-ai .hp-prompt{max-width:none}
+.ai-cta{margin-top:22px}
+.gptbtn{display:inline-flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;padding:16px 30px;min-height:60px;box-sizing:border-box;border-radius:999px;background:#f7f2ee;color:#120a08;text-decoration:none}
+.gptbtn:hover{background:#fff}
+@media (max-width:900px){.split{grid-template-columns:1fr}.half-stick{padding:0}}
 /* Screenshots: big, below the text, nearly the full width of the page. */
 #connect{flex-direction:column;align-items:stretch;gap:clamp(32px,5vw,72px)}
 .shots{position:relative;margin:0 auto;width:100%;max-width:1500px;padding-bottom:18%}
@@ -514,14 +525,22 @@ body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{dis
 </header>
 
 <section id="connect" aria-labelledby="connectTitle">
-  <div class="connect-in">
-    <h1 id="connectTitle">Plug in your USB stick.</h1>
-    <p class="lede">Check your rekordbox stick before the gig, right in your browser. Then ask for a set: <i>“an hour of Christmas house for Friday.”</i></p>
-    <div class="connect-cta">
+  <div class="split">
+    <div class="half half-stick">
+      <h1 id="connectTitle">Plug in your USB stick.</h1>
+      <p class="lede">Check your rekordbox stick before the gig, right in your browser. Then ask for a set: <i>“an hour of Christmas house for Friday.”</i></p>
+      <div class="connect-cta">
       <button class="huge" id="connectBtn">Connect your stick</button>
       <button class="huge ghost" id="reopenBtn" hidden></button>
     </div>
-    <p class="status bad" id="connectStatus"></p>
+      <p class="status bad" id="connectStatus"></p>
+    </div>
+    <div class="half half-ai" aria-labelledby="aiTitle">
+      <h1 id="aiTitle">Plug your music into ChatGPT.</h1>
+      <p class="lede">Or Claude, Cursor or Codex. Paste this into your AI app and it sets recordstick up for you:</p>
+      <div class="bs-prompt hp-prompt"><code id="homePrompt">Set up recordstick for me: read https://recordstick.com/skill.md and follow it to connect my rekordbox USB stick.</code><button type="button" id="homeCopy">Copy</button></div>
+      <div class="connect-cta ai-cta"><a class="huge gptbtn" id="gptBtn" href="https://chatgpt.com/" target="_blank" rel="noopener" title="Opens ChatGPT with the setup prompt filled in">Connect ChatGPT</a></div>
+    </div>
   </div>
   <figure class="shots" aria-label="Screenshots of recordstick">
     <img class="shot-board" src="/img/board.webp" width="1440" height="900" alt="recordstick's full board: two decks, a mixer, the player screen browsing a House playlist, and the chat">
@@ -533,10 +552,6 @@ body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{dis
       <li><b>Pick the drive itself</b> (for example <i>SANDISK USB</i>), not a folder on it, and click <i>View files</i> or <i>Allow</i>.</li>
       <li><b>Ask for what you need:</b> a rundown of the stick, a set for tonight, a check for missing files.</li>
     </ol>
-    <div class="addto">
-      <span>Or use it in your AI app (Claude, ChatGPT, Cursor, Codex). Paste this in:</span>
-      <div class="bs-prompt hp-prompt"><code id="homePrompt">Set up recordstick for me: read https://recordstick.com/skill.md and follow it to connect my rekordbox USB stick.</code><button type="button" id="homeCopy">Copy</button></div>
-    </div>
     <p class="fine">The AI only sees track details it asks for (artist, title, BPM, key), sent through our server to AISA and not kept. Nothing on the stick changes unless you click yes. Free: 50 messages a day on us, or <a href="#" id="ownAi">add credits</a> for as many as you like. <a href="/about/">What is this?</a></p>
   </div>
 </section>
@@ -1898,6 +1913,7 @@ function setLeftTab(t, save) {
   if (t === "rs") renderRsPanel(); else homeModel();
 }
 const SETUP_PROMPT = $("homePrompt").textContent;   // one copy of the prompt: the front page's
+$("gptBtn").href = "https://chatgpt.com/?q=" + encodeURIComponent($("homePrompt").textContent);   // opens ChatGPT with the prompt typed in
 $("homeCopy").onclick = e => navigator.clipboard.writeText(SETUP_PROMPT).then(() => { e.target.textContent = "Copied"; setTimeout(() => e.target.textContent = "Copy", 1500); }, () => getSelection().selectAllChildren($("homePrompt")));
 // The model picker lives in the chat's AI panel, and moves into the RECORDSTICK tab while that's showing.
 const homeModel = () => $("aiChip").insertBefore($("model"), $("signBtn"));
