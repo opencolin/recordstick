@@ -355,6 +355,9 @@ body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{dis
 .bleft[data-tab="rs"] > .bdeck,.bleft[data-tab="deck"] > .bstick{display:none}
 .bstick{background:#18181b;border-radius:1em;padding:1.3em;overflow:auto;font:400 15px/1.4 system-ui,sans-serif;letter-spacing:normal;color:#e6e6ea;user-select:text;display:flex;flex-direction:column;gap:.8em}
 #rsCards{display:flex;flex-direction:column;gap:.8em}
+.bs-prompt{display:flex;gap:.5em;align-items:flex-start;background:#111113;border:1px solid #ffffff1f;border-radius:.6em;padding:.6em .6em .6em .8em}
+.bs-prompt code{flex:1;font:500 .85em/1.45 ui-monospace,Menlo,monospace;color:#e6e6ea;white-space:normal;user-select:all}
+.bs-prompt button{background:#f2f2f5;color:#111;border:0;border-radius:999px;padding:.35em .8em;font:650 .85em system-ui,sans-serif;cursor:pointer;flex:none}
 .bs-view{display:grid;grid-template-columns:1fr 1fr;gap:.5em}
 .bs-view button{background:linear-gradient(#3b3b41,#26262b 55%,#202024);color:#f2f2f5;border:1px solid #070708;border-radius:.6em;padding:.7em;
   font:800 1em/1 "Roboto Condensed","Arial Narrow",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;
@@ -1799,6 +1802,7 @@ function buildBoard() {
     const b = e.target.closest("button[data-rs]"); if (!b) return;
     if (b.dataset.rs === "zoom") $("viewBtn").click();
     else if (b.dataset.rs === "full") $("bigBtn").click();
+    else if (b.dataset.rs === "copy") navigator.clipboard.writeText(SETUP_PROMPT).then(() => { b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500); }, () => getSelection().selectAllChildren($("rsPrompt")));
     else if (b.dataset.rs === "signin") payWithAisa();
     else if (b.dataset.rs === "signout") { if (confirm("Sign out of AISA on this browser? Chat goes back to the free AI.")) signOut(); }
   };
@@ -1870,6 +1874,7 @@ function setLeftTab(t, save) {
   if (save) localStorage.setItem("dj4eva-lefttab", t);
   if (t === "rs") renderRsPanel(); else homeModel();
 }
+const SETUP_PROMPT = "Set up recordstick for me: read https://recordstick.com/skill.md and follow it to connect my rekordbox USB stick.";
 // The model picker lives in the chat's AI panel, and moves into the RECORDSTICK tab while that's showing.
 const homeModel = () => $("aiChip").insertBefore($("model"), $("signBtn"));
 // The RECORDSTICK tab: the background colour, the AI (sign-in and model), and recordstick for Claude and other AI apps.
@@ -1884,10 +1889,9 @@ function renderRsPanel() {
          <div class="bs-row"><button type="button" class="ghost" data-rs="signout">Sign out of AISA</button></div>`
       : `<p>${esc(free)} Sign in to AISA for no daily limit and your choice of model; you pay AISA for what you use.</p>
          <div class="bs-row"><button type="button" data-rs="signin">Pay with AISA</button></div>`}</section>
-    <section class="bs-card"><h3>Skill</h3><p>Teaches Claude how to work with a rekordbox stick: themed sets, checks, playlist changes.</p>
-      <div class="bs-row"><a class="bs-btn" href="/recordstick-skill.zip" download>Download the skill</a><a class="bs-btn ghost" href="/skill.md" target="_blank" rel="noopener">Read it</a></div></section>
-    <section class="bs-card"><h3>MCP server</h3><p>recordstick's tools in Claude Desktop and other MCP apps, reading the stick on your computer.</p>
-      <div class="bs-row"><a class="bs-btn" href="/recordstick.mcpb" download title="Open it, click Install, pick your stick">Add to Claude Desktop</a><a class="bs-btn ghost" href="/about/#i">Other apps</a></div></section>`;
+    <section class="bs-card"><h3>Use it in your AI app</h3><p>Run recordstick from Claude, ChatGPT, Cursor or Codex, reading the stick on your computer. Paste this into your AI app:</p>
+      <div class="bs-prompt"><code id="rsPrompt">${esc(SETUP_PROMPT)}</code><button type="button" data-rs="copy">Copy</button></div>
+      <div class="bs-row"><a class="bs-btn" href="/recordstick.mcpb" download title="Open it, click Install, pick your stick">Add to Claude Desktop</a><a class="bs-btn ghost" href="/recordstick-skill.zip" download title="The recordstick skill for Claude">Skill</a><a class="bs-btn ghost" href="/about/#i">Other apps</a></div></section>`;
   if (a) $("rsModel").append($("model"));
 }
 function openBoard() {
