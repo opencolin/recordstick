@@ -1,4 +1,4 @@
-# You’re not gonna believe it by DJ4EVA
+# You’re never gonna believe it by DJ4EVA
 
 An MCP server (package `dj4eva-library`) for DJs.
 
@@ -39,7 +39,7 @@ It only sees text metadata. It does not listen to the audio.
 ## Install
 
 You need [uv](https://docs.astral.sh/uv/). Everything else is fetched on first run.
-Landing page with copy-paste setup for each client: https://dj4eva-library.vercel.app
+Landing page with copy-paste setup for each client: https://yourenevergonnabelieveit.com
 
 **Claude Desktop**: Settings → Developer → Edit Config, then add:
 
