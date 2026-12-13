@@ -954,7 +954,7 @@ async function openStick(handle, analyze = false) {
   if (saved) offerSaved(saved);
   else if (!messages.length) renderWelcome();                            // no automatic rundown: the questions wait for a tap
   if (innerWidth >= 900 && !boardOpen()) openBoard();                    // the full board is the default view
-  else if (boardOpen()) { syncHome(); scrollTo(0, 0); document.body.classList.add("boardview"); setRightTab(localStorage.getItem("dj4eva-righttab") || "chat"); drawScreen(); drawBoard(); }
+  else if (boardOpen()) { syncHome(); scrollTo(0, 0); document.body.classList.add("boardview"); setRightTab("chat"); drawScreen(); drawBoard(); }   // a stick just opened: the chat comes up
 }
 const pickStick = async () => {
   try { await openStick(await showDirectoryPicker({ id: "dj4eva-stick", mode: "read" }), true); }
@@ -2135,7 +2135,7 @@ function openBoard() {
   board ||= buildBoard();
   scrollTo(0, 0); document.body.classList.add("boardview");
   board.hidden = false; $("bscreen").append($("xdj")); $("xdj").classList.add("inboard");
-  $("bright").append($("chatSide")); setRightTab(localStorage.getItem("dj4eva-righttab") || "chat");
+  $("bright").append($("chatSide")); setRightTab(stick ? localStorage.getItem("dj4eva-righttab") || "chat" : "deck");   // no stick yet: DECK 2
   setLeftTab(localStorage.getItem("dj4eva-lefttab") || "deck");
   $("bgSlot").prepend(document.querySelector(".bgpick"));
   setBg(myBg(), false);
