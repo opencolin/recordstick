@@ -1,0 +1,54 @@
+src/dj4eva/trackinfo.py
+  s_b7ac5ce9f7f3d6::t_c8bb721e5a3b6f 1-432
+  s_b7ac5ce9f7f3d6::t_c9626b869cfaee 433-436
+src/dj4eva/addtracks.py
+  s_b7ac5ce9f7f3d6::t_e35ec02d10ea6a 1-250
+tests/test_trackinfo.py
+  s_b7ac5ce9f7f3d6::t_1d734194060bbe 1-172
+README.md
+  s_b7ac5ce9f7f3d6::t_8bce6074efbe1a 74-77
+pyproject.toml
+  s_b7ac5ce9f7f3d6::t_161ff198494c9c 14-17
+scripts/build_mcpb.py
+  s_b7ac5ce9f7f3d6::t_5a971d446a1fff 74
+scripts/build_web.py
+  s_b7ac5ce9f7f3d6::t_91d7b14753b951 15
+site/index.html
+  s_b7ac5ce9f7f3d6::t_281d61de96851b 360,545-547,549-562,565-566,573-580,582,665-677,690,694,1442,1447-1448,1942-1943,1946-1947,1974-1975,1994-1997
+site/py-bundle.json
+  s_b7ac5ce9f7f3d6::t_404ffa469af955 1
+site/skill.md
+  s_b7ac5ce9f7f3d6::t_56adc2a38925e7 171-198
+skills/recordstick/SKILL.md
+  s_b7ac5ce9f7f3d6::t_57291e3482237f 171-198
+src/dj4eva/server.py
+  s_b7ac5ce9f7f3d6::t_2ad04520aea1c0 13,19,40-49,166-167,312-387
+tools/tkit-driver/.gitignore
+  s_b7ac5ce9f7f3d6::t_3a9d703b39d6f8 1
+tools/tkit-driver/Cargo.lock
+  s_b7ac5ce9f7f3d6::t_540d86452606f2 1-2210
+tools/tkit-driver/Cargo.toml
+  s_b7ac5ce9f7f3d6::t_ffcaf2a6cfab8f 1-15
+tools/tkit-driver/rust-toolchain.toml
+  s_b7ac5ce9f7f3d6::t_f9f9871d317ddb 1-8
+tools/tkit-driver/src/main.rs
+  s_b7ac5ce9f7f3d6::t_b3253af638a9a6 1-183
+uv.lock
+  s_b7ac5ce9f7f3d6::t_126ad3bf6ad7e8 43-51,150-296,396-400,410,412,822-836,1116-1124,1137-1148
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "7facfd7e38c00607378694495c30e1ba50df1ca6",
+  "prompts": {},
+  "sessions": {
+    "s_b7ac5ce9f7f3d6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "41ff84b1-f328-420f-a561-2b4e1b4cdd4e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}
