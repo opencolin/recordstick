@@ -27,6 +27,7 @@ header{display:flex;align-items:center;gap:14px;padding:12px max(3vw,14px);flex-
 .logo svg{width:28px;height:28px}
 /* Background colour picker: a swatch in the header opening a small palette. Header text flips light on dark colours. */
 header{color:var(--fg,var(--ink))}
+body.boardview header{position:relative;z-index:60}   /* the colour palette opens over the board */
 .bgpick{position:relative}
 .bgpick > button{width:30px;height:30px;padding:0;border-radius:50%;border:2px solid currentColor;
   background:conic-gradient(#ee3b24,#f5c400,#1f9d55,#0fa3a3,#2563eb,#7c3aed,#e83e8c,#ee3b24)}
