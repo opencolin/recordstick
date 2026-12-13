@@ -562,7 +562,8 @@ body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{dis
 .bch > *{flex:none}.bch > .bfade{flex:1}
 .board .xknob.bcolor i{box-shadow:0 0 0 .2em #4a3a10}
 .bfade{flex:1;display:flex;gap:.3em;align-items:stretch;min-height:3em}
-.bfader{writing-mode:vertical-lr;direction:rtl;width:1.8em;margin:0;accent-color:#d9d9de;cursor:ns-resize}
+.bfader{position:relative;writing-mode:vertical-lr;direction:rtl;width:1.8em;margin:0;accent-color:#d9d9de;cursor:ns-resize}
+.bfade > .bfw{width:2.8em;height:auto;align-self:stretch}
 .bmeter{display:flex;flex-direction:column;gap:1px;width:.45em}
 .bmeter i{flex:1;background:#202024;border-radius:1px;min-height:2px}
 .bmeter i.on{background:#2ecc40}
@@ -597,7 +598,10 @@ body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{dis
 .board:not(.ch2) .bchans{grid-template-columns:.55fr 1fr 1fr .55fr}
 .bfade .bmeter{width:.5em}
 .bxf{padding:0 .3em}.bxfader{flex:1;width:auto}
-.bmaster{width:25%;display:flex;flex-direction:column;gap:.5em;min-width:0}
+.bmaster{width:30%;display:flex;gap:.5em;min-width:0}
+.bmleft{flex:1;display:flex;flex-direction:column;gap:.5em;min-width:0}
+/* MASTER runs the full height of the mixer, like the channel strips. */
+.bmcol{display:flex;gap:.3em;min-height:0}.bmcol > .bmeter{align-self:stretch;width:.5em}
 .bfx{font-size:.85em}
 .bfx{display:grid;gap:.35em;background:#1e1e22;border-radius:.5em;padding:.5em}
 .bfx-lcd{background:#000;border:1px solid #2a2a30;border-radius:.3em;padding:.4em;display:flex;gap:.6em;align-items:baseline;justify-content:space-between;color:#7fdcff}
@@ -605,12 +609,10 @@ body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{dis
 .bfx-row{display:flex;gap:.3em;align-items:center;flex-wrap:wrap}
 .bfx-row > b{font-size:.8em;color:#8a8a92}
 .board .bfxon.on{background:#5c1010;border-color:#ff3b30;color:#ffb0aa}
-/* Master: knob on top of its slider, the meter beside it; the outputs the browser lacks sit small on the right. */
-.bmst{flex:1;display:grid;grid-template-columns:auto auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:.4em;min-height:0}
-.bmst > .bchmode{grid-column:1/-1}
+/* 2CH/4CH, then the outputs the browser lacks, small at the bottom. */
+.bmst{flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:.4em;min-height:0}
 .bmlev{display:flex;flex-direction:column;align-items:center;gap:.3em;min-height:0}
 .bmlev .bvsw{flex:1;height:auto;width:2.4em}.bmlev .bvs{width:1.4em}
-.bmst > .bmeter{align-self:stretch;width:.5em}
 .bmst-na{display:flex;flex-direction:column;gap:.25em;align-self:end;justify-self:end}
 .board .bmst-na .bb{font-size:.65em;padding:.3em .5em}
 /* 2CH / 4CH: 2CH hides channels 3 and 4 and the DECK 3/4 buttons, so the two live channels get the room. */
@@ -1260,7 +1262,7 @@ function mixerMenu() {
     [`Echo length: ${FX_BEATS[fx.beat][1]} beat`, () => { fx.beat = (fx.beat + 1) % FX_BEATS.length; updateFx(); mixerMenu(); }],
     ["Reset EQ, trim and filters", () => { for (const k in PARAMS) if (k !== "master" && k !== "fxlevel") setParam(k, PARAMS[k].def); }],
     ["Centre the crossfader", () => { $("xfader").value = 0; $("xfader").oninput(); }],
-    ["Channel faders up", () => { chFader[1] = chFader[2] = 1; applyChFaders(); }],
+    ["Channel faders to full level", () => { chFader[1] = chFader[2] = 0.5; applyChFaders(); }],
     ["◀ Back", mainMenu]]);
 }
 function keysMenu() {
@@ -1505,8 +1507,10 @@ document.addEventListener("keydown", e => {
   if (step) { e.preventDefault(); e.stopPropagation(); setParam(name, P[name] + step * PARAMS[name].coarse * (e.shiftKey ? 3 : 1)); }
   else if (e.key === "0" || e.key === "Home") { e.preventDefault(); e.stopPropagation(); setParam(name, PARAMS[name].def); }
 }, true);
-const chFader = { 1: 1, 2: 1 };
-function applyChFaders() { if (mix) for (const n of [1, 2]) ramp(mix[n].fader.gain, chFader[n] ** 2); }
+// Channel faders sit in the middle like the other sliders: 0.5 is full level (0 dB), down fades out, the top adds +6 dB.
+const chFader = { 1: 0.5, 2: 0.5 };
+const faderGain = x => x <= 0.5 ? (2 * x) ** 2 : 1 + (x - 0.5) * 2;
+function applyChFaders() { if (mix) for (const n of [1, 2]) ramp(mix[n].fader.gain, faderGain(chFader[n])); }
 function applyColor(n) {
   if (!mix) return;
   const c = P[`color${n}`], { hp, lp } = mix[n], q = Math.abs(c) > 0.02 ? 1.4 : 0.707;
@@ -1981,12 +1985,12 @@ function boardChannel(n, live) {
   if (!live) return `<div class="bch na" title="Channel ${n}: external inputs aren't in the browser version"><b>CH ${n}</b>
     <div class="bknobs">${["TRIM", "HI", "MID", "LOW", "COLOR"].map(t => `<div class="xknob"><i></i><span>${t}</span></div>`).join("")}</div>
     <div class="bsliders">${'<span class="bvsw"><input type="range" class="bvs" disabled aria-hidden="true"></span>'.repeat(5)}</div>
-    <button class="bb">CUE</button><div class="bfade">${meterHtml("x")}<input type="range" class="bfader" disabled aria-label="Channel ${n} fader"></div></div>`;
+    <button class="bb">CUE</button><div class="bfade">${meterHtml("x")}<span class="bvsw bfw"><input type="range" class="bfader" disabled aria-label="Channel ${n} fader"></span></div></div>`;
   return `<div class="bch" data-ch="${n}"><b>CH ${n}</b>
     <div class="bknobs">${knob(`trim${n}`, "TRIM")}${knob(`eq${n}hi`, "HI")}${knob(`eq${n}mid`, "MID")}${knob(`eq${n}low`, "LOW")}${knob(`color${n}`, "COLOR", "bcolor")}</div>
     <div class="bsliders">${[`trim${n}`, `eq${n}hi`, `eq${n}mid`, `eq${n}low`, `color${n}`].map(vslider).join("")}</div>
     <button ${NA("Headphone cue needs a second sound output: not in the browser version")}>CUE</button>
-    <div class="bfade">${meterHtml(n)}<input type="range" class="bfader" data-b="chfader" data-ch="${n}" min="0" max="1" step="0.01" value="1" aria-label="Channel ${n} fader" title="Channel ${n} fader; double-click for full"></div></div>`;
+    <div class="bfade">${meterHtml(n)}<span class="bvsw bfw"><input type="range" class="bfader" data-b="chfader" data-ch="${n}" min="0" max="1" step="0.01" value="0.5" aria-label="Channel ${n} fader" title="Channel ${n} fader; double-click for full"></span></div></div>`;
 }
 function buildBoard() {
   const el = document.createElement("div");
@@ -2003,7 +2007,7 @@ function buildBoard() {
     <div class="bmixer">
       <div class="bchans">${boardChannel(3, false)}${boardChannel(1, true)}${boardChannel(2, true)}${boardChannel(4, false)}
         <div class="bxf"><span>1</span><input type="range" class="bxfader" data-b="xfader" min="-1" max="1" step="0.01" aria-label="Crossfader" title="Crossfader; double-click centres"><span>2</span></div></div>
-      <div class="bmaster">
+      <div class="bmaster"><div class="bmleft">
         <div class="bfx">
           <div class="bfx-lcd"><b>ECHO</b><span data-v="fxbeat"></span><small data-v="fxbpm"></small></div>
           <div class="bfx-row"><button class="bb" data-b="fxbeat" data-d="-1" title="Shorter echo">◀ BEAT</button><button class="bb" data-b="fxbeat" data-d="1" title="Longer echo">BEAT ▶</button></div>
@@ -2011,8 +2015,9 @@ function buildBoard() {
           <div class="bfx-row">${knob("fxlevel", "LEVEL/DEPTH")}<button class="bb bfxon" data-b="fxon" title="Echo on or off (the tail rings out)">ON/OFF</button></div>
           <div class="bfx-row bfx-na"><button ${NA("Only ECHO is in the browser version so far")}>REVERB</button><button ${NA("Only ECHO is in the browser version so far")}>FLANGER</button><button ${NA("Only ECHO is in the browser version so far")}>ROLL</button></div>
         </div>
-        <div class="bmst"><div class="bchmode" id="chMode" role="group" aria-label="Mixer channels"><button type="button" class="bb" data-cm="2" title="Two channels: the decks this board plays">2CH</button><button type="button" class="bb" data-cm="4" title="Four channels, like the club mixer (channels 3 and 4 are inputs the browser doesn't have)">4CH</button></div><div class="bmlev">${knob("master", "MASTER")}${vslider("master")}</div>${meterHtml("M")}
-          <div class="bmst-na"><button ${NA("Booth output isn't in the browser version")}>BOOTH</button><button ${NA("Headphones need a second sound output: not in the browser version")}>PHONES</button><button ${NA("The microphone input isn't in the browser version")}>MIC</button></div></div>
+        <div class="bmst"><div class="bchmode" id="chMode" role="group" aria-label="Mixer channels"><button type="button" class="bb" data-cm="2" title="Two channels: the decks this board plays">2CH</button><button type="button" class="bb" data-cm="4" title="Four channels, like the club mixer (channels 3 and 4 are inputs the browser doesn't have)">4CH</button></div>
+          <div class="bmst-na"><button ${NA("Booth output isn't in the browser version")}>BOOTH</button><button ${NA("Headphones need a second sound output: not in the browser version")}>PHONES</button><button ${NA("The microphone input isn't in the browser version")}>MIC</button></div></div></div>
+        <div class="bmcol"><div class="bmlev">${knob("master", "MASTER")}${vslider("master")}</div>${meterHtml("M")}</div>
       </div>
     </div>
   </section>
@@ -2069,7 +2074,7 @@ function buildBoard() {
   el.addEventListener("dblclick", e => {
     const b = e.target, n = Number(b.closest(".bdeck")?.dataset.n);
     if (b.dataset.b === "tempo") setTempo(n, 0);
-    else if (b.dataset.b === "chfader") { b.value = 1; chFader[b.dataset.ch] = 1; applyChFaders(); }
+    else if (b.dataset.b === "chfader") { b.value = 0.5; chFader[b.dataset.ch] = 0.5; applyChFaders(); }
     else if (b.dataset.b === "xfader") { $("xfader").value = 0; $("xfader").oninput(); }
   });
   for (const n of [1, 2]) {
