@@ -145,7 +145,7 @@ main[hidden],.chip[hidden]{display:none}
     <div class="status" id="checkStatus"></div>
     <h2>Playlists on the stick</h2>
     <div id="playlists" class="muted">–</div>
-    <h2>Backups in this browser</h2>
+    <h2>Backups on this computer</h2>
     <div id="backups" class="muted">None yet. Every change to the stick backs up its database here first.</div>
     <h2>Engine</h2>
     <div id="engine" class="muted">Loading…</div>
@@ -155,7 +155,7 @@ main[hidden],.chip[hidden]{display:none}
     <div id="log" aria-live="polite">
       <div class="welcome" id="welcome">
         <h1>Ask for a set. It digs it out of your stick.</h1>
-        <p class="muted">Anything that changes the stick shows you exactly what will change and waits for your yes. It backs up the stick's database in this browser first and puts it back if a check fails.</p>
+        <p class="muted">Anything that changes the stick shows you exactly what will change and waits for your yes. It backs up the stick's database to this computer first and puts it back if a check fails.</p>
         <div class="prompts" id="prompts">
           <button>Give me the rundown on my stick</button>
           <button>Build me an hour of Christmas house</button>
@@ -395,7 +395,7 @@ async function copyAnalysis(ids) {
   }
 }
 
-/* ---------------- Backups (in this browser's private storage) ---------------- */
+/* ---------------- Backups: on this computer's disk, in the browser's private storage for this site (never uploaded) ---------------- */
 async function backupsDir() { return (await navigator.storage.getDirectory()).getDirectoryHandle("backups", { create: true }); }
 
 async function backupStick(note) {
@@ -483,7 +483,7 @@ async function changePlaylists(changes) {
     ? `<div class="note"><b>Older players only for now.</b> This updates <code>export.pdb</code>, which the XDJ-XZ and other CDJ/XDJ players read. Newer players that read <code>exportLibrary.db</code> (CDJ-3000X, OPUS-QUAD) won't see the change until you make it with the desktop version.</div>` : "";
   const ok = await confirmChange(`Change ${stick.name}?`,
     `<ul>${plan.changes.map(c => `<li>${esc(c)}</li>`).join("")}</ul>` +
-    `<p class="muted">First it backs up the stick's database in this browser. Then it writes the new <code>export.pdb</code>, reads it back and checks it. If anything is off, it puts the backup back.</p>` + oneLib);
+    `<p class="muted">First it copies the stick's database to this computer as a backup. Nothing is uploaded. Then it writes the new <code>export.pdb</code>, reads it back and checks it. If anything is off, it puts the backup back.</p>` + oneLib);
   if (!ok) return { written: false, cancelled: true, message: "The DJ said no. Nothing was written." };
 
   const rb = await rekordboxDir(stick.handle);
@@ -512,7 +512,7 @@ async function changePlaylists(changes) {
       await reloadAfterWrite(back);
       return { written: false, error: `The write failed a check (${why}). The backup was put back and the stick is as it was.` };
     } catch (e2) {
-      return { written: false, error: `The write failed (${why}) AND putting the backup back failed (${e2.message}). Don't use the stick. The backup is saved in this browser as ${backup.name}: use Save next to it in the sidebar.` };
+      return { written: false, error: `The write failed (${why}) AND putting the backup back failed (${e2.message}). Don't use the stick. The backup is saved on this computer as ${backup.name}: use Save next to it in the sidebar.` };
     }
   }
 }
