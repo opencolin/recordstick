@@ -36,7 +36,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(260px,330px) minmax(0,1fr)
 .side{display:flex;flex-direction:column;gap:14px;min-height:0}
 .side .panel{display:block;padding:14px 18px;flex:none}
 .side .panel.scroll{overflow:auto}
-#backupPanel{flex:1 1 auto;min-height:90px}
+#backupPanel{flex:1 1 auto;min-height:90px}#backupPanel[hidden]{display:none}
 .side h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin:0 0 8px;color:var(--soft)}
 .big{font-stretch:75%;font-weight:850;font-size:26px;line-height:1.05}
 .muted{color:var(--soft);font-size:13px}
@@ -284,7 +284,7 @@ main[hidden],.chip[hidden]{display:none}
     </section>
     <div class="status" id="checkStatus"></div>
   </section>
-  <section class="panel scroll" id="backupPanel" aria-label="Backups">
+  <section class="panel scroll" id="backupPanel" aria-label="Backups" hidden>
     <h2>Backups on this computer</h2>
     <div id="backups" class="muted">None yet. Every change to the stick backs up its database here first.</div>
   </section>
@@ -1078,6 +1078,7 @@ async function listBackups() {
 
 async function renderBackups() {
   const all = (await listBackups()).filter(b => !stick || b.manifest.stick === stick.name);
+  $("backupPanel").hidden = !all.length;     // shown once a change to the stick has made a backup
   if (!all.length) return;
   $("backups").className = "";
   $("backups").innerHTML = all.slice(0, 12).map((b, i) => `<div class="backup"><span>${esc(new Date(b.manifest.made).toLocaleString())}<br><span class="muted">${esc(b.manifest.note || "")}</span></span>` +
