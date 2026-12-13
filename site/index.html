@@ -180,7 +180,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px)
 /* Mirrored: PLAY on the outside edges (deck 1 far left, deck 2 far right), CUE just inside each. */
 .xtdeck:first-child .xcue{order:1}
 .xtdeck:first-child .xsync{order:2}
-.xtdeck:first-child .xeq{order:3}
+.xtdeck:first-child .xeqwrap{order:3}
 .xtdeck:last-child{justify-content:flex-end}
 .xtransport button{width:clamp(44px,5.6cqw,64px);height:auto;aspect-ratio:1;flex:none;border-radius:50%;
   background:radial-gradient(circle at 50% 50%,#26262b 0 55%,#17171a 100%);color:#d9d9de;
@@ -193,6 +193,14 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px)
 .xtransport .xcue.lit{border-color:#ff9500;color:#ffc04d;box-shadow:inset 0 0 0 2px #0b0b0d,0 0 14px #ff950088}
 /* EQ knobs: HI / MID / LOW per deck, -26 dB to +6 dB with 0 dB at twelve o'clock. */
 .xeq{display:flex;gap:clamp(4px,.8cqw,10px)}
+/* The EQ hides behind an EQ button and opens as a small panel above it, so the knobs never crowd the transport. */
+.xeqwrap{position:relative;flex:none}
+.xeqwrap .xeq{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);z-index:30;
+  background:#111114;border:1px solid #333338;border-radius:12px;padding:10px 12px 8px;box-shadow:0 10px 24px #000c}
+.xeqwrap .xeq[hidden]{display:none}
+.xtransport .xeqbtn{width:clamp(36px,4.4cqw,50px);font-size:clamp(9px,.95cqw,11px)}
+.xtransport .xeqbtn[aria-expanded="true"]{border-color:#2ecc40;color:#c8f5cf}
+.xtransport .xeqbtn.on{color:#ffb84d}
 .xknob{display:grid;justify-items:center;gap:3px;cursor:ns-resize;touch-action:none;outline:none;color:#8a8a92;font-size:10px;font-weight:800;letter-spacing:.08em}
 .xknob i{--a:0deg;width:clamp(28px,3.4cqw,40px);aspect-ratio:1;border-radius:50%;position:relative;
   background:radial-gradient(circle at 50% 50%,#3c3c44,#1c1c20 75%);border:2px solid #0a0a0b;box-shadow:0 0 0 3px #2a2a2f;flex:none}
@@ -474,7 +482,7 @@ main[hidden],.chip[hidden]{display:none}
       <button type="button" class="xboardbtn" id="boardBtn" title="Open the full board"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="7" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="17" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 8v8" stroke="currentColor" stroke-width="1.6"/></svg><span>BOARD</span></button>
       <div class="xtransport" aria-label="Deck transport">
         <div class="xtdeck">
-          <div class="xeq" aria-label="Deck 1 EQ"><div class="xknob" role="slider" tabindex="0" data-p="eq1hi"><i></i><span>HI</span></div><div class="xknob" role="slider" tabindex="0" data-p="eq1mid"><i></i><span>MID</span></div><div class="xknob" role="slider" tabindex="0" data-p="eq1low"><i></i><span>LOW</span></div></div>
+          <div class="xeqwrap"><button type="button" class="xeqbtn" data-eq="1" aria-expanded="false" aria-controls="xeq1" title="Show deck 1 EQ (HI, MID, LOW)">EQ</button><div class="xeq" id="xeq1" hidden aria-label="Deck 1 EQ"><div class="xknob" role="slider" tabindex="0" data-p="eq1hi"><i></i><span>HI</span></div><div class="xknob" role="slider" tabindex="0" data-p="eq1mid"><i></i><span>MID</span></div><div class="xknob" role="slider" tabindex="0" data-p="eq1low"><i></i><span>LOW</span></div></div></div>
           <button type="button" class="xsync" data-sync="1" title="Beat sync: match deck 1's tempo to deck 2 and line up the beats">BEAT<br>SYNC</button>
           <button type="button" class="xcue" data-cue="1" title="Cue deck 1: playing, back to the cue point; paused, set the cue here; hold at the cue to preview">CUE</button>
           <button type="button" class="xplay" data-play="1" title="Play or pause deck 1 (Space plays the active deck)" aria-label="Play or pause deck 1"><svg viewBox="0 0 48 24" aria-hidden="true"><path d="M4 4l12 8-12 8z" fill="currentColor"/><path d="M28 4h4v16h-4zm8 0h4v16h-4z" fill="currentColor"/></svg></button>
@@ -484,7 +492,7 @@ main[hidden],.chip[hidden]{display:none}
           <input type="range" id="xfader" min="-1" max="1" step="0.01" value="0" aria-label="Crossfader between deck 1 and deck 2">
         </label>
         <div class="xtdeck">
-          <div class="xeq" aria-label="Deck 2 EQ"><div class="xknob" role="slider" tabindex="0" data-p="eq2hi"><i></i><span>HI</span></div><div class="xknob" role="slider" tabindex="0" data-p="eq2mid"><i></i><span>MID</span></div><div class="xknob" role="slider" tabindex="0" data-p="eq2low"><i></i><span>LOW</span></div></div>
+          <div class="xeqwrap"><button type="button" class="xeqbtn" data-eq="2" aria-expanded="false" aria-controls="xeq2" title="Show deck 2 EQ (HI, MID, LOW)">EQ</button><div class="xeq" id="xeq2" hidden aria-label="Deck 2 EQ"><div class="xknob" role="slider" tabindex="0" data-p="eq2hi"><i></i><span>HI</span></div><div class="xknob" role="slider" tabindex="0" data-p="eq2mid"><i></i><span>MID</span></div><div class="xknob" role="slider" tabindex="0" data-p="eq2low"><i></i><span>LOW</span></div></div></div>
           <button type="button" class="xsync" data-sync="2" title="Beat sync: match deck 2's tempo to deck 1 and line up the beats">BEAT<br>SYNC</button>
           <button type="button" class="xcue" data-cue="2" title="Cue deck 2: playing, back to the cue point; paused, set the cue here; hold at the cue to preview">CUE</button>
           <button type="button" class="xplay" data-play="2" title="Play or pause deck 2 (Space plays the active deck)" aria-label="Play or pause deck 2"><svg viewBox="0 0 48 24" aria-hidden="true"><path d="M4 4l12 8-12 8z" fill="currentColor"/><path d="M28 4h4v16h-4zm8 0h4v16h-4z" fill="currentColor"/></svg></button>
@@ -1073,6 +1081,19 @@ function setParam(name, v) {
   const p = PARAMS[name]; v = +(Math.round(Math.max(p.min, Math.min(p.max, v)) / p.step) * p.step).toFixed(3);
   P[name] = v; p.apply(v); drawKnobs(name);
 }
+// EQ button: opens the deck's knobs; lit orange while any of them is away from 0 dB.
+function showEq(n, open) {
+  document.querySelectorAll(".xeqbtn").forEach(b => {
+    const mine = b.dataset.eq === String(n), on = mine && (open ?? b.getAttribute("aria-expanded") !== "true");
+    b.setAttribute("aria-expanded", on); document.getElementById("xeq" + b.dataset.eq).hidden = !on;
+  });
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest(".xeqbtn");
+  if (b) { showEq(b.dataset.eq); return; }
+  if (!e.target.closest(".xeqwrap")) showEq(0, false);
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && document.querySelector('.xeqbtn[aria-expanded="true"]')) { showEq(0, false); e.stopPropagation(); } }, true);
 function drawKnobs(name) {
   const p = PARAMS[name], v = P[name];
   const a = v < p.def ? (v - p.def) / (p.def - p.min) * 135 : (v - p.def) / (p.max - p.def) * 135;
@@ -1082,6 +1103,9 @@ function drawKnobs(name) {
     k.setAttribute("aria-valuetext", p.fmt(v)); k.setAttribute("aria-label", p.label);
     k.title = `${p.label}: ${p.fmt(v)}. Drag up or down, scroll, or arrow keys; double-click resets`;
   });
+  const eq = /^eq(\d)/.exec(name);
+  if (eq) document.querySelectorAll(`.xeqbtn[data-eq="${eq[1]}"]`).forEach(b =>
+    b.classList.toggle("on", ["hi", "mid", "low"].some(x => P[`eq${eq[1]}${x}`] !== PARAMS[`eq${eq[1]}${x}`].def)));
 }
 const knob = (name, text, cls = "") => `<div class="xknob ${cls}" role="slider" tabindex="0" data-p="${name}"><i></i><span>${text}</span></div>`;
 document.addEventListener("pointerdown", e => {
