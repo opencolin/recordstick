@@ -79,6 +79,11 @@ with `--allow-stick-writes`.
 ## Install
 
 You need [uv](https://docs.astral.sh/uv/). Everything else is fetched on first run.
+
+**Let your AI do the setup:** [`skills/recordstick/SKILL.md`](skills/recordstick/SKILL.md) walks Claude, Claude
+Code, Codex or another agent through finding the stick, installing and connecting recordstick, and then using it
+safely. Download it as [recordstick-skill.zip](https://recordstick.com/recordstick-skill.zip) and upload it under
+Settings → Capabilities → Skills in Claude, or copy the `recordstick` folder into `~/.claude/skills/` for Claude Code.
 Landing page with copy-paste setup for each client: https://recordstick.com
 
 **Claude Desktop, one click**: download [recordstick.mcpb](https://recordstick.com/recordstick.mcpb), open it, click Install and pick your stick. Claude Desktop fetches Python and the dependencies itself.
