@@ -55,7 +55,7 @@ body.darkbg #connect .steps li{--ink:#120a08;color:var(--ink)}
 .chip.on .dot{background:var(--ok)}
 .chip select{border:1px solid var(--line);border-radius:999px;padding:3px 8px;background:#fff;max-width:230px;font-size:13px}
 
-main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px);grid-template-rows:minmax(0,1fr);gap:14px;padding:0 max(3vw,14px) 14px;min-height:0}
+main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,420px);grid-template-rows:minmax(0,1fr);gap:14px;padding:0 max(3vw,14px) 14px;min-height:0}
 /* The XDJ screen fills the page; the chat is a sidebar on the right that folds away to a tab. */
 .screenpane{container-type:size;min-width:0;min-height:0;display:flex;justify-content:center;align-items:flex-start}
 .chatside{align-self:start;display:flex;flex-direction:column;gap:10px;min-height:0;min-width:0}
@@ -314,13 +314,14 @@ main[hidden],.chip[hidden]{display:none}
 #stickChip{background:#26262b;border-radius:14px;padding:6px 6px 6px 14px}
 #stickLabel{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .stickhead{padding:10px 12px;flex:none;display:flex;align-items:center;gap:10px}
-.stickhead{flex-wrap:wrap;justify-content:flex-end;row-gap:8px}.stickhead #stickChip{flex:1 1 auto;min-width:min(100%, max-content)}
+.stickhead{gap:8px}.stickhead #stickChip{flex:1 1 auto;min-width:0;gap:6px;padding-left:12px}.stickhead #stickChip button.small{padding:3px 10px}
 .stickhead a.about{color:#f2f2f5;font-size:14px}
 .bgpal.fixed{position:fixed;z-index:70}
 .bs-hint{color:#a3a3ad;font-size:.9em;align-self:center}
 body.hasstick > header{display:none}
 .stickhead #stickChip[hidden]{display:none}
-.zoomout{background:#f2f2f5;color:#111;border:0;border-radius:999px;padding:9px 16px;font:700 14px system-ui,sans-serif;cursor:pointer;flex:none}
+.zoomout{background:#f2f2f5;color:#111;border:0;border-radius:50%;width:32px;height:32px;padding:0;display:grid;place-items:center;cursor:pointer;flex:none}.zoomout svg{width:18px;height:18px}
+.stickhead > .bgpick > button{width:28px;height:28px}
 body:not(.hasstick) .zoomout,body.boardview .zoomout{display:none}
 @media (max-width:899px){.zoomout,#viewBtn{display:none!important}}
 .chatside .panel{box-shadow:0 20px 40px -20px #0008}
@@ -592,7 +593,7 @@ body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{dis
     </section>
   </section>
   <aside class="chatside" id="chatSide" aria-label="USB stick and chat">
-  <div class="stickhead"><div class="bkmenu" id="backups" hidden role="menu" aria-label="Saved copies on this computer"></div><button type="button" class="zoomout" id="zoomOut" title="Zoom out to the full board">Zoom</button><div class="chip" id="stickChip" hidden><span class="dot"></span><span id="stickLabel">No stick open</span><input id="stickName" hidden maxlength="24" spellcheck="false" aria-label="Stick name"><button type="button" class="pencil" id="renameBtn" hidden title="Rename the stick" aria-label="Rename the stick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M13.5 6.5l4 4" stroke="currentColor" stroke-width="2"/></svg></button><button type="button" class="small ghost bk" id="backupBtn" title="Save a copy of the stick's rekordbox database on this computer">Save</button><button type="button" class="small ghost bk" id="restoreBtn" hidden aria-haspopup="true" aria-expanded="false" title="Put the stick back as it was in a saved copy">Restore</button><button class="small" id="pickBtn">Eject</button></div></div>
+  <div class="stickhead"><div class="bkmenu" id="backups" hidden role="menu" aria-label="Saved copies on this computer"></div><button type="button" class="zoomout" id="zoomOut" title="Zoom out to the full board" aria-label="Zoom out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button><div class="chip" id="stickChip" hidden><span class="dot"></span><span id="stickLabel">No stick open</span><input id="stickName" hidden maxlength="24" spellcheck="false" aria-label="Stick name"><button type="button" class="pencil" id="renameBtn" hidden title="Rename the stick" aria-label="Rename the stick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M13.5 6.5l4 4" stroke="currentColor" stroke-width="2"/></svg></button><button type="button" class="small ghost bk" id="backupBtn" title="Save a copy of the stick's rekordbox database on this computer">Save</button><button type="button" class="small ghost bk" id="restoreBtn" hidden aria-haspopup="true" aria-expanded="false" title="Put the stick back as it was in a saved copy">Restore</button><button class="small" id="pickBtn">Eject</button></div></div>
   <div class="status" id="checkStatus"></div>
 
   <section class="panel chat" aria-label="Chat">
