@@ -551,7 +551,7 @@ body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{dis
 .bmixer{flex:1;display:flex;gap:.6em;background:#18181b;border-radius:1em;padding:.6em;min-height:0}
 /* The strips need about 31em of height (knobs, fader, crossfader): on a short window they shrink to fit instead of running under the crossfader. */
 .bmixer{container-type:size}.bmixer > *{font-size:min(1em, calc(100cqh / 31))}
-.bchans{flex:1;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:minmax(0,1fr) auto;gap:.3em .4em;min-width:0}
+.bchans{flex:1;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:minmax(0,1fr) auto;gap:.3em .4em;min-width:0;container-type:inline-size}
 .bch{display:flex;flex-direction:column;align-items:center;gap:.25em;min-height:0;padding:.2em 0;border-radius:.5em;background:#1e1e22}
 .bch > b{font-size:.8em;color:#8a8a92}
 .board .xknob{font-size:.8em;gap:.15em;flex:none}
@@ -559,8 +559,7 @@ body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{dis
 .bch > *{flex:none}.bch > .bfade{flex:1}
 .board .xknob.bcolor i{box-shadow:0 0 0 .2em #4a3a10}
 .bfade{flex:1;display:flex;gap:.3em;align-items:stretch;min-height:3em}
-.bfader{position:relative;writing-mode:vertical-lr;direction:rtl;width:1.8em;margin:0;accent-color:#d9d9de;cursor:ns-resize}
-.bfade > .bfw{width:2.8em;height:auto;align-self:stretch}
+
 .bmeter{display:flex;flex-direction:column;gap:1px;width:.45em}
 .bmeter i{flex:1;background:#202024;border-radius:1px;min-height:2px}
 .bmeter i.on{background:#2ecc40}
@@ -572,14 +571,15 @@ body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{dis
    and the crossfader runs the full width of the channels. */
 /* Knobs along the top, a vertical slider under each (both move together), then CUE; the meter and channel
    fader run the full height on the right. */
-.bch{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto minmax(0,1fr) auto;align-items:center;column-gap:.4em;row-gap:.3em;padding:.4em .3em;container-type:inline-size}
+.bch{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto minmax(0,1fr);align-items:center;column-gap:.4em;row-gap:.3em;padding:.4em .3em}
 .bch > :not(.bfade){grid-column:1;justify-self:center}
-.bch > .bknobs,.bch > .bsliders{justify-self:stretch;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));justify-items:center}
+.bch > .bknobs,.bch > .bsliders{justify-self:stretch;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));justify-items:center}
+.bmch > .bknobs,.bmch > .bsliders{grid-template-columns:1fr}
+.board .xknob.blevel i{box-shadow:0 0 0 .2em #4a4a52}
 .bch > .bknobs{grid-row:2}
 .bch > .bsliders{grid-row:3;align-self:stretch;min-height:0}
-.bch > button{grid-row:4}
-.bch > .bfade{grid-column:2;grid-row:1/5;align-self:stretch;min-height:0}
-.bch .xknob{font-size:min(.8em,4.6cqw)}
+.bch > .bfade{grid-column:2;grid-row:1/4;align-self:stretch;min-height:0}
+.bch .xknob{font-size:min(.8em,1.95cqw)}
 .bch .xknob i{width:3em}
 .bvs{position:relative;writing-mode:vertical-lr;direction:rtl;width:min(1.4em,9cqw);height:100%;margin:0;accent-color:#9da0a8;cursor:ns-resize;background:none}
 /* Scale lines behind each slider, like the printed marks beside a mixer fader; the brighter one is the default. */
@@ -587,15 +587,16 @@ body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{dis
 .bvsw::before{content:"";position:absolute;inset:.45em 12%;pointer-events:none;
   background:linear-gradient(#c8c8ce,#c8c8ce) center/100% 2px no-repeat,
     repeating-linear-gradient(to bottom,#55555d 0 1px,transparent 1px 12.5%) 0 0/100% calc(100% + 1px) no-repeat}
-.bch .xknob{font-size:min(.8em,max(4.6cqw,6.5px))}
+/* One knob size across the strips (from the mixer's width), so every knob row and every slider lines up, MASTER included. */
+.bch .xknob{font-size:min(.8em,max(1.95cqw,6.5px))}
 /* Channels 3 and 4 (inputs the browser doesn't have) keep a narrow column of knobs, so 1 and 2 get the room. */
 .board:not(.ch2) .bchans{grid-template-columns:.55fr 1fr 1fr .55fr}
 .bfade .bmeter{width:.5em}
 .bxf{padding:0 .3em}.bxfader{flex:1;width:auto}
-.bmaster{width:30%;display:flex;gap:.5em;min-width:0}
+.bmaster{width:24%;display:flex;gap:.5em;min-width:0}
 .bmleft{flex:1;display:flex;flex-direction:column;gap:.5em;min-width:0}
 /* MASTER runs the full height of the mixer, like the channel strips. */
-.bmcol{display:flex;gap:.3em;min-height:0}.bmcol > .bmeter{align-self:stretch;width:.5em}
+
 .bfx{font-size:.85em}
 .bfx{display:grid;gap:.35em;background:#1e1e22;border-radius:.5em;padding:.5em}
 .bfx-lcd{background:#000;border:1px solid #2a2a30;border-radius:.3em;padding:.4em;display:flex;gap:.6em;align-items:baseline;justify-content:space-between;color:#7fdcff}
@@ -603,10 +604,9 @@ body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{dis
 .bfx-row{display:flex;gap:.3em;align-items:center;flex-wrap:wrap}
 .bfx-row > b{font-size:.8em;color:#8a8a92}
 .board .bfxon.on{background:#5c1010;border-color:#ff3b30;color:#ffb0aa}
-.bmlev{display:flex;flex-direction:column;align-items:center;gap:.3em;min-height:0}
-.bmlev .bvsw{flex:1;height:auto;width:2.4em}.bmlev .bvs{width:1.4em}
+
 /* Two channels: the decks the browser plays. */
-.board.ch2 .bchans{grid-template-columns:repeat(2,1fr)}
+.board.ch2 .bchans{grid-template-columns:1fr 1fr minmax(3.6em,.22fr)}
 @media (max-width:900px){.board{grid-template-columns:1fr;grid-auto-rows:auto}.bscreen{flex:none;height:60vw}.bd-jogcol{height:22em}}
 
 /* Hardware look: moulded keys that sit up off the panel and sink when pressed; rubber pads lit from inside. */
@@ -1247,9 +1247,9 @@ function mixerMenu() {
   openMenu("MIXER", [
     [`Echo: ${onOff(fx.on)} (${FX_BEATS[fx.beat][1]} beat, ${fx.ch === "M" ? "master" : "channel " + fx.ch})`, () => { ensureAudio(); fx.on = !fx.on; updateFx(); mixerMenu(); }],
     [`Echo length: ${FX_BEATS[fx.beat][1]} beat`, () => { fx.beat = (fx.beat + 1) % FX_BEATS.length; updateFx(); mixerMenu(); }],
-    ["Reset EQ, trim and filters", () => { for (const k in PARAMS) if (k !== "master" && k !== "fxlevel") setParam(k, PARAMS[k].def); }],
+    ["Reset EQ, trim and filters", () => { for (const k in PARAMS) if (!/^(master|fxlevel|fader\d)$/.test(k)) setParam(k, PARAMS[k].def); }],
     ["Centre the crossfader", () => { $("xfader").value = 0; $("xfader").oninput(); }],
-    ["Channel faders to full level", () => { chFader[1] = chFader[2] = 0.5; applyChFaders(); }],
+    ["Channel faders to full level", () => { setParam("fader1", 0.5); setParam("fader2", 0.5); }],
     ["◀ Back", mainMenu]]);
 }
 function keysMenu() {
@@ -1437,6 +1437,9 @@ for (const n of [1, 2]) {
   defParam(`color${n}`, { min: -1, max: 1, def: 0, step: 0.01, coarse: 0.05, label: `Channel ${n} COLOR (filter)`,
     fmt: v => v === 0 ? "off" : v < 0 ? `low-pass ${Math.round(-v * 100)}%` : `high-pass ${Math.round(v * 100)}%`, apply: () => applyColor(n) });
 }
+for (const n of [1, 2])
+  defParam(`fader${n}`, { min: 0, max: 1, def: 0.5, step: 0.01, coarse: 0.05, label: `Channel ${n} level`,
+    fmt: v => v === 0 ? "off" : dbText(+(20 * Math.log10(faderGain(v))).toFixed(1)), apply: v => { chFader[n] = v; applyChFaders(); } });
 defParam("master", { min: -40, max: 6, def: 0, step: 0.5, coarse: 1, label: "MASTER LEVEL", fmt: dbText, apply: v => mix && ramp(mix.master.gain, 10 ** (v / 20)) });
 defParam("fxlevel", { min: 0, max: 1, def: 0.5, step: 0.01, coarse: 0.05, label: "FX LEVEL/DEPTH", fmt: v => Math.round(v * 100) + "%", apply: () => updateFx() });
 function setParam(name, v) {
@@ -1967,9 +1970,9 @@ function boardDeck(n) {
 const meterHtml = id => `<div class="bmeter" data-meter="${id}">${"<i></i>".repeat(15)}</div>`;
 function boardChannel(n) {
   return `<div class="bch" data-ch="${n}"><b>CH ${n}</b>
-    <div class="bknobs">${knob(`trim${n}`, "TRIM")}${knob(`eq${n}hi`, "HI")}${knob(`eq${n}mid`, "MID")}${knob(`eq${n}low`, "LOW")}${knob(`color${n}`, "COLOR", "bcolor")}</div>
-    <div class="bsliders">${[`trim${n}`, `eq${n}hi`, `eq${n}mid`, `eq${n}low`, `color${n}`].map(vslider).join("")}</div>
-    <div class="bfade">${meterHtml(n)}<span class="bvsw bfw"><input type="range" class="bfader" data-b="chfader" data-ch="${n}" min="0" max="1" step="0.01" value="0.5" aria-label="Channel ${n} fader" title="Channel ${n} fader; double-click for full"></span></div></div>`;
+    <div class="bknobs">${knob(`trim${n}`, "TRIM")}${knob(`eq${n}hi`, "HI")}${knob(`eq${n}mid`, "MID")}${knob(`eq${n}low`, "LOW")}${knob(`color${n}`, "COLOR", "bcolor")}${knob(`fader${n}`, "LEVEL", "blevel")}</div>
+    <div class="bsliders">${[`trim${n}`, `eq${n}hi`, `eq${n}mid`, `eq${n}low`, `color${n}`, `fader${n}`].map(vslider).join("")}</div>
+    <div class="bfade">${meterHtml(n)}</div></div>`;
 }
 function buildBoard() {
   const el = document.createElement("div");
@@ -1985,6 +1988,7 @@ function buildBoard() {
     <div class="bscreen" id="bscreen"></div>
     <div class="bmixer">
       <div class="bchans">${boardChannel(1)}${boardChannel(2)}
+        <div class="bch bmch"><b>MASTER</b><div class="bknobs">${knob("master", "MASTER")}</div><div class="bsliders">${vslider("master")}</div><div class="bfade">${meterHtml("M")}</div></div>
         <div class="bxf"><span>1</span><input type="range" class="bxfader" data-b="xfader" min="-1" max="1" step="0.01" aria-label="Crossfader" title="Crossfader; double-click centres"><span>2</span></div></div>
       <div class="bmaster"><div class="bmleft">
         <div class="bfx">
@@ -1993,7 +1997,6 @@ function buildBoard() {
           <div class="bfx-row"><b>CH</b><button class="bb" data-b="fxch" data-c="1">1</button><button class="bb" data-b="fxch" data-c="2">2</button><button class="bb" data-b="fxch" data-c="M">MST</button></div>
           <div class="bfx-row">${knob("fxlevel", "LEVEL/DEPTH")}<button class="bb bfxon" data-b="fxon" title="Echo on or off (the tail rings out)">ON/OFF</button></div>
         </div></div>
-        <div class="bmcol"><div class="bmlev">${knob("master", "MASTER")}${vslider("master")}</div>${meterHtml("M")}</div>
       </div>
     </div>
   </section>
@@ -2042,13 +2045,11 @@ function buildBoard() {
   el.addEventListener("input", e => {
     const b = e.target, n = Number(b.closest(".bdeck")?.dataset.n);
     if (b.dataset.b === "tempo") setTempo(n, Number(b.value));
-    else if (b.dataset.b === "chfader") { chFader[b.dataset.ch] = Number(b.value); applyChFaders(); }
     else if (b.dataset.b === "xfader") { $("xfader").value = b.value; $("xfader").oninput(); }
   });
   el.addEventListener("dblclick", e => {
     const b = e.target, n = Number(b.closest(".bdeck")?.dataset.n);
     if (b.dataset.b === "tempo") setTempo(n, 0);
-    else if (b.dataset.b === "chfader") { b.value = 0.5; chFader[b.dataset.ch] = 0.5; applyChFaders(); }
     else if (b.dataset.b === "xfader") { $("xfader").value = 0; $("xfader").oninput(); }
   });
   for (const n of [1, 2]) {
@@ -2189,7 +2190,6 @@ function drawBoard() {
   for (const n of [1, 2]) {
     const lv = mix && !audioOf(n).paused ? meterLevel(mix[n].meter) : 0;
     board.querySelectorAll(`[data-meter="${n}"] i`).forEach((s, i) => s.classList.toggle("on", 14 - i < lv));
-    const f = board.querySelector(`.bfader[data-ch="${n}"]`); if (document.activeElement !== f) f.value = chFader[n];
   }
   const ml = mix && (!audioOf(1).paused || !audioOf(2).paused) ? meterLevel(mix.meter) : 0;
   board.querySelectorAll('[data-meter="M"] i').forEach((s, i) => s.classList.toggle("on", 14 - i < ml));
@@ -3144,7 +3144,7 @@ async function deckTool(name, args) {
       if (args.crossfader != null) setXfader(Number(args.crossfader));
       for (const n of [1, 2]) {
         const c = args[`channel_${n}`]; if (!c) continue;
-        if (c.fader != null) { chFader[n] = Math.max(0, Math.min(1, Number(c.fader))); applyChFaders(); }
+        if (c.fader != null) setParam(`fader${n}`, Number(c.fader));
         for (const [k, p] of [["trim", `trim${n}`], ["hi", `eq${n}hi`], ["mid", `eq${n}mid`], ["low", `eq${n}low`], ["color", `color${n}`]])
           if (c[k] != null) setParam(p, Number(c[k]));
       }
