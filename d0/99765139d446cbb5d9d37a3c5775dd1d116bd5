@@ -1,0 +1,19 @@
+site/index.html
+  s_b7ac5ce9f7f3d6::t_2095115ee8c899 311,319,323-329,366,375-376,431-445,462-477,481,752,945,1991,2013,2016,2110-2116,2123,2136,2139-2148,2157,3230,3232,3241,3259
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d099765139d446cbb5d9d37a3c5775dd1d116bd5",
+  "prompts": {},
+  "sessions": {
+    "s_b7ac5ce9f7f3d6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "41ff84b1-f328-420f-a561-2b4e1b4cdd4e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}
