@@ -1,0 +1,27 @@
+api/chat.js
+  s_b7ac5ce9f7f3d6::t_f392db5816c5f3 1,24,95
+package.json
+  s_b7ac5ce9f7f3d6::t_8bda6deca3a55d 5
+site/agent.js
+  s_b7ac5ce9f7f3d6::t_38d143ed67ab81 3
+site/index.html
+  s_b7ac5ce9f7f3d6::t_5e873810fe450f 6,216,218,228,243,319,350-363,1114-1115,1119-1123,1173,1186-1187,1191,1200-1201,1205,1413,1420,1595,1704
+vercel.json
+  s_b7ac5ce9f7f3d6::t_fdade9680920b2 27
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "b73b76280be02e29dfa9dca7b26db622a413bd46",
+  "prompts": {},
+  "sessions": {
+    "s_b7ac5ce9f7f3d6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "41ff84b1-f328-420f-a561-2b4e1b4cdd4e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}
