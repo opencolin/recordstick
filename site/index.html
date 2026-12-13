@@ -63,12 +63,8 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px)
 .chatside .status{margin:0}.chatside .status:empty{display:none}.chatside .status:not(:empty){background:var(--card);border-radius:12px;padding:8px 12px}
 .chatside .welcome h1{font-size:30px}
 #log .welcome .prompts button{text-align:left}
-.ws-stats{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 8px}
-.ws-stats div{flex:1 0 auto;background:var(--paper);border-radius:10px;padding:7px 10px;display:grid}
-.ws-stats b{font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ws-stats span{color:var(--soft);font-size:12px}
 .ws-h{margin:16px 0 0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
 .welcome .ws-h + .prompts{margin-top:8px}
-.ws-tags{display:flex;flex-wrap:wrap;gap:5px}.ws-tags span{background:var(--paper);border-radius:999px;padding:3px 10px;font-size:12.5px}.ws-tags i{font-style:normal;color:var(--soft)}
 .panel{background:var(--card);border-radius:16px;box-shadow:0 20px 40px -20px #0005;display:flex;flex-direction:column;min-height:0;overflow:hidden}
 #backupPanel{display:block;padding:12px 16px;flex:none;max-height:30%;overflow:auto}#backupPanel[hidden]{display:none}
 #backupPanel h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin:0 0 8px;color:var(--soft)}
@@ -358,8 +354,9 @@ body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{dis
 #rsCards{display:flex;flex-direction:column;gap:.8em}
 .bs-model{display:grid;gap:.3em;font-size:.85em;color:#a3a3ad}
 .bs-model select{width:100%;background:#111;color:#f2f2f5;border:1px solid #ffffff30;border-radius:.6em;padding:.45em .6em;font:500 1.05em system-ui,sans-serif}
-.bs-brand{display:flex;align-items:center;gap:.5em;font:900 1.4em/1 "Roboto Condensed","Arial Narrow",system-ui,sans-serif;color:#fff;margin-bottom:.2em}
-.bs-mark{width:1.1em;height:1.1em;border-radius:50%;border:.22em solid #ee3b24;box-shadow:inset 0 0 0 .18em #18181b,inset 0 0 0 1em #ee3b24}
+.btabs .rs-tab{font:900 1.3em/1 "Roboto Condensed","Arial Narrow",system-ui,sans-serif;letter-spacing:0;text-transform:none;padding:.5em}
+.bs-row .bgpick > button{background:var(--bg,var(--red));border:2px solid #f2f2f5;padding:0}
+.bs-mark{width:1em;height:1em;flex:none;border-radius:50%;border:.2em solid #ee3b24;box-shadow:inset 0 0 0 .17em #202024,inset 0 0 0 1em #ee3b24}
 .bs-card{background:#222226;border-radius:.8em;padding:.9em 1em;display:grid;gap:.5em}
 .bs-card h3{margin:0;font-size:.78em;letter-spacing:.08em;text-transform:uppercase;color:#a3a3ad}
 .bs-card p{margin:0;font-size:.92em;color:#d0d0d6}.bs-card code{font-size:.9em;color:#fff}
@@ -1758,9 +1755,9 @@ function buildBoard() {
   const el = document.createElement("div");
   el.className = "board"; el.id = "board"; el.hidden = true; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Full board");
   el.innerHTML = `<section class="bleft" id="bleft" data-tab="deck">
-    <div class="btabs" role="tablist" aria-label="Left-hand column"><button type="button" role="tab" data-tab="rs">RECORDSTICK</button><button type="button" role="tab" data-tab="deck"><i class="bdot" id="deck1dot"></i>DECK 1</button></div>
+    <div class="btabs" role="tablist" aria-label="Left-hand column"><button type="button" role="tab" data-tab="rs" class="rs-tab" aria-label="recordstick"><span class="bs-mark" aria-hidden="true"></span>recordstick</button><button type="button" role="tab" data-tab="deck"><i class="bdot" id="deck1dot"></i>DECK 1</button></div>
     ${boardDeck(1)}
-    <div class="bstick" id="bstick"><div class="bs-brand"><span class="bs-mark" aria-hidden="true"></span>recordstick</div>
+    <div class="bstick" id="bstick">
       <section class="bs-card"><h3>Background</h3><div class="bs-row" id="bgSlot"><span class="bs-hint">Pick a colour for the page</span></div></section>
       <div id="rsCards"></div></div>
   </section>
@@ -2635,11 +2632,7 @@ const DECK_ASKS = ["Autoplay house music with crossfades", "Load two tracks that
 function renderWelcome() {
   $("welcome")?.remove();
   const w = document.createElement("div"); w.className = "welcome"; w.id = "welcome";
-  const o = stick?.overview || {}, pls = o.playlists_on_stick || [], bpm = o.bpm_range ? `${Math.round(o.bpm_range[0])}–${Math.round(o.bpm_range[1])}` : "–";
-  w.innerHTML = `<h1>What are you playing tonight?</h1>` + (stick ? `
-    <div class="ws-stats"><div><b>${(o.tracks ?? 0).toLocaleString()}</b><span>tracks</span></div><div><b>${Math.round(o.hours ?? 0).toLocaleString()}</b><span>hours</span></div>
-      <div><b>${bpm}</b><span>BPM</span></div><div><b>${pls.length}</b><span>playlists</span></div></div>
-    <div class="ws-tags" aria-label="Top genres">${(o.top_genres || []).slice(0, 10).map(([g, n]) => `<span>${esc(g)} <i>${n}</i></span>`).join("")}</div>` : "") +
+  w.innerHTML = `<h1>What are you playing tonight?</h1>` +
     `<h3 class="ws-h">Your stick</h3><div class="prompts">${STICK_ASKS.map(a => `<button type="button" data-ask="${esc(a)}">${esc(a)}</button>`).join("")}</div>` +
     `<h3 class="ws-h">On the decks</h3><div class="prompts">${[boardOpen() ? "Zoom in on the screen" : "Show the full board", ...DECK_ASKS].map(a => `<button type="button" data-ask="${esc(a)}">${esc(a)}</button>`).join("")}</div>`;
   w.onclick = e => { const b = e.target.closest("button[data-ask]"); if (b) ask(b.dataset.ask); };
