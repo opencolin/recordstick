@@ -47,13 +47,20 @@ It only sees text metadata. It does not listen to the audio.
 | `backup_stick` | Copies `PIONEER/rekordbox` (or all of `PIONEER/` with `full`) to `~/DJ4EVA/backups`, checksummed |
 | `list_stick_backups` | Backups made so far |
 | `put_playlist_on_stick` | Adds a playlist to the stick's export.pdb. Needs `confirm=true` |
-| `change_stick_playlists` | Several edits as one write: create, rename, delete, reorder, add or remove tracks, folders, move. Needs `confirm=true` |
+| `change_stick_playlists` | Several edits as one write: create, rename, delete, reorder, add or remove tracks, folders, move. Updates both `export.pdb` and `exportLibrary.db`. Needs `confirm=true` |
 | `restore_stick_backup` | Puts a backup back on the stick. Needs `confirm=true` |
 
 ### How a write to the stick works
 
 `put_playlist_on_stick` and `change_stick_playlists` only touch the playlist tables of `export.pdb`
 (adding rows, editing them in place, or marking them deleted the way rekordbox does); nothing else changes.
+
+Newer players (CDJ-3000X, XDJ-AZ, Opus Quad) read `exportLibrary.db` instead, an encrypted SQLite database.
+When the stick has one, the same changes go into it in the same write: they run on a copy off the stick,
+the copy must match the expected playlists and pass SQLite's integrity check, and then it replaces the file
+on the stick. If either database fails a check, both are put back from the backup. The playlist SQL and
+the database key come from [DJSync](https://github.com/Pikkol0/djsync) (GPL-3.0); see
+`src/dj4eva/third_party/djsync/`.
 
 1. The new database is built in memory and verified: every page still checks out, only the pages it meant to
    change differ, all tracks read back the same, and the playlist tree, every track list and the order inside

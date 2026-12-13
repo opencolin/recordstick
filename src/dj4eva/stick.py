@@ -17,6 +17,7 @@ import time
 from pathlib import Path
 
 from .pdb import Pdb
+from . import onelibrary
 from .pdbwrite import PdbWriteError, PdbWriter, playlist_state, verify_playlist_change
 
 DB = Path("PIONEER") / "rekordbox"
@@ -337,6 +338,18 @@ def change_playlists(root: str | Path, ops: list[dict], note: str = "") -> dict:
     tree, lists, order = playlist_state(old)  # the expected result, kept apart from the writer
     w = PdbWriter(old)
     done = []
+    path_by_id = {v: k for k, v in by_path.items()}
+    mirror = []  # the same changes for exportLibrary.db, by name path
+
+    def path_of(pid: int) -> tuple:
+        out = []
+        while pid:
+            out.append(tree[pid][0])
+            pid = tree[pid][1]
+        return tuple(reversed(out))
+
+    def paths(tids) -> list[str]:
+        return [path_by_id[t] for t in tids]
 
     def ids_of(paths) -> list[int]:
         missing = [p for p in paths or [] if p not in by_path]
@@ -385,6 +398,7 @@ def change_playlists(root: str | Path, ops: list[dict], note: str = "") -> dict:
             folder = kind == "create_folder"
             tids = [] if folder else ids_of(op.get("tracks"))
             pid = w.add_playlist(op["name"], tids, parent, folder=folder)
+            mirror.append(("create", (path_of(parent), op["name"], folder, paths(tids), op.get("position"))))
             tree[pid] = (op["name"], parent, folder)
             if tids:
                 lists[pid] = tids
@@ -396,6 +410,7 @@ def change_playlists(root: str | Path, ops: list[dict], note: str = "") -> dict:
         elif kind == "rename":
             pid = ref(op["target"])
             w.rename_node(pid, op["name"])
+            mirror.append(("rename", (path_of(pid), op["name"])))
             done.append(f"renamed {tree[pid][0]!r} to {op['name']!r}")
             tree[pid] = (op["name"],) + tree[pid][1:]
         elif kind == "delete":
@@ -408,6 +423,7 @@ def change_playlists(root: str | Path, ops: list[dict], note: str = "") -> dict:
             if len(gone) > 1 and not op.get("recursive"):
                 raise StickError(f"folder {tree[pid][0]!r} is not empty; pass recursive to delete what's in it")
             w.delete_node(pid, recursive=bool(op.get("recursive")))
+            mirror.append(("delete", (path_of(pid),)))
             done.append(f"deleted {tree[pid][0]!r}" + (f" and {len(gone) - 1} item(s) in it" if len(gone) > 1 else ""))
             for n in gone:
                 tree.pop(n)
@@ -427,6 +443,7 @@ def change_playlists(root: str | Path, ops: list[dict], note: str = "") -> dict:
                 drop = set(tids)
                 new = [t for t in cur if t not in drop]
             w.set_tracks(pid, new)
+            mirror.append(("set_tracks", (path_of(pid), paths(new))))
             lists[pid] = new
             if not new:
                 lists.pop(pid)
@@ -435,6 +452,7 @@ def change_playlists(root: str | Path, ops: list[dict], note: str = "") -> dict:
             pid = ref(op["target"])
             parent = ref(op.get("folder"), want_folder=True)
             w.move_node(pid, parent, None if op.get("position") is None else int(op["position"]))
+            mirror.append(("move", (path_of(pid), path_of(parent), op.get("position"))))
             tree[pid] = (tree[pid][0], parent, tree[pid][2])
             place(pid, parent, op.get("position"))
             done.append(f"moved {tree[pid][0]!r}")
@@ -442,12 +460,19 @@ def change_playlists(root: str | Path, ops: list[dict], note: str = "") -> dict:
     if new == old:
         return {"stick": str(root), "changes": done, "note": "nothing to change"}
     verify_playlist_change(old, new, w.touched, tree, lists, order)
-    out = _commit(root, new, note or "; ".join(done)[:200])
-    return {"stick": str(root), "changes": done, **out, "pages_changed": sorted(w.touched)}
+    with onelibrary.workdir() as tmp:
+        one = onelibrary.apply(root / DB, mirror, Path(tmp))
+        out = _commit(root, new, note or "; ".join(done)[:200], onelib=one[0] if one else None)
+    result = {"stick": str(root), "changes": done, **out, "pages_changed": sorted(w.touched)}
+    if one:
+        result["exportLibrary_db"] = {"updated": True, "skipped": one[2]}
+    else:
+        result["exportLibrary_db"] = {"updated": False, "why": "this stick has no exportLibrary.db (older rekordbox export)"}
+    return result
 
 
-def _commit(root: Path, new: bytes, note: str) -> dict:
-    """Back up, swap in the new export.pdb, read it back; put the backup back on any failure."""
+def _commit(root: Path, new: bytes, note: str, onelib: bytes | None = None) -> dict:
+    """Back up, swap in the new export.pdb (and exportLibrary.db), read back; put the backup back on any failure."""
     target = pdb_path(root)
     bk = backup(root, note=note)
     try:
@@ -457,6 +482,27 @@ def _commit(root: Path, new: bytes, note: str) -> dict:
         if target.read_bytes() != new:
             raise StickError("the stick returned different bytes than were written")
         second = _rekordcrate_check(target)
+        if onelib is not None:
+            lib = root / DB / "exportLibrary.db"
+            for p in (lib, lib.with_name("exportLibrary.db-wal"), lib.with_name("exportLibrary.db-shm")):
+                if p.is_symlink():
+                    raise StickError(f"{p.name} is a link; refusing to write through it")
+            _atomic_write(lib, onelib)
+            for ext in ("-wal", "-shm"):  # their contents were folded into the new file
+                lib.with_name("exportLibrary.db" + ext).unlink(missing_ok=True)
+            if lib.read_bytes() != onelib:
+                raise StickError("the stick returned different bytes for exportLibrary.db")
+            conn = onelibrary.connect(lib)
+            try:
+                if conn.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
+                    raise StickError("exportLibrary.db failed its integrity check after writing")
+            finally:
+                conn.close()
+            for ext in ("-wal", "-shm"):  # opening it may leave empty journal files behind
+                p = lib.with_name("exportLibrary.db" + ext)
+                if p.exists() and not p.stat().st_size:
+                    p.unlink()
+            second += "; exportLibrary.db integrity ok"
     except Exception as e:
         restore(bk["backup"], root)
         raise StickError(f"write failed and the backup was put back: {e}") from e

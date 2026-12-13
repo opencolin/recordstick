@@ -14,7 +14,7 @@ to offer its users the corresponding source code.
 
 ## Code from other projects
 
-This project includes, or will include, code from:
+This project includes code from:
 
 - **DJ USB Tkit**, Copyright (C) DJ USB Tkit contributors, AGPL-3.0-or-later —
   https://github.com/haivala/dj-usb-tkit

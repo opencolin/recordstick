@@ -6,7 +6,10 @@ readme = "README.md"
 license = "AGPL-3.0-or-later"
 license-files = ["LICENSE", "NOTICE.md"]
 requires-python = ">=3.11"
-dependencies = ["mcp>=1.20"]
+dependencies = [
+    "mcp>=1.20",
+    "sqlcipher3-wheels>=0.5.5",
+]
 
 [project.scripts]
 dj4eva-mcp = "dj4eva.server:main"
