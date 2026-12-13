@@ -161,7 +161,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px)
 .xnote.ok{background:#0f2e1a;color:#c9f5d6;border-color:#1f7a3f}
 .xnote:empty{display:none}
 /* The unit's buttons, under the display. */
-.xdj{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"top top" "screen side" "bottom ." "transport transport";gap:6px}
+.xdj{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"top top" "screen side" "bottom corner" "transport transport";gap:6px}
 .xdj > .xscreen{grid-area:screen}.xtop{grid-area:top}.xside{grid-area:side;flex-direction:column}.xbottom{grid-area:bottom}
 .xkeys{display:flex;gap:6px}
 /* CUE and PLAY/PAUSE as on the unit: big round buttons at the bottom-left of each deck, each with a lit ring
@@ -305,6 +305,92 @@ main[hidden],.chip[hidden]{display:none}
 }
 @media (max-width:820px){.steps{grid-template-columns:1fr}}
 @media (max-width:820px){main{grid-template-columns:1fr;grid-template-rows:none}.xtransport{grid-template-columns:1fr 1fr}.xfader{grid-column:1/-1;grid-row:2}.xtdeck{flex-wrap:wrap;row-gap:8px}.screenpane{container-type:inline-size}.xdj.big{width:100%}.chatside .panel.chat{min-height:60vh}#backupPanel{max-height:none}}
+/* The corner button (under TRACK FILTER) and the full board it opens. */
+.xboardbtn{grid-area:corner;display:grid;place-items:center;align-content:center;gap:2px;background:#26262b;color:#d8dbe2;border:1px solid #3a3a40;border-radius:6px;
+  font:inherit;font-size:12px;font-weight:800;letter-spacing:.04em;padding:4px;cursor:pointer}
+.xboardbtn svg{width:22px;height:22px}
+.xboardbtn:hover{background:#303036}
+.xdj.inboard .xtransport{display:none}
+.board{position:fixed;inset:0;z-index:50;background:#0e0e10;color:#d9d9de;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.32fr) minmax(0,1fr);
+  gap:.8em;padding:.8em;font:800 clamp(9px,.5vw + .32vh,15px)/1.1 "Roboto Condensed","Arial Narrow",system-ui,sans-serif;letter-spacing:.03em;overflow:auto;user-select:none}
+.board[hidden]{display:none}
+.board .bb{background:#26262b;color:#d9d9de;border:1px solid #3a3a40;border-radius:.35em;font:inherit;font-size:.9em;padding:.45em .55em;min-width:3em;cursor:pointer;line-height:1.05}
+.board .bb:hover{background:#303036}
+.board .bb.on{background:#2c3d5c;border-color:#3d8bff;color:#cfe2ff}
+.board .bb.na,.board .bch.na{opacity:.3;cursor:not-allowed}
+.board .bch.na *{pointer-events:none}
+.bdeck{background:#18181b;border-radius:1em;padding:.8em;display:flex;flex-direction:column;gap:.7em;min-height:0;min-width:0}
+.bd-head{display:flex;gap:.6em;align-items:center;min-width:0}
+.bd-num{background:#fff;color:#000;border-radius:.25em;padding:.15em .4em;flex:none}
+.bd-title{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;color:#f2f2f5}
+.bd-top{display:flex;gap:.8em;justify-content:space-between;flex-wrap:wrap}
+.bgrp{display:grid;gap:.3em;align-content:start}
+.bgrp > b{font-size:.75em;color:#8a8a92}
+.bgrp > div{display:flex;gap:.3em}
+.bd-mid{flex:1;display:flex;gap:.8em;min-height:0}
+.bdeck[data-n="2"] .bd-mid{flex-direction:row-reverse}
+.bd-tempo{display:flex;flex-direction:column;align-items:center;gap:.4em;width:4.6em;flex:none}
+.bd-tempo .bb{width:100%}
+.btempo{writing-mode:vertical-lr;flex:1;min-height:6em;width:2.4em;margin:0;accent-color:#d9d9de;cursor:ns-resize}
+.btempo:disabled{opacity:.4}
+.bd-pct{font-variant-numeric:tabular-nums;font-size:.95em;color:#f2f2f5}
+.bd-jogcol{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6em;min-width:0;min-height:0;container-type:size}
+.bjog{position:relative;width:min(100cqw,calc(100cqh - 3em));aspect-ratio:1;border-radius:50%;cursor:grab;touch-action:none;
+  background:radial-gradient(circle,#0c0c0e 62%,#2b2b30 63%,#1a1a1d 70%,#3a3a40 71%,#151518 100%);box-shadow:0 0 0 .3em #0a0a0b,0 1em 2em #0008}
+.bjog:active{cursor:grabbing}
+.bjog-plate{position:absolute;inset:8%;border-radius:50%;background:repeating-conic-gradient(#232327 0 3deg,#1b1b1e 3deg 6deg)}
+.bjog-plate i{position:absolute;left:calc(50% - .2em);top:2%;width:.4em;height:12%;border-radius:.2em;background:#f2f2f5}
+.bjog-lcd{position:absolute;inset:30%;border-radius:50%;background:#000;border:.25em solid #2a2a30;display:grid;place-content:center;justify-items:center;gap:.15em;text-align:center}
+.bjog-lcd b{font-size:1.9em;font-variant-numeric:tabular-nums;color:#fff}
+.bjog-lcd small{font-size:.8em;color:#9da0a8}
+.bd-jogkeys{display:flex;gap:.4em}
+.bd-pads{display:grid;gap:.4em}
+.bd-modes{display:grid;grid-template-columns:repeat(4,1fr);gap:.3em}
+.bd-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.4em}
+.bpad{--c:#3a3a40;aspect-ratio:1.7;border-radius:.4em;border:1px solid #3a3a40;background:#1f1f23;color:#c9c9d0;font:inherit;font-size:.95em;cursor:pointer}
+.bpad.set{border-color:var(--c);background:color-mix(in srgb,var(--c) 35%,#1f1f23);color:#fff}
+.bpad.on{background:var(--c);color:#000}
+.bpad:active{filter:brightness(1.4)}
+.bd-bottom{display:flex;align-items:center;gap:1em}
+.bdeck[data-n="2"] .bd-bottom{flex-direction:row-reverse}
+.bd-sync{display:grid;gap:.35em}
+.bround{width:5.2em;aspect-ratio:1;flex:none;border-radius:50%;background:radial-gradient(circle,#26262b 0 55%,#17171a 100%);border:.25em solid #3a3a40;
+  box-shadow:inset 0 0 0 2px #0b0b0d;font:inherit;font-size:1.05em;display:grid;place-items:center;cursor:pointer;padding:0}
+.bround svg{width:58%}
+.bcue{border-color:#6a4610;color:#e0a040}.bcue.lit{border-color:#ff9500;color:#ffc04d;box-shadow:inset 0 0 0 2px #0b0b0d,0 0 1em #ff950088}
+.bplay{border-color:#1f5a2a;color:#5fd477}.bplay.lit{border-color:#2ecc40;color:#8dff9f;box-shadow:inset 0 0 0 2px #0b0b0d,0 0 1em #2ecc4088}
+.bdeck .bb[data-b="sync"].on{background:#1d3f74;border-color:#3d8bff}
+.bdeck .bb[data-b="master"].on{background:#5c3d0a;border-color:#ff9500;color:#ffd38a}
+.bcenter{display:flex;flex-direction:column;gap:.8em;min-width:0;min-height:0}
+.bscreen{flex:0 0 52%;container-type:size;display:flex;justify-content:center;min-height:0}
+.board .xdj.big{width:min(100cqw,calc((100cqh - 132px) * 5 / 3 + 112px));margin:0;border-radius:14px}
+.bmixer{flex:1;display:flex;gap:.6em;background:#18181b;border-radius:1em;padding:.6em;min-height:0}
+.bchans{flex:1;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:minmax(0,1fr) auto;gap:.3em .4em;min-width:0}
+.bch{display:flex;flex-direction:column;align-items:center;gap:.25em;min-height:0;padding:.2em 0;border-radius:.5em;background:#1e1e22}
+.bch > b{font-size:.8em;color:#8a8a92}
+.board .xknob{font-size:.8em;gap:.15em;flex:none}
+.board .xknob i{width:3.2em;box-shadow:0 0 0 .2em #2a2a2f}
+.bch > *{flex:none}.bch > .bfade{flex:1}
+.board .xknob.bcolor i{box-shadow:0 0 0 .2em #4a3a10}
+.bfade{flex:1;display:flex;gap:.3em;align-items:stretch;min-height:3em}
+.bfader{writing-mode:vertical-lr;direction:rtl;width:1.8em;margin:0;accent-color:#d9d9de;cursor:ns-resize}
+.bmeter{display:flex;flex-direction:column;gap:1px;width:.45em}
+.bmeter i{flex:1;background:#202024;border-radius:1px;min-height:2px}
+.bmeter i.on{background:#2ecc40}
+.bmeter i:nth-child(-n+5).on{background:#ff9500}
+.bmeter i:nth-child(-n+2).on{background:#ff3b30}
+.bxf{grid-column:1/-1;display:flex;align-items:center;gap:.6em;justify-content:center;color:#8a8a92;font-size:.85em}
+.bxfader{width:45%;accent-color:#d9d9de}
+.bmaster{width:30%;display:flex;flex-direction:column;gap:.5em;min-width:0}
+.bfx{display:grid;gap:.35em;background:#1e1e22;border-radius:.5em;padding:.5em}
+.bfx-lcd{background:#000;border:1px solid #2a2a30;border-radius:.3em;padding:.4em;display:flex;gap:.6em;align-items:baseline;justify-content:space-between;color:#7fdcff}
+.bfx-lcd small{color:#9da0a8}
+.bfx-row{display:flex;gap:.3em;align-items:center;flex-wrap:wrap}
+.bfx-row > b{font-size:.8em;color:#8a8a92}
+.board .bfxon.on{background:#5c1010;border-color:#ff3b30;color:#ffb0aa}
+.bmst{flex:1;display:flex;gap:.4em;align-items:stretch;flex-wrap:wrap;align-content:flex-start;min-height:0}
+.bmst .bmeter{height:6em}
+@media (max-width:900px){.board{grid-template-columns:1fr;grid-auto-rows:auto}.bscreen{flex:none;height:60vw}.bd-jogcol{height:22em}}
 </style>
 </head>
 <body>
@@ -317,7 +403,7 @@ main[hidden],.chip[hidden]{display:none}
   <div class="bgpick"><button type="button" id="bgBtn" title="Background colour" aria-label="Background colour" aria-haspopup="true" aria-expanded="false"></button>
     <div class="bgpal" id="bgPal" hidden role="dialog" aria-label="Background colour"></div></div>
   <a class="about" href="/about/">About</a>
-  <div class="chip" id="stickChip" hidden><span class="dot"></span><span id="stickLabel">No stick open</span><input id="stickName" hidden maxlength="24" spellcheck="false" aria-label="Stick name"><button type="button" class="pencil" id="renameBtn" hidden title="Rename the stick" aria-label="Rename the stick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M13.5 6.5l4 4" stroke="currentColor" stroke-width="2"/></svg></button><button class="small" id="pickBtn">Change</button></div>
+  <div class="chip" id="stickChip" hidden><span class="dot"></span><span id="stickLabel">No stick open</span><input id="stickName" hidden maxlength="24" spellcheck="false" aria-label="Stick name"><button type="button" class="pencil" id="renameBtn" hidden title="Rename the stick" aria-label="Rename the stick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M13.5 6.5l4 4" stroke="currentColor" stroke-width="2"/></svg></button><button class="small" id="pickBtn">Eject</button></div>
 </header>
 
 <section id="connect" aria-labelledby="connectTitle">
@@ -385,9 +471,10 @@ main[hidden],.chip[hidden]{display:none}
         <button type="button" data-k="load1" title="Load to deck 1 (1)">LOAD 1</button>
         <button type="button" data-k="load2" title="Load to deck 2 (2)">LOAD 2</button>
       </div>
+      <button type="button" class="xboardbtn" id="boardBtn" title="Open the full board"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="7" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="17" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 8v8" stroke="currentColor" stroke-width="1.6"/></svg><span>BOARD</span></button>
       <div class="xtransport" aria-label="Deck transport">
         <div class="xtdeck">
-          <div class="xeq" aria-label="Deck 1 EQ"><div class="xknob" role="slider" tabindex="0" data-deck="1" data-band="hi" aria-label="Deck 1 HI EQ" aria-valuemin="-26" aria-valuemax="6" aria-valuenow="0" title="Deck 1 HI: drag up or down, scroll, or arrow keys; double-click resets"><i></i><span>HI</span></div><div class="xknob" role="slider" tabindex="0" data-deck="1" data-band="mid" aria-label="Deck 1 MID EQ" aria-valuemin="-26" aria-valuemax="6" aria-valuenow="0" title="Deck 1 MID: drag up or down, scroll, or arrow keys; double-click resets"><i></i><span>MID</span></div><div class="xknob" role="slider" tabindex="0" data-deck="1" data-band="low" aria-label="Deck 1 LOW EQ" aria-valuemin="-26" aria-valuemax="6" aria-valuenow="0" title="Deck 1 LOW: drag up or down, scroll, or arrow keys; double-click resets"><i></i><span>LOW</span></div></div>
+          <div class="xeq" aria-label="Deck 1 EQ"><div class="xknob" role="slider" tabindex="0" data-p="eq1hi"><i></i><span>HI</span></div><div class="xknob" role="slider" tabindex="0" data-p="eq1mid"><i></i><span>MID</span></div><div class="xknob" role="slider" tabindex="0" data-p="eq1low"><i></i><span>LOW</span></div></div>
           <button type="button" class="xsync" data-sync="1" title="Beat sync: match deck 1's tempo to deck 2 and line up the beats">BEAT<br>SYNC</button>
           <button type="button" class="xcue" data-cue="1" title="Cue deck 1: playing, back to the cue point; paused, set the cue here; hold at the cue to preview">CUE</button>
           <button type="button" class="xplay" data-play="1" title="Play or pause deck 1 (Space plays the active deck)" aria-label="Play or pause deck 1"><svg viewBox="0 0 48 24" aria-hidden="true"><path d="M4 4l12 8-12 8z" fill="currentColor"/><path d="M28 4h4v16h-4zm8 0h4v16h-4z" fill="currentColor"/></svg></button>
@@ -397,7 +484,7 @@ main[hidden],.chip[hidden]{display:none}
           <input type="range" id="xfader" min="-1" max="1" step="0.01" value="0" aria-label="Crossfader between deck 1 and deck 2">
         </label>
         <div class="xtdeck">
-          <div class="xeq" aria-label="Deck 2 EQ"><div class="xknob" role="slider" tabindex="0" data-deck="2" data-band="hi" aria-label="Deck 2 HI EQ" aria-valuemin="-26" aria-valuemax="6" aria-valuenow="0" title="Deck 2 HI: drag up or down, scroll, or arrow keys; double-click resets"><i></i><span>HI</span></div><div class="xknob" role="slider" tabindex="0" data-deck="2" data-band="mid" aria-label="Deck 2 MID EQ" aria-valuemin="-26" aria-valuemax="6" aria-valuenow="0" title="Deck 2 MID: drag up or down, scroll, or arrow keys; double-click resets"><i></i><span>MID</span></div><div class="xknob" role="slider" tabindex="0" data-deck="2" data-band="low" aria-label="Deck 2 LOW EQ" aria-valuemin="-26" aria-valuemax="6" aria-valuenow="0" title="Deck 2 LOW: drag up or down, scroll, or arrow keys; double-click resets"><i></i><span>LOW</span></div></div>
+          <div class="xeq" aria-label="Deck 2 EQ"><div class="xknob" role="slider" tabindex="0" data-p="eq2hi"><i></i><span>HI</span></div><div class="xknob" role="slider" tabindex="0" data-p="eq2mid"><i></i><span>MID</span></div><div class="xknob" role="slider" tabindex="0" data-p="eq2low"><i></i><span>LOW</span></div></div>
           <button type="button" class="xsync" data-sync="2" title="Beat sync: match deck 2's tempo to deck 1 and line up the beats">BEAT<br>SYNC</button>
           <button type="button" class="xcue" data-cue="2" title="Cue deck 2: playing, back to the cue point; paused, set the cue here; hold at the cue to preview">CUE</button>
           <button type="button" class="xplay" data-play="2" title="Play or pause deck 2 (Space plays the active deck)" aria-label="Play or pause deck 2"><svg viewBox="0 0 48 24" aria-hidden="true"><path d="M4 4l12 8-12 8z" fill="currentColor"/><path d="M28 4h4v16h-4zm8 0h4v16h-4z" fill="currentColor"/></svg></button>
@@ -441,6 +528,14 @@ main[hidden],.chip[hidden]{display:none}
 </main>
 
 
+<dialog id="ejectDlg" aria-labelledby="ejectTitle">
+  <h3 id="ejectTitle">Now eject it on your computer</h3>
+  <p><b id="ejectName"></b> is closed in recordstick, but a browser can't eject a drive. Before you unplug it, eject it on your computer too, so nothing is still being written:</p>
+  <ul><li><b>Mac:</b> click ⏏ next to the stick in Finder's sidebar, or drag it to the Trash.</li>
+  <li><b>Windows:</b> click "Safely Remove Hardware" in the taskbar, or right-click the stick in File Explorer and choose Eject.</li></ul>
+  <p class="muted">Wait until your computer says it's safe, then unplug it.</p>
+  <div class="actions"><button id="ejectOk">OK</button></div>
+</dialog>
 <dialog id="confirmDlg">
   <h3 id="confirmTitle">Change the stick?</h3>
   <div id="confirmBody"></div>
@@ -537,7 +632,7 @@ async function openStick(handle, analyze = false) {
   $("stickChip").classList.add("on");
   $("stickChip").hidden = false; $("connect").hidden = true; $("workspace").hidden = false;
   $("stickLabel").textContent = stick.label; $("renameBtn").hidden = false;
-  $("pickBtn").textContent = "Change";
+  $("pickBtn").textContent = "Eject"; $("pickBtn").title = "Close this stick here; then eject it on your computer";
   renderPlaylists();
   renderBackups();
   updateSave();
@@ -891,7 +986,7 @@ $("xnote").onclick = () => say("");
 $("colBtn").onclick = e => { e.stopPropagation(); const i = COLUMNS.findIndex(c => c[0] === col); col = COLUMNS[(i + 1) % COLUMNS.length][0]; localStorage.setItem("dj4eva-col", col); drawScreen(); };
 // The decks sit in the bar along the bottom of the page, or inside the screen when it's full size.
 $("bigBtn").onclick = () => {
-  if (document.fullscreenElement) document.exitFullscreen(); else $("xdj").requestFullscreen?.().catch(() => {});
+  if (document.fullscreenElement) document.exitFullscreen(); else (boardOpen() ? board : $("xdj")).requestFullscreen?.().catch(() => {});
   $("xdj").focus();
 };
 const redrawDecks = () => requestAnimationFrame(() => { drawOverview(1); drawOverview(2); drawWaves(); });
@@ -953,26 +1048,95 @@ function cuePoint(n) {
 }
 const atCue = n => Math.abs(audioOf(n).currentTime - cuePoint(n)) < 0.04;
 let activeDeck = 1;
+document.body.append($("audio1"), $("audio2"));
 const audioOf = n => $("audio" + n);
-// The mixer: each deck runs audio element -> LOW -> MID -> HI -> crossfader gain -> speakers. The Web Audio graph is
-// built on the first PLAY or CUE (browsers only start audio after a click). Blob URLs are same-origin, so it hears them.
+// The mixer. Each deck: audio element -> TRIM -> LOW -> MID -> HI -> COLOR (high-pass, low-pass) -> channel fader ->
+// crossfader -> bus -> MASTER -> speakers, with level meters and an echo send. The Web Audio graph is built on the first
+// PLAY or CUE (browsers only start audio after a click). Blob URLs are same-origin, so it hears them.
 const EQ_BANDS = { low: { type: "lowshelf", f: 250 }, mid: { type: "peaking", f: 1000, q: 0.9 }, hi: { type: "highshelf", f: 3500 } };
-const eqDb = { 1: { hi: 0, mid: 0, low: 0 }, 2: { hi: 0, mid: 0, low: 0 } };
 let mix = null;
+// Knob parameters: every .xknob[data-p] shows and sets one of these; any number of knobs can show the same one.
+const PARAMS = {}, P = {};
+const defParam = (name, o) => { PARAMS[name] = o; P[name] = o.def; };
+const ramp = (param, v) => param.setTargetAtTime(v, mix.ctx.currentTime, 0.01);
+const dbText = v => `${v > 0 ? "+" : ""}${v} dB`;
+for (const n of [1, 2]) {
+  for (const b of ["hi", "mid", "low"])
+    defParam(`eq${n}${b}`, { min: -26, max: 6, def: 0, step: 0.5, coarse: 1, label: `Channel ${n} ${b.toUpperCase()}`, fmt: dbText, apply: v => mix && ramp(mix[n].eq[b].gain, v) });
+  defParam(`trim${n}`, { min: -24, max: 9, def: 0, step: 0.5, coarse: 1, label: `Channel ${n} TRIM`, fmt: dbText, apply: v => mix && ramp(mix[n].trim.gain, 10 ** (v / 20)) });
+  defParam(`color${n}`, { min: -1, max: 1, def: 0, step: 0.01, coarse: 0.05, label: `Channel ${n} COLOR (filter)`,
+    fmt: v => v === 0 ? "off" : v < 0 ? `low-pass ${Math.round(-v * 100)}%` : `high-pass ${Math.round(v * 100)}%`, apply: () => applyColor(n) });
+}
+defParam("master", { min: -40, max: 6, def: 0, step: 0.5, coarse: 1, label: "MASTER LEVEL", fmt: dbText, apply: v => mix && ramp(mix.master.gain, 10 ** (v / 20)) });
+defParam("fxlevel", { min: 0, max: 1, def: 0.5, step: 0.01, coarse: 0.05, label: "FX LEVEL/DEPTH", fmt: v => Math.round(v * 100) + "%", apply: () => updateFx() });
+function setParam(name, v) {
+  const p = PARAMS[name]; v = +(Math.round(Math.max(p.min, Math.min(p.max, v)) / p.step) * p.step).toFixed(3);
+  P[name] = v; p.apply(v); drawKnobs(name);
+}
+function drawKnobs(name) {
+  const p = PARAMS[name], v = P[name];
+  const a = v < p.def ? (v - p.def) / (p.def - p.min) * 135 : (v - p.def) / (p.max - p.def) * 135;
+  document.querySelectorAll(`.xknob[data-p="${name}"]`).forEach(k => {
+    k.querySelector("i").style.setProperty("--a", a + "deg"); k.classList.toggle("off", v !== p.def);
+    k.setAttribute("aria-valuemin", p.min); k.setAttribute("aria-valuemax", p.max); k.setAttribute("aria-valuenow", v);
+    k.setAttribute("aria-valuetext", p.fmt(v)); k.setAttribute("aria-label", p.label);
+    k.title = `${p.label}: ${p.fmt(v)}. Drag up or down, scroll, or arrow keys; double-click resets`;
+  });
+}
+const knob = (name, text, cls = "") => `<div class="xknob ${cls}" role="slider" tabindex="0" data-p="${name}"><i></i><span>${text}</span></div>`;
+document.addEventListener("pointerdown", e => {
+  const k = e.target.closest(".xknob[data-p]"); if (!k) return;
+  e.preventDefault(); k.focus(); k.setPointerCapture(e.pointerId);
+  const name = k.dataset.p, p = PARAMS[name], y0 = e.clientY, v0 = P[name];
+  k.onpointermove = m => setParam(name, v0 + (y0 - m.clientY) * (p.max - p.min) / 160);
+  k.onpointerup = k.onpointercancel = () => { k.onpointermove = null; };
+});
+document.addEventListener("wheel", e => {
+  const k = e.target.closest(".xknob[data-p]"); if (!k) return;
+  e.preventDefault(); setParam(k.dataset.p, P[k.dataset.p] - Math.sign(e.deltaY) * PARAMS[k.dataset.p].coarse);
+}, { passive: false });
+document.addEventListener("dblclick", e => { const k = e.target.closest(".xknob[data-p]"); if (k) setParam(k.dataset.p, PARAMS[k.dataset.p].def); });
+document.addEventListener("keydown", e => {
+  const k = e.target.closest?.(".xknob[data-p]"); if (!k) return;
+  const name = k.dataset.p, step = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key];
+  if (step) { e.preventDefault(); e.stopPropagation(); setParam(name, P[name] + step * PARAMS[name].coarse * (e.shiftKey ? 3 : 1)); }
+  else if (e.key === "0" || e.key === "Home") { e.preventDefault(); e.stopPropagation(); setParam(name, PARAMS[name].def); }
+}, true);
+const chFader = { 1: 1, 2: 1 };
+function applyChFaders() { if (mix) for (const n of [1, 2]) ramp(mix[n].fader.gain, chFader[n] ** 2); }
+function applyColor(n) {
+  if (!mix) return;
+  const c = P[`color${n}`], { hp, lp } = mix[n], q = Math.abs(c) > 0.02 ? 1.4 : 0.707;
+  ramp(lp.frequency, c < 0 ? 20000 * (120 / 20000) ** -c : 20000);
+  ramp(hp.frequency, c > 0 ? 20 * (7000 / 20) ** c : 20);
+  ramp(lp.Q, q); ramp(hp.Q, q);
+}
 function ensureAudio() {
   if (!mix) {
     const ctx = new AudioContext(); mix = { ctx };
+    const meter = () => Object.assign(ctx.createAnalyser(), { fftSize: 1024 });
+    mix.bus = ctx.createGain(); mix.master = ctx.createGain(); mix.meter = meter();
+    mix.bus.connect(mix.master); mix.master.connect(ctx.destination); mix.master.connect(mix.meter);
     for (const n of [1, 2]) {
-      let node = ctx.createMediaElementSource(audioOf(n)); const eq = {};
+      const c = mix[n] = { eq: {} };
+      c.trim = ctx.createGain(); ctx.createMediaElementSource(audioOf(n)).connect(c.trim);
+      let node = c.trim;
       for (const b of ["low", "mid", "hi"]) {
         const f = Object.assign(ctx.createBiquadFilter(), { type: EQ_BANDS[b].type });
-        f.frequency.value = EQ_BANDS[b].f; if (EQ_BANDS[b].q) f.Q.value = EQ_BANDS[b].q; f.gain.value = eqDb[n][b];
-        node.connect(f); node = f; eq[b] = f;
+        f.frequency.value = EQ_BANDS[b].f; if (EQ_BANDS[b].q) f.Q.value = EQ_BANDS[b].q;
+        node.connect(f); node = f; c.eq[b] = f;
       }
-      const gain = ctx.createGain(); node.connect(gain); gain.connect(ctx.destination);
-      audioOf(n).volume = 1; mix[n] = { eq, gain };
+      c.hp = Object.assign(ctx.createBiquadFilter(), { type: "highpass" }); c.lp = Object.assign(ctx.createBiquadFilter(), { type: "lowpass" });
+      c.hp.frequency.value = 20; c.lp.frequency.value = 20000;
+      node.connect(c.hp); c.hp.connect(c.lp);
+      c.meter = meter(); c.lp.connect(c.meter);
+      c.fader = ctx.createGain(); c.lp.connect(c.fader);
+      c.xf = c.gain = ctx.createGain(); c.fader.connect(c.xf); c.xf.connect(mix.bus);
+      audioOf(n).volume = 1;
     }
-    applyFader();
+    setupFx();
+    for (const k in PARAMS) PARAMS[k].apply(P[k]);
+    applyFader(); applyChFaders();
   }
   if (mix.ctx.state === "suspended") mix.ctx.resume();
 }
@@ -980,37 +1144,39 @@ function ensureAudio() {
 function applyFader() {
   const x = Number($("xfader").value);                    // -1 = deck 1 only, 0 = both, 1 = deck 2 only
   const v = { 1: x <= 0 ? 1 : Math.cos(x * Math.PI / 2), 2: x >= 0 ? 1 : Math.cos(-x * Math.PI / 2) };
-  for (const n of [1, 2]) mix ? mix[n].gain.gain.setTargetAtTime(v[n], mix.ctx.currentTime, 0.01) : audioOf(n).volume = v[n];
+  for (const n of [1, 2]) mix ? ramp(mix[n].xf.gain, v[n]) : audioOf(n).volume = v[n];
 }
-function setEq(n, band, db) {
-  db = Math.round(Math.max(-26, Math.min(6, db)) * 2) / 2; eqDb[n][band] = db;
-  if (mix) mix[n].eq[band].gain.setTargetAtTime(db, mix.ctx.currentTime, 0.01);
-  const k = document.querySelector(`.xknob[data-deck="${n}"][data-band="${band}"]`);
-  k.querySelector("i").style.setProperty("--a", (db < 0 ? db / 26 : db / 6) * 135 + "deg");
-  k.classList.toggle("off", db !== 0);
-  k.setAttribute("aria-valuenow", db); k.setAttribute("aria-valuetext", `${db > 0 ? "+" : ""}${db} dB`);
-  k.title = `Deck ${n} ${band.toUpperCase()}: ${db > 0 ? "+" : ""}${db} dB. Drag up or down, scroll, or arrow keys; double-click resets`;
+// BEAT FX: ECHO, timed to the master deck's tempo, sent from channel 1, 2 or the master and mixed back in after the bus.
+const FX_BEATS = [[1 / 8, "1/8"], [1 / 4, "1/4"], [1 / 2, "1/2"], [3 / 4, "3/4"], [1, "1"], [2, "2"], [4, "4"]];
+const fx = { beat: 2, ch: "M", on: false, src: null };
+function setupFx() {
+  const ctx = mix.ctx;
+  fx.in = ctx.createGain(); fx.in.gain.value = 0; fx.delay = ctx.createDelay(5); fx.fb = ctx.createGain(); fx.wet = ctx.createGain();
+  fx.in.connect(fx.delay); fx.delay.connect(fx.fb); fx.fb.connect(fx.delay); fx.delay.connect(fx.wet); fx.wet.connect(mix.master);
+  routeFx();
 }
-document.querySelectorAll(".xknob").forEach(k => {
-  const n = k.dataset.deck, b = k.dataset.band;
-  k.onpointerdown = e => {
-    e.preventDefault(); k.focus(); k.setPointerCapture(e.pointerId);
-    const y0 = e.clientY, d0 = eqDb[n][b];
-    k.onpointermove = m => setEq(n, b, d0 + (y0 - m.clientY) * 32 / 160);
-    k.onpointerup = k.onpointercancel = () => { k.onpointermove = null; };
-  };
-  k.onwheel = e => { e.preventDefault(); setEq(n, b, eqDb[n][b] - Math.sign(e.deltaY)); };
-  k.ondblclick = () => setEq(n, b, 0);
-  k.onkeydown = e => {
-    const step = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key];
-    if (step) { e.preventDefault(); e.stopPropagation(); setEq(n, b, eqDb[n][b] + step * (e.shiftKey ? 3 : 1)); }
-    else if (e.key === "0" || e.key === "Home") { e.preventDefault(); e.stopPropagation(); setEq(n, b, 0); }
-  };
-});
+function routeFx() {
+  if (!mix) return;
+  if (fx.src) try { fx.src.disconnect(fx.in); } catch {}
+  fx.src = fx.ch === "M" ? mix.bus : mix[fx.ch].xf; fx.src.connect(fx.in); updateFx();
+}
+function masterDeck() {
+  for (const n of [1, 2]) if (sync[3 - n]) return n;
+  const playing = [1, 2].filter(n => !audioOf(n).paused && decks[n].track?.bpm);
+  return playing[0] || (decks[1].track?.bpm ? 1 : decks[2].track?.bpm ? 2 : 1);
+}
+const fxBpm = () => liveBpm(masterDeck()) || 120;
+function updateFx() {
+  if (!mix || !fx.in) return;
+  const d = Math.min(4.9, 60 / fxBpm() * FX_BEATS[fx.beat][0]), lv = P.fxlevel;
+  if (Math.abs(fx.delay.delayTime.value - d) > 0.002) fx.delay.delayTime.setTargetAtTime(d, mix.ctx.currentTime, 0.05);
+  ramp(fx.in.gain, fx.on ? 1 : 0); ramp(fx.wet.gain, lv); ramp(fx.fb.gain, 0.2 + lv * 0.55);
+}
 $("xfader").value = localStorage.getItem("dj4eva-xfader") || 0;
 $("xfader").oninput = () => { applyFader(); localStorage.setItem("dj4eva-xfader", $("xfader").value); };
 $("xfader").ondblclick = () => { $("xfader").value = 0; $("xfader").oninput(); };
 applyFader();
+for (const k in PARAMS) drawKnobs(k);
 const b64 = s => s ? Uint8Array.from(atob(s), c => c.charCodeAt(0)) : null;
 const dataCache = new Map();
 async function deckData(t) {        // cues, beat grid and waveforms from the stick's analysis files
@@ -1144,7 +1310,8 @@ async function fileOnStick(path) {
 async function load(n, t) {
   const d = decks[n], a = audioOf(n);
   activeDeck = n; d.track = t; d.data = null; d.cue = null; say("");
-  if (!sync[n]) setRate(n, 1);
+  if (!sync[n]) setRate(n, deckRate(n));
+  loops[n] = null; userHot[n] = {};
   a.pause(); a.removeAttribute("src"); a.load();
   drawDeck(1); drawDeck(2); drawOverview(n); drawScreen();
   deckData(t).then(data => {
@@ -1175,7 +1342,7 @@ async function load(n, t) {
    plays, it jumps to the same point in the beat using both tracks' beat grids. Only one deck syncs at a time. */
 const sync = { 1: false, 2: false }, baseRate = { 1: 1, 2: 1 }, lastJump = { 1: 0, 2: 0 };
 const liveBpm = n => (decks[n].track?.bpm || 0) * baseRate[n];
-function setRate(n, r) { const a = audioOf(n); baseRate[n] = r; a.preservesPitch = true; a.defaultPlaybackRate = r; a.playbackRate = r; }
+function setRate(n, r) { const a = audioOf(n); baseRate[n] = r; a.preservesPitch = tempo[n].mt; a.defaultPlaybackRate = r; a.playbackRate = r; }
 // Where a deck is in its beat grid, in beats (3.25 = a quarter of the way from beat 3 to beat 4).
 function beatPos(n) {
   const beats = decks[n].data?.beats, ms = audioOf(n).currentTime * 1000; if (!beats?.length) return null;
@@ -1200,7 +1367,7 @@ function applySync() {
   for (const n of [1, 2]) {
     if (!sync[n]) continue;
     const bpm = decks[n].track?.bpm, master = liveBpm(3 - n);
-    if (!bpm || !master) { setRate(n, 1); continue; }
+    if (!bpm || !master) { setRate(n, deckRate(n)); continue; }
     let r = master / bpm; while (r > 1.5) r /= 2; while (r < 0.75) r *= 2;
     setRate(n, r);
   }
@@ -1221,7 +1388,7 @@ function toggleSync(n) {
   if (!sync[n] && !liveBpm(3 - n)) return say(`Beat sync needs a track with a BPM on deck ${3 - n}.`);
   sync[n] = !sync[n];
   if (sync[n]) { sync[3 - n] = false; applySync(); alignBeats(n); }
-  else { setRate(n, 1); drawDeck(n); }
+  else { setRate(n, deckRate(n)); drawDeck(n); }
 }
 function cantPlay(n) {
   const t = decks[n].track; if (!t) return;
@@ -1257,8 +1424,317 @@ for (const n of [1, 2]) {
   document.querySelector(`#xdj [data-play="${n}"]`).onclick = e => { e.stopPropagation(); toggle(n); $("xdj").focus(); };
   document.querySelector(`#xdj [data-sync="${n}"]`).onclick = e => { e.stopPropagation(); toggleSync(n); $("xdj").focus(); };
 }
+/* ---------------- Deck performance: tempo, beats, loops, hot cues, beat jump, cue call, jog ---------------- */
+const TEMPO_RANGES = [6, 10, 16, 100];
+const tempo = { 1: { pct: 0, range: 10, mt: true }, 2: { pct: 0, range: 10, mt: true } };
+const deckRate = n => 1 + tempo[n].pct / 100;
+function setTempo(n, pct) {
+  if (sync[n]) return say(`Deck ${n} follows deck ${3 - n} while BEAT SYNC is on.`);
+  const r = tempo[n].range; tempo[n].pct = Math.round(Math.max(-r, Math.min(r, pct)) * 100) / 100;
+  setRate(n, deckRate(n)); applySync(); updateFx();
+}
+function cycleRange(n) {
+  const i = TEMPO_RANGES.indexOf(tempo[n].range); tempo[n].range = TEMPO_RANGES[(i + 1) % TEMPO_RANGES.length];
+  if (Math.abs(tempo[n].pct) > tempo[n].range) setTempo(n, tempo[n].pct);
+}
+function toggleMasterTempo(n) { tempo[n].mt = !tempo[n].mt; audioOf(n).preservesPitch = tempo[n].mt; }
+
+// Beats, from the track's beat grid (or its BPM when it has none), as fractional beat numbers.
+function beatAt(n, t) {
+  const b = decks[n].data?.beats, ms = t * 1000;
+  if (!b || b.length < 2) return t * (decks[n].track?.bpm || 120) / 60;
+  const i = b.findIndex(x => x[1] > ms);
+  if (i === 0) return (ms - b[0][1]) / (b[1][1] - b[0][1]);
+  if (i === -1) return b.length - 1 + (ms - b.at(-1)[1]) / (b.at(-1)[1] - b.at(-2)[1]);
+  return i - 1 + (ms - b[i - 1][1]) / (b[i][1] - b[i - 1][1]);
+}
+function timeOfBeat(n, x) {
+  const b = decks[n].data?.beats;
+  if (!b || b.length < 2) return x * 60 / (decks[n].track?.bpm || 120);
+  const at = k => k < 0 ? b[0][1] + k * (b[1][1] - b[0][1]) : k >= b.length ? b.at(-1)[1] + (k - b.length + 1) * (b.at(-1)[1] - b.at(-2)[1]) : b[k][1];
+  const i = Math.floor(x); return (at(i) + (x - i) * (at(i + 1) - at(i))) / 1000;
+}
+let quantize = true;
+const snap = (n, t) => quantize ? timeOfBeat(n, Math.round(beatAt(n, t))) : t;
+const ready = n => !!decks[n].track && !!audioOf(n).src;
+function startIfPaused(n) { const a = audioOf(n); if (a.paused) { ensureAudio(); alignBeats(n); a.play().catch(() => cantPlay(n)); } }
+
+// Loops: IN / OUT / RELOOP-EXIT, auto loops by beats, halve and double. Held in the frame loop.
+const loops = { 1: null, 2: null };
+const loopBeats = n => { const L = loops[n]; return L?.out != null ? Math.round((beatAt(n, L.out) - beatAt(n, L.in)) * 8) / 8 : 0; };
+function loopIn(n) { if (!ready(n)) return; loops[n] = { in: snap(n, audioOf(n).currentTime), out: null, active: false }; }
+function loopOut(n) {
+  if (!ready(n)) return; const L = loops[n];
+  if (!L) return say(`Deck ${n}: press LOOP IN first.`);
+  let out = snap(n, audioOf(n).currentTime); if (out <= L.in + 0.05) out = timeOfBeat(n, beatAt(n, L.in) + 1);
+  L.out = out; L.active = true;
+}
+function reloop(n) {
+  const L = loops[n]; if (!L?.out) return;
+  if (L.active) L.active = false; else { L.active = true; audioOf(n).currentTime = L.in; startIfPaused(n); }
+}
+function autoLoop(n, beats) {
+  if (!ready(n)) return;
+  if (loops[n]?.active && loopBeats(n) === beats) { loops[n].active = false; return; }
+  const a = audioOf(n), start = quantize ? Math.floor(beatAt(n, a.currentTime) + 0.02) : beatAt(n, a.currentTime);
+  loops[n] = { in: timeOfBeat(n, start), out: timeOfBeat(n, start + beats), active: true };
+}
+function resizeLoop(n, f) {
+  const L = loops[n]; if (!L?.out) return;
+  const bi = beatAt(n, L.in), len = (beatAt(n, L.out) - bi) * f; if (len < 1 / 32 || len > 64) return;
+  L.out = timeOfBeat(n, bi + len);
+}
+function holdLoops() {
+  for (const n of [1, 2]) {
+    const L = loops[n], a = audioOf(n);
+    if (L?.active && L.out != null && !a.paused && !a.seeking && a.currentTime >= L.out) a.currentTime = L.in + Math.min(a.currentTime - L.out, 0.03);
+  }
+}
+// Beat jump: move by whole beats (a running loop moves with it).
+function beatJump(n, k) {
+  if (!ready(n)) return; const a = audioOf(n), L = loops[n];
+  a.currentTime = Math.max(0, timeOfBeat(n, beatAt(n, a.currentTime) + k));
+  if (L?.active) { L.in = timeOfBeat(n, beatAt(n, L.in) + k); L.out = timeOfBeat(n, beatAt(n, L.out) + k); }
+  drawDeck(n); drawWaves();
+}
+// Hot cues A-H: the stick's, plus ones set here for this session (the stick isn't changed).
+const HOT_SLOTS = "ABCDEFGH";
+const userHot = { 1: {}, 2: {} };
+const hotCueOf = (n, slot) => userHot[n][slot] || decks[n].data?.hot_cues?.find(c => c.slot === slot) || null;
+function hotCue(n, slot, clear = false) {
+  if (!ready(n)) return say(`Deck ${n}: load a track first.`);
+  if (clear) { delete userHot[n][slot]; return; }
+  const c = hotCueOf(n, slot), a = audioOf(n);
+  if (!c) { userHot[n][slot] = { slot, ms: snap(n, a.currentTime) * 1000, mine: true }; return say(`Hot cue ${slot} set on deck ${n} for this session (the stick isn't changed). Shift-click clears it.`, true); }
+  a.currentTime = c.ms / 1000;
+  if (c.loop_ms) loops[n] = { in: c.ms / 1000, out: c.loop_ms / 1000, active: true };
+  startIfPaused(n); drawDeck(n); drawWaves();
+}
+// CUE/LOOP CALL: step through the stick's memory cues; the called cue becomes the cue point (a loop cue arms RELOOP).
+function callCue(n, dir) {
+  if (!ready(n)) return;
+  const a = audioOf(n), now = a.currentTime * 1000, list = [...(decks[n].data?.memory_cues || [])].sort((x, y) => x.ms - y.ms);
+  const c = dir > 0 ? list.find(q => q.ms > now + 20) : list.reverse().find(q => q.ms < now - 20);
+  if (!c) return say(`Deck ${n}: no ${dir > 0 ? "later" : "earlier"} memory cue.`);
+  a.pause(); decks[n].cue = c.ms / 1000; a.currentTime = decks[n].cue;
+  if (c.loop_ms) loops[n] = { in: c.ms / 1000, out: c.loop_ms / 1000, active: false };
+  drawDeck(n); drawWaves();
+}
+// Jog: paused, it scrubs (1.8 s a turn, like a 33 rpm platter); playing, it bends the tempo while it turns.
+const jogTimer = {};
+function jogTurn(n, deg) {
+  if (!ready(n)) return; const a = audioOf(n);
+  if (a.paused) { a.currentTime = Math.max(0, Math.min(duration(n), a.currentTime + deg / 360 * 1.8)); drawDeck(n); drawWaves(); return; }
+  a.playbackRate = baseRate[n] * (1 + Math.max(-1, Math.min(1, deg / 25)) * 0.08);
+  clearTimeout(jogTimer[n]); jogTimer[n] = setTimeout(() => { a.playbackRate = baseRate[n]; }, 120);
+}
+
+/* ---------------- The full board ---------------- */
+const NA = why => `class="bb na" aria-disabled="true" title="${esc(why)}"`;
+const padMode = { 1: "hot", 2: "hot" };
+const LOOP_SIZES = [[1 / 4, "1/4"], [1 / 2, "1/2"], [1, "1"], [2, "2"], [4, "4"], [8, "8"], [16, "16"], [32, "32"]];
+const JUMPS = [-1, 1, -4, 4, -16, 16, -32, 32];
+const timeMode = { 1: "remain", 2: "remain" };
+function boardDeck(n) {
+  return `<section class="bdeck" data-n="${n}" aria-label="Deck ${n}">
+  <div class="bd-head"><span class="bd-num">DECK ${n}</span><span class="bd-title" data-v="title"></span><button ${NA("Decks 3 and 4: this board plays two decks")}>DECK ${n + 2}</button></div>
+  <div class="bd-top">
+    <div class="bgrp"><b>LOOP</b><div>
+      <button class="bb" data-b="loopin" title="LOOP IN: start a loop here">IN</button><button class="bb" data-b="loopout" title="LOOP OUT: end the loop here and start looping">OUT</button><button class="bb" data-b="reloop" title="RELOOP / EXIT">RELOOP<br>EXIT</button></div><div>
+      <button class="bb" data-b="half" title="Halve the loop">½X</button><button class="bb" data-b="auto" title="4-beat loop">4 BEAT</button><button class="bb" data-b="double" title="Double the loop">2X</button></div></div>
+    <div class="bgrp"><b>CUE/LOOP CALL</b><div>
+      <button class="bb" data-b="callprev" title="Previous memory cue">◀</button><button class="bb" data-b="callnext" title="Next memory cue">▶</button></div><div>
+      <button ${NA("Deleting memory cues writes to the stick: not on this board yet")}>DELETE</button><button ${NA("Saving memory cues writes to the stick: not on this board yet")}>MEMORY</button></div></div>
+    <div class="bgrp"><b>&nbsp;</b><div><button class="bb" data-b="quant" title="QUANTIZE: loops, hot cues and jumps land on the beat">QUANTIZE</button></div><div><button class="bb" data-b="timemode" title="TIME MODE: remaining or elapsed time on the jog">TIME<br>MODE</button></div></div>
+  </div>
+  <div class="bd-mid">
+    <div class="bd-tempo">
+      <button class="bb" data-b="range" title="TEMPO range: ±6, ±10, ±16% or WIDE">±<span data-v="range"></span></button>
+      <button class="bb" data-b="mt" title="MASTER TEMPO: keep the pitch when the tempo changes">MASTER<br>TEMPO</button>
+      <input type="range" class="btempo" data-b="tempo" min="-10" max="10" step="0.02" value="0" aria-label="Deck ${n} tempo" title="TEMPO: up slower, down faster; double-click resets">
+      <span class="bd-pct" data-v="pct"></span>
+    </div>
+    <div class="bd-jogcol">
+      <div class="bjog" data-b="jog" title="Jog: paused, turn to find a spot; playing, turn to nudge the tempo">
+        <div class="bjog-plate"><i></i></div>
+        <div class="bjog-lcd"><small data-v="tmlabel"></small><b data-v="time"></b><small data-v="bpm"></small><small data-v="key"></small></div>
+      </div>
+      <div class="bd-jogkeys"><button ${NA("Slip mode isn't in the browser version")}>SLIP</button><button ${NA("Browsers can't play audio backwards")}>REV</button><button ${NA("Scratching isn't in the browser version")}>VINYL</button></div>
+    </div>
+  </div>
+  <div class="bd-pads">
+    <div class="bd-modes"><button class="bb" data-b="mode" data-m="hot">HOT CUE</button><button class="bb" data-b="mode" data-m="loop">BEAT LOOP</button><button ${NA("Slip loops aren't in the browser version")}>SLIP LOOP</button><button class="bb" data-b="mode" data-m="jump">BEAT JUMP</button></div>
+    <div class="bd-grid">${[...Array(8)].map((_, i) => `<button class="bpad" data-b="pad" data-i="${i}"></button>`).join("")}</div>
+  </div>
+  <div class="bd-bottom">
+    <div class="bd-sync"><button class="bb" data-b="sync" title="BEAT SYNC: match the other deck's tempo and beats">BEAT<br>SYNC</button><button class="bb" data-b="master" title="MASTER: the deck the other one follows (lit automatically)">MASTER</button></div>
+    <button class="bround bcue" data-b="cue" title="CUE: playing, back to the cue point; paused, set the cue here; hold at the cue to preview">CUE</button>
+    <button class="bround bplay" data-b="play" aria-label="Play or pause deck ${n}" title="PLAY/PAUSE"><svg viewBox="0 0 48 24" aria-hidden="true"><path d="M4 4l12 8-12 8z" fill="currentColor"/><path d="M28 4h4v16h-4zm8 0h4v16h-4z" fill="currentColor"/></svg></button>
+  </div>
+</section>`;
+}
+const meterHtml = id => `<div class="bmeter" data-meter="${id}">${"<i></i>".repeat(15)}</div>`;
+function boardChannel(n, live) {
+  if (!live) return `<div class="bch na" title="Channel ${n}: external inputs aren't in the browser version"><b>CH ${n}</b>
+    ${["TRIM", "HI", "MID", "LOW", "COLOR"].map(t => `<div class="xknob"><i></i><span>${t}</span></div>`).join("")}
+    <button class="bb">CUE</button><div class="bfade">${meterHtml("x")}<input type="range" class="bfader" disabled aria-label="Channel ${n} fader"></div></div>`;
+  return `<div class="bch" data-ch="${n}"><b>CH ${n}</b>
+    ${knob(`trim${n}`, "TRIM")}${knob(`eq${n}hi`, "HI")}${knob(`eq${n}mid`, "MID")}${knob(`eq${n}low`, "LOW")}${knob(`color${n}`, "COLOR", "bcolor")}
+    <button ${NA("Headphone cue needs a second sound output: not in the browser version")}>CUE</button>
+    <div class="bfade">${meterHtml(n)}<input type="range" class="bfader" data-b="chfader" data-ch="${n}" min="0" max="1" step="0.01" value="1" aria-label="Channel ${n} fader" title="Channel ${n} fader; double-click for full"></div></div>`;
+}
+function buildBoard() {
+  const el = document.createElement("div");
+  el.className = "board"; el.id = "board"; el.hidden = true; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Full board");
+  el.innerHTML = `${boardDeck(1)}
+  <section class="bcenter">
+    <div class="bscreen" id="bscreen"></div>
+    <div class="bmixer">
+      <div class="bchans">${boardChannel(3, false)}${boardChannel(1, true)}${boardChannel(2, true)}${boardChannel(4, false)}
+        <div class="bxf"><span>1</span><input type="range" class="bxfader" data-b="xfader" min="-1" max="1" step="0.01" aria-label="Crossfader" title="Crossfader; double-click centres"><span>2</span></div></div>
+      <div class="bmaster">
+        <div class="bfx">
+          <div class="bfx-lcd"><b>ECHO</b><span data-v="fxbeat"></span><small data-v="fxbpm"></small></div>
+          <div class="bfx-row"><button class="bb" data-b="fxbeat" data-d="-1" title="Shorter echo">◀ BEAT</button><button class="bb" data-b="fxbeat" data-d="1" title="Longer echo">BEAT ▶</button></div>
+          <div class="bfx-row"><b>CH</b><button class="bb" data-b="fxch" data-c="1">1</button><button class="bb" data-b="fxch" data-c="2">2</button><button class="bb" data-b="fxch" data-c="M">MST</button></div>
+          <div class="bfx-row">${knob("fxlevel", "LEVEL/DEPTH")}<button class="bb bfxon" data-b="fxon" title="Echo on or off (the tail rings out)">ON/OFF</button></div>
+          <div class="bfx-row bfx-na"><button ${NA("Only ECHO is in the browser version so far")}>REVERB</button><button ${NA("Only ECHO is in the browser version so far")}>FLANGER</button><button ${NA("Only ECHO is in the browser version so far")}>ROLL</button></div>
+        </div>
+        <div class="bmst">${knob("master", "MASTER")}${meterHtml("M")}
+          <button ${NA("Booth output isn't in the browser version")}>BOOTH</button><button ${NA("Headphones need a second sound output: not in the browser version")}>PHONES</button><button ${NA("The microphone input isn't in the browser version")}>MIC</button></div>
+      </div>
+    </div>
+  </section>
+  ${boardDeck(2)}`;
+  document.body.append(el);
+  for (const k in PARAMS) drawKnobs(k);
+  el.addEventListener("click", e => {
+    const b = e.target.closest("[data-b]"); if (!b || b.classList.contains("na")) return;
+    const n = Number(b.closest(".bdeck")?.dataset.n), act = b.dataset.b;
+    if (act === "loopin") loopIn(n); else if (act === "loopout") loopOut(n); else if (act === "reloop") reloop(n);
+    else if (act === "half") resizeLoop(n, 0.5); else if (act === "double") resizeLoop(n, 2); else if (act === "auto") autoLoop(n, 4);
+    else if (act === "callprev") callCue(n, -1); else if (act === "callnext") callCue(n, 1);
+    else if (act === "quant") quantize = !quantize;
+    else if (act === "timemode") timeMode[n] = timeMode[n] === "remain" ? "elapsed" : "remain";
+    else if (act === "range") cycleRange(n); else if (act === "mt") toggleMasterTempo(n);
+    else if (act === "mode") padMode[n] = b.dataset.m;
+    else if (act === "pad") {
+      const i = Number(b.dataset.i);
+      if (padMode[n] === "hot") hotCue(n, HOT_SLOTS[i], e.shiftKey);
+      else if (padMode[n] === "loop") autoLoop(n, LOOP_SIZES[i][0]);
+      else beatJump(n, JUMPS[i]);
+    }
+    else if (act === "sync") toggleSync(n);
+    else if (act === "play") toggle(n);
+    else if (act === "fxbeat") { fx.beat = Math.max(0, Math.min(FX_BEATS.length - 1, fx.beat + Number(b.dataset.d))); updateFx(); }
+    else if (act === "fxch") { fx.ch = b.dataset.c === "M" ? "M" : Number(b.dataset.c); routeFx(); }
+    else if (act === "fxon") { ensureAudio(); fx.on = !fx.on; updateFx(); }
+    drawBoard();
+  });
+  el.addEventListener("input", e => {
+    const b = e.target, n = Number(b.closest(".bdeck")?.dataset.n);
+    if (b.dataset.b === "tempo") setTempo(n, Number(b.value));
+    else if (b.dataset.b === "chfader") { chFader[b.dataset.ch] = Number(b.value); applyChFaders(); }
+    else if (b.dataset.b === "xfader") { $("xfader").value = b.value; $("xfader").oninput(); }
+  });
+  el.addEventListener("dblclick", e => {
+    const b = e.target, n = Number(b.closest(".bdeck")?.dataset.n);
+    if (b.dataset.b === "tempo") setTempo(n, 0);
+    else if (b.dataset.b === "chfader") { b.value = 1; chFader[b.dataset.ch] = 1; applyChFaders(); }
+    else if (b.dataset.b === "xfader") { $("xfader").value = 0; $("xfader").oninput(); }
+  });
+  for (const n of [1, 2]) {
+    const d = el.querySelector(`.bdeck[data-n="${n}"]`), cue = d.querySelector('[data-b="cue"]'), jog = d.querySelector(".bjog");
+    cue.onpointerdown = e => { e.preventDefault(); cue.setPointerCapture?.(e.pointerId); cueDown(n); };
+    cue.onpointerup = cue.onpointercancel = () => cueUp(n);
+    const ang = e => { const r = jog.getBoundingClientRect(); return Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2) * 180 / Math.PI; };
+    jog.onpointerdown = e => {
+      e.preventDefault(); jog.setPointerCapture?.(e.pointerId); let last = ang(e);
+      jog.onpointermove = m => { const a = ang(m); let d = a - last; if (d > 180) d -= 360; if (d < -180) d += 360; last = a; jogTurn(n, d); };
+      jog.onpointerup = jog.onpointercancel = () => { jog.onpointermove = null; };
+    };
+    jog.addEventListener("wheel", e => { e.preventDefault(); jogTurn(n, -e.deltaY / 4); }, { passive: false });
+  }
+  return el;
+}
+let board = null;
+const boardOpen = () => !!board && !board.hidden;
+function openBoard() {
+  board ||= buildBoard();
+  board.hidden = false; $("bscreen").append($("xdj")); $("xdj").classList.add("inboard");
+  $("boardBtn").title = "Close the full board (Esc)"; $("boardBtn").querySelector("span").textContent = "CLOSE";
+  drawScreen(); drawBoard(); $("xdj").focus();
+}
+function closeBoard() {
+  if (!boardOpen()) return;
+  if (document.fullscreenElement === board) document.exitFullscreen();
+  board.hidden = true; document.querySelector(".screenpane").prepend($("xdj")); $("xdj").classList.remove("inboard");
+  $("boardBtn").title = "Open the full board"; $("boardBtn").querySelector("span").textContent = "BOARD";
+  drawScreen(); fitChat(); $("xdj").focus();
+}
+$("boardBtn").onclick = e => { e.stopPropagation(); boardOpen() ? closeBoard() : openBoard(); };
+document.addEventListener("keydown", e => { if (e.key === "Escape" && boardOpen() && !menu && !info && document.activeElement?.id !== "xq") { e.preventDefault(); closeBoard(); } });
+const meterBuf = new Float32Array(1024);
+function meterLevel(an) {
+  if (!an) return 0; an.getFloatTimeDomainData(meterBuf); let pk = 0;
+  for (let i = 0; i < meterBuf.length; i += 2) { const v = Math.abs(meterBuf[i]); if (v > pk) pk = v; }
+  return pk <= 0 ? 0 : Math.max(0, Math.min(15, Math.round((20 * Math.log10(pk) + 30) / 2.2)));   // -30 dB .. +3 dB in 15 steps
+}
+const setText = (el, t) => { if (el && el.textContent !== t) el.textContent = t; };
+function drawBoard() {
+  if (!boardOpen()) return;
+  for (const n of [1, 2]) {
+    const d = board.querySelector(`.bdeck[data-n="${n}"]`), a = audioOf(n), t = decks[n].track, v = k => d.querySelector(`[data-v="${k}"]`), b = k => d.querySelector(`[data-b="${k}"]`);
+    setText(v("title"), t ? (t.title || "(untitled)") + (t.artist ? " — " + t.artist : "") : "No track loaded");
+    const len = duration(n), secs = timeMode[n] === "remain" ? Math.max(0, len - a.currentTime) : a.currentTime;
+    setText(v("tmlabel"), t ? (timeMode[n] === "remain" ? "REMAIN" : "TIME") : "");
+    setText(v("time"), t ? `${timeMode[n] === "remain" ? "-" : ""}${Math.floor(secs / 60)}:${String(Math.floor(secs % 60)).padStart(2, "0")}` : "--:--");
+    setText(v("bpm"), t?.bpm ? liveBpm(n).toFixed(1) + " BPM" : "");
+    setText(v("key"), t?.key || "");
+    const pct = sync[n] ? (baseRate[n] - 1) * 100 : tempo[n].pct;
+    setText(v("pct"), `${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%`);
+    setText(v("range"), tempo[n].range === 100 ? "WIDE" : String(tempo[n].range));
+    const sl = b("tempo"); sl.min = -tempo[n].range; sl.max = tempo[n].range; if (document.activeElement !== sl) sl.value = pct;
+    sl.disabled = sync[n];
+    d.querySelector(".bjog-plate").style.transform = `rotate(${(a.currentTime / 1.8 * 360) % 360}deg)`;
+    b("mt").classList.toggle("on", tempo[n].mt); b("quant").classList.toggle("on", quantize);
+    b("sync").classList.toggle("on", sync[n]); b("master").classList.toggle("on", !!t && masterDeck() === n && (sync[3 - n] || !a.paused));
+    const L = loops[n]; b("reloop").classList.toggle("on", !!L?.active); b("loopin").classList.toggle("on", !!L && !L.out);
+    b("auto").classList.toggle("on", !!L?.active && loopBeats(n) === 4);
+    const rd = ready(n);
+    b("play").classList.toggle("lit", rd && !a.paused);
+    b("cue").classList.toggle("lit", rd && (a.paused ? atCue(n) : !!decks[n].previewing));
+    d.querySelectorAll('[data-b="mode"]').forEach(m => m.classList.toggle("on", m.dataset.m === padMode[n]));
+    d.querySelectorAll(".bpad").forEach((p, i) => {
+      let label = "", color = "", on = false, title = "";
+      if (padMode[n] === "hot") {
+        const c = rd && hotCueOf(n, HOT_SLOTS[i]); label = HOT_SLOTS[i];
+        color = c ? (c.color || HOTCUE[c.slot] || "#2ecc40") : ""; on = !!c;
+        title = c ? `Hot cue ${HOT_SLOTS[i]}${c.mine ? " (this session; Shift-click clears)" : ""}${c.loop_ms ? ", a loop" : ""}` : `Empty: press to set hot cue ${HOT_SLOTS[i]} here (this session only)`;
+      } else if (padMode[n] === "loop") { label = LOOP_SIZES[i][1]; color = "#3d8bff"; on = !!L?.active && loopBeats(n) === LOOP_SIZES[i][0]; title = `${LOOP_SIZES[i][1]}-beat loop`; }
+      else { const k = JUMPS[i]; label = k < 0 ? `◀ ${-k}` : `${k} ▶`; color = "#b06bff"; on = false; title = `Jump ${k < 0 ? "back" : "forward"} ${Math.abs(k)} beat${Math.abs(k) > 1 ? "s" : ""}`; }
+      setText(p, label); p.title = title;
+      p.style.setProperty("--c", color || "#3a3a40"); p.classList.toggle("set", !!color && (padMode[n] !== "hot" || on)); p.classList.toggle("on", on && padMode[n] !== "hot");
+    });
+  }
+  for (const n of [1, 2]) {
+    const lv = mix && !audioOf(n).paused ? meterLevel(mix[n].meter) : 0;
+    board.querySelectorAll(`[data-meter="${n}"] i`).forEach((s, i) => s.classList.toggle("on", 14 - i < lv));
+    const f = board.querySelector(`.bfader[data-ch="${n}"]`); if (document.activeElement !== f) f.value = chFader[n];
+  }
+  const ml = mix && (!audioOf(1).paused || !audioOf(2).paused) ? meterLevel(mix.meter) : 0;
+  board.querySelectorAll('[data-meter="M"] i').forEach((s, i) => s.classList.toggle("on", 14 - i < ml));
+  const xf = board.querySelector(".bxfader"); if (document.activeElement !== xf) xf.value = $("xfader").value;
+  setText(board.querySelector('[data-v="fxbeat"]'), FX_BEATS[fx.beat][1] + " BEAT");
+  setText(board.querySelector('[data-v="fxbpm"]'), fxBpm().toFixed(1) + " BPM");
+  board.querySelectorAll('[data-b="fxch"]').forEach(c => c.classList.toggle("on", String(fx.ch) === c.dataset.c));
+  board.querySelector('[data-b="fxon"]').classList.toggle("on", fx.on);
+  if (fx.on) updateFx();
+}
+
 function frame() {                 // keep the waveforms and times moving while anything plays
-  if (!audioOf(1).paused || !audioOf(2).paused) { holdSync(); drawDeck(1); drawDeck(2); drawWaves(); }
+  if (!audioOf(1).paused || !audioOf(2).paused) { holdLoops(); holdSync(); drawDeck(1); drawDeck(2); drawWaves(); }
+  if (boardOpen()) drawBoard();
   requestAnimationFrame(frame);
 }
 for (const n of [1, 2]) {
@@ -1287,7 +1763,6 @@ addEventListener("resize", () => { drawOverview(1); drawOverview(2); drawWaves()
 requestAnimationFrame(frame);
 const setStickStatus = (text, cls = "") => { const el = stick ? $("checkStatus") : $("connectStatus"); el.textContent = text; el.className = "status " + cls; };
 
-$("pickBtn").onclick = pickStick;
 
 // Reopen the stick from last time. Chrome keeps access for sticks you allowed; otherwise one click asks again.
 (async () => {
@@ -1851,6 +2326,8 @@ async function signOut() {
 async function runTool(name, args) {
   await engine;
   if (!stick) return { error: "No stick is open. Ask the DJ to open their USB stick (button at the top)." };
+  const deck = await deckTool(name, args); if (deck) return deck;
+  try { const st = await stickTool(name, args); if (st) return st; } catch (e) { return { error: e.message }; }
   if (name === "check_stick") return checkStick(args.limit || 20);
   if (name === "change_stick_playlists") return changePlaylists(args.changes || []);
   if (name === "find_tracks_without_cues") return findWithoutCues(args.ids, args.limit || 100);
@@ -2008,7 +2485,224 @@ finishSignin().catch(e => showError(e.message));
 
 // For automated tests on a local copy: open a stick from bytes instead of the picker.
 if (/(^|\.)your(e)?nevergonnabelieveit\.com$/.test(location.hostname)) $("moved").hidden = false;
-if (location.hostname === "localhost" || location.hostname === "127.0.0.1") window.dj4eva = { engine, openStick, runTool, load, decks, get mix() { return mix; }, get stick() { return stick; }, get web() { return web; }, get py() { return py; } };
+/* ---------------- Deck tools for the chat: load, play, tempo, loops, mixer, autoplay ---------------- */
+const trackById = id => trackIndex().byId.get(Number(id));
+const deckNum = v => { const n = Number(v); if (n !== 1 && n !== 2) throw new Error("deck must be 1 or 2"); return n; };
+function untilReady(n, ms = 8000) {
+  const a = audioOf(n);
+  if (a.readyState >= 2) return Promise.resolve(true);
+  return new Promise(res => {
+    const done = ok => { clearTimeout(t); a.removeEventListener("canplay", yes); a.removeEventListener("error", no); res(ok); };
+    const yes = () => done(true), no = () => done(false), t = setTimeout(() => done(a.readyState >= 2), ms);
+    a.addEventListener("canplay", yes); a.addEventListener("error", no);
+  });
+}
+async function loadOnDeck(n, t, play) {
+  await load(n, t);
+  if (decks[n].track !== t) return { error: `deck ${n} got another track while loading` };
+  if (!audioOf(n).src || !(await untilReady(n))) return { error: `deck ${n} couldn't open this file: ${$("xnote").textContent || "unknown reason"}` };
+  if (play) { ensureAudio(); alignBeats(n); try { await audioOf(n).play(); } catch { return { error: `deck ${n}: the browser wouldn't start playback; ask the DJ to press PLAY` }; } }
+  return null;
+}
+function deckStatus(n) {
+  const a = audioOf(n), t = decks[n].track, L = loops[n];
+  if (!t) return { deck: n, loaded: null };
+  return { deck: n, loaded: { id: t.id, artist: t.artist, title: t.title, bpm: t.bpm, key: t.key }, playing: !a.paused,
+    position: `${Math.floor(a.currentTime / 60)}:${String(Math.floor(a.currentTime % 60)).padStart(2, "0")}`,
+    remaining_s: Math.round(Math.max(0, duration(n) - a.currentTime)), playing_bpm: t.bpm ? +liveBpm(n).toFixed(1) : null,
+    tempo_percent: +((baseRate[n] - 1) * 100).toFixed(2), beat_sync: sync[n], loop: L?.active ? `${loopBeats(n)} beats` : null };
+}
+function mixerStatus() {
+  return { crossfader: Number($("xfader").value), channel_faders: { 1: chFader[1], 2: chFader[2] }, master_db: P.master,
+    eq: Object.fromEntries([1, 2].map(n => [n, { trim: P[`trim${n}`], hi: P[`eq${n}hi`], mid: P[`eq${n}mid`], low: P[`eq${n}low`], color: P[`color${n}`] }])),
+    echo: { on: fx.on, beat: FX_BEATS[fx.beat][1], channel: fx.ch, level: P.fxlevel } };
+}
+const setXfader = v => { $("xfader").value = Math.max(-1, Math.min(1, v)); $("xfader").oninput(); };
+
+// Autoplay: plays a list of tracks one after another, alternating decks, beat-synced, with a crossfade at the end of each.
+let auto = { on: false };
+function stopAutoplay(why) {
+  if (!auto.on) return;
+  clearInterval(auto.timer); auto = { on: false };
+  if (why) say(why);
+}
+async function startAutoplay(tracks, mixS = 16, name = "") {
+  stopAutoplay();
+  if (!tracks.length) return { error: "no tracks to play" };
+  const n = !audioOf(1).paused && audioOf(2).paused ? 2 : 1;          // leave a deck that's already playing alone
+  const playingOther = !audioOf(3 - n).paused;
+  auto = { on: true, queue: tracks, i: 0, deck: n, mix: Math.max(4, Math.min(60, mixS)), name, fading: false, skipped: [] };
+  if (!playingOther) { stopAll(); setXfader(n === 1 ? -1 : 1); }
+  if (playingOther) {                                                // mix into what's playing instead of cutting it off
+    auto.deck = 3 - n; auto.i = -1;
+  } else {
+    let err = await loadOnDeck(n, tracks[0], true);
+    while (err && auto.on && auto.i < tracks.length - 1) { auto.skipped.push(tracks[auto.i].title); auto.i++; err = await loadOnDeck(n, tracks[auto.i], true); }
+    if (err) { stopAutoplay(); return err; }
+  }
+  await preloadNext();
+  auto.timer = setInterval(autoTick, 200);
+  say(`AUTOPLAY${name ? " · " + name : ""}: ${tracks.length} tracks, ${auto.mix} s crossfades. Pause the playing deck to stop.`, true);
+  return { playing: deckStatus(auto.deck), queue: tracks.length, mix_seconds: auto.mix, skipped: auto.skipped };
+}
+function stopAll() { for (const n of [1, 2]) audioOf(n).pause(); }
+async function preloadNext() {
+  if (!auto.on) return;
+  const n = 3 - auto.deck;
+  for (let j = auto.i + 1; j < auto.queue.length; j++) {
+    const err = await loadOnDeck(n, auto.queue[j], false);
+    if (!auto.on) return;
+    if (!err) { auto.nextAt = j; return; }
+    auto.skipped.push(auto.queue[j].title);
+  }
+  auto.nextAt = null;
+}
+function autoTick() {
+  if (!auto.on || auto.busy) return;
+  const cur = auto.deck, nxt = 3 - cur, a = audioOf(cur), b = audioOf(nxt);
+  const left = (duration(cur) - a.currentTime) / (a.playbackRate || 1);
+  if (!auto.fading) {
+    if (a.paused && !a.ended) return stopAutoplay("Autoplay stopped.");
+    if (auto.nextAt == null) { if (a.ended || left < 0.3) stopAutoplay("Autoplay finished the list."); return; }
+    if (left > auto.mix || decks[nxt].track !== auto.queue[auto.nextAt] || !b.src) return;
+    if (decks[cur].track?.bpm && decks[nxt].track?.bpm && !sync[nxt]) toggleSync(nxt);
+    startIfPaused(nxt);
+    auto.fading = true; auto.fadeFrom = performance.now(); auto.fadeLen = Math.max(2, left) * 1000;
+    return;
+  }
+  const p = Math.min(1, (performance.now() - auto.fadeFrom) / auto.fadeLen), s = k => k === 1 ? -1 : 1;
+  setXfader(s(cur) + (s(nxt) - s(cur)) * p);
+  if (p < 1 && !a.ended) return;
+  a.pause();
+  if (sync[nxt]) {                                                   // hand the synced tempo to the slider so nothing jumps
+    const pct = (baseRate[nxt] - 1) * 100;
+    if (Math.abs(pct) > tempo[nxt].range) tempo[nxt].range = TEMPO_RANGES.find(r => r >= Math.abs(pct)) || 100;
+    tempo[nxt].pct = +pct.toFixed(2); toggleSync(nxt);
+  }
+  auto.deck = nxt; auto.i = auto.nextAt; auto.fading = false; auto.busy = true;
+  const msg = `AUTOPLAY${auto.name ? " · " + auto.name : ""}: track ${auto.i + 1} of ${auto.queue.length}. Pause the playing deck to stop.`;
+  preloadNext().finally(() => { auto.busy = false; if (auto.on) say(msg, true); });
+}
+function playlistByName(name) {
+  const tree = JSON.parse(web.call("list_stick_playlists", "{}")).tree || [], all = [];
+  const walk = (items, path) => items.forEach(i => i.folder ? walk(i.items, [...path, i.folder]) : all.push({ id: i.id, name: i.playlist, path: [...path, i.playlist].join("/"), tracks: i.tracks }));
+  walk(tree, []);
+  const q = String(name).trim().toLowerCase();
+  return all.find(p => p.path.toLowerCase() === q || p.name.toLowerCase() === q)
+    || all.find(p => p.name.toLowerCase().includes(q) || p.path.toLowerCase().includes(q)) || { none: true, all };
+}
+async function deckTool(name, args) {
+  try {
+    if (name === "deck_status") return { decks: [deckStatus(1), deckStatus(2)], mixer: mixerStatus(), board_open: boardOpen(),
+      autoplay: auto.on ? { list: auto.name, track: auto.i + 1, of: auto.queue.length, deck: auto.deck } : null };
+    if (name === "load_track") {
+      const n = deckNum(args.deck), t = trackById(args.id);
+      if (!t) return { error: `no track with id ${args.id}; find it with search_tracks first` };
+      if (auto.on && n === auto.deck) stopAutoplay("Autoplay stopped: a new track was loaded on its deck.");
+      const err = await loadOnDeck(n, t, !!args.play);
+      if (err) return err;
+      if (args.play && Math.abs(Number($("xfader").value)) === 1 && Number($("xfader").value) === (n === 1 ? 1 : -1) && audioOf(3 - n).paused) setXfader(0);
+      return deckStatus(n);
+    }
+    if (name === "deck_control") {
+      const n = deckNum(args.deck), a = audioOf(n), act = args.action;
+      if (!ready(n)) return { error: `deck ${n} has no track; use load_track first` };
+      if (act === "play") { if (a.paused) { ensureAudio(); alignBeats(n); await a.play(); } }
+      else if (act === "pause") { if (auto.on && n === auto.deck) stopAutoplay("Autoplay stopped."); a.pause(); }
+      else if (act === "cue") { a.pause(); a.currentTime = decks[n].cue ?? cuePoint(n); }
+      else if (act === "sync_on") { if (!sync[n]) toggleSync(n); }
+      else if (act === "sync_off") { if (sync[n]) toggleSync(n); }
+      else if (act === "tempo") { if (sync[n]) toggleSync(n); const p = Number(args.tempo_percent); if (!isFinite(p)) return { error: "pass tempo_percent" };
+        if (Math.abs(p) > tempo[n].range) tempo[n].range = TEMPO_RANGES.find(r => r >= Math.abs(p)) || 100; setTempo(n, p); }
+      else if (act === "loop") autoLoop(n, Number(args.beats) || 4);
+      else if (act === "exit_loop") { if (loops[n]) loops[n].active = false; }
+      else if (act === "jump") beatJump(n, Number(args.beats) || 0);
+      else if (act === "hot_cue") { const slot = String(args.slot || "").toUpperCase(); if (!HOT_SLOTS.includes(slot) || !slot) return { error: "slot must be A-H" };
+        if (!hotCueOf(n, slot)) return { error: `deck ${n} has no hot cue ${slot}` }; hotCue(n, slot); }
+      else if (act === "seek") { const s = Number(args.seconds); if (!isFinite(s)) return { error: "pass seconds" }; a.currentTime = Math.max(0, Math.min(duration(n) - 1, s)); }
+      else return { error: `unknown action ${act}` };
+      drawDeck(n); drawWaves();
+      return deckStatus(n);
+    }
+    if (name === "set_mixer") {
+      ensureAudio();
+      if (args.crossfader != null) setXfader(Number(args.crossfader));
+      for (const n of [1, 2]) {
+        const c = args[`channel_${n}`]; if (!c) continue;
+        if (c.fader != null) { chFader[n] = Math.max(0, Math.min(1, Number(c.fader))); applyChFaders(); }
+        for (const [k, p] of [["trim", `trim${n}`], ["hi", `eq${n}hi`], ["mid", `eq${n}mid`], ["low", `eq${n}low`], ["color", `color${n}`]])
+          if (c[k] != null) setParam(p, Number(c[k]));
+      }
+      if (args.master_db != null) setParam("master", Number(args.master_db));
+      if (args.echo) {
+        const e = args.echo;
+        if (e.beat != null) { const i = FX_BEATS.findIndex(([, l]) => l === String(e.beat)); if (i >= 0) fx.beat = i; }
+        if (e.channel != null) { fx.ch = String(e.channel).toUpperCase().startsWith("M") ? "M" : Number(e.channel); routeFx(); }
+        if (e.level != null) setParam("fxlevel", Number(e.level));
+        if (e.on != null) fx.on = !!e.on;
+        updateFx();
+      }
+      return mixerStatus();
+    }
+    if (name === "autoplay") {
+      let tracks = [], label = "";
+      if (args.ids?.length) { tracks = args.ids.map(trackById).filter(Boolean); label = args.name || ""; }
+      else if (args.playlist) {
+        const p = playlistByName(args.playlist);
+        if (p.none) return { error: `no playlist called "${args.playlist}"`, playlists: p.all.map(x => x.path).slice(0, 60) };
+        tracks = JSON.parse(web.playlist_tracks(p.id)).map(x => trackById(x.id)).filter(Boolean); label = p.path;
+      } else return { error: "pass playlist (a name) or ids" };
+      if (args.shuffle) tracks.sort(() => Math.random() - 0.5);
+      if (args.start_at) tracks = tracks.slice(Math.max(0, Number(args.start_at) - 1));
+      return await startAutoplay(tracks, Number(args.mix_seconds) || 16, label);
+    }
+    if (name === "stop_autoplay") { const was = auto.on; stopAutoplay("Autoplay stopped."); return { stopped: was }; }
+    if (name === "open_board") { args.open === false ? closeBoard() : openBoard(); return { board_open: boardOpen() }; }
+  } catch (e) { return { error: e.message }; }
+  return null;
+}
+// Stick tools the browser runs itself: backups, the pre-gig check, eject.
+const NEVER_PLAYABLE = [".ogg", ".opus", ".wma", ".ape", ".dsf", ".dff"];
+async function stickTool(name, args) {
+  if (name === "backup_stick") { const b = await backupStick(args.note || "asked in chat"); renderBackups(); return { backup: b.name, files: Object.keys(b.manifest.files), where: "this browser's storage for recordstick" }; }
+  if (name === "list_stick_backups") return (await listBackups()).filter(b => b.manifest.stick === stick.name).map(b => ({ backup: b.name, made: b.manifest.made, note: b.manifest.note, files: Object.keys(b.manifest.files) }));
+  if (name === "restore_stick_backup") {
+    const b = (await listBackups()).find(x => x.name === args.backup && x.manifest.stick === stick.name);
+    if (!b) return { error: `no backup called ${args.backup} for this stick; see list_stick_backups` };
+    await restoreBackup(b); return { done: "the restore dialog was shown; the status line says whether the DJ went ahead" };
+  }
+  if (name === "eject_stick") { await ejectStick(); return { closed: true, note: "The DJ still has to eject the stick on their computer (Finder's eject button, or Safely Remove on Windows) before unplugging it." }; }
+  if (name === "ready_for_set") {
+    let scope = [...stick.files.values()], label = "whole stick";
+    if (args.playlists?.length) {
+      const ids = new Set();
+      for (const pn of args.playlists) { const p = playlistByName(pn); if (p.none) return { error: `no playlist called "${pn}"` }; JSON.parse(web.playlist_tracks(p.id)).forEach(t => ids.add(t.id)); }
+      scope = scope.filter(t => ids.has(t.id)); label = args.playlists.join(", ");
+    }
+    const ext = t => (t.file || "").toLowerCase().replace(/^.*(\.[^./]+)$/, "$1"), ex = l => l.slice(0, 10).map(t => `${t.artist} - ${t.title}`);
+    const check = await checkStick(args.limit || 20), blocking = [], warnings = [];
+    const bad = scope.filter(t => NEVER_PLAYABLE.includes(ext(t))), lossless = scope.filter(t => ext(t) === ".flac");
+    if (bad.length) blocking.push({ problem: "format no Pioneer player reads (OGG, Opus, WMA, APE, DSD)", count: bad.length, examples: ex(bad) });
+    if (lossless.length) warnings.push({ problem: "FLAC: newer players read it (CDJ-2000NXS2, CDJ-3000, XDJ-XZ), older ones don't", count: lossless.length, examples: ex(lossless) });
+    return { scope: label, tracks: scope.length, blocking, warnings, file_check: check };
+  }
+  return null;
+}
+async function ejectStick() {
+  if (!stick) return;
+  const name = stick.label;
+  stopAutoplay(); closeBoard();
+  for (const n of [1, 2]) { const a = audioOf(n); a.pause(); a.removeAttribute("src"); a.load(); if (decks[n].url) URL.revokeObjectURL(decks[n].url); Object.assign(decks[n], { track: null, url: null, data: null, cue: null, previewing: false }); }
+  await idbPut("stick", null).catch(() => {});
+  stick = null; allTracks = null;
+  $("stickChip").hidden = true; $("stickChip").classList.remove("on"); $("workspace").hidden = true; $("connect").hidden = false; $("reopenBtn").hidden = true;
+  setStickStatus(`${name} is closed. Eject it on your computer before unplugging it.`, "ok");
+  $("ejectName").textContent = name; $("ejectDlg").showModal();
+}
+$("pickBtn").onclick = ejectStick;
+$("ejectOk").onclick = () => $("ejectDlg").close();
+
+if (location.hostname === "localhost" || location.hostname === "127.0.0.1") window.dj4eva = { get auto() { return auto; }, runDeck: deckTool, engine, openStick, runTool, load, decks, get mix() { return mix; }, get stick() { return stick; }, get web() { return web; }, get py() { return py; } };
 </script>
 </body>
 </html>
