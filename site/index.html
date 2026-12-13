@@ -30,7 +30,7 @@ header{color:var(--fg,var(--ink))}
 body.boardview header{position:relative;z-index:60}   /* the colour palette opens over the board */
 .bgpick{position:relative}
 .bgpick > button{width:30px;height:30px;padding:0;border-radius:50%;border:2px solid currentColor;
-  background:conic-gradient(#ee3b24,#f5c400,#1f9d55,#0fa3a3,#2563eb,#7c3aed,#e83e8c,#ee3b24)}
+  background:var(--bg,var(--red));box-shadow:0 0 0 2px #0006}
 .bgpal{position:absolute;right:0;top:38px;z-index:20;background:#18181b;border-radius:14px;padding:12px;box-shadow:0 16px 40px #0008;
   display:grid;grid-template-columns:repeat(7,30px);gap:8px;color:#f2f2f5;font-size:12px}
 .bgpal[hidden]{display:none}
@@ -63,8 +63,8 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px)
 .chatside .status{margin:0}.chatside .status:empty{display:none}.chatside .status:not(:empty){background:var(--card);border-radius:12px;padding:8px 12px}
 .chatside .welcome h1{font-size:30px}
 #log .welcome .prompts button{text-align:left}
-.ws-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(5.5em,1fr));gap:6px;margin:12px 0 8px}
-.ws-stats div{background:var(--paper);border-radius:10px;padding:7px 10px;display:grid;min-width:0}
+.ws-stats{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 8px}
+.ws-stats div{flex:1 0 auto;background:var(--paper);border-radius:10px;padding:7px 10px;display:grid}
 .ws-stats b{font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ws-stats span{color:var(--soft);font-size:12px}
 .ws-h{margin:16px 0 0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
 .welcome .ws-h + .prompts{margin-top:8px}
@@ -356,6 +356,8 @@ body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{dis
 .bleft[data-tab="rs"] > .bdeck,.bleft[data-tab="deck"] > .bstick{display:none}
 .bstick{background:#18181b;border-radius:1em;padding:1.3em;overflow:auto;font:400 15px/1.4 system-ui,sans-serif;letter-spacing:normal;color:#e6e6ea;user-select:text;display:flex;flex-direction:column;gap:.8em}
 #rsCards{display:flex;flex-direction:column;gap:.8em}
+.bs-model{display:grid;gap:.3em;font-size:.85em;color:#a3a3ad}
+.bs-model select{width:100%;background:#111;color:#f2f2f5;border:1px solid #ffffff30;border-radius:.6em;padding:.45em .6em;font:500 1.05em system-ui,sans-serif}
 .bs-brand{display:flex;align-items:center;gap:.5em;font:900 1.4em/1 "Roboto Condensed","Arial Narrow",system-ui,sans-serif;color:#fff;margin-bottom:.2em}
 .bs-mark{width:1.1em;height:1.1em;border-radius:50%;border:.22em solid #ee3b24;box-shadow:inset 0 0 0 .18em #18181b,inset 0 0 0 1em #ee3b24}
 .bs-card{background:#222226;border-radius:.8em;padding:.9em 1em;display:grid;gap:.5em}
@@ -749,6 +751,7 @@ function setBg(c, save = true) {
     document.body.style.setProperty("--fg", "#f7f2ee"); document.body.classList.add("darkbg");
     if (save) localStorage.setItem("dj4eva-bg", "rgb");
     $("bgPal").querySelectorAll(".sw").forEach(s => s.classList.toggle("cur", s.dataset.c === "rgb"));
+    document.querySelector(".bs-hint") && (document.querySelector(".bs-hint").textContent = "RGB: slowly changing");
     if (!rgbOn) { rgbOn = true; requestAnimationFrame(rgbFrame); }
     return;
   }
@@ -763,6 +766,7 @@ function setBg(c, save = true) {
   if (save) c === BG_DEFAULT ? localStorage.removeItem("dj4eva-bg") : localStorage.setItem("dj4eva-bg", c);
   $("bgPal").querySelectorAll(".sw").forEach(s => s.classList.toggle("cur", s.dataset.c === c));
   $("bgColor").value = c;
+  document.querySelector(".bs-hint") && (document.querySelector(".bs-hint").textContent = c === BG_DEFAULT ? "recordstick red" : c);
 }
 $("bgPal").innerHTML = `<button type="button" class="sw rgb" data-c="rgb" aria-label="RGB: colours that slowly change" title="RGB: glides slowly through the colours"></button>` +
   BG_SWATCHES.map(c => `<button type="button" class="sw" data-c="${c}" style="background:${c}" aria-label="Background ${c}" title="${c}"></button>`).join("") +
@@ -1770,7 +1774,6 @@ function buildBoard() {
     const b = e.target.closest("button[data-rs]"); if (!b) return;
     if (b.dataset.rs === "signin") payWithAisa();
     else if (b.dataset.rs === "signout") { if (confirm("Sign out of AISA on this browser? Chat goes back to the free AI.")) signOut(); }
-    else if (b.dataset.rs === "model") { setRightTab("chat", true); showAi(true); }
   };
   el.querySelector("#bright .btabs").onclick = e => { const t = e.target.closest("[data-tab]"); if (t) setRightTab(t.dataset.tab, true); };
   el.addEventListener("click", e => {
@@ -1838,24 +1841,27 @@ function setLeftTab(t, save) {
   $("bleft").dataset.tab = t;
   $("bleft").querySelectorAll(".btabs [data-tab]").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === t));
   if (save) localStorage.setItem("dj4eva-lefttab", t);
-  if (t === "rs") renderRsPanel();
+  if (t === "rs") renderRsPanel(); else homeModel();
 }
-// The RECORDSTICK tab: the AI sign-in, and recordstick for Claude and other AI apps (the skill, the MCP server, the code).
+// The model picker lives in the chat's AI panel, and moves into the RECORDSTICK tab while that's showing.
+const homeModel = () => $("aiChip").insertBefore($("model"), $("signBtn"));
+// The RECORDSTICK tab: the background colour, the AI (sign-in and model), and recordstick for Claude and other AI apps.
 function renderRsPanel() {
   const el = $("rsCards"); if (!el) return;
-  const a = auth(), model = a && $("model").value && !$("model").value.startsWith("__") ? $("model").value : "";
+  homeModel();
+  const a = auth();
   const free = !house.on ? "The free AI is off today." : `Free AI${house.remaining !== null ? `: ${house.remaining} of ${house.daily} questions left today` : ""}.`;
   el.innerHTML = `<section class="bs-card"><h3>AI for the chat</h3>${a
-      ? `<p><span class="bs-ok"></span>Signed in to <b>AISA</b>${model ? ` · <code>${esc(model)}</code>` : ""}. You pay AISA for what you use.</p>
-         <div class="bs-row"><button type="button" data-rs="model">Change model</button><button type="button" class="ghost" data-rs="signout">Sign out of AISA</button></div>`
+      ? `<p><span class="bs-ok"></span>Signed in to <b>AISA</b>. You pay AISA for what you use.</p>
+         <label class="bs-model">Model<span id="rsModel"></span></label>
+         <div class="bs-row"><button type="button" class="ghost" data-rs="signout">Sign out of AISA</button></div>`
       : `<p>${esc(free)} Sign in to AISA for no daily limit and your choice of model; you pay AISA for what you use.</p>
          <div class="bs-row"><button type="button" data-rs="signin">Pay with AISA</button></div>`}</section>
     <section class="bs-card"><h3>Skill</h3><p>Teaches Claude how to work with a rekordbox stick: themed sets, checks, playlist changes.</p>
       <div class="bs-row"><a class="bs-btn" href="/recordstick-skill.zip" download>Download the skill</a><a class="bs-btn ghost" href="/skill.md" target="_blank" rel="noopener">Read it</a></div></section>
     <section class="bs-card"><h3>MCP server</h3><p>recordstick's tools in Claude Desktop and other MCP apps, reading the stick on your computer.</p>
-      <div class="bs-row"><a class="bs-btn" href="/recordstick.mcpb" download title="Open it, click Install, pick your stick">Add to Claude Desktop</a><a class="bs-btn ghost" href="/about/#i">Other apps</a></div></section>
-    <section class="bs-card"><h3>GitHub</h3><p>Free and open source (AGPL). Issues and pull requests welcome.</p>
-      <div class="bs-row"><a class="bs-btn" href="https://github.com/opencolin/dj4eva-library" target="_blank" rel="noopener">opencolin/dj4eva-library</a></div></section>`;
+      <div class="bs-row"><a class="bs-btn" href="/recordstick.mcpb" download title="Open it, click Install, pick your stick">Add to Claude Desktop</a><a class="bs-btn ghost" href="/about/#i">Other apps</a></div></section>`;
+  if (a) $("rsModel").append($("model"));
 }
 function openBoard() {
   board ||= buildBoard();
@@ -1864,6 +1870,7 @@ function openBoard() {
   $("bright").append($("chatSide")); setRightTab(localStorage.getItem("dj4eva-righttab") || "chat");
   setLeftTab(localStorage.getItem("dj4eva-lefttab") || "deck");
   $("bgSlot").prepend(document.querySelector(".bgpick"));
+  setBg(localStorage.getItem("dj4eva-bg") || BG_DEFAULT, false);
   $("viewBtn").title = $("viewBtn").ariaLabel = "Back to the compact view";
   placeBoard(); drawScreen(); drawBoard(); $("xdj").focus();
   if ($("welcome") && stick) renderWelcome();
@@ -1872,7 +1879,7 @@ function closeBoard() {
   if (!boardOpen()) return;
   if (document.fullscreenElement === board) document.exitFullscreen();
   board.hidden = true; document.querySelector(".screenpane").prepend($("xdj")); $("xdj").classList.remove("inboard");
-  $("workspace").append($("chatSide")); showPal(false);
+  $("workspace").append($("chatSide")); showPal(false); homeModel();
   document.querySelector(".stickhead #stickChip").after(document.querySelector(".bgpick"));
   document.body.classList.remove("boardview"); document.documentElement.style.removeProperty("--hdr");
   $("viewBtn").title = $("viewBtn").ariaLabel = "Full board";
@@ -2518,7 +2525,11 @@ fetch("/api/chat").then(r => r.ok ? r.json() : null).then(h => { if (h) { house 
 function payWithAisa() { startSignin().catch(e => showError(e.message)); }
 $("signBtn").onclick = () => payWithAisa();
 const showAi = open => { $("aiPop").hidden = !open; $("aiBtn").setAttribute("aria-expanded", open); if (open) $("aiPop").style.bottom = $("ask").offsetHeight + 8 + "px"; };
-$("aiBtn").onclick = e => { e.stopPropagation(); showAi($("aiPop").hidden); };
+$("aiBtn").onclick = e => {
+  e.stopPropagation();
+  if (boardOpen()) { setLeftTab("rs", true); $("rsCards").scrollIntoView({ block: "nearest" }); ($("model").hidden ? document.querySelector('[data-rs="signin"]') : $("model"))?.focus(); }
+  else showAi($("aiPop").hidden);
+};
 document.addEventListener("pointerdown", e => { if (!$("aiPop").hidden && !e.target.closest("#aiPop, #aiBtn")) showAi(false); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("aiPop").hidden) { showAi(false); $("aiBtn").focus(); } });
 // Sign-ins to the providers this page used to offer (OpenRouter, API keys and others) no longer apply.
