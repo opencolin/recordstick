@@ -64,3 +64,36 @@ def test_web_bundle_is_up_to_date():
     import build_web
     built = json.loads((ROOT / "site" / "py-bundle.json").read_text())
     assert built["version"] == build_web.bundle()["version"], "run: python3 scripts/build_web.py"
+
+
+def _plain_onelib(path, tracks):
+    import sqlite3
+    c = sqlite3.connect(path)
+    c.execute("CREATE TABLE content (content_id INTEGER PRIMARY KEY, title TEXT, path TEXT)")
+    c.execute("CREATE TABLE playlist (playlist_id INTEGER PRIMARY KEY, sequenceNo INTEGER, name TEXT, "
+              "image_id INTEGER, attribute INTEGER, playlist_id_parent INTEGER)")
+    c.execute("CREATE TABLE playlist_content (playlist_id INTEGER, content_id INTEGER, sequenceNo INTEGER)")
+    c.executemany("INSERT INTO content VALUES (?, ?, ?)", [(i, f"T{i}", p) for i, p in enumerate(tracks, 1)])
+    c.execute("INSERT INTO playlist VALUES (1, 1, 'Only In OneLibrary', NULL, 0, 0)")
+    c.commit(); c.close()
+
+
+def test_sync_onelib_matches_export_pdb(loaded, tmp_path):
+    from dj4eva import onelibrary
+    root, _ = loaded
+    files = json.loads(web.track_files())
+    plain = tmp_path / "plain.db"
+    _plain_onelib(plain, [f["file"] for f in files])
+    ids = [f["id"] for f in files]
+    web.plan_change(json.dumps([{"op": "create_folder", "name": "Gigs"},
+                                {"op": "create", "name": "Fri", "folder": "Gigs", "ids": ids[:3]},
+                                {"op": "create", "name": "Sat", "ids": ids[3:]}]))
+    out = json.loads(web.sync_onelib(str(plain)))
+    assert out["changed"] and not out["skipped"]
+    assert any("removed 'Only In OneLibrary'" in c for c in out["changes"])
+    c = onelibrary.connect(plain, plain=True)
+    m = onelibrary.state(c); c.close()
+    nodes, lists, order = onelibrary.pdb_playlists((root / web.PENDING).read_bytes())
+    assert m.nodes == nodes == {("Gigs",): True, ("Gigs", "Fri"): False, ("Sat",): False}
+    assert m.lists == lists and m.lists[("Gigs", "Fri")] == [f["file"] for f in files[:3]]
+    assert json.loads(web.sync_onelib(str(plain)))["changed"] is False  # already in line: nothing to do

@@ -309,7 +309,7 @@ async function openStick(handle, analyze = false) {
   $("stickActions").hidden = false;
   $("stickInfo").innerHTML = `<div class="big">${overview.tracks.toLocaleString()} tracks</div>` +
     `<div class="muted">${overview.hours} hours · ${overview.bpm_range ? overview.bpm_range.join("–") + " BPM" : ""} · read in ${Math.round(performance.now() - t0)} ms</div>` +
-    (hasOneLibrary ? `<div class="muted" style="margin-top:6px">Also has <code>exportLibrary.db</code> for newer players: the browser can't update that one yet (see below).</div>` : "");
+    (hasOneLibrary ? `<div class="muted" style="margin-top:6px">Also has <code>exportLibrary.db</code> for newer players (CDJ-3000X, OPUS-QUAD): playlist changes go to both.</div>` : "");
   renderPlaylists();
   renderBackups();
   if (analyze && !messages.length) ask(ANALYZE);
@@ -459,13 +459,6 @@ function confirmChange(title, html) {
   });
 }
 
-async function writeExportPdb(bytes) {
-  const rb = await rekordboxDir(stick.handle);
-  const fh = await rb.getFileHandle("export.pdb");
-  const w = await fh.createWritable({ keepExistingData: false });   // Chrome writes a side file and swaps it in on close
-  await w.write(bytes); await w.close();
-  return new Uint8Array(await (await fh.getFile()).arrayBuffer());
-}
 
 async function reloadAfterWrite(bytes) {
   py.FS.writeFile(stick.root + "/PIONEER/rekordbox/export.pdb", bytes);
@@ -474,42 +467,135 @@ async function reloadAfterWrite(bytes) {
   renderPlaylists(); renderBackups();
 }
 
+/* exportLibrary.db (newer players) is SQLite encrypted with SQLCipher 4's defaults: 4096-byte pages, AES-256-CBC, a 16-byte
+   IV and a 64-byte HMAC-SHA512 at the end of each page, keys from PBKDF2-HMAC-SHA512 (256,000 rounds; 2 for the HMAC key)
+   over the 16-byte salt at the start of the file. The browser's own Web Crypto does all of it. */
+const SC = { page: 4096, reserve: 80 };
+async function sqlcipherKeys(salt) {
+  const pass = await crypto.subtle.importKey("raw", new TextEncoder().encode(web.onelib_key()), "PBKDF2", false, ["deriveBits"]);
+  const raw = new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-512", salt, iterations: 256000 }, pass, 256));
+  const hsalt = salt.map(b => b ^ 0x3a);
+  const hpass = await crypto.subtle.importKey("raw", raw, "PBKDF2", false, ["deriveBits"]);
+  const hraw = new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-512", salt: hsalt, iterations: 2 }, hpass, 256));
+  return { aes: await crypto.subtle.importKey("raw", raw, "AES-CBC", false, ["encrypt", "decrypt"]),
+           mac: await crypto.subtle.importKey("raw", hraw, { name: "HMAC", hash: "SHA-512" }, false, ["sign", "verify"]) };
+}
+const pageNo = i => { const b = new Uint8Array(4); new DataView(b.buffer).setUint32(0, i + 1, true); return b; };
+const cat = (...parts) => { const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0)); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; } return out; };
+async function aesBlock(aes, block) {   // one raw AES block, via CBC with a zero IV
+  return new Uint8Array(await crypto.subtle.encrypt({ name: "AES-CBC", iv: new Uint8Array(16) }, aes, block)).slice(0, 16);
+}
+async function sqlcipherDecrypt(data) {
+  const { page, reserve } = SC;
+  if (data.length % page) throw new Error("exportLibrary.db isn't a whole number of pages");
+  const salt = data.slice(0, 16), keys = await sqlcipherKeys(salt), out = new Uint8Array(data.length);
+  for (let i = 0; i < data.length / page; i++) {
+    const pg = data.subarray(i * page, (i + 1) * page), off = i === 0 ? 16 : 0;
+    const enc = pg.subarray(off, page - reserve), iv = pg.subarray(page - reserve, page - reserve + 16), mac = pg.subarray(page - 64);
+    if (!await crypto.subtle.verify("HMAC", keys.mac, mac, cat(enc, iv, pageNo(i)))) throw new Error(`exportLibrary.db page ${i + 1} failed its checksum`);
+    // Web Crypto insists on padding: add one block that decrypts to a full padding block, so the real data comes out whole.
+    const pad = await aesBlock(keys.aes, enc.slice(-16).map(b => b ^ 16));
+    const plain = new Uint8Array(await crypto.subtle.decrypt({ name: "AES-CBC", iv }, keys.aes, cat(enc, pad)));
+    if (i === 0) out.set(new TextEncoder().encode("SQLite format 3\0"), 0);
+    out.set(plain, i * page + off);
+  }
+  return { plain: out, salt, keys };
+}
+async function sqlcipherEncrypt(plain, salt, keys) {
+  const { page, reserve } = SC, out = new Uint8Array(plain.length);
+  for (let i = 0; i < plain.length / page; i++) {
+    const off = i === 0 ? 16 : 0, iv = crypto.getRandomValues(new Uint8Array(16));
+    const enc = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-CBC", iv }, keys.aes, plain.subarray(i * page + off, (i + 1) * page - reserve))).slice(0, page - reserve - off);
+    const mac = new Uint8Array(await crypto.subtle.sign("HMAC", keys.mac, cat(enc, iv, pageNo(i))));
+    out.set(cat(i === 0 ? salt : new Uint8Array(0), enc, iv, mac), i * page);
+  }
+  return out;
+}
+const sameBytes = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+
+/* Work out the exportLibrary.db side of a change: decrypt, bring its playlists in line with export.pdb, encrypt, and
+   check the new file decrypts back to exactly what was planned. Returns null when there's nothing to do. */
+async function planOneLibrary(rb) {
+  if (!stick.hasOneLibrary) return null;
+  try {
+    const wal = await (await rb.getFileHandle("exportLibrary.db-wal")).getFile().catch(() => null);
+    if (wal && wal.size) return { skip: "exportLibrary.db has unsaved changes from another app (a -wal file), so it was left alone" };
+  } catch {}
+  const orig = await readFile(rb, "exportLibrary.db");
+  const { plain, salt, keys } = await sqlcipherDecrypt(orig);
+  const path = stick.root + "/onelib-plain.db";
+  py.FS.writeFile(path, plain);
+  const sync = JSON.parse(web.sync_onelib(path));
+  if (!sync.changed) return { changes: [], skipped: sync.skipped };
+  const newPlain = py.FS.readFile(path);
+  const enc = await sqlcipherEncrypt(newPlain, salt, keys);
+  if (!sameBytes((await sqlcipherDecrypt(enc)).plain, newPlain)) throw new Error("re-encrypted exportLibrary.db didn't decrypt back the same");
+  return { changes: sync.changes, skipped: sync.skipped, bytes: enc, origSha: await sha256(orig) };
+}
+
+async function writeDbFile(name, bytes) {
+  const rb = await rekordboxDir(stick.handle);
+  const fh = await rb.getFileHandle(name);
+  const w = await fh.createWritable({ keepExistingData: false });   // Chrome writes a side file and swaps it in on close
+  await w.write(bytes); await w.close();
+  return new Uint8Array(await (await fh.getFile()).arrayBuffer());
+}
+
 async function changePlaylists(changes) {
-  let plan;
+  let plan, one = null;
   try { plan = JSON.parse(web.plan_change(JSON.stringify(changes))); }
   catch (e) { return { error: pyErr(e), written: false }; }
-  if (!plan.changed) return { written: false, note: "nothing to change", changes: plan.changes };
-  const oneLib = stick.hasOneLibrary
-    ? `<div class="note"><b>Older players only for now.</b> This updates <code>export.pdb</code>, which the XDJ-XZ and other CDJ/XDJ players read. Newer players that read <code>exportLibrary.db</code> (CDJ-3000X, OPUS-QUAD) won't see the change until you make it with the desktop version.</div>` : "";
+  const rb = await rekordboxDir(stick.handle);
+  try { one = await planOneLibrary(rb); }
+  catch (e) { one = { skip: `exportLibrary.db couldn't be updated (${pyErr(e)}), so it was left alone` }; }
+  const oneChanges = one?.bytes ? one.changes : [];
+  if (!plan.changed && !oneChanges.length) return { written: false, note: "nothing to change", changes: plan.changes };
+
+  const li = list => list.map(c => `<li>${esc(c)}</li>`).join("");
+  const oneNote = !stick.hasOneLibrary ? ""
+    : one?.skip ? `<div class="note"><b>Older players only this time.</b> ${esc(one.skip)}. The XDJ-XZ and other players that read <code>export.pdb</code> will see the change; newer players (CDJ-3000X, OPUS-QUAD) won't.</div>`
+    : oneChanges.length ? `<div class="note"><b>Newer players too.</b> <code>exportLibrary.db</code>, which the CDJ-3000X and OPUS-QUAD read, gets the same playlists:<ul>${li(oneChanges)}</ul>` +
+        (one.skipped?.length ? `Left out: ${esc(one.skipped.join("; "))}.` : "") + `</div>` : "";
   const ok = await confirmChange(`Change ${stick.name}?`,
-    `<ul>${plan.changes.map(c => `<li>${esc(c)}</li>`).join("")}</ul>` +
-    `<p class="muted">First it copies the stick's database to this computer as a backup. Nothing is uploaded. Then it writes the new <code>export.pdb</code>, reads it back and checks it. If anything is off, it puts the backup back.</p>` + oneLib);
+    (plan.changed ? `<ul>${li(plan.changes)}</ul>` : `<p>The playlists for older players are already right.</p>`) + oneNote +
+    `<p class="muted">First it copies the stick's databases to this computer as a backup. Nothing is uploaded. Then it writes the changes, reads them back and checks them. If anything is off, it puts the backup back.</p>`);
   if (!ok) return { written: false, cancelled: true, message: "The DJ said no. Nothing was written." };
 
-  const rb = await rekordboxDir(stick.handle);
-  if (await sha256(await readFile(rb, "export.pdb")) !== stick.sha) {
+  if (await sha256(await readFile(rb, "export.pdb")) !== stick.sha
+      || (one?.origSha && await sha256(await readFile(rb, "exportLibrary.db")) !== one.origSha)) {
     await openStick(stick.handle);
     return { written: false, error: "The stick's library changed since it was opened (another app wrote to it). It has been re-read: plan the change again." };
   }
   let backup;
-  try { backup = await backupStick(plan.changes.join("; ").slice(0, 160)); }
+  try { backup = await backupStick([...plan.changes, ...oneChanges].join("; ").slice(0, 160)); }
   catch (e) { return { written: false, error: "Backup failed, so nothing was written: " + e.message }; }
 
-  const newBytes = py.FS.readFile(stick.root + "/" + "pending-export.pdb");
+  const written = [];
   try {
-    const back = await writeExportPdb(newBytes);
-    py.FS.writeFile(stick.root + "/readback.pdb", back);
-    web.check_written(stick.root + "/readback.pdb");
-    await reloadAfterWrite(back);
+    if (plan.changed) {
+      written.push("export.pdb");
+      const back = await writeDbFile("export.pdb", py.FS.readFile(stick.root + "/pending-export.pdb"));
+      py.FS.writeFile(stick.root + "/readback.pdb", back);
+      web.check_written(stick.root + "/readback.pdb");
+    }
+    if (one?.bytes) {
+      written.push("exportLibrary.db");
+      const back = await writeDbFile("exportLibrary.db", one.bytes);
+      if (!sameBytes(back, one.bytes)) throw new Error("exportLibrary.db read back different");
+    }
+    if (plan.changed) await reloadAfterWrite(py.FS.readFile(stick.root + "/readback.pdb")); else renderBackups();
     return { written: true, changes: plan.changes, backup: backup.name, pages_changed: plan.pages_changed,
-      exportLibrary_db: stick.hasOneLibrary ? "not updated (the browser can't write it yet): newer players won't show this change" : "none on this stick" };
+      exportLibrary_db: !stick.hasOneLibrary ? "none on this stick" : one?.skip ? "not updated: " + one.skip
+        : oneChanges.length ? { updated: true, changes: oneChanges, skipped: one.skipped } : "already matched" };
   } catch (e) {
     const why = pyErr(e);
     try {
-      const old = await readFile(backup.dir, "export.pdb");
-      const back = await writeExportPdb(old);
-      if (await sha256(back) !== backup.manifest.files["export.pdb"].sha256) throw new Error("restored file reads back different");
-      await reloadAfterWrite(back);
+      for (const f of written) {
+        const old = await readFile(backup.dir, f);
+        const back = await writeDbFile(f, old);
+        if (await sha256(back) !== backup.manifest.files[f].sha256) throw new Error(`restored ${f} reads back different`);
+      }
+      await reloadAfterWrite(await readFile(rb, "export.pdb"));
       return { written: false, error: `The write failed a check (${why}). The backup was put back and the stick is as it was.` };
     } catch (e2) {
       return { written: false, error: `The write failed (${why}) AND putting the backup back failed (${e2.message}). Don't use the stick. The backup is saved on this computer as ${backup.name}: use Save next to it in the sidebar.` };
@@ -854,7 +940,7 @@ renderAuth();
 finishSignin().catch(e => showError(e.message));
 
 // For automated tests on a local copy: open a stick from bytes instead of the picker.
-if (location.hostname === "localhost" || location.hostname === "127.0.0.1") window.dj4eva = { engine, openStick, runTool, get stick() { return stick; }, get web() { return web; } };
+if (location.hostname === "localhost" || location.hostname === "127.0.0.1") window.dj4eva = { engine, openStick, runTool, get stick() { return stick; }, get web() { return web; }, get py() { return py; } };
 </script>
 </body>
 </html>

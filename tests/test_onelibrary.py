@@ -62,11 +62,11 @@ def test_failed_exportlibrary_write_restores_both(fake_stick, monkeypatch):
     real = onelibrary.connect
     calls = []
 
-    def connect(path):
+    def connect(path, plain=False):
         calls.append(path)
         if len(calls) > 1:  # the first opens the copy; the second is the read-back on the stick
             raise RuntimeError("simulated read-back failure")
-        return real(path)
+        return real(path, plain)
     monkeypatch.setattr(onelibrary, "connect", connect)
     with pytest.raises(stick.StickError, match="backup was put back"):
         stick.change_playlists(fake_stick, [{"op": "create", "name": "X", "tracks": ["/Contents/t1.mp3"]}])

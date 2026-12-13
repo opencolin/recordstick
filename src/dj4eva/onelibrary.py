@@ -20,7 +20,11 @@ from .third_party.djsync._key import get_default_key
 PLAYLIST, FOLDER = 0, 1
 
 
-def connect(path: str | Path):
+def connect(path: str | Path, plain: bool = False):
+    """Open exportLibrary.db. plain=True: a copy already decrypted (the web app decrypts it in the browser)."""
+    if plain:
+        import sqlite3
+        return sqlite3.connect(str(path), timeout=10, isolation_level=None)
     from sqlcipher3 import dbapi2 as sqlcipher
     conn = sqlcipher.connect(str(path), timeout=10, isolation_level=None)
     conn.execute(f"PRAGMA key = '{get_default_key()}'")
@@ -231,7 +235,18 @@ def apply(db_dir: Path, steps: list[tuple], workdir: Path) -> tuple[bytes, list[
     for ext in ("-wal",):
         if (db_dir / f"exportLibrary.db{ext}").is_file():
             shutil.copy2(db_dir / f"exportLibrary.db{ext}", workdir / f"exportLibrary.db{ext}")
-    conn = connect(tmp)
+    done, skipped = apply_file(tmp, steps)
+    for ext in ("-wal", "-shm"):
+        p = workdir / f"exportLibrary.db{ext}"
+        if p.exists() and p.stat().st_size:
+            raise ValueError("exportLibrary.db did not fold its journal back in")
+        p.unlink(missing_ok=True)
+    return tmp.read_bytes(), done, skipped
+
+
+def apply_file(path: Path, steps: list[tuple], plain: bool = False) -> tuple[list[str], list[str]]:
+    """Apply (method, args) steps to the database file at path, in place, and check the result."""
+    conn = connect(path, plain)
     try:
         before = state(conn)
         model, done = before.copy(), []
@@ -251,12 +266,61 @@ def apply(db_dir: Path, steps: list[tuple], workdir: Path) -> tuple[bytes, list[
             raise ValueError(f"exportLibrary.db integrity check failed: {integrity}")
     finally:
         conn.close()
-    for ext in ("-wal", "-shm"):
-        p = workdir / f"exportLibrary.db{ext}"
-        if p.exists() and p.stat().st_size:
-            raise ValueError("exportLibrary.db did not fold its journal back in")
-        p.unlink(missing_ok=True)
-    return tmp.read_bytes(), done, model.skipped
+    return done, model.skipped
+
+
+def pdb_playlists(pdb_bytes: bytes) -> tuple[dict, dict, dict]:
+    """export.pdb's playlist tree in this module's terms: (nodes, lists, order) keyed by name path, tracks as file paths."""
+    from .pdb import Pdb
+    from .pdbwrite import playlist_state
+    tree, by_pid, kids = playlist_state(pdb_bytes)
+    file_of = {t.id: t.file_path for t in Pdb(pdb_bytes).tracks()}
+
+    def path(pid: int) -> tuple:
+        out = []
+        while pid:
+            out.append(tree[pid][0])
+            pid = tree[pid][1]
+        return tuple(reversed(out))
+    nodes = {path(p): bool(tree[p][2]) for p in tree}
+    lists = {path(p): [file_of[t] for t in tids if t in file_of] for p, tids in by_pid.items() if p in tree}
+    order = {path(par): [tree[c][0] for c in cs] for par, cs in kids.items() if par == 0 or par in tree}
+    return nodes, {k: v for k, v in lists.items() if v}, order
+
+
+def sync_steps(have: Model, nodes: dict, lists: dict, order: dict) -> tuple[list[tuple], list[str]]:
+    """Steps that make exportLibrary.db's playlists match export.pdb's (nodes, lists, order), and what they do.
+
+    Worked out on a scratch copy of the model, so each step's position is right when it runs."""
+    m, steps, said = have.copy(), [], []
+
+    def step(method, *args):
+        if getattr(m, method)(*args):
+            steps.append((method, args))
+            return True
+        return False
+    gone = sorted((p for p in m.nodes if p not in nodes), key=len)
+    for p in gone:                                   # outermost first; deleting a folder takes its contents
+        if p in m.nodes and m.nodes[p] is not None and step("delete", p):
+            said.append(f"removed {'/'.join(p)!r}")
+    for p in sorted(nodes, key=len):                 # parents before children
+        if p in m.nodes and m.nodes[p] != nodes[p]:
+            if step("delete", p):
+                said.append(f"removed {'/'.join(p)!r} (folder/playlist mismatch)")
+        if p not in m.nodes:
+            if step("create", p[:-1], p[-1], nodes[p], [] if nodes[p] else lists.get(p, [])):
+                said.append(f"added {'/'.join(p)!r}")
+        elif not nodes[p] and m.lists.get(p, []) != lists.get(p, []):
+            if step("set_tracks", p, lists.get(p, [])):
+                said.append(f"updated the tracks in {'/'.join(p)!r}")
+    for parent, names in order.items():              # then the order the player shows
+        want = [n for n in names if parent + (n,) in m.nodes]
+        if [n for n in m.order.get(parent, []) if n in want] != want:
+            for i, n in enumerate(want):
+                if m.order[parent].index(n) != i:
+                    step("move", parent + (n,), parent, i)
+            said.append(f"reordered {'/'.join(parent) or 'the top level'}")
+    return steps, said
 
 
 def workdir() -> tempfile.TemporaryDirectory:

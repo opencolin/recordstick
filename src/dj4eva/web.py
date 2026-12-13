@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from . import stick
+from . import onelibrary, stick
 from .library import Library
 from .pdb import Pdb
 from .pdbwrite import PdbWriteError
@@ -67,6 +67,48 @@ def plan_change(changes_json: str) -> str:
     pending.write_bytes(out["new"])
     return json.dumps({"changed": True, "changes": out["changes"], "pages_changed": sorted(out["touched"]),
                        "bytes": len(out["new"])})
+
+
+def onelib_key() -> str:
+    """The passphrase every rekordbox stick uses for exportLibrary.db (the browser decrypts with it)."""
+    from .third_party.djsync._key import get_default_key
+    return get_default_key()
+
+
+def sync_onelib(plain_path: str) -> str:
+    """Make a decrypted copy of exportLibrary.db match export.pdb's playlists: the planned new export.pdb if a
+    change is pending, else the current one. Edits the file in place. Returns what changed as JSON."""
+    pending = _root / PENDING
+    target_bytes = pending.read_bytes() if pending.exists() else _pdb().read_bytes()
+    nodes, lists, order = onelibrary.pdb_playlists(target_bytes)
+    path = Path(plain_path)
+    raw = bytearray(path.read_bytes())
+    if raw[:16] != b"SQLite format 3\x00":
+        raise ValueError("exportLibrary.db didn't decrypt to a SQLite database")
+    wal = raw[18:20]
+    raw[18:20] = b"\x01\x01"          # WAL needs shared memory the browser doesn't have; the stick has no -wal file
+    path.write_bytes(bytes(raw))
+    conn = onelibrary.connect(path, plain=True)
+    try:
+        have = onelibrary.state(conn)
+    finally:
+        conn.close()
+    steps, said = onelibrary.sync_steps(have, nodes, lists, order)
+    skipped: list[str] = []
+    if steps:
+        _done, skipped = onelibrary.apply_file(path, steps, plain=True)
+    conn = onelibrary.connect(path, plain=True)
+    try:
+        after = onelibrary.state(conn)
+    finally:
+        conn.close()
+    want = onelibrary.Model(nodes, lists, order, after.known)
+    if not skipped and not onelibrary.same(after, want):
+        raise ValueError("exportLibrary.db doesn't match export.pdb's playlists after the sync")
+    raw = bytearray(path.read_bytes())
+    raw[18:20] = wal
+    path.write_bytes(bytes(raw))
+    return json.dumps({"changed": bool(steps), "changes": said, "skipped": skipped})
 
 
 def check_written(path: str) -> str:
