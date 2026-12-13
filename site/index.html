@@ -12,7 +12,7 @@
 :root{--red:#ee3b24;--ink:#120a08;--paper:#fff8f2;--card:#fff;--line:#12090822;--soft:#5b3a33;--ok:#0a7a32;--bad:#b3261e}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg,#2a2a30);color:var(--ink);font:15px/1.5 Archivo,system-ui,sans-serif;display:flex;flex-direction:column}
+body{margin:0;background:var(--bg,var(--red));color:var(--ink);font:15px/1.5 Archivo,system-ui,sans-serif;display:flex;flex-direction:column}
 code,pre,.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
 a{color:inherit}
 button,select,input,textarea{font:inherit;color:inherit}
@@ -752,7 +752,7 @@ $("stickName").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); e
 $("stickName").onblur = () => endRename(true);
 
 /* ---------------- Background colour ---------------- */
-const BG_DEFAULT = "#2a2a30";
+const BG_DEFAULT = "#ee3b24";
 const BG_SWATCHES = ["#ee3b24", "#ff7a1a", "#f5c400", "#1f9d55", "#0fa3a3", "#2563eb", "#7c3aed", "#e83e8c", "#f3ead8", "#8a8a92", "#2a2a30", "#0b0b0d"];
 // RGB mode: the page and the board's background glide slowly round the colour wheel (about a minute and a half a lap).
 let rgbOn = false;
@@ -783,7 +783,7 @@ function setBg(c, save = true) {
   if (save) localStorage.setItem("dj4eva-bg", c);
   $("bgPal").querySelectorAll(".sw").forEach(s => s.classList.toggle("cur", s.dataset.c === c));
   $("bgColor").value = c;
-  document.querySelector(".bs-hint") && (document.querySelector(".bs-hint").textContent = c === BG_DEFAULT ? "Default" : c === "#ee3b24" ? "recordstick red" : c);
+  document.querySelector(".bs-hint") && (document.querySelector(".bs-hint").textContent = c === BG_DEFAULT ? "recordstick red" : c);
 }
 $("bgPal").innerHTML = `<button type="button" class="sw rgb" data-c="rgb" aria-label="RGB: colours that slowly change" title="RGB: glides slowly through the colours"></button>` +
   BG_SWATCHES.map(c => `<button type="button" class="sw" data-c="${c}" style="background:${c}" aria-label="Background ${c}" title="${c}"></button>`).join("") +
