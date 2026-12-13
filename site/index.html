@@ -234,7 +234,7 @@ main[hidden],.chip[hidden]{display:none}
     <ol class="steps">
       <li><b>Plug in</b> the stick you play from: one exported from rekordbox for CDJs or XDJs.</li>
       <li><b>Pick the drive itself</b> (for example <i>SANDISK USB</i>), not a folder on it, and click <i>View files</i> or <i>Allow</i>.</li>
-      <li><b>Get the rundown:</b> tracks, missing files, duplicates, then ask for whatever you need.</li>
+      <li><b>Ask for what you need:</b> a rundown of the stick, a set for tonight, a check for missing files.</li>
     </ol>
     <p class="fine">The AI only sees track details it asks for (artist, title, BPM, key), sent through our server to AISA and not kept. Nothing on the stick changes unless you click yes. Free: 20 messages a day on us, or <a href="#" id="ownAi">use your own AI account</a>. <a href="/about/">What is this?</a></p>
   </div>
@@ -451,10 +451,10 @@ async function openStick(handle, analyze = false) {
   renderBackups();
   updateSave();
   const saved = messages.length ? null : await readSaved(handle);
-  if (saved) offerSaved(saved, analyze);
-  else if (analyze && !messages.length) ask(ANALYZE);
+  document.querySelectorAll("#log .offer").forEach(o => o.remove());   // an offer for the previous stick
+  if (saved) offerSaved(saved);
+  else if (!messages.length && !$("log").children.length) showChips(STARTERS);   // no automatic rundown: the prompts wait for a tap
 }
-const ANALYZE = "I just plugged in my stick. Give me the rundown: what's on it, and anything I should fix before my next gig.";
 const pickStick = async () => {
   try { await openStick(await showDirectoryPicker({ id: "dj4eva-stick", mode: "read" }), true); }
   catch (e) { if (e.name !== "AbortError") setStickStatus(`${e.name}: ${e.message}`, "bad"); }
@@ -1130,7 +1130,7 @@ function drawConversation(msgs) {    // redraw the chat from saved messages
   }
   showChips(lastSuggestions(msgs));
 }
-function offerSaved(saved, analyze) {
+function offerSaved(saved) {
   const when = saved.saved ? new Date(saved.saved).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) : "earlier";
   const asks = saved.messages.filter(m => m.role === "user").length;
   const box = add("ai offer", `<p>This stick has a saved conversation from <b>${esc(when)}</b> (${plural(asks, "question")}).</p>
@@ -1139,7 +1139,6 @@ function offerSaved(saved, analyze) {
     const go = e.target.closest("[data-go]")?.dataset.go; if (!go || busy) return;
     box.remove();
     if (go === "continue") { messages = saved.messages.map(m => ({ ...m })); drawConversation(messages); updateSave(); }
-    else if (analyze) ask(ANALYZE);
     else showChips(STARTERS);
   };
 }
