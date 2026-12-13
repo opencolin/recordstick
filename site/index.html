@@ -283,7 +283,6 @@ main[hidden],.chip[hidden]{display:none}
       <audio id="audio1" preload="auto"></audio><audio id="audio2" preload="auto"></audio>
     </section>
     <div class="status" id="checkStatus"></div>
-    <button class="small ghost" id="shortcutBtn" hidden title="Puts a small file on the stick that opens recordstick.com">Add a shortcut to this app on the stick</button>
   </section>
   <section class="panel scroll" id="backupPanel" aria-label="Backups">
     <h2>Backups on this computer</h2>
@@ -309,6 +308,7 @@ main[hidden],.chip[hidden]{display:none}
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V22h2v-3.08A7 7 0 0 0 19 12z" fill="currentColor"/></svg>
       </button>
       <button type="submit" id="send">Send</button>
+      <button type="button" class="ghost" id="saveChat" title="Save this conversation on the stick" hidden>Save</button>
       <button type="button" class="ghost" id="newChat" title="Start over">New</button>
     </form>
   </section>
@@ -449,8 +449,10 @@ async function openStick(handle, analyze = false) {
   $("pickBtn").textContent = "Change";
   renderPlaylists();
   renderBackups();
-  hasShortcut(handle).then(has => { if (stick?.handle === handle) $("shortcutBtn").hidden = has; });
-  if (analyze && !messages.length) ask(ANALYZE);
+  updateSave();
+  const saved = messages.length ? null : await readSaved(handle);
+  if (saved) offerSaved(saved, analyze);
+  else if (analyze && !messages.length) ask(ANALYZE);
 }
 const ANALYZE = "I just plugged in my stick. Give me the rundown: what's on it, and anything I should fix before my next gig.";
 const pickStick = async () => {
@@ -1087,43 +1089,109 @@ async function renderBackups() {
   $("backups").querySelectorAll("[data-restore]").forEach(btn => btn.onclick = () => restoreBackup(all[+btn.dataset.restore]));
 }
 
-/* ---------------- A shortcut on the stick, so the DJ can always find the app again ---------------- */
-// Two small files at the top of the stick, next to PIONEER (never inside it): an .html page that opens the app
-// in any browser on any computer, and a standard .url internet shortcut. Players ignore files like these.
-const SHORTCUT_HTML = "Open DJ4EVA.html", SHORTCUT_URL = "Open DJ4EVA.url", APP_URL = "https://recordstick.com/";
-async function hasShortcut(handle) {
-  try { await handle.getFileHandle(SHORTCUT_HTML); return true; } catch { return false; }
+/* ---------------- Save the conversation on the stick, and pick it up again later ---------------- */
+// Two files at the top of the stick, next to PIONEER (never inside it); players ignore files like these.
+// The .html page shows the conversation on any computer, offline, with a button back to the app.
+// The .json file is what the app reads when the stick is connected again, on any computer.
+const CONVO_HTML = "DJ4EVA conversation.html", CONVO_JSON = "DJ4EVA conversation.json", APP_URL = "https://recordstick.com/";
+function updateSave() { $("saveChat").hidden = !stick || !messages.length; }
+async function readSaved(handle) {
+  try {
+    const d = JSON.parse(await (await (await handle.getFileHandle(CONVO_JSON)).getFile()).text());
+    const ok = d?.app === "DJ4EVA" && Array.isArray(d.messages) && d.messages.length &&
+      d.messages.every(m => m && ["user", "assistant", "tool"].includes(m.role) && (m.content == null || typeof m.content === "string"));
+    return ok ? d : null;
+  } catch { return null; }
 }
-function shortcutPage() {
+function toolNames(msgs) {           // tool_call_id → {name, args}, so tool results can be labelled
+  const map = new Map();
+  for (const m of msgs) for (const c of m.tool_calls || []) {
+    let args = {}; try { args = JSON.parse(c.function?.arguments || "{}"); } catch {}
+    map.set(c.id, { name: c.function?.name || "tool", args });
+  }
+  return map;
+}
+function lastSuggestions(msgs) {
+  for (let i = msgs.length - 1; i >= 0; i--) if (msgs[i].role === "assistant" && msgs[i].content) return splitSuggestions(msgs[i].content)[1];
+  return [];
+}
+function drawConversation(msgs) {    // redraw the chat from saved messages
+  $("log").innerHTML = "";
+  const names = toolNames(msgs);
+  for (const m of msgs) {
+    if (m.role === "user") add("me", esc(m.content || ""));
+    else if (m.role === "assistant") { const shown = splitSuggestions(m.content || "")[0]; if (shown) add("ai", md(shown)); }
+    else { const t = names.get(m.tool_call_id) || { name: "tool", args: {} }; let r; try { r = JSON.parse(m.content); } catch { r = m.content; } addTool(t.name, t.args, r); }
+  }
+  showChips(lastSuggestions(msgs));
+}
+function offerSaved(saved, analyze) {
+  const when = saved.saved ? new Date(saved.saved).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) : "earlier";
+  const asks = saved.messages.filter(m => m.role === "user").length;
+  const box = add("ai offer", `<p>This stick has a saved conversation from <b>${esc(when)}</b> (${plural(asks, "question")}).</p>
+    <p><button type="button" class="small" data-go="continue">Continue where you left off</button> <button type="button" class="small ghost" data-go="fresh">Start fresh</button></p>`);
+  box.onclick = e => {
+    const go = e.target.closest("[data-go]")?.dataset.go; if (!go || busy) return;
+    box.remove();
+    if (go === "continue") { messages = saved.messages.map(m => ({ ...m })); drawConversation(messages); updateSave(); }
+    else if (analyze) ask(ANALYZE);
+    else showChips(STARTERS);
+  };
+}
+function conversationPage(saved) {
+  const names = toolNames(saved.messages), when = new Date(saved.saved).toLocaleString(undefined, { dateStyle: "long", timeStyle: "short" });
+  const body = saved.messages.map(m => {
+    if (m.role === "user") return `<div class="me">${esc(m.content || "")}</div>`;
+    if (m.role === "assistant") { const shown = splitSuggestions(m.content || "")[0]; return shown ? `<div class="ai">${md(shown)}</div>` : ""; }
+    const t = names.get(m.tool_call_id) || { name: "tool" }; let pretty = m.content || "";
+    try { pretty = JSON.stringify(JSON.parse(pretty), null, 1); } catch {}
+    return `<details><summary>${esc(LABELS[t.name] || t.name)}</summary><pre>${esc(pretty.slice(0, 20000))}</pre></details>`;
+  }).join("\n");
   return `<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Open DJ4EVA</title>
-<meta http-equiv="refresh" content="0; url=${APP_URL}">
-<style>body{font:18px system-ui,sans-serif;background:#ee3b24;color:#120a08;display:grid;place-items:center;min-height:90vh;margin:0}
-main{max-width:34em;padding:24px}a{color:#120a08;font-weight:700}</style></head>
-<body><main><h1>DJ4EVA</h1>
-<p>Opening <a href="${APP_URL}">${APP_URL.replace(/^https:\/\/|\/$/g, "")}</a>…</p>
-<p>It reads this stick in Chrome, Edge, Brave, Arc or Opera on a computer. If this opened in another browser, copy the address into one of those.</p>
-</main><script>location.replace(${JSON.stringify(APP_URL)})<\/script></body></html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DJ4EVA conversation · ${esc(saved.stick || "")}</title>
+<style>
+body{margin:0;font:16px/1.5 system-ui,-apple-system,sans-serif;background:#f4efe9;color:#1d1410}
+header{position:sticky;top:0;background:#ee3b24;color:#120a08;padding:14px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:20px;margin:0;flex:1}header p{margin:0;font-size:14px;flex-basis:100%}
+.open{background:#120a08;color:#fff;text-decoration:none;font-weight:700;padding:10px 18px;border-radius:999px}
+main{max-width:760px;margin:0 auto;padding:20px}
+.me,.ai{padding:12px 16px;border-radius:14px;margin:12px 0}
+.me{background:#1d1410;color:#fff;margin-left:15%;white-space:pre-wrap}.ai{background:#fff}
+.ai p{margin:.4em 0}code{background:#0001;padding:0 4px;border-radius:4px}
+details{margin:6px 0;font-size:13px;color:#6b5a50}pre{white-space:pre-wrap;word-break:break-word;background:#fff;padding:10px;border-radius:8px;max-height:24em;overflow:auto}
+footer{color:#6b5a50;font-size:13px;text-align:center;padding:24px}
+</style></head>
+<body><header><h1>DJ4EVA conversation</h1><a class="open" href="${APP_URL}">Open DJ4EVA</a>
+<p>Saved ${esc(when)} from the stick “${esc(saved.stick || "")}”. To keep going, open DJ4EVA in Chrome, Edge, Brave, Arc or Opera, connect this stick and choose <b>Continue where you left off</b>.</p></header>
+<main>
+${body}
+</main>
+<footer>Saved by DJ4EVA · ${esc(APP_URL.replace(/^https:\/\/|\/$/g, ""))}</footer>
+</body></html>
 `;
 }
-async function addShortcut() {
-  const ok = await confirmChange(`Add a shortcut to ${stick.name}?`,
-    `<p>This puts two small files at the top of the stick, next to the <code>PIONEER</code> folder:</p>
-     <ul><li><b>${SHORTCUT_HTML}</b>: double-click it on any computer to open DJ4EVA.</li>
-     <li><b>${SHORTCUT_URL}</b>: the same, as a standard web shortcut.</li></ul>
-     <p class="muted">Nothing in the <code>PIONEER</code> folder changes, and players ignore files like these. Together they take about 1 KB.</p>`);
+async function saveConversation() {
+  if (!stick || !messages.length || busy) return;
+  let exists = false; try { await stick.handle.getFileHandle(CONVO_JSON); exists = true; } catch {}
+  const ok = await confirmChange(`Save this conversation on ${stick.name}?`,
+    `<p>This puts two files at the top of the stick, next to the <code>PIONEER</code> folder:</p>
+     <ul><li><b>${CONVO_HTML}</b>: double-click it on any computer to read the conversation, even offline. Its button opens DJ4EVA.</li>
+     <li><b>${CONVO_JSON}</b>: the next time you connect this stick, on any computer, DJ4EVA offers to continue where you left off.</li></ul>
+     ${exists ? `<p><b>This replaces the conversation saved on the stick before.</b></p>` : ""}
+     <p class="muted">Nothing in the <code>PIONEER</code> folder changes, and players ignore files like these.</p>`);
   if (!ok) return;
+  const saved = { app: "DJ4EVA", version: 1, saved: new Date().toISOString(), stick: stick.name, messages };
   try {
-    for (const [name, text] of [[SHORTCUT_HTML, shortcutPage()], [SHORTCUT_URL, `[InternetShortcut]\r\nURL=${APP_URL}\r\n`]]) {
+    for (const [name, text] of [[CONVO_JSON, JSON.stringify(saved)], [CONVO_HTML, conversationPage(saved)]]) {
       const fh = await stick.handle.getFileHandle(name, { create: true });
       const w = await fh.createWritable(); await w.write(text); await w.close();
       if (await (await fh.getFile()).text() !== text) throw new Error(`${name} reads back different`);
     }
-    $("shortcutBtn").hidden = true;
-    setStickStatus(`Added “${SHORTCUT_HTML}” to the stick: double-click it to open DJ4EVA.`, "ok");
-  } catch (e) { setStickStatus(`Couldn't add the shortcut: ${e.message}`, "bad"); }
+    add("ai", `<p>Saved on the stick as <b>${esc(CONVO_HTML)}</b>. Double-click it on any computer to read this conversation, or connect the stick here to continue it.</p>`);
+  } catch (e) { showError(`Couldn't save the conversation: ${e.message}`); }
 }
-$("shortcutBtn").onclick = addShortcut;
+$("saveChat").onclick = saveConversation;
 
 /* ---------------- Writing to the stick ---------------- */
 function confirmChange(title, html) {
@@ -1557,6 +1625,7 @@ let busy = false;
 async function ask(text) {
   if (busy || !text.trim()) return;
   busy = true; $("send").disabled = true; showChips(null); let suggestions = [];
+  document.querySelectorAll("#log .offer").forEach(o => o.remove());
   add("me", esc(text));
   messages.push({ role: "user", content: text });
   const wait = add("thinking", "Thinking…");
@@ -1585,14 +1654,14 @@ async function ask(text) {
     if (e.offerOwnAi) { const b = add("ai", `<button class="small">Use my own AI account</button>`); b.querySelector("button").onclick = () => $("signinDlg").showModal(); }
   }
   wait.remove(); busy = false; $("send").disabled = false;
-  showChips(suggestions);
+  showChips(suggestions); updateSave();
 }
 
 $("ask").onsubmit = e => { e.preventDefault(); const t = $("input").value; $("input").value = ""; ask(t); };
 $("input").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("ask").requestSubmit(); } };
 $("input").oninput = () => { $("input").style.height = "auto"; $("input").style.height = $("input").scrollHeight + "px"; };
 $("prompts").onclick = e => { if (e.target.tagName === "BUTTON") ask(e.target.textContent); };
-$("newChat").onclick = () => { messages = []; $("log").innerHTML = ""; showChips(STARTERS); };
+$("newChat").onclick = () => { messages = []; $("log").innerHTML = ""; showChips(STARTERS); updateSave(); };
 
 // Speak instead of typing (Chrome's speech recognition; Chrome sends the audio to Google to turn it into text).
 const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
