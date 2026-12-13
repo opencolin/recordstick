@@ -436,7 +436,7 @@ body:not(.hasstick) .zoomout,body.boardview .zoomout{display:none}
 #xconnect .half h1{font-size:8.4cqw;margin:0 0 .2em;line-height:.95;white-space:nowrap}
 #xconnect .lede{font-size:2.5cqw;line-height:1.3;margin:0 0 .9em;max-width:none}
 #xconnect .connect-cta{gap:1.5cqw}
-#xconnect button.huge{font-size:2.7cqw;min-height:0;padding:1.6cqw 3cqw;border-radius:.6cqw}
+#xconnect button.huge{font-size:4.2cqw;min-height:0;padding:2.4cqw 6cqw;border-radius:1cqw}
 #xconnect .status{font-size:1.9cqw;margin:.6em 0 0}
 #xconnect .status:empty{display:none}
 #xconnect .pickhint{margin:3cqw 0 0;max-width:none;zoom:calc(100cqw / 900px)}
@@ -504,8 +504,6 @@ body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{dis
 .board .bb{background:#26262b;color:#d9d9de;border:1px solid #3a3a40;border-radius:.35em;font:inherit;font-size:.9em;padding:.45em .55em;min-width:3em;cursor:pointer;line-height:1.05}
 .board .bb:hover{background:#303036}
 .board .bb.on{background:#2c3d5c;border-color:#3d8bff;color:#cfe2ff}
-.board .bb.na,.board .bch.na{opacity:.3;cursor:not-allowed}
-.board .bch.na *{pointer-events:none}
 .bdeck{background:#18181b;border-radius:1em;padding:.8em;display:flex;flex-direction:column;gap:.7em;min-height:0;min-width:0}
 .bd-head{display:flex;gap:.6em;align-items:center;min-width:0}
 .bd-num{background:#fff;color:#000;border-radius:.25em;padding:.15em .4em;flex:none}
@@ -530,9 +528,8 @@ body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{dis
 .bjog-lcd{position:absolute;inset:30%;border-radius:50%;background:#000;border:.25em solid #2a2a30;display:grid;place-content:center;justify-items:center;gap:.15em;text-align:center}
 .bjog-lcd b{font-size:1.9em;font-variant-numeric:tabular-nums;color:#fff}
 .bjog-lcd small{font-size:.8em;color:#9da0a8}
-.bd-jogkeys{display:flex;gap:.4em}
 .bd-pads{display:grid;gap:.4em}
-.bd-modes{display:grid;grid-template-columns:repeat(4,1fr);gap:.3em}
+.bd-modes{display:grid;grid-template-columns:repeat(3,1fr);gap:.3em}
 .bd-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.4em}
 .bpad{--c:#3a3a40;aspect-ratio:1.7;border-radius:.4em;border:1px solid #3a3a40;background:#1f1f23;color:#c9c9d0;font:inherit;font-size:.95em;cursor:pointer}
 .bpad.set{border-color:var(--c);background:color-mix(in srgb,var(--c) 35%,#1f1f23);color:#fff}
@@ -592,9 +589,6 @@ body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{dis
     repeating-linear-gradient(to bottom,#55555d 0 1px,transparent 1px 12.5%) 0 0/100% calc(100% + 1px) no-repeat}
 .bch .xknob{font-size:min(.8em,max(4.6cqw,6.5px))}
 /* Channels 3 and 4 (inputs the browser doesn't have) keep a narrow column of knobs, so 1 and 2 get the room. */
-.bch.na .bsliders{display:none}
-.bch.na > .bknobs{grid-row:2/4;grid-template-columns:1fr;align-content:space-evenly;align-self:stretch}
-.bch.na .xknob{font-size:.7em}
 .board:not(.ch2) .bchans{grid-template-columns:.55fr 1fr 1fr .55fr}
 .bfade .bmeter{width:.5em}
 .bxf{padding:0 .3em}.bxfader{flex:1;width:auto}
@@ -612,7 +606,6 @@ body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{dis
 .bmlev{display:flex;flex-direction:column;align-items:center;gap:.3em;min-height:0}
 .bmlev .bvsw{flex:1;height:auto;width:2.4em}.bmlev .bvs{width:1.4em}
 /* Two channels, the decks the browser plays: the DECK 3/4 buttons are hidden. */
-.board.ch2 .bch.na,.board.ch2 .bd-head > button.na{display:none}
 .board.ch2 .bchans{grid-template-columns:repeat(2,1fr)}
 @media (max-width:900px){.board{grid-template-columns:1fr;grid-auto-rows:auto}.bscreen{flex:none;height:60vw}.bd-jogcol{height:22em}}
 
@@ -623,7 +616,6 @@ body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{dis
 .xkeys button:active,.board .bb:active,.btabs button:active{transform:translateY(2px);box-shadow:inset 0 1px 3px #000c,0 0 0 #000;border-bottom-width:1px}
 .xkeys button.lit,.btabs button[aria-selected="true"]{color:#fff;background:linear-gradient(#4a4a52,#323238);box-shadow:inset 0 1px 0 #ffffff40,inset 0 -3px 0 #ffffffd9,0 2px 0 #050506,0 3px 6px #000a}
 .xkeys #autoBtn.on,.board .bb.on{color:#e4efff;background:linear-gradient(#2d5aa0,#1d3f74);border-color:#071225;box-shadow:inset 0 1px 0 #ffffff40,0 0 .7em #3d8bff99,0 2px 0 #050506}
-.board .bb.na{box-shadow:none;background:#1c1c20}
 .bpad{background:radial-gradient(120% 90% at 50% 35%,#2c2c31,#19191c);border:1px solid #060607;border-radius:.45em;
   box-shadow:inset 0 1px 0 #ffffff1f,inset 0 -3px 5px #000a,0 2px 0 #050506,0 3px 6px #000a;transition:transform .05s,box-shadow .05s}
 .bpad.set{background:radial-gradient(120% 90% at 50% 40%,color-mix(in srgb,var(--c) 55%,#1c1c20),color-mix(in srgb,var(--c) 22%,#121214));border-color:#060607;
@@ -1932,21 +1924,19 @@ function jogTurn(n, deg) {
 }
 
 /* ---------------- The full board ---------------- */
-const NA = why => `class="bb na" aria-disabled="true" title="${esc(why)}"`;
 const padMode = { 1: "hot", 2: "hot" };
 const LOOP_SIZES = [[1 / 4, "1/4"], [1 / 2, "1/2"], [1, "1"], [2, "2"], [4, "4"], [8, "8"], [16, "16"], [32, "32"]];
 const JUMPS = [-1, 1, -4, 4, -16, 16, -32, 32];
 const timeMode = { 1: "remain", 2: "remain" };
 function boardDeck(n) {
   return `<section class="bdeck" data-n="${n}" aria-label="Deck ${n}">
-  <div class="bd-head"><span class="bd-num">DECK ${n}</span><span class="bd-title" data-v="title"></span><button ${NA("Decks 3 and 4: this board plays two decks")}>DECK ${n + 2}</button></div>
+  <div class="bd-head"><span class="bd-num">DECK ${n}</span><span class="bd-title" data-v="title"></span></div>
   <div class="bd-top">
     <div class="bgrp"><b>LOOP</b><div>
       <button class="bb" data-b="loopin" title="LOOP IN: start a loop here">IN</button><button class="bb" data-b="loopout" title="LOOP OUT: end the loop here and start looping">OUT</button><button class="bb" data-b="reloop" title="RELOOP / EXIT">RELOOP<br>EXIT</button></div><div>
       <button class="bb" data-b="half" title="Halve the loop">½X</button><button class="bb" data-b="auto" title="4-beat loop">4 BEAT</button><button class="bb" data-b="double" title="Double the loop">2X</button></div></div>
     <div class="bgrp"><b>CUE/LOOP CALL</b><div>
-      <button class="bb" data-b="callprev" title="Previous memory cue">◀</button><button class="bb" data-b="callnext" title="Next memory cue">▶</button></div><div>
-      <button ${NA("Deleting memory cues writes to the stick: not on this board yet")}>DELETE</button><button ${NA("Saving memory cues writes to the stick: not on this board yet")}>MEMORY</button></div></div>
+      <button class="bb" data-b="callprev" title="Previous memory cue">◀</button><button class="bb" data-b="callnext" title="Next memory cue">▶</button></div></div>
     <div class="bgrp"><b>&nbsp;</b><div><button class="bb" data-b="quant" title="QUANTIZE: loops, hot cues and jumps land on the beat">QUANTIZE</button></div><div><button class="bb" data-b="timemode" title="TIME MODE: remaining or elapsed time on the jog">TIME<br>MODE</button></div></div>
   </div>
   <div class="bd-mid">
@@ -1961,11 +1951,10 @@ function boardDeck(n) {
         <div class="bjog-plate"><i></i></div>
         <div class="bjog-lcd"><small data-v="tmlabel"></small><b data-v="time"></b><small data-v="bpm"></small><small data-v="key"></small></div>
       </div>
-      <div class="bd-jogkeys"><button ${NA("Slip mode isn't in the browser version")}>SLIP</button><button ${NA("Browsers can't play audio backwards")}>REV</button><button ${NA("Scratching isn't in the browser version")}>VINYL</button></div>
     </div>
   </div>
   <div class="bd-pads">
-    <div class="bd-modes"><button class="bb" data-b="mode" data-m="hot">HOT CUE</button><button class="bb" data-b="mode" data-m="loop">BEAT LOOP</button><button ${NA("Slip loops aren't in the browser version")}>SLIP LOOP</button><button class="bb" data-b="mode" data-m="jump">BEAT JUMP</button></div>
+    <div class="bd-modes"><button class="bb" data-b="mode" data-m="hot">HOT CUE</button><button class="bb" data-b="mode" data-m="loop">BEAT LOOP</button><button class="bb" data-b="mode" data-m="jump">BEAT JUMP</button></div>
     <div class="bd-grid">${[...Array(8)].map((_, i) => `<button class="bpad" data-b="pad" data-i="${i}"></button>`).join("")}</div>
   </div>
   <div class="bd-bottom">
@@ -1976,15 +1965,10 @@ function boardDeck(n) {
 </section>`;
 }
 const meterHtml = id => `<div class="bmeter" data-meter="${id}">${"<i></i>".repeat(15)}</div>`;
-function boardChannel(n, live) {
-  if (!live) return `<div class="bch na" title="Channel ${n}: external inputs aren't in the browser version"><b>CH ${n}</b>
-    <div class="bknobs">${["TRIM", "HI", "MID", "LOW", "COLOR"].map(t => `<div class="xknob"><i></i><span>${t}</span></div>`).join("")}</div>
-    <div class="bsliders">${'<span class="bvsw"><input type="range" class="bvs" disabled aria-hidden="true"></span>'.repeat(5)}</div>
-    <button class="bb">CUE</button><div class="bfade">${meterHtml("x")}<span class="bvsw bfw"><input type="range" class="bfader" disabled aria-label="Channel ${n} fader"></span></div></div>`;
+function boardChannel(n) {
   return `<div class="bch" data-ch="${n}"><b>CH ${n}</b>
     <div class="bknobs">${knob(`trim${n}`, "TRIM")}${knob(`eq${n}hi`, "HI")}${knob(`eq${n}mid`, "MID")}${knob(`eq${n}low`, "LOW")}${knob(`color${n}`, "COLOR", "bcolor")}</div>
     <div class="bsliders">${[`trim${n}`, `eq${n}hi`, `eq${n}mid`, `eq${n}low`, `color${n}`].map(vslider).join("")}</div>
-    <button ${NA("Headphone cue needs a second sound output: not in the browser version")}>CUE</button>
     <div class="bfade">${meterHtml(n)}<span class="bvsw bfw"><input type="range" class="bfader" data-b="chfader" data-ch="${n}" min="0" max="1" step="0.01" value="0.5" aria-label="Channel ${n} fader" title="Channel ${n} fader; double-click for full"></span></div></div>`;
 }
 function buildBoard() {
@@ -2000,7 +1984,7 @@ function buildBoard() {
   <section class="bcenter">
     <div class="bscreen" id="bscreen"></div>
     <div class="bmixer">
-      <div class="bchans">${boardChannel(1, true)}${boardChannel(2, true)}
+      <div class="bchans">${boardChannel(1)}${boardChannel(2)}
         <div class="bxf"><span>1</span><input type="range" class="bxfader" data-b="xfader" min="-1" max="1" step="0.01" aria-label="Crossfader" title="Crossfader; double-click centres"><span>2</span></div></div>
       <div class="bmaster"><div class="bmleft">
         <div class="bfx">
