@@ -1,0 +1,152 @@
+# You're never gonna believe it by DJ4EVA
+
+> A free, open-source MCP server for DJs. It reads a rekordbox USB stick's library (PIONEER/rekordbox/export.pdb) and lets Claude, ChatGPT, Codex or any MCP client search it and build themed playlists ordered for mixing. Runs locally; never writes to the stick.
+
+## When to use it
+
+- A DJ asks you to find tracks in *their own* library: by theme (Christmas, Halloween, sunrise, songs about New York, or any theme you describe), by BPM range, Camelot key, genre or artist.
+- A DJ wants a set ordered for mixing (small tempo steps, compatible keys) or a quick readout of what is on their stick.
+- Not for: streaming catalogues, buying music, or judging how tracks sound. It reads text metadata only.
+
+## Install
+
+- Requires [uv](https://docs.astral.sh/uv/). Package is installed from GitHub: `uvx --from git+https://github.com/opencolin/dj4eva-library dj4eva-mcp`
+- Required env: `DJ4EVA_PDB` = path to export.pdb (on the stick or a backup). Optional: `DJ4EVA_ROOT` (stick mount point), `DJ4EVA_PLAYLISTS` (output folder, default ~/DJ4EVA/playlists).
+- Claude Code: `claude mcp add dj4eva -e DJ4EVA_PDB="/Volumes/USB/PIONEER/rekordbox/export.pdb" -- uvx --from git+https://github.com/opencolin/dj4eva-library dj4eva-mcp`
+- ChatGPT and other URL-only clients: run `dj4eva-mcp --http` (serves 127.0.0.1:8765 at a secret path) behind a tunnel.
+
+## Tools
+
+- library_overview: track count, hours, BPM range, genres, keys, playlists on the stick, built-in themes. Call first.
+- find_theme_tracks(theme, extra_terms, weak_terms, exclude_terms, genres, bpm_min, bpm_max): theme matches with a tier (strong, album_only, maybe) and a reason. Built-in themes: christmas, halloween, new-year, summer, sunset, sunrise, night, new-york, love, space, africa, rain. For other themes pass extra_terms.
+- search_tracks(query, artist, genres, bpm_min, bpm_max, keys): plain search with filters.
+- order_for_mixing(ids): mixable order with each transition explained.
+- save_playlist(name, ids): writes .m3u8, a USB-ready .paths.txt and .json. Only after the user approves the list.
+- get_tracks(ids), reload_library().
+
+## Docs
+
+- [Home page (markdown)](https://yourenevergonnabelieveit.com/index.md): what it does, examples, install for every client
+- [Full docs for agents](https://yourenevergonnabelieveit.com/llms-full.txt)
+- [Agent instructions](https://yourenevergonnabelieveit.com/agents.md)
+- [Source code and README](https://github.com/opencolin/dj4eva-library)
+- [MCP server card](https://yourenevergonnabelieveit.com/.well-known/mcp/server-card.json)
+- [About and contact](https://yourenevergonnabelieveit.com/about)
+- [Privacy](https://yourenevergonnabelieveit.com/privacy)
+
+---
+
+# Agent instructions: DJ4EVA library MCP server
+
+Use these tools when the user wants to explore or build playlists from music they already own on a rekordbox USB stick.
+
+## Building a themed playlist
+
+1. Call `library_overview` once to learn the library's size, genres and BPM range.
+2. Call `find_theme_tracks` with the theme. If the theme has no built-in lexicon, or results are thin, pass `extra_terms` (20-60 words and phrases that signal the theme in titles, album names and genres, in several languages), `weak_terms` for words that only sometimes fit, and `exclude_terms` for false friends (for example "santa monica" for Christmas).
+3. Keep every `strong` track. Judge each `album_only` and `maybe` track yourself from its title, artist, album and reasons. Album-only hits are often label compilations whose tracks have nothing to do with the theme.
+4. Tell the user what you kept, what you dropped and why, and the total length. If it falls short of what they asked for, say so instead of padding silently.
+5. Only after the user agrees, call `save_playlist`. It orders tracks for mixing by default.
+
+## Rules
+
+- Never claim a track fits because of how it sounds: the server sees text metadata only.
+- The server never writes to the USB stick. Putting a playlist on the stick is a separate export step using the saved .paths.txt file; tell the user to back up PIONEER/ first.
+- Over HTTP, `save_playlist` is disabled unless the server was started with `--allow-save`.
+
+---
+
+# You’re never gonna believe it by DJ4EVA
+
+An MCP server (package `dj4eva-library`) for DJs.
+
+Ask Claude (or any MCP client) about the music on your rekordbox USB stick, and have it build themed playlists:
+"make me an hour of Christmas house", "songs about New York", "a spooky set for Halloween around 124 BPM".
+
+It reads `PIONEER/rekordbox/export.pdb` directly (no rekordbox needed) and never writes to the stick.
+The only files it writes are playlists, in `~/DJ4EVA/playlists` by default.
+
+## How a themed playlist gets made
+
+1. You name a theme. Claude calls `find_theme_tracks`. Built-in word lists cover christmas, halloween, new-year,
+   summer, sunset, sunrise, night, new-york, love, space, africa and rain. For any other theme, Claude writes the
+   word list itself (`extra_terms`, `weak_terms`, `exclude_terms`).
+2. Every match comes back with a reason and a tier:
+   - **strong**: the title or genre fits.
+   - **album_only**: only the release name fits. These are often label compilations like "Christmas Sampler".
+   - **maybe**: a weak word or the artist name matched.
+   False friends are excluded (Santa Monica, Santana), and the same song stored twice is shown once.
+3. Claude checks the album_only and maybe tracks itself, then tells you what it kept and dropped.
+4. When you agree, `save_playlist` orders the tracks for mixing (small BPM steps, compatible Camelot keys).
+   It writes three files: `.m3u8`, `.paths.txt` (for the USB stick export) and `.json`.
+
+It only sees text metadata. It does not listen to the audio.
+
+## Tools
+
+| Tool | What it does |
+|---|---|
+| `library_overview` | Track count, hours, BPM range, genres, keys, playlists on the stick, built-in themes |
+| `search_tracks` | Words plus filters: artist, genre, BPM range, keys |
+| `find_theme_tracks` | Theme matching with a reason for every pick |
+| `get_tracks` | Full details by id |
+| `order_for_mixing` | A mixable order, with each transition explained |
+| `save_playlist` | Writes the playlist files (only after you approve) |
+| `reload_library` | Re-reads export.pdb after a new export |
+
+## Install
+
+You need [uv](https://docs.astral.sh/uv/). Everything else is fetched on first run.
+Landing page with copy-paste setup for each client: https://yourenevergonnabelieveit.com
+
+**Claude Desktop**: Settings → Developer → Edit Config, then add:
+
+```json
+{
+  "mcpServers": {
+    "dj4eva": {
+      "command": "uvx",
+      "args": ["--from", "git+https://github.com/opencolin/dj4eva-library", "dj4eva-mcp"],
+      "env": {
+        "DJ4EVA_PDB": "/Volumes/SANDISK USB/PIONEER/rekordbox/export.pdb",
+        "DJ4EVA_ROOT": "/Volumes/SANDISK USB"
+      }
+    }
+  }
+}
+```
+
+**Claude Code**:
+
+```bash
+claude mcp add dj4eva -e DJ4EVA_PDB="/Volumes/SANDISK USB/PIONEER/rekordbox/export.pdb" \
+  -e DJ4EVA_ROOT="/Volumes/SANDISK USB" -- uvx --from git+https://github.com/opencolin/dj4eva-library dj4eva-mcp
+```
+
+**ChatGPT** needs a URL, so run the server in HTTP mode (`dj4eva-mcp --http`). It listens on `127.0.0.1:8765`
+at a path with a random secret, `/mcp/<secret>`, printed at startup (set `DJ4EVA_HTTP_SECRET` to keep the same one).
+Put a tunnel in front (`cloudflared tunnel --url http://127.0.0.1:8765`), then add the tunnel URL + that path as a
+connector in ChatGPT's developer mode. Requests without the secret get a 404. Over HTTP, `save_playlist` is off
+unless you pass `--allow-save`. Treat the full URL like a password while it runs.
+
+Settings:
+- `DJ4EVA_PDB` (required): the stick's export.pdb, or a backup copy of it so you can browse without the stick.
+- `DJ4EVA_ROOT`: where the stick mounts, so playlist paths point at the real audio files.
+- `DJ4EVA_PLAYLISTS`: where playlists are saved (default `~/DJ4EVA/playlists`).
+
+## Putting a playlist on the stick
+
+The `.paths.txt` file lists one track path per line, the usual input for USB export tools.
+The tracks are already on the stick, so adding the playlist copies no audio. Back up `PIONEER/` first.
+
+## Development
+
+```bash
+uv sync
+```
+
+## Tests
+
+```bash
+uv run pytest
+```

@@ -1,0 +1,51 @@
+{
+ "specVersion": "1.0",
+ "host": {
+  "displayName": "You're never gonna believe it by DJ4EVA",
+  "identifier": "did:web:yourenevergonnabelieveit.com",
+  "documentationUrl": "https://yourenevergonnabelieveit.com/llms.txt"
+ },
+ "entries": [
+  {
+   "identifier": "urn:air:yourenevergonnabelieveit.com:mcp:dj4eva-library",
+   "displayName": "DJ4EVA library MCP server",
+   "type": "application/mcp-server-card+json",
+   "url": "https://yourenevergonnabelieveit.com/.well-known/mcp/server-card.json",
+   "description": "Local MCP server: search a rekordbox USB library and build themed DJ playlists ordered for mixing.",
+   "tags": [
+    "dj",
+    "rekordbox",
+    "playlists",
+    "music",
+    "mcp"
+   ],
+   "capabilities": [
+    "library_overview",
+    "find_theme_tracks",
+    "search_tracks",
+    "get_tracks",
+    "order_for_mixing",
+    "save_playlist",
+    "reload_library"
+   ],
+   "representativeQueries": [
+    "make a Christmas playlist from my USB stick",
+    "find tracks between 120 and 124 BPM in 8A",
+    "what can I mix after this track"
+   ],
+   "auth": {
+    "status": "none"
+   }
+  },
+  {
+   "identifier": "urn:air:yourenevergonnabelieveit.com:docs",
+   "displayName": "Docs for agents",
+   "type": "text/markdown",
+   "url": "https://yourenevergonnabelieveit.com/llms-full.txt",
+   "description": "Full install and usage docs in markdown.",
+   "auth": {
+    "status": "none"
+   }
+  }
+ ]
+}

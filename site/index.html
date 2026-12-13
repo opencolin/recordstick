@@ -5,6 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>You’re never gonna believe it by DJ4EVA</title>
 <meta name="claude:search" content="A landing page for You’re never gonna believe it by DJ4EVA, an MCP server that lets Claude or ChatGPT search a DJ's rekordbox USB stick and build themed playlists. It shows a chat where Claude builds a Christmas playlist, the resulting tracklist as a waveform strip, how it works in four steps, example prompts for DJs, the seven tools, and Add to Claude, Add to ChatGPT and Add MCP install steps. Bold red poster style with black type.">
+<link rel="canonical" href="https://yourenevergonnabelieveit.com/">
+<meta name="description" content="A free, open-source MCP server for DJs: Claude, ChatGPT or any MCP client searches your rekordbox USB stick and builds themed playlists, ordered for mixing.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="You’re never gonna believe it by DJ4EVA">
+<meta property="og:title" content="You’re never gonna believe it by DJ4EVA">
+<meta property="og:description" content="A free, open-source MCP server for DJs: Claude, ChatGPT or any MCP client searches your rekordbox USB stick and builds themed playlists, ordered for mixing.">
+<meta property="og:url" content="https://yourenevergonnabelieveit.com/">
+<meta property="og:image" content="https://yourenevergonnabelieveit.com/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://yourenevergonnabelieveit.com/og.png">
+<link rel="alternate" type="text/markdown" href="/index.md" title="This page as markdown">
+<link rel="describedby" type="text/plain" href="/llms.txt">
+<link rel="sitemap" type="application/xml" href="/sitemap.xml">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareApplication", "@id": "https://yourenevergonnabelieveit.com/#app", "name": "You're never gonna believe it by DJ4EVA", "alternateName": ["DJ4EVA library", "dj4eva-library", "dj4eva-mcp"], "description": "A free, open-source MCP server for DJs: Claude, ChatGPT or any MCP client searches your rekordbox USB stick and builds themed playlists, ordered for mixing.", "url": "https://yourenevergonnabelieveit.com/", "applicationCategory": "MultimediaApplication", "applicationSubCategory": "MCP server", "operatingSystem": "macOS, Windows, Linux", "softwareVersion": "0.1.0", "license": "https://github.com/opencolin/dj4eva-library", "downloadUrl": "https://github.com/opencolin/dj4eva-library", "installUrl": "https://yourenevergonnabelieveit.com/#install", "codeRepository": "https://github.com/opencolin/dj4eva-library", "programmingLanguage": "Python", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "featureList": ["Reads rekordbox export.pdb without rekordbox", "Theme playlists with a reason per pick", "Order for mixing by BPM and Camelot key", "Works with Claude, ChatGPT, Codex and any MCP client"], "publisher": {"@id": "https://yourenevergonnabelieveit.com/#org"}, "sameAs": ["https://github.com/opencolin/dj4eva-library"]}, {"@type": "Organization", "@id": "https://yourenevergonnabelieveit.com/#org", "name": "DJ4EVA", "url": "https://yourenevergonnabelieveit.com/", "logo": "https://yourenevergonnabelieveit.com/og.png", "sameAs": ["https://github.com/opencolin", "https://github.com/opencolin/dj4eva-library"], "contactPoint": {"@type": "ContactPoint", "contactType": "support", "url": "https://github.com/opencolin/dj4eva-library/issues"}}, {"@type": "WebSite", "@id": "https://yourenevergonnabelieveit.com/#site", "name": "You're never gonna believe it by DJ4EVA", "url": "https://yourenevergonnabelieveit.com/", "publisher": {"@id": "https://yourenevergonnabelieveit.com/#org"}}]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -100,6 +115,13 @@ nav .links a:hover{text-decoration:underline}
 .steps2 li{margin:6px 0}
 .warn{border-left:3px solid #ff5a3c;padding:8px 14px;margin-top:16px;color:#e8dcd5;max-width:70ch}
 
+/* next */
+.nextlist{display:grid;gap:0}
+.nextlist div{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}
+.nextlist b{font-stretch:75%;font-size:21px;line-height:1.15}
+.nextlist p{margin:0;font-size:15px;color:var(--soft)}
+@media(max-width:520px){.nextlist div{grid-template-columns:minmax(0,1fr);gap:4px}}
+
 /* steps */
 .steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,2.4vw,32px);margin-top:30px}
 .step{border-top:3px solid var(--ink);padding-top:14px}
@@ -155,7 +177,7 @@ footer .in{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
     <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="9" width="20" height="14" rx="3" fill="currentColor"/><rect x="22" y="12" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M6 16h2M10 13v6M13 11v10M16 14v4" stroke="var(--red)" stroke-width="2" stroke-linecap="round"/></svg>
     <span>You’re never gonna believe it<small>by DJ4EVA</small></span>
   </a>
-  <div class="links"><a href="#examples">Examples</a><a href="#how">How it works</a><a href="#tools">Tools</a><a href="#install">Install</a><a href="#faq">FAQ</a></div>
+  <div class="links"><a href="#examples">Examples</a><a href="#how">How it works</a><a href="#tools">Tools</a><a href="#install">Install</a><a href="#faq">FAQ</a><a href="https://github.com/opencolin/dj4eva-library">GitHub</a></div>
 </nav>
 
 <header class="band" id="top" style="padding-top:0">
@@ -246,6 +268,17 @@ footer .in{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
   </div>
 </section>
 
+<section class="band paper" id="next" aria-labelledby="nx">
+  <div class="in two">
+    <div>
+      <h2 id="nx">Coming next: it looks after your stick too</h2>
+      <p>We built Eva's USB stick without rekordbox: 15,617 tracks, every write backed up first and checked after. Those steps are going into the server as tools, so you can ask your AI to do them safely.</p>
+      <p class="note" style="font-size:15px">In progress, not in the current release. Watch the <a href="https://github.com/opencolin/dj4eva-library">GitHub repo</a>.</p>
+    </div>
+    <div class="nextlist" id="nextlist"></div>
+  </div>
+</section>
+
 <section class="band" id="faq" aria-labelledby="f">
   <div class="in">
     <h2 id="f">Questions</h2>
@@ -258,7 +291,7 @@ footer .in{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
 </section>
 
 <footer class="band" style="padding-block:28px">
-  <div class="in"><span>You’re never gonna believe it by DJ4EVA · an MCP server for DJs</span><span>Example chat and playlist are from a real library run.</span></div>
+  <div class="in"><span>You’re never gonna believe it by DJ4EVA · an MCP server for DJs</span><span>Example chat and playlist are from a real library run.</span><span><a href="/about">About</a> · <a href="/privacy">Privacy</a> · <a href="https://github.com/opencolin/dj4eva-library">GitHub</a> · <a href="/llms.txt">llms.txt</a> · <a href="/index.md">Markdown</a></span></div>
 </footer>
 
 <script>
@@ -364,6 +397,34 @@ const EX = [
 const ex = document.getElementById("exgrid");
 ex.innerHTML = EX.map((e, i) => `<button type="button" id="ex-${i}"><span class="when">${esc(e[0])}</span><q>${esc(e[1])}</q><span class="how"><code>${esc(e[2])}</code><span class="ok">Copy</span></span></button>`).join("");
 ex.querySelectorAll("button").forEach((b, i) => b.addEventListener("click", () => copy(EX[i][1], b.querySelector(".ok"), "Copy")));
+
+const NEXT = [["Back up before anything", "A full snapshot of the stick's library folder, with a checksum for every file, before any write."],
+  ["Check a stick", "Opens the library like a player would and lists missing audio, missing waveforms and broken playlist entries."],
+  ["Put a playlist on the stick", "The themed playlist you just approved goes onto the stick as a rekordbox playlist. Tracks already there are not copied again."],
+  ["Restore in one step", "If a check fails after a write, the snapshot goes back automatically and you're told what happened."]];
+document.getElementById("nextlist").innerHTML = NEXT.map(n => `<div><b>${esc(n[0])}</b><p>${esc(n[1])}</p></div>`).join("");
+
+// WebMCP: let browser agents read install steps and examples straight from this page
+const MC = navigator.modelContext || document.modelContext;
+if (MC) {
+  const text = t => ({content: [{type: "text", text: t}]});
+  const TOOLS_DESC = TOOLS.map(t => `${t[0]}: ${t[1]}`).join("\n");
+  const wtools = [
+    {name: "get_install_config", description: "Install snippet for the DJ4EVA library MCP server for a given client.",
+     inputSchema: {type: "object", properties: {client: {type: "string", enum: ["claude-desktop", "claude-code", "codex", "chatgpt", "generic"]}, pdb_path: {type: "string", description: "Path to PIONEER/rekordbox/export.pdb"}}, required: ["client"]},
+     execute: async ({client, pdb_path}) => {
+       const k = {"claude-desktop": ["Claude", 0], "claude-code": ["Claude", 1], "codex": ["Any MCP client", 1], "chatgpt": ["ChatGPT", 0], "generic": ["Any MCP client", 0]}[client] || ["Any MCP client", 0];
+       let snip = INSTALL[k[0]][k[1]][1]; if (pdb_path) snip = snip.split(PDB).join(pdb_path);
+       return text(INSTALL[k[0]][k[1]][0] + "\n\n" + snip); }},
+    {name: "list_example_prompts", description: "Example prompts DJs use with the server.", inputSchema: {type: "object", properties: {}},
+     execute: async () => text(EX.map(e => `${e[0]}: ${e[1]}`).join("\n"))},
+    {name: "list_server_tools", description: "The MCP tools the server exposes once installed.", inputSchema: {type: "object", properties: {}},
+     execute: async () => text(TOOLS_DESC)}];
+  try {
+    if (MC.registerTool) wtools.forEach(t => MC.registerTool(t));
+    else if (MC.provideContext) MC.provideContext({tools: wtools});
+  } catch (e) {}
+}
 }
 </script>
 </body>

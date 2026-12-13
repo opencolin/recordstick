@@ -1,0 +1,6 @@
+# Agents and crawlers are welcome. Content-Signal: search, AI input and training allowed.
+User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+Allow: /
+
+Sitemap: https://yourenevergonnabelieveit.com/sitemap.xml

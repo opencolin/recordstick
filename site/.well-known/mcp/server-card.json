@@ -1,0 +1,29 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
+  "name": "io.github.opencolin/dj4eva-library",
+  "title": "You're never gonna believe it by DJ4EVA",
+  "version": "0.1.0",
+  "description": "Search a DJ's rekordbox USB library and build themed playlists ordered for mixing. Local stdio server; optional HTTP mode.",
+  "websiteUrl": "https://yourenevergonnabelieveit.com",
+  "repository": { "url": "https://github.com/opencolin/dj4eva-library", "source": "github" },
+  "kind": "product",
+  "transport": "stdio",
+  "install": {
+    "command": "uvx",
+    "args": ["--from", "git+https://github.com/opencolin/dj4eva-library", "dj4eva-mcp"],
+    "environmentVariables": [
+      { "name": "DJ4EVA_PDB", "description": "Path to PIONEER/rekordbox/export.pdb", "isRequired": true },
+      { "name": "DJ4EVA_ROOT", "description": "Where the USB stick mounts", "isRequired": false },
+      { "name": "DJ4EVA_PLAYLISTS", "description": "Folder for saved playlists", "isRequired": false }
+    ]
+  },
+  "tools": [
+    { "name": "library_overview", "description": "Library summary: tracks, hours, BPM range, genres, keys, playlists, built-in themes" },
+    { "name": "find_theme_tracks", "description": "Tracks fitting a theme, each with a tier and reason" },
+    { "name": "search_tracks", "description": "Search with artist, genre, BPM and key filters" },
+    { "name": "get_tracks", "description": "Full details by track id" },
+    { "name": "order_for_mixing", "description": "Order tracks by tempo and Camelot key" },
+    { "name": "save_playlist", "description": "Save .m3u8, .paths.txt and .json after user approval" },
+    { "name": "reload_library", "description": "Re-read export.pdb" }
+  ]
+}
