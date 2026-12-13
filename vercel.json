@@ -36,6 +36,16 @@
       "source": "/app/",
       "destination": "/",
       "permanent": true
+    },
+    {
+      "source": "/about",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/about/",
+      "destination": "/",
+      "permanent": true
     }
   ],
   "rewrites": [

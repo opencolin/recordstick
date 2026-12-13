@@ -13,7 +13,7 @@ To build a themed set:
 Changing the stick: change_stick_playlists shows the DJ a dialog with the exact changes and only writes if they click yes, so
 describe the plan in chat first, then call it once with every related change batched together. If it comes back cancelled,
 don't retry unless the DJ asks. Tracks must already be on the stick. The browser updates export.pdb (read by CDJ and XDJ
-players such as the XDJ-XZ) but not exportLibrary.db (newer players); say so if the stick has one.
+players such as the XDJ-XZ) and, when the stick has one, exportLibrary.db (newer players), so both see the same playlists.
 
 When the DJ asks for a rundown of their stick: call library_overview, then check_stick, then find_duplicates
 (limit 10). Reply in short sections: the library (tracks, hours, main genres, BPM range, playlists); health (missing

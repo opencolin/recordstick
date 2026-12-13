@@ -327,6 +327,41 @@ a.about{font-weight:650;text-decoration:none}a.about:hover{text-decoration:under
 body #connect button.huge,body #connect a.gptbtn,body #connect button.gptbtn{color:#eeeef2}
 body #connect button.huge:disabled{color:#77777f}
 #connect .gptbtn .bi{filter:drop-shadow(0 -1px 0 #000)}
+/* A little picture of the folder picker: pick the drive, click Select. */
+.pickhint{margin:22px 0 0;max-width:420px}
+.ph-win{display:grid;grid-template-columns:42% 1fr;background:#2b2a2f;border-radius:12px;overflow:hidden;box-shadow:0 18px 40px #0006,0 0 0 1px #0006;font:13px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#e8e8ec}
+.ph-side{background:#3a393e;padding:10px 8px;display:grid;gap:4px;align-content:start}
+.ph-side small{color:#9a99a0;font-weight:600;padding:0 6px 2px}
+.ph-main{padding:10px 10px 0;display:grid;gap:4px;align-content:start;position:relative}
+.ph-row{display:flex;align-items:center;gap:7px;padding:5px 6px;border-radius:6px;white-space:nowrap;overflow:hidden}
+.ph-row em{margin-left:auto;font-style:normal;color:#9a99a0}
+.ph-on{background:#5a595f;outline:2px solid #ffd60a;outline-offset:1px}
+.ph-drive{width:16px;height:11px;border:1.5px solid #c8c8ce;border-radius:3px;flex:none}
+.ph-folder{width:16px;height:12px;background:#5ac8fa;border-radius:2px;flex:none}
+.ph-foot{display:flex;justify-content:flex-end;gap:8px;padding:14px 0 10px;margin-top:10px}
+.ph-btn{background:#5a595f;border-radius:6px;padding:4px 12px}
+.ph-select{background:#2f6fe8;color:#fff;outline:2px solid #ffd60a;outline-offset:2px}
+.pickhint figcaption{margin-top:12px;font-size:15px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pickhint figcaption b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#ffd60a;color:#120a08;font-size:13px}
+/* Below the hero: why it's worth plugging in. */
+.why{width:100%;max-width:1100px;margin:0 auto;display:grid;gap:clamp(40px,6vw,88px)}
+.w-points{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,3vw,40px)}
+.w-points li,.w-cards li{font-size:17px;line-height:1.45}
+.w-points b,.w-cards b{display:block;font-stretch:75%;font-weight:900;font-size:clamp(24px,2.4vw,32px);line-height:1;margin-bottom:8px}
+.w-sec h2{font-stretch:75%;font-weight:900;font-size:clamp(34px,4.6vw,64px);line-height:.95;letter-spacing:-.01em;margin:0 0 24px}
+.w-chat{background:#120a08;color:#f7f2ee;border-radius:clamp(16px,2vw,28px);padding:clamp(20px,3vw,36px);display:grid;gap:14px;max-width:760px;box-shadow:0 24px 60px #0005}
+.w-chat p{margin:0;font-size:18px;line-height:1.45;max-width:60ch}
+.w-you{justify-self:end;background:#f7f2ee;color:#120a08;border-radius:18px 18px 4px 18px;padding:12px 16px}
+.w-ai{background:#26262b;border-radius:18px 18px 18px 4px;padding:12px 16px}
+.w-result{font-family:ui-monospace,Menlo,monospace;font-size:15px!important;color:#2ecc40}
+.w-note{font-size:14px;margin:12px 0 0;opacity:.8}
+.w-cards{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.w-cards li{background:#120a08;color:#f7f2ee;border-radius:18px;padding:22px}
+.w-faq details{border-top:1px solid currentColor;padding:16px 0}.w-faq details:last-of-type{border-bottom:1px solid currentColor}
+.w-faq summary{cursor:pointer;font-weight:750;font-size:20px}
+.w-faq details p{margin:12px 0 0;font-size:17px;line-height:1.5;max-width:70ch}
+.w-foot{font-size:14px;margin:0}.w-foot a{color:inherit}
+@media (max-width:800px){.w-points,.w-cards{grid-template-columns:1fr}}
 #connect #homeCopy{padding:0;width:60px}#connect #homeCopy.copied{color:#2ecc40}
 @media (max-width:900px){.split{grid-template-columns:1fr}.half-stick{padding:0}}
 /* Screenshots: big, below the text, nearly the full width of the page. */
@@ -547,7 +582,6 @@ body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{dis
   </a>
   <div class="bgpick"><button type="button" id="bgBtn" title="Background colour" aria-label="Background colour" aria-haspopup="true" aria-expanded="false"></button>
     <div class="bgpal" id="bgPal" hidden role="dialog" aria-label="Background colour"></div></div>
-  <a class="about" href="/about/">About</a>
 </header>
 
 <section id="connect" aria-labelledby="connectTitle">
@@ -560,18 +594,72 @@ body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{dis
       <h1 id="connectTitle">Plug in your USB stick.</h1>
       <p class="lede">Check your rekordbox stick before the gig, right in your browser. Then ask for a set: <i>“an hour of Christmas house for Friday.”</i></p>
       <div class="connect-cta">
-      <button class="huge" id="connectBtn">Connect your stick</button>
+      <button class="huge" id="connectBtn">Select your USB</button>
       <button class="huge ghost" id="reopenBtn" hidden></button>
     </div>
       <p class="status bad" id="connectStatus"></p>
+      <figure class="pickhint" aria-label="In the window that opens, pick your USB drive under Locations, then click Select">
+        <div class="ph-win">
+          <div class="ph-side"><small>Locations</small><span class="ph-row"><i class="ph-drive"></i>Macintosh HD</span><span class="ph-row ph-on"><i class="ph-drive"></i>SANDISK USB<em>⏏</em></span></div>
+          <div class="ph-main"><span class="ph-row"><i class="ph-folder"></i>PIONEER</span><span class="ph-row"><i class="ph-folder"></i>Contents</span>
+            <div class="ph-foot"><span class="ph-btn">Cancel</span><span class="ph-btn ph-select">Select</span></div></div>
+        </div>
+        <figcaption><b>1</b> Pick your USB under <i>Locations</i> <b>2</b> Click <i>Select</i></figcaption>
+      </figure>
     </div>
     <div class="half half-ai" aria-labelledby="aiTitle">
       <h1 id="aiTitle">Plugin for your ChatGPT or Claude.</h1>
       <p class="lede">One click opens your AI app with the setup already typed in. Send it and it connects your stick.</p>
-      <div class="connect-cta ai-cta"><a class="huge gptbtn" id="claudeBtn" href="#"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path fill="#D97757" d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg>Claude</a><a class="huge gptbtn" id="codexBtn" href="#"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></svg>Codex</a><button type="button" class="huge gptbtn" id="homeCopy" aria-label="Copy the setup prompt" title="Copy the setup prompt, to paste into any AI app"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button></div>
+      <div class="connect-cta ai-cta"><a class="huge gptbtn" id="gptBtn" href="#" target="_blank" rel="noopener"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></svg>ChatGPT</a><a class="huge gptbtn" id="claudeBtn" href="#"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path fill="#D97757" d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg>Claude</a><button type="button" class="huge gptbtn" id="homeCopy" aria-label="Copy the setup prompt" title="Copy the setup prompt, to paste into any AI app"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button></div>
       <template id="homePrompt">Set up recordstick for me: read https://recordstick.com/skill.md and follow it to connect my rekordbox USB stick.</template>
     </div>
   </div>
+
+  <div class="why">
+    <ul class="w-points">
+      <li><b>Right in your browser</b>Nothing to install. Your music never leaves your computer.</li>
+      <li><b>Made for CDJs and XDJs</b>Reads any stick you export from rekordbox for Pioneer players.</li>
+      <li><b>Asks before it writes</b>Backs up first, checks every change, and puts the backup back if anything is off.</li>
+    </ul>
+
+    <section class="w-sec w-example" aria-labelledby="wEx">
+      <h2 id="wEx">Name a theme. It digs through every crate.</h2>
+      <div class="w-chat">
+        <p class="w-you">Make me a Christmas playlist for a house party, about an hour.</p>
+        <p class="w-ai">Kept the 8 tracks that really are Christmas, plus 4 festive house cuts to fill the hour. Dropped 6 that only sit on Christmas compilations, and false hits like “Santa Monica” and Santana.</p>
+        <p class="w-result">12 tracks · 64 min · ordered slow to fast, in compatible keys</p>
+      </div>
+      <p class="w-note">From a real 15,617-track library.</p>
+    </section>
+
+    <section class="w-sec" aria-labelledby="wHow">
+      <h2 id="wHow">How a set gets made</h2>
+      <ol class="w-cards">
+        <li><b>It searches everything</b>Titles, albums, genres, comments and folders, in several languages. Every match says why it matched.</li>
+        <li><b>It judges the doubtful ones</b>It keeps the real fits and tells you what it dropped and why. It reads track details, not audio, so it never claims a track sounds festive.</li>
+        <li><b>You approve, it orders</b>Small tempo steps and compatible keys. Play it on the decks right here, or put it on your stick.</li>
+      </ol>
+    </section>
+
+    <section class="w-sec" aria-labelledby="wCare">
+      <h2 id="wCare">It looks after your stick</h2>
+      <ul class="w-cards">
+        <li><b>Check before the gig</b>Finds missing audio and analysis files and duplicate tracks, before they catch you out at the venue.</li>
+        <li><b>Playlists every player sees</b>New, renamed and reordered playlists go into both databases, so an XDJ-XZ and a CDJ-3000X show the same thing.</li>
+        <li><b>Save and Restore</b>Keep copies of the stick's database on your computer and put one back in a click.</li>
+      </ul>
+    </section>
+
+    <section class="w-sec w-faq" aria-labelledby="wFaq">
+      <h2 id="wFaq">Questions</h2>
+      <details><summary>Does it change my USB stick?</summary><p>Only when you click yes. Browsing, checking and building sets never write. A change shows you exactly what it will do, backs up the stick's databases first, reads the result back, and restores the backup if a check fails. Tracks must already be on the stick: it doesn't copy music on.</p></details>
+      <details><summary>Does my music leave my computer?</summary><p>No. The stick is read in your browser and no audio is uploaded. The AI only sees the track details it asks for (artist, title, BPM, key), sent through our server to AISA and not kept.</p></details>
+      <details><summary>Which players and browsers work?</summary><p>Any stick exported from rekordbox for CDJ and XDJ players. Open it in Chrome, Edge, Brave, Arc or Opera on a computer; Safari, Firefox and phones can't open a USB stick from a web page.</p></details>
+      <details><summary>What does it cost?</summary><p>The AI is free for 50 messages a day. Add credits through AISA for as many as you like. recordstick itself is free and open source.</p></details>
+      <details><summary>Can I use it from ChatGPT or Claude?</summary><p>Yes. Use the ChatGPT or Claude button above: it opens your AI app with the setup typed in, and it connects your stick.</p></details>
+    </section>
+
+    <p class="w-foot">Free and open source (AGPL-3.0) · <a href="https://github.com/opencolin/recordstick">source on GitHub</a></p>
   </div>
 </section>
 
@@ -1936,7 +2024,7 @@ function setLeftTab(t, save) {
 }
 const SETUP_PROMPT = $("homePrompt").content.textContent;   // one copy of the prompt: the front page's
 $("claudeBtn").href = "claude://code/new?q=" + encodeURIComponent(SETUP_PROMPT);   // opens Claude Code with the prompt typed in
-$("codexBtn").href = "codex://new?prompt=" + encodeURIComponent(SETUP_PROMPT);       // opens Codex with the prompt typed in
+$("gptBtn").href = "https://chatgpt.com/?q=" + encodeURIComponent(SETUP_PROMPT);       // opens ChatGPT with the prompt typed in
 $("homeCopy").onclick = e => navigator.clipboard.writeText(SETUP_PROMPT).then(() => { const b = e.currentTarget; b.classList.add("copied"); b.title = "Copied"; setTimeout(() => { b.classList.remove("copied"); b.title = "Copy the setup prompt, to paste into any AI app"; }, 1500); }, () => window.prompt("Copy this prompt:", SETUP_PROMPT));
 // The model picker lives in the chat's AI panel, and moves into the RECORDSTICK tab while that's showing.
 const homeModel = () => $("aiChip").insertBefore($("model"), $("signBtn"));
