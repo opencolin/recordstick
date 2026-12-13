@@ -78,22 +78,28 @@ def _plain_onelib(path, tracks):
     c.commit(); c.close()
 
 
-def test_sync_onelib_matches_export_pdb(loaded, tmp_path):
+def test_sync_onelib_adds_and_never_removes(loaded, tmp_path):
     from dj4eva import onelibrary
-    root, _ = loaded
     files = json.loads(web.track_files())
     plain = tmp_path / "plain.db"
-    _plain_onelib(plain, [f["file"] for f in files])
+    _plain_onelib(plain, [f["file"] for f in files])          # has "Only In OneLibrary", which export.pdb lacks
     ids = [f["id"] for f in files]
     web.plan_change(json.dumps([{"op": "create_folder", "name": "Gigs"},
-                                {"op": "create", "name": "Fri", "folder": "Gigs", "ids": ids[:3]},
-                                {"op": "create", "name": "Sat", "ids": ids[3:]}]))
+                                {"op": "create", "name": "Fri", "folder": "Gigs", "ids": ids[:3]}]))
     out = json.loads(web.sync_onelib(str(plain)))
     assert out["changed"] and not out["skipped"]
-    assert any("removed 'Only In OneLibrary'" in c for c in out["changes"])
     c = onelibrary.connect(plain, plain=True)
     m = onelibrary.state(c); c.close()
-    nodes, lists, order = onelibrary.pdb_playlists((root / web.PENDING).read_bytes())
-    assert m.nodes == nodes == {("Gigs",): True, ("Gigs", "Fri"): False, ("Sat",): False}
-    assert m.lists == lists and m.lists[("Gigs", "Fri")] == [f["file"] for f in files[:3]]
-    assert json.loads(web.sync_onelib(str(plain)))["changed"] is False  # already in line: nothing to do
+    assert ("Only In OneLibrary",) in m.nodes                    # left alone
+    assert m.lists[("Gigs", "Fri")] == [f["file"] for f in files[:3]]
+
+
+def test_playlist_tracks_in_play_order(loaded):
+    files = json.loads(web.track_files())
+    ids = [f["id"] for f in files][:3][::-1]
+    web.plan_change(json.dumps([{"op": "create", "name": "Play", "ids": ids}]))
+    root, _ = loaded
+    (root / "PIONEER/rekordbox/export.pdb").write_bytes((root / web.PENDING).read_bytes())
+    web.load(str(root))
+    pid = next(n["id"] for n in json.loads(web.call("list_stick_playlists", "{}"))["tree"] if n.get("playlist") == "Play")
+    assert [t["id"] for t in json.loads(web.playlist_tracks(pid))] == ids

@@ -288,39 +288,25 @@ def pdb_playlists(pdb_bytes: bytes) -> tuple[dict, dict, dict]:
     return nodes, {k: v for k, v in lists.items() if v}, order
 
 
-def sync_steps(have: Model, nodes: dict, lists: dict, order: dict) -> tuple[list[tuple], list[str]]:
-    """Steps that make exportLibrary.db's playlists match export.pdb's (nodes, lists, order), and what they do.
+def catch_up_steps(have: Model, nodes: dict, lists: dict) -> tuple[list[tuple], list[str]]:
+    """Steps that ADD to exportLibrary.db the folders and playlists export.pdb has and it lacks.
 
-    Worked out on a scratch copy of the model, so each step's position is right when it runs."""
+    Never deletes, empties, reorders or rewrites anything already there: when the two databases disagree about a
+    playlist that exists in both, exportLibrary.db keeps its own version (it may be the right one)."""
     m, steps, said = have.copy(), [], []
-
-    def step(method, *args):
-        if getattr(m, method)(*args):
-            steps.append((method, args))
-            return True
-        return False
-    gone = sorted((p for p in m.nodes if p not in nodes), key=len)
-    for p in gone:                                   # outermost first; deleting a folder takes its contents
-        if p in m.nodes and m.nodes[p] is not None and step("delete", p):
-            said.append(f"removed {'/'.join(p)!r}")
     for p in sorted(nodes, key=len):                 # parents before children
-        if p in m.nodes and m.nodes[p] != nodes[p]:
-            if step("delete", p):
-                said.append(f"removed {'/'.join(p)!r} (folder/playlist mismatch)")
-        if p not in m.nodes:
-            if step("create", p[:-1], p[-1], nodes[p], [] if nodes[p] else lists.get(p, [])):
-                said.append(f"added {'/'.join(p)!r}")
-        elif not nodes[p] and m.lists.get(p, []) != lists.get(p, []):
-            if step("set_tracks", p, lists.get(p, [])):
-                said.append(f"updated the tracks in {'/'.join(p)!r}")
-    for parent, names in order.items():              # then the order the player shows
-        want = [n for n in names if parent + (n,) in m.nodes]
-        if [n for n in m.order.get(parent, []) if n in want] != want:
-            for i, n in enumerate(want):
-                if m.order[parent].index(n) != i:
-                    step("move", parent + (n,), parent, i)
-            said.append(f"reordered {'/'.join(parent) or 'the top level'}")
+        if p not in m.nodes and m.create(p[:-1], p[-1], nodes[p], [] if nodes[p] else lists.get(p, [])):
+            steps.append(("create", (p[:-1], p[-1], nodes[p], [] if nodes[p] else lists.get(p, []), None)))
+            said.append(f"added {'/'.join(p)!r}, which only older players had")
     return steps, said
+
+
+def describe(step: tuple) -> str:
+    method, args = step
+    name = "/".join(args[0] + (args[1],)) if method == "create" else "/".join(args[0])
+    return {"create": f"added {name!r}", "rename": f"renamed {name!r} to {args[1]!r}" if method == "rename" else "",
+            "delete": f"removed {name!r}", "set_tracks": f"changed the tracks in {name!r}",
+            "move": f"moved {name!r}"}[method]
 
 
 def workdir() -> tempfile.TemporaryDirectory:

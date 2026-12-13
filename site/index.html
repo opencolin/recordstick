@@ -39,6 +39,34 @@ aside h2:first-child{margin-top:0}
 .big{font-stretch:75%;font-weight:850;font-size:26px;line-height:1.05}
 .muted{color:var(--soft);font-size:13px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+/* Playlists, drawn like a player's browse screen: one level at a time, step into folders. */
+.deck{margin-top:6px}
+.screen{background:#0d0d0f;color:#e9e9ea;border-radius:10px;overflow:hidden;border:3px solid #1d1d20;font-size:14px}
+.screen .bar{background:#2a2a2e;color:#cfcfd3;font-size:11px;font-weight:700;letter-spacing:.08em;padding:6px 10px;display:flex;gap:8px;align-items:center;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.screen .rows{max-height:340px;overflow-y:auto}
+.screen .row{display:flex;align-items:center;gap:9px;width:100%;padding:6px 10px;background:none;color:inherit;border:0;border-bottom:1px solid #1c1c20;border-radius:0;text-align:left;font-weight:500;font-size:14px;cursor:pointer}
+.screen .row:hover{background:#26262b}
+.screen .row svg{width:16px;height:16px;flex:none;color:#9a9aa2}
+.screen .row .name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.screen .row .meta{color:#8c8c94;font-size:12px;font-variant-numeric:tabular-nums;flex:none}
+.screen .row .sub{display:block;color:#8c8c94;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.screen .row.back{color:#cfcfd3;font-size:13px}
+.screen .row.playing{background:var(--red);color:#fff}
+.screen .row.playing svg,.screen .row.playing .meta,.screen .row.playing .sub{color:#fff}
+.screen .empty{padding:12px 10px;color:#8c8c94;font-size:13px}
+.player{background:#0d0d0f;color:#e9e9ea;border-radius:10px;margin-top:8px;padding:10px 12px}
+.player[hidden]{display:none}
+.player .now{display:flex;flex-direction:column;min-width:0}
+.player .now b,.player .now span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.player .now span{color:#9a9aa2;font-size:13px}
+.player .controls{display:flex;align-items:center;gap:6px;margin-top:8px}
+.player .ctl{background:none;border:0;color:#e9e9ea;padding:4px;border-radius:50%;width:32px;height:32px;display:grid;place-items:center}
+.player .ctl.big{background:var(--red);color:#fff;width:38px;height:38px}
+.player .ctl svg{width:20px;height:20px}
+.player .time{font-size:12px;color:#9a9aa2;font-variant-numeric:tabular-nums}
+.player input[type=range]{flex:1;accent-color:var(--red);min-width:40px}
+.np-note{font-size:12px;color:#ffb4a8;margin-top:6px}
+.np-note:empty{display:none}
 ul.tree{list-style:none;margin:4px 0;padding-left:0;font-size:14px}
 ul.tree ul{list-style:none;padding-left:16px;margin:0}
 ul.tree li{padding:1px 0;overflow-wrap:anywhere}
@@ -144,7 +172,22 @@ main[hidden],.chip[hidden]{display:none}
     </div>
     <div class="status" id="checkStatus"></div>
     <h2>Playlists on the stick</h2>
-    <div id="playlists" class="muted">–</div>
+    <div class="deck">
+      <div class="screen" id="screen"><div class="bar"><span id="crumb">PLAYLIST</span></div><div class="rows" id="playlists"></div></div>
+      <div class="player" id="player" hidden>
+        <div class="now"><b id="npTitle"></b><span id="npArtist"></span></div>
+        <div class="controls">
+          <button type="button" class="ctl" id="prevBtn" aria-label="Previous track"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z" fill="currentColor"/></svg></button>
+          <button type="button" class="ctl big" id="playBtn" aria-label="Play or pause"><svg viewBox="0 0 24 24"><path id="playIcon" d="M8 5v14l11-7z" fill="currentColor"/></svg></button>
+          <button type="button" class="ctl" id="nextBtn" aria-label="Next track"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z" fill="currentColor"/></svg></button>
+          <span class="time" id="npTime">0:00</span>
+          <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Position in track">
+          <span class="time" id="npLen">0:00</span>
+        </div>
+        <div class="np-note" id="npNote"></div>
+        <audio id="audio" preload="auto"></audio>
+      </div>
+    </div>
     <h2>Backups on this computer</h2>
     <div id="backups" class="muted">None yet. Every change to the stick backs up its database here first.</div>
     <h2>Engine</h2>
@@ -322,15 +365,102 @@ const pickStick = async () => {
 $("connectBtn").onclick = pickStick;
 $("ownAi").onclick = e => { e.preventDefault(); $("signinDlg").showModal(); };
 
-function renderPlaylists() {
+const ICON = {
+  folder: `<svg viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="currentColor"/></svg>`,
+  list: `<svg viewBox="0 0 24 24"><path d="M3 5h12v2H3zm0 4h12v2H3zm0 4h8v2H3zm14-8h4v2h-2v8.5a2.5 2.5 0 1 1-2-2.45z" fill="currentColor"/></svg>`,
+  track: `<svg viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3z" fill="currentColor"/></svg>`,
+  back: `<svg viewBox="0 0 24 24"><path d="M15.4 7.4 14 6l-6 6 6 6 1.4-1.4L10.8 12z" fill="currentColor"/></svg>`,
+  more: `<svg viewBox="0 0 24 24"><path d="M8.6 16.6 13.2 12 8.6 7.4 10 6l6 6-6 6z" fill="currentColor"/></svg>`,
+};
+let nav = [];          // the path the DJ has stepped into: [{name, items} | {name, pid, tracks}]
+function renderPlaylists(keepPlace = false) {
   if (!stick) return;
   const tree = JSON.parse(web.call("list_stick_playlists")).tree || [];
-  const node = n => n.folder !== undefined
-    ? `<li>📁 ${esc(n.folder)}<ul>${n.items.map(node).join("")}</ul></li>`
-    : `<li>${esc(n.playlist)} <span class="n">${n.tracks}</span></li>`;
-  $("playlists").innerHTML = tree.length ? `<ul class="tree">${tree.map(node).join("")}</ul>` : "None yet.";
-  $("playlists").className = "";
+  if (!keepPlace) nav = [];
+  // Re-find the folders on the current path in the fresh tree, so a change on the stick shows up in place.
+  let items = tree; const path = [];
+  for (const step of nav) {
+    const n = items.find(x => x.id === step.id);
+    if (!n) break;
+    if (n.folder !== undefined) { path.push({ id: n.id, name: n.folder, items: n.items }); items = n.items; }
+    else { path.push({ id: n.id, name: n.playlist, pid: n.id }); break; }
+  }
+  nav = path;
+  drawScreen(tree);
 }
+function drawScreen(tree = JSON.parse(web.call("list_stick_playlists")).tree || []) {
+  const here = nav[nav.length - 1];
+  $("crumb").textContent = ["Playlist", ...nav.map(n => n.name)].join("  ›  ");
+  const back = nav.length ? `<button type="button" class="row back" data-act="back">${ICON.back}<span class="name">Back</span></button>` : "";
+  if (here?.pid) {
+    const tracks = JSON.parse(web.playlist_tracks(here.pid));
+    here.tracks = tracks;
+    $("playlists").innerHTML = back + (tracks.length ? tracks.map((t, i) =>
+      `<button type="button" class="row${player.pid === here.pid && player.i === i ? " playing" : ""}" data-act="play" data-i="${i}">${ICON.track}<span class="name">${esc(t.title || "(untitled)")}<span class="sub">${esc(t.artist || "")}</span></span><span class="meta">${t.bpm ? Math.round(t.bpm) : ""} ${esc(t.camelot || t.key || "")}</span></button>`).join("")
+      : `<div class="empty">This playlist is empty.</div>`);
+    return;
+  }
+  const items = here ? here.items : tree;
+  $("playlists").innerHTML = back + (items.length ? items.map(n => n.folder !== undefined
+    ? `<button type="button" class="row" data-act="open" data-id="${n.id}">${ICON.folder}<span class="name">${esc(n.folder)}</span>${ICON.more}</button>`
+    : `<button type="button" class="row" data-act="open" data-id="${n.id}">${ICON.list}<span class="name">${esc(n.playlist)}</span><span class="meta">${n.tracks}</span></button>`).join("")
+    : `<div class="empty">${nav.length ? "This folder is empty." : "No playlists on the stick yet."}</div>`);
+  $("playlists")._items = items;
+}
+$("playlists").onclick = e => {
+  const row = e.target.closest(".row"); if (!row) return;
+  const act = row.dataset.act;
+  if (act === "back") { nav.pop(); drawScreen(); }
+  else if (act === "open") {
+    const n = $("playlists")._items.find(x => x.id === Number(row.dataset.id));
+    nav.push(n.folder !== undefined ? { id: n.id, name: n.folder, items: n.items } : { id: n.id, name: n.playlist, pid: n.id });
+    drawScreen(); $("playlists").scrollTop = 0;
+  } else if (act === "play") {
+    const here = nav[nav.length - 1];
+    playFrom(here.tracks, Number(row.dataset.i), here.pid);
+  }
+};
+
+/* ---------------- Playing music: straight from the stick, nothing leaves the computer ---------------- */
+const player = { list: null, i: -1, pid: null, track: null, url: null };
+const mmss = s => !isFinite(s) ? "0:00" : `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+async function fileOnStick(path) {
+  const parts = path.replace(/^\//, "").split("/"), name = parts.pop();
+  const dir = await dirAt(stick.handle, parts);
+  return (await dir.getFileHandle(name)).getFile();
+}
+async function playFrom(list, i, pid = null) {
+  if (!list?.[i]) return;
+  const t = list[i], audio = $("audio");
+  Object.assign(player, { list, i, pid, track: t });
+  $("player").hidden = false; $("npNote").textContent = "";
+  $("npTitle").textContent = t.title || "(untitled)"; $("npArtist").textContent = [t.artist, t.bpm && `${Math.round(t.bpm)} BPM`, t.camelot || t.key].filter(Boolean).join(" · ");
+  drawScreen();
+  let file;
+  try { file = await fileOnStick(t.path); }
+  catch { $("npNote").textContent = "The browser can't open this file on the stick (it may have hidden characters in its name, or be missing)."; return; }
+  if (player.track !== t) return;          // the DJ already picked another track
+  if (player.url) URL.revokeObjectURL(player.url);
+  player.url = URL.createObjectURL(file);
+  audio.src = player.url;
+  try { await audio.play(); }
+  catch (e) {
+    if (e.name === "AbortError") return;
+    $("npNote").textContent = /\.aiff?$/i.test(t.path) ? "Chrome can't play AIFF files. The player can." : "This browser can't play this file (" + (t.path.split(".").pop() || "?").toUpperCase() + ").";
+  }
+}
+function playTrack(t) { playFrom([t], 0); }
+$("audio").onplay = $("audio").onpause = () => $("playIcon").setAttribute("d", $("audio").paused ? "M8 5v14l11-7z" : "M6 5h4v14H6zm8 0h4v14h-4z");
+$("audio").ontimeupdate = () => {
+  const a = $("audio"); $("npTime").textContent = mmss(a.currentTime); $("npLen").textContent = mmss(a.duration);
+  if (!$("seek").matches(":active")) $("seek").value = a.duration ? Math.round(a.currentTime / a.duration * 1000) : 0;
+};
+$("audio").onerror = () => { if (player.track) $("npNote").textContent = /\.aiff?$/i.test(player.track.path) ? "Chrome can't play AIFF files. The player can." : "This browser can't play this file."; };
+$("audio").onended = () => playFrom(player.list, player.i + 1, player.pid);
+$("seek").oninput = () => { const a = $("audio"); if (a.duration) a.currentTime = $("seek").value / 1000 * a.duration; };
+$("playBtn").onclick = () => { const a = $("audio"); if (!a.src) return; a.paused ? a.play() : a.pause(); };
+$("prevBtn").onclick = () => { const a = $("audio"); if (a.currentTime > 3 || player.i === 0) a.currentTime = 0; else playFrom(player.list, player.i - 1, player.pid); };
+$("nextBtn").onclick = () => playFrom(player.list, player.i + 1, player.pid);
 const setStickStatus = (text, cls = "") => { const el = stick ? $("checkStatus") : $("connectStatus"); el.textContent = text; el.className = "status " + cls; };
 
 $("pickBtn").onclick = pickStick;
@@ -340,7 +470,7 @@ $("pickBtn").onclick = pickStick;
   const h = await idbGet("stick").catch(() => null);
   if (!h) return;
   const p = await h.queryPermission({ mode: "read" });
-  if (p === "granted") return openStick(h).catch(() => {});
+  if (p === "granted") return openStick(h, true).catch(() => {});
   $("reopenBtn").textContent = `Reopen ${h.name}`; $("reopenBtn").hidden = false;
   $("reopenBtn").onclick = async () => {
     try {
@@ -464,7 +594,7 @@ async function reloadAfterWrite(bytes) {
   py.FS.writeFile(stick.root + "/PIONEER/rekordbox/export.pdb", bytes);
   stick.overview = JSON.parse(web.load(stick.root));
   stick.sha = await sha256(bytes);
-  renderPlaylists(); renderBackups();
+  renderPlaylists(true); renderBackups();
 }
 
 /* exportLibrary.db (newer players) is SQLite encrypted with SQLCipher 4's defaults: 4096-byte pages, AES-256-CBC, a 16-byte

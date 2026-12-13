@@ -17,6 +17,7 @@ from .pdbwrite import PdbWriteError
 
 _root = Path("/stick")
 _lib: Library | None = None
+_mirror: list = []      # the planned change, in exportLibrary.db terms (name paths)
 PENDING = "pending-export.pdb"
 
 
@@ -59,7 +60,9 @@ def _changes_to_ops(changes: list[dict]) -> list[dict]:
 
 def plan_change(changes_json: str) -> str:
     """Work out a playlist change. On success the new bytes are written to <root>/PENDING."""
+    global _mirror
     out = stick.plan_playlist_change(_pdb().read_bytes(), _changes_to_ops(json.loads(changes_json)))
+    _mirror = out["mirror"] if out["new"] is not None else []
     pending = _root / PENDING
     if out["new"] is None:
         pending.unlink(missing_ok=True)
@@ -69,6 +72,13 @@ def plan_change(changes_json: str) -> str:
                        "bytes": len(out["new"])})
 
 
+def playlist_tracks(pid) -> str:
+    """One playlist's tracks in the order the player plays them, as JSON."""
+    _tree, lists, _order = stick.playlist_state(_pdb().read_bytes())
+    ids = [i for i in lists.get(int(pid), []) if i in lib().tracks]
+    return json.dumps(lib().get(ids), ensure_ascii=False)
+
+
 def onelib_key() -> str:
     """The passphrase every rekordbox stick uses for exportLibrary.db (the browser decrypts with it)."""
     from .third_party.djsync._key import get_default_key
@@ -76,11 +86,11 @@ def onelib_key() -> str:
 
 
 def sync_onelib(plain_path: str) -> str:
-    """Make a decrypted copy of exportLibrary.db match export.pdb's playlists: the planned new export.pdb if a
-    change is pending, else the current one. Edits the file in place. Returns what changed as JSON."""
-    pending = _root / PENDING
-    target_bytes = pending.read_bytes() if pending.exists() else _pdb().read_bytes()
-    nodes, lists, order = onelibrary.pdb_playlists(target_bytes)
+    """Bring a decrypted copy of exportLibrary.db along with the planned change, in place.
+
+    First it adds any folders and playlists the stick's current export.pdb has and exportLibrary.db lacks; then it
+    applies the planned change itself. It never deletes or rewrites anything else. Returns what changed as JSON."""
+    nodes, lists, _order = onelibrary.pdb_playlists(_pdb().read_bytes())
     path = Path(plain_path)
     raw = bytearray(path.read_bytes())
     if raw[:16] != b"SQLite format 3\x00":
@@ -93,22 +103,14 @@ def sync_onelib(plain_path: str) -> str:
         have = onelibrary.state(conn)
     finally:
         conn.close()
-    steps, said = onelibrary.sync_steps(have, nodes, lists, order)
-    skipped: list[str] = []
-    if steps:
-        _done, skipped = onelibrary.apply_file(path, steps, plain=True)
-    conn = onelibrary.connect(path, plain=True)
-    try:
-        after = onelibrary.state(conn)
-    finally:
-        conn.close()
-    want = onelibrary.Model(nodes, lists, order, after.known)
-    if not skipped and not onelibrary.same(after, want):
-        raise ValueError("exportLibrary.db doesn't match export.pdb's playlists after the sync")
+    steps, said = onelibrary.catch_up_steps(have, nodes, lists)
+    steps += list(_mirror)
+    done, skipped = onelibrary.apply_file(path, steps, plain=True) if steps else ([], [])
+    said += [onelibrary.describe(s) for s in _mirror]
     raw = bytearray(path.read_bytes())
     raw[18:20] = wal
     path.write_bytes(bytes(raw))
-    return json.dumps({"changed": bool(steps), "changes": said, "skipped": skipped})
+    return json.dumps({"changed": bool(done), "changes": said if done else [], "skipped": skipped})
 
 
 def check_written(path: str) -> str:
