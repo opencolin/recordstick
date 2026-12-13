@@ -73,9 +73,12 @@ class Library:
     @classmethod
     def from_env(cls) -> "Library":
         pdb = names.env("PDB")
+        root = names.env("ROOT")
+        if not pdb and root:   # just the stick given (the Claude Desktop extension asks only for that)
+            pdb = str(Path(os.path.expanduser(root)) / "PIONEER" / "rekordbox" / "export.pdb")
         if not pdb:
-            raise SystemExit("Set RECORDSTICK_PDB to the path of PIONEER/rekordbox/export.pdb")
-        return cls(pdb, names.env("ROOT"), names.env("PLAYLISTS"))
+            raise SystemExit("Set RECORDSTICK_PDB to the path of PIONEER/rekordbox/export.pdb, or RECORDSTICK_ROOT to the stick")
+        return cls(pdb, root, names.env("PLAYLISTS"))
 
     def reload(self):
         self.tracks = {t.id: t for t in Pdb(self.pdb_path).tracks()}

@@ -81,7 +81,9 @@ with `--allow-stick-writes`.
 You need [uv](https://docs.astral.sh/uv/). Everything else is fetched on first run.
 Landing page with copy-paste setup for each client: https://recordstick.com
 
-**Claude Desktop**: Settings → Developer → Edit Config, then add:
+**Claude Desktop, one click**: download [recordstick.mcpb](https://recordstick.com/recordstick.mcpb), open it, click Install and pick your stick. Claude Desktop fetches Python and the dependencies itself.
+
+**Claude Desktop, by hand**: Settings → Developer → Edit Config, then add:
 
 ```json
 {
@@ -129,6 +131,13 @@ The tracks are already on the stick, so adding the playlist copies no audio. Bac
 
 ```bash
 uv sync
+```
+
+After changing anything in `src/dj4eva`, rebuild the two copies the site serves (the tests check both):
+
+```bash
+uv run python scripts/build_web.py
+uv run python scripts/build_mcpb.py
 ```
 
 ## Tests

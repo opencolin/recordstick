@@ -37,5 +37,11 @@
       "destination": "/",
       "permanent": true
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/rekordstick.mcpb",
+      "destination": "/recordstick.mcpb"
+    }
   ]
 }

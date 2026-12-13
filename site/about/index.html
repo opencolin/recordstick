@@ -172,7 +172,7 @@ footer .in{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
     <div>
       <h1>Ask Claude for a Christmas set. It digs it out of your USB stick.</h1>
       <p class="lede">An MCP server that reads your rekordbox USB library and lets Claude, ChatGPT or any MCP client search it and build themed playlists, ordered for mixing.</p>
-      <div class="cta"><a class="btn solid add" href="#install" data-tab="Claude">Add to Claude</a><a class="btn add" href="#install" data-tab="ChatGPT">Add to ChatGPT</a><a class="btn add" href="#install" data-tab="Any MCP client">Add MCP</a></div>
+      <div class="cta"><a class="btn solid add" href="/recordstick.mcpb" download data-tab="Claude" title="Downloads the Claude Desktop extension: open it, click Install, pick your stick">Add to Claude</a><a class="btn add" href="#install" data-tab="ChatGPT">Add to ChatGPT</a><a class="btn add" href="#install" data-tab="Any MCP client">Add MCP</a></div>
       <div class="facts">
         <div><b>15,617</b><span>tracks read in 0.1 s</span></div>
         <div><b>0.3 s</b><span>per theme search</span></div>
@@ -249,6 +249,7 @@ footer .in{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
   <div class="in">
     <h2 id="i">Install</h2>
     <p style="color:#c9b3aa">Needs <a href="https://docs.astral.sh/uv/">uv</a> (it fetches Python for you). Point <code>RECORDSTICK_PDB</code> at your stick's export.pdb, or at a backup of it. The paths below assume a stick named SANDISK USB: change them to yours.</p>
+    <p style="color:#c9b3aa;font-size:14px">Add to Claude downloads a small Claude Desktop extension: open it, click Install, and pick your stick. Claude Desktop fetches Python for it, so there's nothing else to set up. ChatGPT can only reach servers on the internet, so it takes a few steps (below).</p>
     <div class="tabs" role="tablist" id="tabs"></div>
     <div id="panel"></div>
     <div class="req"><span><b>RECORDSTICK_PDB</b> path to export.pdb (required)</span><span><b>RECORDSTICK_ROOT</b> where the stick mounts, for playlist paths</span><span><b>RECORDSTICK_PLAYLISTS</b> output folder, default ~/recordstick/playlists</span></div>
@@ -347,7 +348,7 @@ const CURSOR = "cursor://anysphere.cursor-deeplink/mcp/install?name=recordstick&
 const VSCODE = "vscode:mcp/install?" + encodeURIComponent(JSON.stringify({name: "recordstick", ...CFG}));
 const INSTALL = {
   "Claude": [
-    ["Claude Desktop: Settings → Developer → Edit Config, paste this, then quit and reopen Claude.", DESKTOP],
+    ["Or set up Claude Desktop by hand: Settings → Developer → Edit Config, paste this, then quit and reopen Claude.", DESKTOP],
     ["Claude Code: run once in a terminal.",
 `claude mcp add recordstick \\
   -e RECORDSTICK_PDB="${PDB}" \\
@@ -370,7 +371,7 @@ const EXTRA = {
   "ChatGPT": `<ol class="steps2" start="3"><li>In ChatGPT, open Settings → Apps &amp; Connectors → Advanced settings and turn on Developer mode.</li><li>Choose Create, name it recordstick, paste the tunnel address followed by the private path from step 1 (like <code>https://something.trycloudflare.com/mcp/Xy7…</code>) and pick No authentication: the private path is the key.</li><li>In a new chat, add recordstick from the + menu and ask away.</li></ol>
   <p class="warn">Over ChatGPT it can read and search but not save playlists, unless you start it with <code>--allow-save</code>. Treat the full address like a password: anyone who has it can read your track list (never the audio) while it runs. Close both terminals when you're done; the next run gets a new address and path.</p>`,
   "Any MCP client": `<div class="one"><a href="${CURSOR}">Add to Cursor</a><a href="${VSCODE}">Add to VS Code</a></div><p style="color:#c9b3aa;font-size:14px">One-click links open the editor with the default stick paths filled in; edit them there.</p>`,
-  "Claude": ""};
+  "Claude": `<div class="one"><a class="add" href="/recordstick.mcpb" download data-tab="Claude">Add to Claude Desktop</a></div><p style="color:#c9b3aa;font-size:14px">Open the downloaded recordstick.mcpb (or drag it onto Claude Desktop), click Install, then choose your stick when it asks. Changes to the stick still ask first and back up first.</p>`};
 const names = Object.keys(INSTALL);
 const tabs = document.getElementById("tabs"), panel = document.getElementById("panel");
 const show = k => {
@@ -383,6 +384,9 @@ tabs.innerHTML = names.map((k, i) => `<button role="tab" id="tab-${i}" data-k="$
 tabs.addEventListener("click", e => { const b = e.target.closest("button"); if (b) show(b.dataset.k); });
 show(names[0]);
 document.querySelectorAll(".add").forEach(a => a.addEventListener("click", () => show(a.dataset.tab)));
+// Linked from the app as /about/?add=ChatGPT#i (or ?add=Claude): open that tab.
+const want = new URLSearchParams(location.search).get("add");
+if (want && INSTALL[want]) show(want);
 
 const EX = [
   ["Closing a boat party", "Build me 45 minutes for sunrise on the boat, 118 to 122 BPM, warm and melodic.", "find_theme_tracks · sunrise"],

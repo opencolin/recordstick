@@ -103,3 +103,17 @@ def test_playlist_tracks_in_play_order(loaded):
     web.load(str(root))
     pid = next(n["id"] for n in json.loads(web.call("list_stick_playlists", "{}"))["tree"] if n.get("playlist") == "Play")
     assert [t["id"] for t in json.loads(web.playlist_tracks(pid))] == ids
+
+
+def test_claude_extension_is_up_to_date():
+    """site/recordstick.mcpb carries a copy of src/dj4eva: rebuild it after changing the server."""
+    import zipfile
+    root = Path(__file__).resolve().parents[1]
+    with zipfile.ZipFile(root / "site" / "recordstick.mcpb") as z:
+        bundled = {n[len("src/"):]: z.read(n) for n in z.namelist() if n.startswith("src/")}
+        manifest = json.loads(z.read("manifest.json"))
+    src = root / "src"
+    current = {p.relative_to(src).as_posix(): p.read_bytes() for p in (src / "dj4eva").rglob("*")
+               if p.is_file() and "__pycache__" not in p.parts and p.suffix != ".pyc"}
+    assert bundled == current, "run: .venv/bin/python scripts/build_mcpb.py"
+    assert manifest["server"]["mcp_config"]["env"] == {"RECORDSTICK_ROOT": "${user_config.stick}"}

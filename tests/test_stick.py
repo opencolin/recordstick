@@ -222,3 +222,15 @@ def test_settings_accept_new_and_old_names(tmp_path, monkeypatch):
     assert names.home() == tmp_path / "DJ4EVA"          # an existing old folder keeps being used
     (tmp_path / "recordstick").mkdir()
     assert names.home() == tmp_path / "recordstick"
+
+
+def test_stick_folder_alone_finds_export_pdb(tmp_path, monkeypatch):
+    from dj4eva.library import Library
+    for k in ("RECORDSTICK_PDB", "DJ4EVA_PDB", "DJ4EVA_ROOT"):
+        monkeypatch.delenv(k, raising=False)
+    monkeypatch.setenv("RECORDSTICK_ROOT", str(tmp_path))
+    seen = {}
+    monkeypatch.setattr(Library, "__init__", lambda self, pdb, root, pl: seen.update(pdb=pdb, root=root))
+    Library.from_env()
+    assert seen["pdb"] == str(tmp_path / "PIONEER" / "rekordbox" / "export.pdb")
+    assert seen["root"] == str(tmp_path)
