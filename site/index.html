@@ -156,7 +156,7 @@ ul.tree .n{color:var(--soft);font-size:12px}
 #log{flex:1;overflow:auto;padding:20px clamp(14px,3vw,32px);display:flex;flex-direction:column;gap:12px}
 .msg{max-width:78ch;overflow-wrap:anywhere}
 .msg.me{align-self:flex-end;background:var(--paper);padding:10px 14px;border-radius:14px 14px 4px 14px}
-.msg.ai p{margin:.4em 0}.msg.ai ul,.msg.ai ol{margin:.3em 0;padding-left:1.3em}
+.msg.ai hr{border:0;border-top:1px solid #0002;margin:14px 0}.msg.ai p{margin:.4em 0}.msg.ai ul,.msg.ai ol{margin:.3em 0;padding-left:1.3em}
 .msg.err{color:var(--bad);font-weight:600}
 details.tool{font:12.5px/1.4 "JetBrains Mono",monospace;border:1px solid var(--line);border-radius:10px;padding:6px 10px;max-width:78ch}
 details.tool summary{cursor:pointer}
@@ -1014,7 +1014,8 @@ async function checkStick(limit = 20) {
       if (a === false) (HIDDEN_CHARS.test(t.file) ? cantCheck : missingAudio).push(t);
       if (z === false && !HIDDEN_CHARS.test(t.anlz)) missingAnalysis.push(t);
     }
-    setStickStatus(`Checking… ${Math.min(i + 200, tracks.length).toLocaleString()} of ${tracks.length.toLocaleString()} tracks`);
+    const wait = document.querySelector("#log .thinking");
+    if (wait) wait.textContent = `Checking files… ${Math.min(i + 200, tracks.length).toLocaleString()} of ${tracks.length.toLocaleString()} tracks`;
   }
   const brief = t => ({ id: t.id, artist: t.artist, title: t.title, path: t.file });
   const out = { tracks: tracks.length, seconds: +((performance.now() - t0) / 1000).toFixed(1),
@@ -1022,8 +1023,9 @@ async function checkStick(limit = 20) {
     missing_audio_tracks: missingAudio.slice(0, limit).map(brief), missing_analysis_tracks: missingAnalysis.slice(0, limit).map(brief),
     cant_check_tracks: cantCheck.slice(0, limit).map(brief),
     note: cantCheck.length ? "The browser won't open file names with hidden control characters (often garbled accents). Those files are probably there; the desktop version can check them." : undefined };
-  setStickStatus(`Checked ${tracks.length.toLocaleString()} tracks in ${out.seconds} s: ${out.missing_audio} missing audio, ${out.missing_analysis} missing analysis` +
-    (cantCheck.length ? `, ${cantCheck.length} the browser can't check (hidden characters in the name)` : ""), out.missing_audio ? "bad" : "ok");
+  // The result shows on this tool's line in the chat.
+  out.summary = `checked ${tracks.length.toLocaleString()} tracks in ${out.seconds} s: ${out.missing_audio} missing audio, ${out.missing_analysis} missing analysis` +
+    (cantCheck.length ? `, ${cantCheck.length} the browser can't check (hidden characters in the name)` : "");
   return out;
 }
 
@@ -1161,7 +1163,7 @@ header h1{font-size:20px;margin:0;flex:1}header p{margin:0;font-size:14px;flex-b
 main{max-width:760px;margin:0 auto;padding:20px}
 .me,.ai{padding:12px 16px;border-radius:14px;margin:12px 0}
 .me{background:#1d1410;color:#fff;margin-left:15%;white-space:pre-wrap}.ai{background:#fff}
-.ai p{margin:.4em 0}code{background:#0001;padding:0 4px;border-radius:4px}
+.ai p{margin:.4em 0}.ai hr{border:0;border-top:1px solid #0002;margin:14px 0}code{background:#0001;padding:0 4px;border-radius:4px}
 details{margin:6px 0;font-size:13px;color:#6b5a50}pre{white-space:pre-wrap;word-break:break-word;background:#fff;padding:10px;border-radius:8px;max-height:24em;overflow:auto}
 footer{color:#6b5a50;font-size:13px;text-align:center;padding:24px}
 </style></head>
@@ -1587,13 +1589,15 @@ async function complete() {
 }
 
 function md(text) {
-  const lines = esc(text || "").replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").split("\n");
+  const lines = esc(text || "").replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>")
+    .replace(/(^|[^*\w])[*_]([^\s*_](?:[^*_\n]*?[^\s*_])?)[*_](?![*\w])/g, "$1<i>$2</i>").split("\n");
   let html = "", list = null;
   for (const l of lines) {
     const m = l.match(/^\s*(?:([-*•])|(\d+)[.)])\s+(.*)/);
     if (m) { const kind = m[1] ? "ul" : "ol"; if (list !== kind) { if (list) html += `</${list}>`; html += `<${kind}>`; list = kind; } html += `<li>${m[3]}</li>`; continue; }
     if (list) { html += `</${list}>`; list = null; }
-    if (l.trim()) html += `<p>${l.replace(/^#+\s*/, "")}</p>`;
+    if (/^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(l)) html += "<hr>";
+    else if (l.trim()) html += `<p>${l.replace(/^#+\s*/, "")}</p>`;
   }
   return html + (list ? `</${list}>` : "");
 }
@@ -1619,7 +1623,7 @@ function add(cls, html) {
 function showError(text) { add("err", esc(text)); }
 function addTool(name, args, result) {
   const d = document.createElement("details"); d.className = "tool";
-  const brief = result?.error ? ` · ${result.error}` : result?.cancelled ? " · not approved" : result?.written ? " · written" : "";
+  const brief = result?.error ? ` · ${result.error}` : result?.cancelled ? " · not approved" : result?.written ? " · written" : result?.summary ? ` · ${result.summary}` : "";
   d.innerHTML = `<summary>${esc(LABELS[name] || name)}${esc(brief)}</summary><pre>${esc(name + " " + JSON.stringify(args))}\n\n${esc(JSON.stringify(result, null, 1).slice(0, 4000))}</pre>`;
   $("log").append(d); $("log").scrollTop = $("log").scrollHeight;
 }
