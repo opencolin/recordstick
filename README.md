@@ -127,3 +127,10 @@ uv sync
 ```bash
 uv run pytest
 ```
+
+## License
+
+AGPL-3.0-or-later (see [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md)). The AGPL lets this project reuse code
+from [DJ USB Tkit](https://github.com/haivala/dj-usb-tkit) (AGPL-3.0-or-later) and
+[DJSync](https://github.com/Pikkol0/djsync) (GPL-3.0); reused files keep their original notices. If you run
+a modified version as a network service, offer its users the source.

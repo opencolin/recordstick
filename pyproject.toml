@@ -3,6 +3,8 @@ name = "dj4eva-library"
 version = "0.1.0"
 description = "Search a DJ's own rekordbox USB library and build themed playlists, from Claude or any MCP client"
 readme = "README.md"
+license = "AGPL-3.0-or-later"
+license-files = ["LICENSE", "NOTICE.md"]
 requires-python = ">=3.11"
 dependencies = ["mcp>=1.20"]
 
