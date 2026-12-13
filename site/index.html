@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DJ4EVA app: your USB stick, in the browser</title>
-<meta name="description" content="Open your rekordbox USB stick in the browser, sign in with OpenRouter or AISA, and ask for themed sets, cue checks and playlist edits. Nothing leaves your computer except the chat with the AI you pick.">
+<meta name="description" content="Open your rekordbox USB stick in the browser, sign in with OpenRouter or AISA, and ask for themed sets, cue checks and playlist edits.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -202,8 +202,6 @@ button.huge{font-size:20px;padding:16px 30px;min-height:60px}
 .steps li{background:var(--paper);border-radius:14px;padding:14px 16px;counter-increment:s;font-size:15px}
 .steps li::before{content:counter(s);display:block;font-stretch:70%;font-weight:900;font-size:30px;line-height:1;margin-bottom:6px}
 .fine{font-size:14px;max-width:70ch}
-.promise{display:flex;gap:10px;align-items:center;font-size:17px;margin:18px 0 0;max-width:60ch}
-.promise svg{width:22px;height:22px;flex:none}
 main[hidden],.chip[hidden]{display:none}
 .moved{background:var(--ink);color:#fff;padding:8px max(3vw,14px);font-size:14px}
 .moved a{color:#fff;font-weight:700}
@@ -232,8 +230,6 @@ main[hidden],.chip[hidden]{display:none}
       <button class="huge" id="connectBtn">Connect your stick</button>
       <button class="huge ghost" id="reopenBtn" hidden></button>
     </div>
-    <p class="promise"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h1.5a.5.5 0 0 1 .5.5v10a.5.5 0 0 1-.5.5h-13a.5.5 0 0 1-.5-.5v-10a.5.5 0 0 1 .5-.5zm2 0h6V7a3 3 0 0 0-6 0z" fill="currentColor"/></svg>
-      <span><b>Your music never leaves your computer.</b> Nothing is uploaded: the stick is read right here in your browser.</span></p>
     <p class="status bad" id="connectStatus"></p>
     <ol class="steps">
       <li><b>Plug in</b> the stick you play from: one exported from rekordbox for CDJs or XDJs.</li>
@@ -1244,7 +1240,7 @@ async function changePlaylists(changes) {
         (one.skipped?.length ? `Left out: ${esc(one.skipped.join("; "))}.` : "") + `</div>` : "";
   const ok = await confirmChange(`Change ${stick.name}?`,
     (plan.changed ? `<ul>${li(plan.changes)}</ul>` : `<p>The playlists for older players are already right.</p>`) + oneNote +
-    `<p class="muted">First it copies the stick's databases to this computer as a backup. Nothing is uploaded. Then it writes the changes, reads them back and checks them. If anything is off, it puts the backup back.</p>`);
+    `<p class="muted">First it copies the stick's databases to this computer as a backup. Then it writes the changes, reads them back and checks them. If anything is off, it puts the backup back.</p>`);
   if (!ok) return { written: false, cancelled: true, message: "The DJ said no. Nothing was written." };
 
   if (await sha256(await readFile(rb, "export.pdb")) !== stick.sha
