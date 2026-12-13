@@ -653,6 +653,7 @@ let house = { on: true, remaining: null, daily: 20 };
 function renderAuth() {
   const a = auth();
   $("aiLabel").textContent = a ? providerOf(a).name
+    : !house.on ? "House AI is off: use your own"
     : `Free house AI${house.remaining !== null ? ` · ${house.remaining} of ${house.daily} left today` : ""}`;
   $("aiChip").classList.toggle("on", !!a || (house.on && house.remaining !== 0));
   $("signBtn").textContent = a ? "Back to house AI" : "Use my own AI";
