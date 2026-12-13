@@ -41,10 +41,11 @@ async function counter(name) {
   return { get, set };
 }
 
-let corsFor = "";   // the allowed origin of the current request, echoed so localhost development works
-const cors = () => corsFor ? { "access-control-allow-origin": corsFor, "access-control-expose-headers": "x-house-remaining", vary: "origin" } : {};
-const json = (status, body, headers = {}) => new Response(JSON.stringify(body), { status,
-  headers: { "content-type": "application/json", "cache-control": "no-store", ...cors(), ...headers } });
+// Echo an allowed origin back, so the page works from localhost during development too.
+const allowed = request => { const o = request.headers.get("origin") || ""; return ORIGINS.some(re => re.test(o)) ? o : ""; };
+const cors = origin => origin ? { "access-control-allow-origin": origin, "access-control-expose-headers": "x-house-remaining", vary: "origin" } : {};
+const json = (origin, status, body, headers = {}) => new Response(JSON.stringify(body), { status,
+  headers: { "content-type": "application/json", "cache-control": "no-store", ...cors(origin), ...headers } });
 
 export function OPTIONS(request) {
   const origin = request.headers.get("origin") || "";
@@ -55,17 +56,16 @@ export function OPTIONS(request) {
 
 export async function POST(request) {
   const key = process.env.AISA_HOUSE_KEY;
-  if (!key) return json(503, { error: "house_off", message: "The free house AI isn't switched on. Sign in with your own account to chat." });
-  const origin = request.headers.get("origin") || "";
-  corsFor = ORIGINS.some(re => re.test(origin)) ? origin : "";
-  if (!corsFor) return json(403, { error: "origin", message: "Use the app at yourenevergonnabelieveit.com." });
+  const origin = allowed(request);
+  if (!origin) return json("", 403, { error: "origin", message: "Use the app at yourenevergonnabelieveit.com." });
+  if (!key) return json(origin, 503, { error: "house_off", message: "The free house AI isn't switched on. Sign in with your own account to chat." });
 
   const raw = await request.text();
-  if (raw.length > MAX_BODY) return json(413, { error: "too_long", message: "This chat is too long for the house AI. Start a new chat." });
+  if (raw.length > MAX_BODY) return json(origin, 413, { error: "too_long", message: "This chat is too long for the house AI. Start a new chat." });
   let messages;
-  try { messages = JSON.parse(raw).messages; } catch { return json(400, { error: "bad_request" }); }
+  try { messages = JSON.parse(raw).messages; } catch { return json(origin, 400, { error: "bad_request" }); }
   if (!Array.isArray(messages) || !messages.length || messages.length > 400
-      || messages.some(m => !m || !["user", "assistant", "tool"].includes(m.role))) return json(400, { error: "bad_request" });
+      || messages.some(m => !m || !["user", "assistant", "tool"].includes(m.role))) return json(origin, 400, { error: "bad_request" });
   const clean = messages.map(m => {
     const out = { role: m.role, content: typeof m.content === "string" ? m.content : "" };
     if (m.role === "assistant" && Array.isArray(m.tool_calls)) out.tool_calls = m.tool_calls;
@@ -80,7 +80,7 @@ export async function POST(request) {
   let used = await msgs.get();
   const callCount = await calls.get();
   if ((isNewMessage && used >= DAILY) || callCount >= CALLS_PER_DAY) {
-    return json(429, { error: "house_limit", remaining: 0,
+    return json(origin, 429, { error: "house_limit", remaining: 0,
       message: `That's today's ${DAILY} free messages. Sign in with your own account to keep going, or come back tomorrow.` });
   }
   if (isNewMessage) await msgs.set(++used);
@@ -93,23 +93,22 @@ export async function POST(request) {
       body: JSON.stringify({ model: await pickModel(key), messages: [{ role: "system", content: SYSTEM }, ...clean],
         tools: TOOLS, tool_choice: "auto", max_tokens: 4096 }) });
   } catch (e) {
-    return json(502, { error: "upstream", message: "The house AI couldn't be reached. Try again in a moment." });
+    return json(origin, 502, { error: "upstream", message: "The house AI couldn't be reached. Try again in a moment." });
   }
   const text = await upstream.text();
   const remaining = Math.max(0, DAILY - used);
   if (!upstream.ok) {
     console.error("house upstream", upstream.status, text.slice(0, 300));
-    return json(upstream.status === 429 ? 429 : 502, { error: "upstream", remaining,
+    return json(origin, upstream.status === 429 ? 429 : 502, { error: "upstream", remaining,
       message: upstream.status === 429 ? "The house AI is busy. Try again in a minute." : `The house AI had a problem (${upstream.status}). Try again.` });
   }
-  return new Response(text, { status: 200, headers: { "content-type": "application/json", "cache-control": "no-store", "x-house-remaining": String(remaining), ...cors() } });
+  return new Response(text, { status: 200, headers: { "content-type": "application/json", "cache-control": "no-store", "x-house-remaining": String(remaining), ...cors(origin) } });
 }
 
 export async function GET(request) {
-  const origin = request.headers.get("origin") || "";
-  corsFor = ORIGINS.some(re => re.test(origin)) ? origin : "";
+  const origin = allowed(request);
   // How many free messages this visitor has left today, for the page's header.
   const ip = (request.headers.get("x-real-ip") || request.headers.get("x-forwarded-for") || "unknown").split(",")[0].trim();
   const used = await (await counter(`m:${new Date().toISOString().slice(0, 10)}:${ip}`)).get();
-  return json(200, { on: !!process.env.AISA_HOUSE_KEY, daily: DAILY, remaining: Math.max(0, DAILY - used) });
+  return json(origin, 200, { on: !!process.env.AISA_HOUSE_KEY, daily: DAILY, remaining: Math.max(0, DAILY - used) });
 }
