@@ -30,8 +30,10 @@ async function pickModel(key) {
   if (model) return model;
   const r = await fetch(BASE + "/models", { headers: { authorization: "Bearer " + key, "user-agent": UA } });
   const ids = ((await r.json()).data || []).map(m => m.id);
-  model = ids.find(id => /claude-haiku-5[-.]5/.test(id)) || ids.find(id => /claude-haiku-5/.test(id)) || ids.find(id => /haiku/.test(id));
-  if (!model) throw new Error("no Claude Haiku model in the AISA model list");
+  // Cheapest first: DeepSeek's flash model, then Qwen's, with Claude Haiku as the last resort. HOUSE_MODEL overrides.
+  const PREFER = [/^deepseek-v4[.\d]*-flash$/, /^deepseek-v4.*flash/, /^qwen3[.\d]*-flash$/, /^qwen.*flash/, /claude-haiku-5/, /haiku/];
+  for (const re of PREFER) { model = ids.find(id => re.test(id)); if (model) break; }
+  if (!model) throw new Error("no DeepSeek, Qwen or Haiku model in the AISA model list");
   return model;
 }
 
@@ -60,10 +62,10 @@ export async function POST(request) {
   const key = process.env.AISA_HOUSE_KEY;
   const origin = allowed(request);
   if (!origin) return json("", 403, { error: "origin", message: "Use the app at recordstick.com." });
-  if (!key) return json(origin, 503, { error: "house_off", message: "The free house AI isn't switched on. Sign in with your own account to chat." });
+  if (!key) return json(origin, 503, { error: "house_off", message: "The free AI isn't switched on. Use Pay with AISA to chat." });
 
   const raw = await request.text();
-  if (raw.length > MAX_BODY) return json(origin, 413, { error: "too_long", message: "This chat is too long for the house AI. Start a new chat." });
+  if (raw.length > MAX_BODY) return json(origin, 413, { error: "too_long", message: "This chat is too long for the free AI. Start a new chat." });
   let messages;
   try { messages = JSON.parse(raw).messages; } catch { return json(origin, 400, { error: "bad_request" }); }
   if (!Array.isArray(messages) || !messages.length || messages.length > 400
@@ -83,7 +85,7 @@ export async function POST(request) {
   const callCount = await calls.get();
   if ((isNewMessage && used >= DAILY) || callCount >= CALLS_PER_DAY) {
     return json(origin, 429, { error: "house_limit", remaining: 0,
-      message: `That's today's ${DAILY} free messages. Sign in with your own account to keep going, or come back tomorrow.` });
+      message: `That's today's ${DAILY} free messages. Use Pay with AISA to keep going, or come back tomorrow.` });
   }
   if (isNewMessage) await msgs.set(++used);
   await calls.set(callCount + 1);
@@ -95,14 +97,14 @@ export async function POST(request) {
       body: JSON.stringify({ model: await pickModel(key), messages: [{ role: "system", content: /rekordstick/.test(origin) ? SYSTEM.replace(/recordstick/g, "rekordstick") : SYSTEM }, ...clean],
         tools: TOOLS, tool_choice: "auto", max_tokens: 4096 }) });
   } catch (e) {
-    return json(origin, 502, { error: "upstream", message: "The house AI couldn't be reached. Try again in a moment." });
+    return json(origin, 502, { error: "upstream", message: "The free AI couldn't be reached. Try again in a moment." });
   }
   const text = await upstream.text();
   const remaining = Math.max(0, DAILY - used);
   if (!upstream.ok) {
     console.error("house upstream", upstream.status, text.slice(0, 300));
     return json(origin, upstream.status === 429 ? 429 : 502, { error: "upstream", remaining,
-      message: upstream.status === 429 ? "The house AI is busy. Try again in a minute." : `The house AI had a problem (${upstream.status}). Try again.` });
+      message: upstream.status === 429 ? "The free AI is busy. Try again in a minute." : `The free AI had a problem (${upstream.status}). Try again.` });
   }
   return new Response(text, { status: 200, headers: { "content-type": "application/json", "cache-control": "no-store", "x-house-remaining": String(remaining), ...cors(origin) } });
 }

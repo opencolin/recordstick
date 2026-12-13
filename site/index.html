@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>recordstick: your USB stick, in the browser</title>
-<meta name="description" content="Open your rekordbox USB stick in the browser, sign in with OpenRouter or AISA, and ask for themed sets, cue checks and playlist edits.">
+<meta name="description" content="Open your rekordbox USB stick in the browser, use the free AI or pay with AISA, and ask for themed sets, cue checks and playlist edits.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -262,7 +262,7 @@ main[hidden],.chip[hidden]{display:none}
       <a class="addbtn" href="/recordstick.mcpb" download title="Downloads the Claude Desktop extension: open it, click Install, pick your stick">Add to Claude</a>
       <a class="addbtn" href="/about/?add=ChatGPT#i" title="ChatGPT needs a few setup steps">Add to ChatGPT</a>
     </div>
-    <p class="fine">The AI only sees track details it asks for (artist, title, BPM, key), sent through our server to AISA and not kept. Nothing on the stick changes unless you click yes. Free: 20 messages a day on us, or <a href="#" id="ownAi">use your own AI account</a>. <a href="/about/">What is this?</a></p>
+    <p class="fine">The AI only sees track details it asks for (artist, title, BPM, key), sent through our server to AISA and not kept. Nothing on the stick changes unless you click yes. Free: 20 messages a day on us, or <a href="#" id="ownAi">pay with AISA</a> for as many as you like. <a href="/about/">What is this?</a></p>
   </div>
 </section>
 
@@ -328,7 +328,7 @@ main[hidden],.chip[hidden]{display:none}
 
   <section class="panel chat" aria-label="Chat">
     <div class="chathead">
-    <div class="chip on" id="aiChip"><span class="dot"></span><span id="aiLabel">Free house AI</span><select id="model" hidden aria-label="Model"></select><button class="small ghost" id="signBtn">Use my own AI</button></div>
+    <div class="chip on" id="aiChip"><span class="dot"></span><span id="aiLabel">Free AI</span><select id="model" hidden aria-label="Model"></select><button class="small ghost" id="signBtn">Pay with AISA</button></div>
     </div>
     <div id="log" aria-live="polite">
       <div class="welcome" id="welcome">
@@ -353,30 +353,6 @@ main[hidden],.chip[hidden]{display:none}
   </aside>
 </main>
 
-<dialog id="signinDlg">
-  <h3>Use your own AI</h3>
-  <p class="muted">The house AI is free for 20 messages a day. With your own account there's no limit and you pick the model. You pay the provider for what you use; your key and chats go straight from this browser to them, not through recordstick.</p>
-  <div class="choice">
-    <button id="orSignin">Sign in with OpenRouter<small>Hundreds of models: Claude, GPT, Gemini, Kimi and more. Pay as you go.</small></button>
-    <button id="aisaSignin">Sign in with AISA<small>One account for many models, plus credits.</small></button>
-    <button id="trSignin">Sign in with TrustedRouter<small>Many models through a router that says it keeps no logs of your prompts.</small></button>
-    <button id="polSignin">Sign in with Pollinations<small>Many models, paid with Pollinations credits (pollen).</small></button>
-  </div>
-  <details><summary>Or use an API key</summary>
-    <label for="keyProvider">Provider</label>
-    <select id="keyProvider"></select>
-    <div id="customBase" hidden>
-      <label for="baseInput">Base URL (ends in /v1, serves /chat/completions)</label>
-      <input id="baseInput" type="url" placeholder="http://localhost:11434/v1" spellcheck="false">
-      <p class="muted">Local Ollama or LM Studio work too: start Ollama with <code>OLLAMA_ORIGINS=https://recordstick.com</code>. Pick a model that supports tool calls.</p>
-    </div>
-    <label for="keyInput">API key <a id="keyLink" class="muted" target="_blank" rel="noopener">get one</a></label>
-    <input id="keyInput" type="password" autocomplete="off" spellcheck="false">
-    <p class="muted">The key stays in this browser. Use a key with a spending limit.</p>
-    <div class="actions"><button class="small" id="keySave">Use this key</button></div>
-  </details>
-  <div class="actions"><button class="ghost" id="signinClose">Close</button></div>
-</dialog>
 
 <dialog id="confirmDlg">
   <h3 id="confirmTitle">Change the stick?</h3>
@@ -404,36 +380,12 @@ import { isAiff, aiffToWav } from "./aiff.js";
 const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/";
 const REDIRECT = new URL("./", location.href).href;          // .../app/
 const AISA_AUTH = "https://clerk.aisa.one";
-// Every provider here takes calls straight from a web page (checked 12 Dec 2026). "suggested" picks from the provider's
-// own model list, first match wins; "fallback" is used when that list can't be read.
+// The one provider for paid use: AISA, signed in with OAuth (the free house AI runs on AISA too, through /api/chat).
 const PROVIDERS = {
-  openrouter: { name: "OpenRouter", base: "https://openrouter.ai/api/v1", keys: "https://openrouter.ai/keys", toolsOnly: true,
-    suggested: ["anthropic/claude-sonnet-5.5", "anthropic/claude-haiku-5.5", "openai/gpt-5.6-terra", "moonshotai/kimi-k3", /deepseek-v4/],
-    fallback: ["anthropic/claude-sonnet-5.5"] },
-  aisa: { name: "AISA", base: "https://api.aisa.one/v1", keys: "https://aisa.one", suggested: [/claude-sonnet/, /claude-haiku/, /gpt-5/, /gemini/, /kimi/, /deepseek/] },
-  openai: { name: "OpenAI", base: "https://api.openai.com/v1", keys: "https://platform.openai.com/api-keys", suggested: [/^gpt-5\.\d+(-terra)?$/, /^gpt-5.*mini/], fallback: ["gpt-5.6-terra"] },
-  anthropic: { name: "Anthropic (Claude API key)", base: "https://api.anthropic.com/v1", keys: "https://console.anthropic.com/settings/keys",
-    headers: { "anthropic-dangerous-direct-browser-access": "true" }, suggested: [/claude-sonnet-5/, /claude-haiku-5/, /claude-opus-5/], fallback: ["claude-sonnet-5-5", "claude-haiku-5-5"] },
-  gemini: { name: "Google Gemini", base: "https://generativelanguage.googleapis.com/v1beta/openai", keys: "https://aistudio.google.com/apikey", suggested: [/gemini-.*pro/, /gemini-.*flash/] },
-  xai: { name: "xAI Grok", base: "https://api.x.ai/v1", keys: "https://console.x.ai", suggested: [/grok/] },
-  mistral: { name: "Mistral", base: "https://api.mistral.ai/v1", keys: "https://console.mistral.ai/api-keys", suggested: [/mistral-large/, /mistral-medium/] },
-  deepseek: { name: "DeepSeek", base: "https://api.deepseek.com/v1", keys: "https://platform.deepseek.com/api_keys", suggested: [/deepseek-chat/], fallback: ["deepseek-chat"] },
-  moonshot: { name: "Moonshot Kimi", base: "https://api.moonshot.ai/v1", keys: "https://platform.moonshot.ai/console/api-keys", suggested: [/kimi-k3/, /kimi/] },
-  groq: { name: "Groq", base: "https://api.groq.com/openai/v1", keys: "https://console.groq.com/keys", suggested: [/kimi/, /gpt-oss-120b/, /llama/] },
-  cerebras: { name: "Cerebras", base: "https://api.cerebras.ai/v1", keys: "https://cloud.cerebras.ai", suggested: [/qwen/, /gpt-oss/, /llama/] },
-  together: { name: "Together AI", base: "https://api.together.xyz/v1", keys: "https://api.together.ai/settings/api-keys", suggested: [/Kimi/, /DeepSeek-V/, /Qwen/] },
-  fireworks: { name: "Fireworks", base: "https://api.fireworks.ai/inference/v1", keys: "https://fireworks.ai/account/api-keys", suggested: [/kimi/, /deepseek/, /qwen/] },
-  deepinfra: { name: "DeepInfra", base: "https://api.deepinfra.com/v1/openai", keys: "https://deepinfra.com/dash/api_keys", suggested: [/Kimi/, /DeepSeek-V/, /Qwen/] },
-  nebius: { name: "Nebius Token Factory", base: "https://api.tokenfactory.nebius.com/v1", keys: "https://tokenfactory.nebius.com", suggested: [/Kimi/, /DeepSeek-V/, /Qwen/] },
-  huggingface: { name: "Hugging Face", base: "https://router.huggingface.co/v1", keys: "https://huggingface.co/settings/tokens", suggested: [/Kimi/, /DeepSeek-V/, /Qwen/] },
-  requesty: { name: "Requesty", base: "https://router.requesty.ai/v1", keys: "https://app.requesty.ai/api-keys", suggested: [/claude-sonnet/, /gpt-5/] },
-  vercel: { name: "Vercel AI Gateway", base: "https://ai-gateway.vercel.sh/v1", keys: "https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai%2Fapi-keys", suggested: [/claude-sonnet-5/, /gpt-5/] },
-  trustedrouter: { name: "TrustedRouter", base: "https://api.trustedrouter.com/v1", keys: "https://trustedrouter.com", toolsOnly: true, suggested: [/claude-sonnet/, /gpt-5/, /kimi/] },
-  pollinations: { name: "Pollinations", base: "https://gen.pollinations.ai/v1", keys: "https://enter.pollinations.ai", suggested: [/^openai/, /claude/, /gemini/] },
-  poe: { name: "Poe", base: "https://api.poe.com/v1", keys: "https://poe.com/api_key", suggested: [/Claude-Sonnet/i, /GPT-5/i] },
-  custom: { name: "Custom (OpenAI-compatible)", base: "", keys: "", suggested: [] },
+  aisa: { name: "AISA", base: "https://api.aisa.one/v1",
+    suggested: [/^deepseek-v4[.\d]*-flash$/, /^qwen3[.\d]*-flash$/, /^deepseek-v4-pro$/, /^qwen3[.\d]*-plus$/, /kimi-k3/, /claude-haiku-5/, /claude-sonnet-5/], fallback: ["deepseek-v4.1-flash"] },
 };
-const providerOf = a => a.provider === "custom" ? { ...PROVIDERS.custom, base: a.base.replace(/\/+$/, ""), name: new URL(a.base).host } : PROVIDERS[a.provider];
+const providerOf = a => PROVIDERS[a.provider];
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -512,7 +464,7 @@ const pickStick = async () => {
   catch (e) { if (e.name !== "AbortError") setStickStatus(`${e.name}: ${e.message}`, "bad"); }
 };
 $("connectBtn").onclick = pickStick;
-$("ownAi").onclick = e => { e.preventDefault(); $("signinDlg").showModal(); };
+$("ownAi").onclick = e => { e.preventDefault(); payWithAisa(); };
 
 /* ---------------- The stick screen (see browse.py for what each level lists) ---------------- */
 const ICON = {
@@ -1531,21 +1483,10 @@ async function restoreBackup(b) {
 const auth = () => JSON.parse(localStorage.getItem("dj4eva-auth") || "null");
 const setAuth = a => { a ? localStorage.setItem("dj4eva-auth", JSON.stringify(a)) : localStorage.removeItem("dj4eva-auth"); renderAuth(); };
 
-// Sign-ins that hand back an API key on the user's account (OpenRouter's PKCE flow; TrustedRouter's copy of it).
-const KEY_SIGNIN = {
-  openrouter: { auth: "https://openrouter.ai/auth", exchange: "https://openrouter.ai/api/v1/auth/keys" },
-  trustedrouter: { auth: "https://trustedrouter.com/v1/auth", exchange: "https://trustedrouter.com/v1/auth/keys" },
-};
-async function startSignin(provider) {
+async function startSignin() {
   const verifier = randomString(48), state = randomString(16);
   const challenge = b64url(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
-  let url;
-  if (KEY_SIGNIN[provider]) {
-    url = KEY_SIGNIN[provider].auth + "?" + new URLSearchParams({ callback_url: REDIRECT, code_challenge: challenge, code_challenge_method: "S256", state, key_label: "recordstick" });
-  } else if (provider === "pollinations") {
-    url = "https://enter.pollinations.ai/authorize?" + new URLSearchParams({ response_type: "code", redirect_uri: REDIRECT, state, code_challenge: challenge, code_challenge_method: "S256" });
-  } else {
-    let client = JSON.parse(localStorage.getItem("dj4eva-aisa-client") || "null");
+  let client = JSON.parse(localStorage.getItem("dj4eva-aisa-client") || "null");
     if (!client || client.redirect_uri !== REDIRECT) {
       const r = await fetch(AISA_AUTH + "/oauth/register", { method: "POST", headers: { "content-type": "application/json" },
         body: JSON.stringify({ client_name: BRAND, redirect_uris: [REDIRECT], grant_types: ["authorization_code", "refresh_token"],
@@ -1554,10 +1495,9 @@ async function startSignin(provider) {
       client = { redirect_uri: REDIRECT, client_id: (await r.json()).client_id };
       localStorage.setItem("dj4eva-aisa-client", JSON.stringify(client));
     }
-    url = AISA_AUTH + "/oauth/authorize?" + new URLSearchParams({ response_type: "code", client_id: client.client_id, redirect_uri: REDIRECT,
+  const url = AISA_AUTH + "/oauth/authorize?" + new URLSearchParams({ response_type: "code", client_id: client.client_id, redirect_uri: REDIRECT,
       scope: "openid profile email offline_access", state, code_challenge: challenge, code_challenge_method: "S256" });
-  }
-  sessionStorage.setItem("dj4eva-signin", JSON.stringify({ provider, verifier, state }));
+  sessionStorage.setItem("dj4eva-signin", JSON.stringify({ provider: "aisa", verifier, state }));
   location.assign(url);
 }
 
@@ -1569,31 +1509,17 @@ async function finishSignin() {
   sessionStorage.removeItem("dj4eva-signin");
   if (q.has("error")) return showError(`Sign-in stopped: ${q.get("error_description") || q.get("error")}`);
   if (!pending || q.get("state") !== pending.state) return showError("Sign-in didn't match the one this page started. Try again.");
-  const name = PROVIDERS[pending.provider].name;
-  if (KEY_SIGNIN[pending.provider]) {
-    const r = await fetch(KEY_SIGNIN[pending.provider].exchange, { method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ code: q.get("code"), code_verifier: pending.verifier, code_challenge_method: "S256" }) });
-    if (!r.ok) return showError(`${name} sign-in failed (${r.status}).`);
-    setAuth({ provider: pending.provider, kind: "oauth", token: (await r.json()).key });
-  } else if (pending.provider === "pollinations") {
-    const r = await fetch("https://enter.pollinations.ai/api/oauth/token", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({ grant_type: "authorization_code", code: q.get("code"), redirect_uri: REDIRECT, code_verifier: pending.verifier }) });
-    if (!r.ok) return showError(`${name} sign-in failed (${r.status}).`);
-    const t = await r.json();
-    setAuth({ provider: "pollinations", kind: "oauth", token: t.access_token, expires: Date.now() + (t.expires_in || 604800) * 1000 });
-  } else {
     const client = JSON.parse(localStorage.getItem("dj4eva-aisa-client"));
     const r = await fetch(AISA_AUTH + "/oauth/token", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" },
       body: new URLSearchParams({ grant_type: "authorization_code", code: q.get("code"), redirect_uri: REDIRECT, client_id: client.client_id, code_verifier: pending.verifier }) });
     if (!r.ok) return showError(`AISA sign-in failed (${r.status}).`);
     const t = await r.json();
     setAuth({ provider: "aisa", kind: "oauth", token: t.access_token, refresh: t.refresh_token, expires: Date.now() + (t.expires_in || 3600) * 1000 });
-  }
 }
 
 async function token() {
   const a = auth();
-  if (!a) throw new Error("Connect an AI first (Sign in, top right).");
+  if (!a) throw new Error("Pay with AISA first (top of the chat).");
   if (a.provider === "aisa" && a.kind === "oauth" && a.expires && Date.now() > a.expires - 60000) {
     const client = JSON.parse(localStorage.getItem("dj4eva-aisa-client"));
     const r = await fetch(AISA_AUTH + "/oauth/token", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" },
@@ -1602,7 +1528,6 @@ async function token() {
     const t = await r.json();
     setAuth({ ...a, token: t.access_token, refresh: t.refresh_token || a.refresh, expires: Date.now() + (t.expires_in || 3600) * 1000 });
   }
-  if (a.provider === "pollinations" && a.kind === "oauth" && a.expires && Date.now() > a.expires) { setAuth(null); throw new Error("Your Pollinations sign-in expired after 7 days. Sign in again."); }
   return auth().token;
 }
 
@@ -1616,7 +1541,7 @@ async function signOut() {
   setAuth(null);
 }
 
-const modelKey = () => "dj4eva-model-" + auth().provider + (auth().base ? ":" + auth().base : "");
+const modelKey = () => "dj4eva-model2-" + auth().provider;   // "2": the default moved to a cheaper model (Dec 2026)
 async function loadModels() {
   const a = auth(); if (!a) return;
   const p = providerOf(a);
@@ -1653,37 +1578,20 @@ let house = { on: true, remaining: null, daily: 20 };
 function renderAuth() {
   const a = auth();
   $("aiLabel").textContent = a ? providerOf(a).name
-    : !house.on ? "House AI is off: use your own"
-    : `Free house AI${house.remaining !== null ? ` · ${house.remaining} of ${house.daily} left today` : ""}`;
+    : !house.on ? "Free AI is off today"
+    : `Free AI${house.remaining !== null ? ` · ${house.remaining} of ${house.daily} left today` : ""}`;
   $("aiChip").classList.toggle("on", !!a || (house.on && house.remaining !== 0));
-  $("signBtn").textContent = a ? "Back to house AI" : "Use my own AI";
+  $("signBtn").textContent = a ? "Back to free AI" : "Pay with AISA";
+  $("signBtn").title = a ? "Sign out of AISA and use the free AI" : "Sign in to AISA: no daily limit, pick the model, pay AISA for what you use";
   $("model").hidden = !a;
   if (a) loadModels();
 }
 fetch("/api/chat").then(r => r.ok ? r.json() : null).then(h => { if (h) { house = h; renderAuth(); } }).catch(() => {});
-$("signBtn").onclick = () => auth() ? signOut() : $("signinDlg").showModal();
+function payWithAisa() { startSignin().catch(e => showError(e.message)); }
+$("signBtn").onclick = () => auth() ? signOut() : payWithAisa();
+// Sign-ins to the providers this page used to offer (OpenRouter, API keys and others) no longer apply.
+if (auth() && auth().provider !== "aisa") setAuth(null);
 if (!("showDirectoryPicker" in window)) { $("connectBtn").disabled = true; setStickStatus("This browser can't open a USB stick from a web page. Use Chrome, Edge, Brave, Arc or Opera on a computer."); }
-$("signinClose").onclick = () => $("signinDlg").close();
-$("orSignin").onclick = () => startSignin("openrouter").catch(e => { $("signinDlg").close(); showError(e.message); });
-$("aisaSignin").onclick = () => startSignin("aisa").catch(e => { $("signinDlg").close(); showError(e.message); });
-$("trSignin").onclick = () => startSignin("trustedrouter").catch(e => { $("signinDlg").close(); showError(e.message); });
-$("polSignin").onclick = () => startSignin("pollinations").catch(e => { $("signinDlg").close(); showError(e.message); });
-$("keyProvider").innerHTML = Object.entries(PROVIDERS).map(([id, p]) => `<option value="${id}">${esc(p.name)}</option>`).join("");
-$("keyProvider").onchange = () => {
-  const p = PROVIDERS[$("keyProvider").value];
-  $("customBase").hidden = $("keyProvider").value !== "custom";
-  $("keyLink").hidden = !p.keys; $("keyLink").href = p.keys || "#";
-  $("keyInput").placeholder = $("keyProvider").value === "custom" ? "optional for local servers" : "";
-};
-$("keyProvider").onchange();
-$("keySave").onclick = () => {
-  const provider = $("keyProvider").value, key = $("keyInput").value.trim();
-  let base;
-  if (provider === "custom") {
-    try { base = new URL($("baseInput").value.trim()).href.replace(/\/+$/, ""); } catch { $("baseInput").focus(); return; }
-  } else if (!key) return;
-  setAuth({ provider, kind: "key", token: key || "none", ...(base ? { base } : {}) }); $("keyInput").value = ""; $("signinDlg").close();
-};
 
 /* ---------------- The agent ---------------- */
 async function runTool(name, args) {
@@ -1707,14 +1615,14 @@ async function completeHouse() {
   for (let attempt = 0; ; attempt++) {
     const r = await fetch("/api/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ messages }) });
     if (r.headers.has("x-house-remaining")) { house.remaining = +r.headers.get("x-house-remaining"); renderAuth(); }
-    if (r.ok) { const j = await r.json(); if (j.error) throw new Error(j.error.message || "The house AI had a problem."); return j.choices[0].message; }
+    if (r.ok) { const j = await r.json(); if (j.error) throw new Error(j.error.message || "The free AI had a problem."); return j.choices[0].message; }
     let j = {}; try { j = await r.json(); } catch {}
     if (j.error === "house_limit" || j.error === "house_off") {
       if (j.error === "house_limit") { house.remaining = 0; renderAuth(); }
       const e = new Error(j.message); e.offerOwnAi = true; throw e;
     }
     if (r.status >= 500 && attempt < 2) { await sleep(1500 * (attempt + 1)); continue; }
-    throw new Error(j.message || `The house AI had a problem (${r.status}).`);
+    throw new Error(j.message || `The free AI had a problem (${r.status}).`);
   }
 }
 async function complete() {
@@ -1723,8 +1631,7 @@ async function complete() {
   const p = providerOf(a);
   for (let attempt = 0; ; attempt++) {
     const r = await fetch(p.base + "/chat/completions", { method: "POST",
-      headers: { "content-type": "application/json", authorization: "Bearer " + await token(), ...(p.headers || {}),
-        ...(a.provider === "openrouter" ? { "HTTP-Referer": APP_URL, "X-Title": BRAND } : {}) },
+      headers: { "content-type": "application/json", authorization: "Bearer " + await token(), ...(p.headers || {}) },
       body: JSON.stringify({ model: $("model").value, messages: [{ role: "system", content: SYSTEM }, ...messages], tools: TOOLS, tool_choice: "auto" }) });
     if (r.ok) { const j = await r.json(); if (j.error) throw new Error(j.error.message || JSON.stringify(j.error)); return j.choices[0].message; }
     const text = await r.text();
@@ -1806,7 +1713,7 @@ async function ask(text) {
     }
   } catch (e) {
     showError(e.message);
-    if (e.offerOwnAi) { const b = add("ai", `<button class="small">Use my own AI account</button>`); b.querySelector("button").onclick = () => $("signinDlg").showModal(); }
+    if (e.offerOwnAi) { const b = add("ai", `<button class="small">Pay with AISA</button>`); b.querySelector("button").onclick = payWithAisa; }
   }
   wait.remove(); busy = false; $("send").disabled = false;
   showChips(suggestions); updateSave();
