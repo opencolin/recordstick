@@ -2107,9 +2107,9 @@ function openBoard() {
   placeBoard(); drawScreen(); drawBoard(); $("xdj").focus();
   if ($("welcome") && stick) renderWelcome();
 }
-function closeBoard() {
+function closeBoard(keepFull = false) {
   if (!boardOpen()) return;
-  if (document.fullscreenElement === board) document.exitFullscreen();
+  if (!keepFull && document.fullscreenElement === board) document.exitFullscreen();
   board.hidden = true; document.querySelector(".screenpane").prepend($("xdj")); $("xdj").classList.remove("inboard");
   $("workspace").append($("chatSide")); showPal(false); homeModel();
   document.querySelector(".stickhead #stickChip").after(document.querySelector(".bgpick"), $("zoomOut"));
@@ -3195,7 +3195,13 @@ async function ejectStick() {
 }
 $("pickBtn").onclick = ejectStick;
 $("zoomOut").onclick = () => openBoard();
-$("viewBtn").onclick = e => { e.stopPropagation(); boardOpen() ? closeBoard() : openBoard(); };
+// ZOOM only switches between the board and the screen: in full screen, the new view takes over full screen.
+$("viewBtn").onclick = e => {
+  e.stopPropagation();
+  const full = !!document.fullscreenElement;
+  boardOpen() ? closeBoard(full) : openBoard();
+  if (full) (boardOpen() ? board : $("xdj")).requestFullscreen?.().catch(() => {});
+};
 addEventListener("resize", placeBoard);
 $("autoBtn").onclick = async () => {
   if (auto.on) { stopAutoplay("Autoplay stopped."); return; }
