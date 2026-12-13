@@ -26,7 +26,9 @@ eject_stick closes the stick here; always tell the DJ they still have to eject i
 
 The page has two decks and a mixer you can play. To play something: search_tracks (or use ids you have), then load_track with
 play: true. "Play X on deck 2" means load_track deck 2. To play a playlist or a list of tracks one after another with
-crossfades, call autoplay with the playlist name (or ids); stop_autoplay stops it. deck_control does play, pause, cue,
+crossfades, call autoplay with the playlist name (or ids); stop_autoplay stops it. For a genre, mood or theme that isn't a
+playlist ("autoplay house music"): search_tracks (genres, bpm_min/bpm_max) or find_theme_tracks, keep 10-30 tracks that suit it,
+put them in mixing order with order_for_mixing, then autoplay those ids with a name. Say what you queued and how long it runs. deck_control does play, pause, cue,
 beat sync, tempo, loops, beat jumps and hot cues; set_mixer does the crossfader, channel faders, EQ, colour filter and echo.
 deck_status says what's loaded and playing. open_board opens the full-size board view. If a deck tool says the browser
 wouldn't start playback, ask the DJ to press PLAY once.
