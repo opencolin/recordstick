@@ -1,0 +1,228 @@
+"""The DJ's library: load, search, find theme tracks, order for mixing, save playlists."""
+from __future__ import annotations
+
+import json
+import os
+import re
+import time
+from dataclasses import asdict
+from pathlib import Path
+
+from .pdb import Pdb, Track
+from .themes import THEMES, build_matcher, norm, resolve_theme
+
+# Camelot wheel: key name -> (number, letter)
+_MINOR = ["Abm", "Ebm", "Bbm", "Fm", "Cm", "Gm", "Dm", "Am", "Em", "Bm", "F#m", "Dbm"]
+_MAJOR = ["B", "F#", "Db", "Ab", "Eb", "Bb", "F", "C", "G", "D", "A", "E"]
+_ENH = {"G#": "Ab", "D#": "Eb", "A#": "Bb", "Gb": "F#", "C#": "Db", "Cb": "B", "Fb": "E", "E#": "F", "B#": "C"}
+
+
+def camelot(key: str) -> str:
+    k = (key or "").strip()
+    if not k:
+        return ""
+    if re.fullmatch(r"(1[0-2]|[1-9])[ABab]", k):
+        return k.upper()
+    minor = k.endswith("m") and not k.endswith("maj")
+    root = k[:-1] if minor else k.replace("maj", "")
+    root = _ENH.get(root, root)
+    table = _MINOR if minor else _MAJOR
+    name = root + ("m" if minor else "")
+    return f"{table.index(name) + 1}{'A' if minor else 'B'}" if name in table else ""
+
+
+def keys_compatible(a: str, b: str) -> bool:
+    ca, cb = camelot(a), camelot(b)
+    if not ca or not cb:
+        return True  # unknown key: don't penalise
+    na, la, nb, lb = int(ca[:-1]), ca[-1], int(cb[:-1]), cb[-1]
+    if na == nb:
+        return True
+    return la == lb and ((na - nb) % 12 in (1, 11))
+
+
+def bpm_gap(a: float, b: float) -> float:
+    """Percent tempo change, allowing half/double time."""
+    if not a or not b:
+        return 0.0
+    return min(abs(a - b * f) / a * 100 for f in (0.5, 1, 2))
+
+
+def _folder(path: str) -> str:
+    parts = [p for p in path.split("/") if p]
+    return " / ".join(parts[1:-1]) if len(parts) > 2 else ""
+
+
+class Library:
+    def __init__(self, pdb_path: str, root: str | None = None, playlist_dir: str | None = None):
+        self.pdb_path = os.path.expanduser(pdb_path)
+        p = Path(self.pdb_path)
+        guessed = p.parents[2] if len(p.parents) > 2 and p.parent.name == "rekordbox" else p.parent
+        self.root = os.path.expanduser(root) if root else str(guessed)
+        self.playlist_dir = Path(os.path.expanduser(playlist_dir or "~/DJ4EVA/playlists"))
+        self.loaded_at = 0.0
+        self.tracks: dict[int, Track] = {}
+        self.reload()
+
+    @classmethod
+    def from_env(cls) -> "Library":
+        pdb = os.environ.get("DJ4EVA_PDB")
+        if not pdb:
+            raise SystemExit("Set DJ4EVA_PDB to the path of PIONEER/rekordbox/export.pdb")
+        return cls(pdb, os.environ.get("DJ4EVA_ROOT"), os.environ.get("DJ4EVA_PLAYLISTS"))
+
+    def reload(self):
+        self.tracks = {t.id: t for t in Pdb(self.pdb_path).tracks()}
+        self.loaded_at = time.time()
+
+    # ---- views -------------------------------------------------------------
+    def brief(self, t: Track, **extra) -> dict:
+        d = {"id": t.id, "artist": t.artist, "title": t.title, "album": t.album, "genre": t.genre,
+             "bpm": round(t.bpm, 1), "key": t.key, "camelot": camelot(t.key),
+             "length": f"{t.duration_s // 60}:{t.duration_s % 60:02d}", "year": t.year or None}
+        d.update(extra)
+        return d
+
+    def overview(self) -> dict:
+        from collections import Counter
+        ts = list(self.tracks.values())
+        bpms = sorted(t.bpm for t in ts if t.bpm)
+        mounted = os.path.isdir(os.path.join(self.root, "Contents")) or os.path.isdir(os.path.join(self.root, "PIONEER"))
+        return {
+            "source": self.pdb_path,
+            "stick_root": self.root,
+            "stick_mounted": mounted,
+            "tracks": len(ts),
+            "hours": round(sum(t.duration_s for t in ts) / 3600, 1),
+            "bpm_range": [bpms[0], bpms[-1]] if bpms else None,
+            "bpm_median": bpms[len(bpms) // 2] if bpms else None,
+            "top_genres": Counter(t.genre or "(none)" for t in ts).most_common(25),
+            "keys": Counter(camelot(t.key) or "?" for t in ts).most_common(24),
+            "playlists_on_stick": sorted({p for t in ts for p in t.playlists}),
+            "built_in_themes": {n: th.description for n, th in THEMES.items()},
+            "playlist_output_dir": str(self.playlist_dir),
+        }
+
+    def get(self, ids: list[int]) -> list[dict]:
+        return [self.brief(self.tracks[i], path=self.tracks[i].file_path, comment=self.tracks[i].comment)
+                for i in ids if i in self.tracks]
+
+    def _filter(self, t: Track, bpm_min, bpm_max, genres, keys) -> bool:
+        if bpm_min and t.bpm < bpm_min:
+            return False
+        if bpm_max and t.bpm > bpm_max:
+            return False
+        if genres and norm(t.genre) not in {norm(g) for g in genres}:
+            return False
+        if keys and camelot(t.key) not in {camelot(k) or k.upper() for k in keys}:
+            return False
+        return True
+
+    def search(self, query: str = "", artist: str = "", genres: list[str] | None = None,
+               bpm_min: float | None = None, bpm_max: float | None = None, keys: list[str] | None = None,
+               limit: int = 50) -> dict:
+        words = norm(query).split()
+        a = norm(artist)
+        hits = []
+        for t in self.tracks.values():
+            if not self._filter(t, bpm_min, bpm_max, genres, keys):
+                continue
+            if a and a not in norm(t.artist):
+                continue
+            hay = norm(" ".join([t.artist, t.title, t.album, t.genre, t.comment, t.remixer]))
+            if all(w in hay for w in words):
+                hits.append(t)
+        hits.sort(key=lambda t: (t.artist.lower(), t.title.lower()))
+        return {"total": len(hits), "tracks": [self.brief(t) for t in hits[:limit]]}
+
+    def theme_tracks(self, theme: str, extra_terms: list[str] | None = None, weak_terms: list[str] | None = None,
+                     exclude_terms: list[str] | None = None, use_built_in: bool = True,
+                     genres: list[str] | None = None, bpm_min: float | None = None, bpm_max: float | None = None,
+                     include_maybe: bool = True, limit: int = 300) -> dict:
+        base = resolve_theme(theme) if use_built_in else None
+        strong = list(base.strong if base else []) + list(extra_terms or [])
+        weak = list(base.weak if base else []) + list(weak_terms or [])
+        exclude = list(base.exclude if base else []) + list(exclude_terms or [])
+        if not strong and not weak:
+            return {"error": f'No built-in lexicon for "{theme}". Pass extra_terms (and weak_terms) with the '
+                             "words and phrases that signal this theme, in several languages.",
+                    "built_in_themes": sorted(THEMES)}
+        match = build_matcher(strong, weak, exclude)
+        found = []
+        for t in self.tracks.values():
+            if not self._filter(t, bpm_min, bpm_max, genres, None):
+                continue
+            m = match({"title": t.title, "album": t.album, "genre": t.genre, "comment": t.comment,
+                       "artist": t.artist, "folder": _folder(t.file_path)})
+            if m and (include_maybe or m.strength == "strong"):
+                found.append((m, t))
+        rank = {"strong": 0, "album": 1, "maybe": 2}
+        found.sort(key=lambda mt: (rank[mt[0].strength], -mt[0].score, mt[1].artist.lower()))
+        seen, unique, dupes = set(), [], 0
+        for m, t in found:  # the same song can be in the library more than once
+            k = (norm(t.artist), norm(t.title))
+            if k in seen:
+                dupes += 1
+                continue
+            seen.add(k)
+            unique.append((m, t))
+        found = unique
+        count = lambda s: sum(1 for m, _ in found if m.strength == s)
+        return {
+            "theme": theme,
+            "built_in_lexicon": base.name if base else None,
+            "terms": {"strong": strong, "weak": weak, "exclude": exclude},
+            "total": len(found), "strong": count("strong"), "album_only": count("album"), "maybe": count("maybe"),
+            "duplicates_hidden": dupes,
+            "how_to_read": "strong = the title or genre fits; album_only = only the release name fits (often a "
+                           "label compilation, check it); maybe = a weak word or the artist name. Judge the "
+                           "album_only and maybe tracks yourself before saving.",
+            "minutes": round(sum(t.duration_s for _, t in found) / 60),
+            "tracks": [self.brief(t, score=m.score, strength=m.strength, reasons=m.reasons) for m, t in found[:limit]],
+        }
+
+    def order(self, ids: list[int], start: str = "lowest_bpm") -> dict:
+        pool = [self.tracks[i] for i in dict.fromkeys(ids) if i in self.tracks]
+        if not pool:
+            return {"tracks": []}
+        pool.sort(key=lambda t: t.bpm)
+        cur = pool.pop(0 if start == "lowest_bpm" else -1)
+        out = [self.brief(cur, transition="start")]
+        clashes = 0
+        while pool:
+            def cost(t):
+                return bpm_gap(cur.bpm, t.bpm) + (0 if keys_compatible(cur.key, t.key) else 4) + 0.01 * t.bpm
+            nxt = min(pool, key=cost)
+            pool.remove(nxt)
+            ok = keys_compatible(cur.key, nxt.key)
+            clashes += not ok
+            note = f"{bpm_gap(cur.bpm, nxt.bpm):.1f}% tempo, keys {camelot(cur.key) or '?'}→{camelot(nxt.key) or '?'}" + ("" if ok else " (key clash)")
+            out.append(self.brief(nxt, transition=note))
+            cur = nxt
+        return {"tracks": out, "key_clashes": clashes,
+                "minutes": round(sum(self.tracks[t["id"]].duration_s for t in out) / 60)}
+
+    def save_playlist(self, name: str, ids: list[int], order_for_mix: bool = True, notes: str = "") -> dict:
+        ids = [i for i in dict.fromkeys(ids) if i in self.tracks]
+        if not ids:
+            return {"error": "None of those track ids are in the library."}
+        if order_for_mix:
+            ids = [t["id"] for t in self.order(ids)["tracks"]]
+        safe = re.sub(r"[^\w\- ]+", "", name).strip()[:80] or "playlist"
+        self.playlist_dir.mkdir(parents=True, exist_ok=True)
+        base = self.playlist_dir / safe
+        tracks = [self.tracks[i] for i in ids]
+        abs_path = lambda t: os.path.join(self.root, t.file_path.lstrip("/"))
+        with open(f"{base}.m3u8", "w", encoding="utf-8") as f:
+            f.write(f"#EXTM3U\n#PLAYLIST:{name}\n")
+            for t in tracks:
+                f.write(f"#EXTINF:{t.duration_s},{t.artist} - {t.title}\n{abs_path(t)}\n")
+        with open(f"{base}.paths.txt", "w", encoding="utf-8") as f:  # one path per line (tkit-driver playlist input)
+            f.write("".join(abs_path(t) + "\n" for t in tracks))
+        with open(f"{base}.json", "w", encoding="utf-8") as f:
+            json.dump({"name": name, "notes": notes, "created": time.strftime("%Y-%m-%d %H:%M"),
+                       "source": self.pdb_path, "tracks": [asdict(t) for t in tracks]}, f, ensure_ascii=False, indent=1)
+        return {"name": name, "tracks": len(tracks), "minutes": round(sum(t.duration_s for t in tracks) / 60),
+                "files": [f"{base}.m3u8", f"{base}.paths.txt", f"{base}.json"],
+                "next_step": "To put it on the USB stick as a rekordbox playlist, run the stick export "
+                             "with the .paths.txt file (see README)."}

@@ -1,0 +1,20 @@
+[project]
+name = "dj4eva-library"
+version = "0.1.0"
+description = "Search a DJ's own rekordbox USB library and build themed playlists, from Claude or any MCP client"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["mcp>=1.20"]
+
+[project.scripts]
+dj4eva-mcp = "dj4eva.server:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/dj4eva"]
+
+[dependency-groups]
+dev = ["pytest>=8"]

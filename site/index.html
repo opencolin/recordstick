@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DJ4EVA library</title>
+<meta name="claude:search" content="A landing page for DJ4EVA library, an MCP server that lets Claude or ChatGPT search a DJ's rekordbox USB stick and build themed playlists. It shows a chat where Claude builds a Christmas playlist, the resulting tracklist as a waveform strip, how it works in four steps, example prompts for DJs, the seven tools, and Add to Claude, Add to ChatGPT and Add MCP install steps. Bold red poster style with black type.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--red:light-dark(#ee3b24,#1c0d0a);--ink:light-dark(#120a08,#f6eee8);--paper:light-dark(#fff8f2,#2a1511);
+--card:light-dark(#fff,#140907);--line:light-dark(#12090822,#f6eee822);--hot:light-dark(#120a08,#ff5a3c);
+--soft:light-dark(#5b3a33,#c9b3aa);--deep:light-dark(#120a08,#0c0504);--on-deep:#f6eee8}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--red);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace}
+code{overflow-wrap:anywhere}
+pre{overflow-x:auto;margin:0}
+.band{padding-block:clamp(36px,6vw,88px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin-inline:auto}
+h1,h2,h3{font-stretch:75%;font-weight:850;line-height:1.02;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(40px,6.4vw,76px)}
+h2{font-size:clamp(32px,4.4vw,52px);margin-bottom:.5em}
+h3{font-size:24px}
+p{margin:.6em 0;max-width:62ch}
+
+/* nav */
+nav{display:flex;align-items:center;gap:20px;padding:16px max(5vw,16px);flex-wrap:wrap}
+.logo{font-stretch:62%;font-weight:900;font-size:26px;text-decoration:none;display:flex;gap:10px;align-items:center}
+.logo svg{width:30px;height:30px}
+nav .links{display:flex;gap:18px;margin-left:auto;flex-wrap:wrap}
+nav .links a{text-decoration:none;font-weight:600}
+nav .links a:hover{text-decoration:underline}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:center;padding-top:clamp(16px,3vw,40px)}
+.lede{font-size:clamp(18px,1.6vw,21px);max-width:34ch;margin:22px 0 28px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;font-weight:750;text-decoration:none;border:2px solid var(--ink);font-size:17px}
+.btn.solid{background:var(--ink);color:var(--red)}
+.btn:focus-visible,button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.facts{display:flex;gap:28px;margin-top:34px;flex-wrap:wrap}
+.facts b{display:block;font-stretch:70%;font-size:34px;font-weight:850;line-height:1}
+.facts span{font-size:14px;color:var(--soft)}
+
+/* chat mock */
+.app{background:var(--card);border-radius:18px;box-shadow:0 30px 60px -20px #0006,0 0 0 1px var(--line);overflow:hidden}
+.bar{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);font-size:14px;color:var(--soft)}
+.bar i{width:11px;height:11px;border-radius:50%;background:var(--line);display:block}
+.bar span{margin-left:8px}
+.chat{padding:18px;display:grid;gap:12px;font-size:15px}
+.me{justify-self:end;background:var(--paper);padding:10px 14px;border-radius:14px 14px 4px 14px;max-width:85%}
+.tool{display:flex;gap:10px;align-items:center;font:13px/1.4 "JetBrains Mono",monospace;border:1px solid var(--line);border-radius:10px;padding:8px 12px;flex-wrap:wrap}
+.tool b{color:var(--hot)}
+.tool em{font-style:normal;color:var(--soft)}
+.tiers{display:flex;height:8px;border-radius:4px;overflow:hidden;width:100%;margin-top:2px}
+.tiers div{height:100%}
+.ai{max-width:95%}
+.ai p{margin:0 0 6px}
+.tl{display:grid;gap:3px;margin-top:6px}
+.tr{display:grid;grid-template-columns:34px minmax(0,1fr) 90px;gap:10px;align-items:center;font-size:13.5px}
+.tr .b{font:600 12px "JetBrains Mono",monospace;color:var(--soft);text-align:right}
+.tr .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr .t small{color:var(--soft);font-size:13px}
+.tr .m{height:6px;background:var(--paper);border-radius:3px;overflow:hidden}
+.tr .m div{height:100%;background:var(--hot)}
+.note{font-size:13px;color:var(--soft);margin-top:10px}
+
+/* waveform band */
+.wave{background:var(--deep);color:var(--on-deep)}
+.wave h2{color:var(--on-deep)}
+.strip{display:flex;align-items:flex-end;gap:3px;height:clamp(140px,20vw,220px);margin-top:28px}
+.seg{position:relative;height:100%;display:flex;align-items:flex-end}
+.seg svg{width:100%;height:100%;display:block}
+.labels{display:flex;gap:3px;margin-top:10px;font-size:13px}
+.labels div{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#c9b3aa}
+.labels div b{display:block;color:var(--on-deep);font-weight:650}
+.legend-row{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:22px;font-size:15px;color:#c9b3aa}
+
+/* examples */
+.ex{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-top:26px}
+.ex button{all:unset;box-sizing:border-box;cursor:pointer;background:var(--card);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:12px;box-shadow:0 0 0 1px var(--line);min-height:44px}
+.ex button:hover{box-shadow:0 0 0 2px var(--ink)}
+.ex button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.ex .when{font-stretch:75%;font-weight:850;font-size:20px;line-height:1.1}
+.ex q{font-size:17px;line-height:1.4;quotes:"“" "”"}
+.ex .how{font-size:14px;color:var(--soft);margin-top:auto;display:flex;justify-content:space-between;gap:12px}
+.ex .how code{color:var(--hot);font-size:13px}
+.ex .ok{font-weight:700;color:var(--ink)}
+.one{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.one a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:var(--on-deep);color:var(--deep);font-weight:700;text-decoration:none}
+.steps2{margin:14px 0 0;padding-left:22px;color:#e8dcd5;max-width:70ch}
+.steps2 li{margin:6px 0}
+.warn{border-left:3px solid #ff5a3c;padding:8px 14px;margin-top:16px;color:#e8dcd5;max-width:70ch}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,2.4vw,32px);margin-top:30px}
+.step{border-top:3px solid var(--ink);padding-top:14px}
+.step .n{font-stretch:62%;font-weight:900;font-size:64px;line-height:.9;display:block;margin-bottom:10px}
+.step p{font-size:16px}
+
+/* tiers explainer */
+.paper{background:var(--paper)}
+.tierrow{display:grid;grid-template-columns:150px minmax(0,1fr) 70px;gap:16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.tierrow .bar2{height:26px;border-radius:4px}
+.tierrow b{font-stretch:75%;font-size:22px}
+.tierrow .num{font-stretch:70%;font-weight:850;font-size:28px;text-align:right}
+.tierrow p{grid-column:2/4;margin:0;font-size:15px;color:var(--soft)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px)}
+
+/* tools */
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:2px;background:var(--ink);border:2px solid var(--ink);border-radius:14px;overflow:hidden;margin-top:26px}
+.tools div{background:var(--red);padding:18px}
+.tools code{font-weight:600;font-size:15px}
+.tools p{margin:.4em 0 0;font-size:15px}
+
+/* install */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:24px 0 14px}
+.tabs button{min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--on-deep);background:none;color:var(--on-deep);font:650 16px Archivo,sans-serif;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--on-deep);color:var(--deep)}
+.code{background:#000;color:#f6eee8;border-radius:14px;position:relative;margin-top:12px}
+.code pre{padding:20px 20px 20px;font-size:14px;line-height:1.6}
+.code .copy{position:absolute;top:10px;right:10px;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid #f6eee855;background:#1c0d0a;color:#f6eee8;font:600 14px Archivo,sans-serif;cursor:pointer}
+.code .lbl{font-size:14px;color:#c9b3aa;padding:14px 20px 0;display:block}
+.c-k{color:#ff8a70}.c-s{color:#ffd2c4}
+.req{display:flex;gap:10px 28px;flex-wrap:wrap;margin-top:22px;color:#c9b3aa;font-size:15px}
+.req b{color:var(--on-deep)}
+
+/* faq */
+details{border-bottom:2px solid var(--ink);padding:16px 0}
+summary{font-stretch:80%;font-weight:800;font-size:22px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::after{content:"+";font-weight:900}
+details[open] summary::after{content:"–"}
+summary::-webkit-details-marker{display:none}
+details p{font-size:16px}
+footer{background:var(--deep);color:#c9b3aa;font-size:14px}
+footer .in{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
+
+@media(max-width:900px){.hero,.two{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.steps{grid-template-columns:minmax(0,1fr)}.tierrow{grid-template-columns:110px minmax(0,1fr) 54px}.tr{grid-template-columns:30px minmax(0,1fr) 54px}.labels{display:none}nav .links{margin-left:0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="logo" href="#top" aria-label="DJ4EVA library">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="9" width="20" height="14" rx="3" fill="currentColor"/><rect x="22" y="12" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M6 16h2M10 13v6M13 11v10M16 14v4" stroke="var(--red)" stroke-width="2" stroke-linecap="round"/></svg>
+    DJ4EVA library
+  </a>
+  <div class="links"><a href="#examples">Examples</a><a href="#how">How it works</a><a href="#tools">Tools</a><a href="#install">Install</a><a href="#faq">FAQ</a></div>
+</nav>
+
+<header class="band" id="top" style="padding-top:0">
+  <div class="in hero">
+    <div>
+      <h1>Ask Claude for a Christmas set. It digs it out of your USB stick.</h1>
+      <p class="lede">An MCP server that reads your rekordbox USB library and lets Claude, ChatGPT or any MCP client search it and build themed playlists, ordered for mixing.</p>
+      <div class="cta"><a class="btn solid add" href="#install" data-tab="Claude">Add to Claude</a><a class="btn add" href="#install" data-tab="ChatGPT">Add to ChatGPT</a><a class="btn add" href="#install" data-tab="Any MCP client">Add MCP</a></div>
+      <div class="facts">
+        <div><b>15,617</b><span>tracks read in 0.1 s</span></div>
+        <div><b>0.3 s</b><span>per theme search</span></div>
+        <div><b>0</b><span>writes to your stick</span></div>
+      </div>
+    </div>
+
+    <div class="app" aria-label="Example chat in Claude Desktop">
+      <div class="bar"><i></i><i></i><i></i><span>Claude · dj4eva connected</span></div>
+      <div class="chat">
+        <div class="me">Make me a Christmas playlist for a house party, about an hour.</div>
+        <div class="tool"><b>find_theme_tracks</b><em>theme: "christmas"</em><span style="margin-left:auto">119 matches</span>
+          <div class="tiers" id="tiers"></div></div>
+        <div class="ai">
+          <p>Kept the 8 tracks that really are Christmas, plus 4 festive house cuts to fill the hour. Dropped 6 that only sit on Christmas compilations, and false hits like “Santa Monica” and Santana.</p>
+        </div>
+        <div class="tool"><b>save_playlist</b><em>"Christmas"</em><span style="margin-left:auto">12 tracks · 64 min</span></div>
+        <div class="tl" id="tl"></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="band wave" aria-labelledby="w">
+  <div class="in">
+    <h2 id="w">The playlist it saved, slow to fast</h2>
+    <p style="color:#c9b3aa">Each block is one track, as wide as it is long and as tall as its tempo. It starts at 112 BPM and climbs, stepping between compatible keys where it can.</p>
+    <div class="strip" id="strip"></div>
+    <div class="labels" id="labels"></div>
+    <div class="legend-row"><span>112 BPM</span><span>64 minutes · 12 tracks · saved as .m3u8, a USB-ready path list and .json</span><span>155 BPM</span></div>
+  </div>
+</section>
+
+<section class="band" id="examples" aria-labelledby="ex">
+  <div class="in">
+    <h2 id="ex">Things to ask before your next gig</h2>
+    <p>Talk to it like you'd talk to the friend who knows your crates. Tap a prompt to copy it.</p>
+    <div class="ex" id="exgrid"></div>
+  </div>
+</section>
+
+<section class="band" id="how" aria-labelledby="h">
+  <div class="in">
+    <h2 id="h">How a themed playlist gets made</h2>
+    <div class="steps">
+      <div class="step"><span class="n">1</span><h3>You name a theme</h3><p>Christmas, Halloween, sunrise, songs about New York. Twelve themes have built-in word lists; for anything else, Claude writes the list.</p></div>
+      <div class="step"><span class="n">2</span><h3>It searches every genre</h3><p>Titles, albums, genres, comments and folders, in several languages, with false friends filtered out. Each match says why it matched.</p></div>
+      <div class="step"><span class="n">3</span><h3>Claude judges the doubtful ones</h3><p>It keeps the real fits, drops the rest, and tells you what it dropped and why before anything is saved.</p></div>
+      <div class="step"><span class="n">4</span><h3>You approve, it orders</h3><p>Small tempo steps and compatible Camelot keys. Out comes a playlist for any player and a path list ready for your USB stick.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band paper" aria-labelledby="t">
+  <div class="in two">
+    <div>
+      <h2 id="t">Every pick comes with a reason</h2>
+      <p>Theme matching on a real 15,617-track library turns up plenty of near misses: Christmas compilations full of ordinary tech house, Everclear's “Santa Monica”, a remix credit for Steve Angello. So each match lands in a tier, and Claude reviews everything that isn't certain.</p>
+      <p>It reads text, not audio. A Christmas song with an unhelpful title won't be found, and it never claims a track sounds festive.</p>
+    </div>
+    <div id="tierrows" aria-label="Christmas search on the example library"></div>
+  </div>
+</section>
+
+<section class="band" id="tools" aria-labelledby="tt">
+  <div class="in">
+    <h2 id="tt">Seven tools, all local</h2>
+    <p>Runs on your computer over stdio. Reads <code>PIONEER/rekordbox/export.pdb</code> directly, so you don't need rekordbox installed, and it works from a backup copy when the stick is in your bag.</p>
+    <div class="tools" id="toolgrid"></div>
+  </div>
+</section>
+
+<section class="band wave" id="install" aria-labelledby="i">
+  <div class="in">
+    <h2 id="i">Install</h2>
+    <p style="color:#c9b3aa">Needs <a href="https://docs.astral.sh/uv/">uv</a> (it fetches Python for you). Point <code>DJ4EVA_PDB</code> at your stick's export.pdb, or at a backup of it. The paths below assume a stick named SANDISK USB: change them to yours.</p>
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div id="panel"></div>
+    <div class="req"><span><b>DJ4EVA_PDB</b> path to export.pdb (required)</span><span><b>DJ4EVA_ROOT</b> where the stick mounts, for playlist paths</span><span><b>DJ4EVA_PLAYLISTS</b> output folder, default ~/DJ4EVA/playlists</span></div>
+  </div>
+</section>
+
+<section class="band" id="faq" aria-labelledby="f">
+  <div class="in">
+    <h2 id="f">Questions</h2>
+    <details open><summary>Does it change my USB stick?</summary><p>No. It opens export.pdb read-only. The only files it writes are playlist files in its own output folder, and only after you approve the list.</p></details>
+    <details><summary>Does my music leave my computer?</summary><p>The server runs locally and never uploads audio. Track names, artists and tempos it returns go to whichever AI client you connect, as part of your chat.</p></details>
+    <details><summary>Which players and sticks work?</summary><p>Any stick exported in the classic rekordbox device format (export.pdb), which CDJ and XDJ players read. The newer encrypted OneLibrary format on its own isn't supported yet.</p></details>
+    <details><summary>How do I get a playlist onto the stick?</summary><p>Each save writes a .paths.txt list of tracks on the stick. Feed it to your USB export tool to add it as a rekordbox playlist; the tracks are already on the stick, so nothing is copied.</p></details>
+    <details><summary>Can it hear what a track sounds like?</summary><p>Not yet. It works from metadata only. Audio similarity is on the list.</p></details>
+  </div>
+</section>
+
+<footer class="band" style="padding-block:28px">
+  <div class="in"><span>DJ4EVA library · an MCP server for DJs</span><span>Example chat and playlist are from a real library run.</span></div>
+</footer>
+
+<script>
+{
+const REPO = "git+https://github.com/opencolin/dj4eva-library";
+const PDB = "/Volumes/SANDISK USB/PIONEER/rekordbox/export.pdb", ROOT = "/Volumes/SANDISK USB";
+const T = [
+  ["Grimes","Christmas Song",112,179,"9B"],["Le Knight Club","Holiday On Ice",113.3,312,"3A"],
+  ["Le Knight Club","Soul Bells",125.3,309,"4A"],["Le Knight Club","Santa Claus",130.5,320,"3A"],
+  ["Marc Marzenit","Trozitos De Navidad",132,297,"4A"],["Sarah McLachlan","The First Noel (Dash Berlin Remix)",131.8,423,"5A"],
+  ["Paul Johnson","Santa Claus (Remix)",130.6,329,"2B"],["Johnny O Bazz","Xmas Eve",128,274,"8A"],
+  ["Boris","Funky Bells",125,430,"8A"],["Citizen Kain","Snow Ball",125,486,"5B"],
+  ["Tiësto","North Pole",142.5,365,"3A"],["Dean Martin","Let It Snow (Tom Flynny remix)",155,127,"6A"]];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const copy = async (text, el, label) => {
+  try { await navigator.clipboard.writeText(text); el.textContent = "Copied"; } catch { el.textContent = "Select to copy"; }
+  setTimeout(() => el.textContent = label, 1800);
+};
+const pct = b => Math.round((b - 100) / 60 * 100);
+
+document.getElementById("tl").innerHTML = T.map(t =>
+  `<div class="tr"><span class="b">${Math.round(t[2])}</span><span class="t">${esc(t[1])} <small>${esc(t[0])}</small></span><span class="m"><div style="width:${pct(t[2])}%"></div></span></div>`).join("");
+
+const TIERS = [["Strong","Title or genre fits",8,"var(--hot)"],["Album only","Only the release name fits, often a label compilation",6,"var(--soft)"],["Maybe","A weak word: snow, bells, winter, angel",105,"var(--line)"]];
+document.getElementById("tiers").innerHTML = TIERS.map(t => `<div style="width:${t[2]/119*100}%;background:${t[3]}"></div>`).join("");
+document.getElementById("tierrows").innerHTML = TIERS.map(t =>
+  `<div class="tierrow"><b>${t[0]}</b><div class="bar2" style="width:${Math.max(t[2]/105*100,4)}%;background:${t[3]};${t[2]>50?'outline:1px solid var(--ink)':''}"></div><span class="num">${t[2]}</span><p>${t[1]}</p></div>`).join("") +
+  `<p style="font-size:14px;color:var(--soft);margin-top:14px">“christmas” on a 15,617-track library. Claude kept all 8 strong, judged the other 111, and added 4 festive tracks.</p>`;
+
+// waveform blocks: deterministic pseudo-waveform per track
+const total = T.reduce((a, t) => a + t[3], 0);
+const wf = (seed, h) => { let x = seed, d = ""; const n = 40;
+  for (let i = 0; i < n; i++) { x = (x * 9301 + 49297) % 233280; const r = x / 233280;
+    const env = Math.sin(Math.PI * (i + .5) / n) ** .4; const v = h * (0.45 + 0.55 * r) * env;
+    d += `<rect x="${i * 2.5}" y="${100 - v}" width="1.7" height="${v}" rx=".6"/>`; } return d; };
+document.getElementById("strip").innerHTML = T.map((t, i) =>
+  `<div class="seg" style="flex:${t[3]} 1 0" title="${esc(t[0])} – ${esc(t[1])}, ${Math.round(t[2])} BPM"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><g fill="${i % 2 ? '#ff5a3c' : '#f6eee8'}">${wf(i * 7919 + 13, 30 + pct(t[2]) * .7)}</g></svg></div>`).join("");
+document.getElementById("labels").innerHTML = T.map(t =>
+  `<div style="flex:${t[3]} 1 0"><b>${Math.round(t[2])}</b>${esc(t[1])}</div>`).join("");
+
+const TOOLS = [["library_overview","Track count, hours, BPM range, genres, keys and the playlists already on the stick."],
+  ["find_theme_tracks","Theme matching across every genre, with a tier and a reason for each pick."],
+  ["search_tracks","Words plus filters: artist, genre, BPM range, Camelot keys."],
+  ["order_for_mixing","A mixable order with every transition explained: tempo change and key move."],
+  ["save_playlist","Writes .m3u8, a USB-ready path list and .json, after you approve."],
+  ["get_tracks","Full details for any track: file path, comment, album, year."],
+  ["reload_library","Re-reads export.pdb after you export new music to the stick."]];
+document.getElementById("toolgrid").innerHTML = TOOLS.map(t => `<div><code>${t[0]}</code><p>${t[1]}</p></div>`).join("");
+
+const CFG = {command: "uvx", args: ["--from", REPO, "dj4eva-mcp"], env: {DJ4EVA_PDB: PDB, DJ4EVA_ROOT: ROOT}};
+const DESKTOP = JSON.stringify({mcpServers: {dj4eva: CFG}}, null, 2);
+const CURSOR = "cursor://anysphere.cursor-deeplink/mcp/install?name=dj4eva&config=" + btoa(JSON.stringify(CFG));
+const VSCODE = "vscode:mcp/install?" + encodeURIComponent(JSON.stringify({name: "dj4eva", ...CFG}));
+const INSTALL = {
+  "Claude": [
+    ["Claude Desktop: Settings → Developer → Edit Config, paste this, then quit and reopen Claude.", DESKTOP],
+    ["Claude Code: run once in a terminal.",
+`claude mcp add dj4eva \\
+  -e DJ4EVA_PDB="${PDB}" \\
+  -e DJ4EVA_ROOT="${ROOT}" \\
+  -- uvx --from ${REPO} dj4eva-mcp`]],
+  "ChatGPT": [
+    ["1. Start the server in HTTP mode on your computer.",
+`DJ4EVA_PDB="${PDB}" DJ4EVA_ROOT="${ROOT}" \\
+  uvx --from ${REPO} dj4eva-mcp --http`],
+    ["2. In a second terminal, give it a public https address (Cloudflare's free quick tunnel).",
+`cloudflared tunnel --url http://127.0.0.1:8765`]],
+  "Any MCP client": [
+    ["Most clients (Cursor, Windsurf, LM Studio and others) take this mcpServers entry.", DESKTOP],
+    ["Codex: add to ~/.codex/config.toml.",
+`[mcp_servers.dj4eva]
+command = "uvx"
+args = ["--from", "${REPO}", "dj4eva-mcp"]
+env = { DJ4EVA_PDB = "${PDB}", DJ4EVA_ROOT = "${ROOT}" }`]]};
+const EXTRA = {
+  "ChatGPT": `<ol class="steps2" start="3"><li>In ChatGPT, open Settings → Apps &amp; Connectors → Advanced settings and turn on Developer mode.</li><li>Choose Create, name it DJ4EVA, paste the tunnel address with <code>/mcp</code> on the end (like <code>https://something.trycloudflare.com/mcp</code>) and pick No authentication.</li><li>In a new chat, add DJ4EVA from the + menu and ask away.</li></ol>
+  <p class="warn">While the tunnel runs, anyone with its address can read your track list (never the audio). Close both terminals when you're done; you get a new address next time.</p>`,
+  "Any MCP client": `<div class="one"><a href="${CURSOR}">Add to Cursor</a><a href="${VSCODE}">Add to VS Code</a></div><p style="color:#c9b3aa;font-size:14px">One-click links open the editor with the default stick paths filled in; edit them there.</p>`,
+  "Claude": ""};
+const names = Object.keys(INSTALL);
+const tabs = document.getElementById("tabs"), panel = document.getElementById("panel");
+const show = k => {
+  tabs.querySelectorAll("button").forEach(b => b.setAttribute("aria-selected", b.dataset.k === k));
+  panel.innerHTML = INSTALL[k].map((x, i) => `<div class="code"><span class="lbl">${esc(x[0])}</span><button class="copy" type="button" data-i="${i}">Copy</button><pre><code></code></pre></div>`).join("") + EXTRA[k];
+  panel.querySelectorAll("code").forEach((c, i) => { if (INSTALL[k][i]) c.textContent = INSTALL[k][i][1]; });
+  panel.querySelectorAll(".copy").forEach(b => b.addEventListener("click", () => copy(INSTALL[k][b.dataset.i][1], b, "Copy")));
+};
+tabs.innerHTML = names.map((k, i) => `<button role="tab" id="tab-${i}" data-k="${k}" type="button">${k}</button>`).join("");
+tabs.addEventListener("click", e => { const b = e.target.closest("button"); if (b) show(b.dataset.k); });
+show(names[0]);
+document.querySelectorAll(".add").forEach(a => a.addEventListener("click", () => show(a.dataset.tab)));
+
+const EX = [
+  ["Closing a boat party", "Build me 45 minutes for sunrise on the boat, 118 to 122 BPM, warm and melodic.", "find_theme_tracks · sunrise"],
+  ["Halloween warm-up", "Spooky titles only for the first hour of a Halloween night. Nothing over 124 BPM.", "find_theme_tracks · halloween"],
+  ["Rescue a mix", "I'm playing Paul Johnson's Santa Claus. What can come next without a key clash?", "search_tracks · keys + BPM"],
+  ["Know your stick", "Give me a rundown of my stick: biggest genres, BPM spread, and where I'm thin.", "library_overview"],
+  ["Theme of your own", "Disco night: anything with boogie, funk or disco in the title or genre. Order it for mixing.", "find_theme_tracks · your words"],
+  ["Gig-specific", "I'm playing in Brooklyn on Friday. Pull every track about New York.", "find_theme_tracks · new-york"],
+  ["Dig an artist", "Every Daft Punk track and remix I have between 120 and 130 BPM.", "search_tracks"],
+  ["Weather set", "It's pouring outside. Make a rainy-day deep house playlist, about an hour.", "find_theme_tracks · rain + genre"],
+  ["Plan the curve", "Take these tracks and give me an order that climbs from 120 to 128 with smooth key changes.", "order_for_mixing"]];
+const ex = document.getElementById("exgrid");
+ex.innerHTML = EX.map((e, i) => `<button type="button" id="ex-${i}"><span class="when">${esc(e[0])}</span><q>${esc(e[1])}</q><span class="how"><code>${esc(e[2])}</code><span class="ok">Copy</span></span></button>`).join("");
+ex.querySelectorAll("button").forEach((b, i) => b.addEventListener("click", () => copy(EX[i][1], b.querySelector(".ok"), "Copy")));
+}
+</script>
+</body>
+</html>
