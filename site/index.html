@@ -1762,13 +1762,17 @@ async function loadModels() {
   const rest = ids.filter(id => !suggested.includes(id));
   const sel = $("model");
   sel.innerHTML = (suggested.length ? `<optgroup label="Suggested">${suggested.map(opt).join("")}</optgroup>` : "") +
-    (rest.length ? `<optgroup label="All">${rest.map(opt).join("")}</optgroup>` : "") + `<option value="__other">Other model…</option>`;
+    (rest.length ? `<optgroup label="All">${rest.map(opt).join("")}</optgroup>` : "") + `<option value="__other">Other model…</option><option value="__signout">Sign out of AISA</option>`;
   sel.value = saved && [...sel.options].some(o => o.value === saved) ? saved : sel.options[0].value;
   if (sel.value === "__other") sel.onchange();
   sel.hidden = false;
 }
 $("model").onchange = () => {
   const sel = $("model");
+  if (sel.value === "__signout") {
+    if (confirm("Sign out of AISA on this browser? Chat goes back to the free AI.")) return signOut();
+    sel.value = localStorage.getItem(modelKey()) || sel.options[0].value; return;
+  }
   if (sel.value === "__other") {
     const id = (prompt("Model id, exactly as the provider names it:") || "").trim();
     if (!id) { sel.selectedIndex = 0; return; }
@@ -1796,6 +1800,14 @@ $("signBtn").onclick = () => payWithAisa();
 // Sign-ins to the providers this page used to offer (OpenRouter, API keys and others) no longer apply.
 if (auth() && auth().provider !== "aisa") setAuth(null);
 if (!("showDirectoryPicker" in window)) { $("connectBtn").disabled = true; setStickStatus("This browser can't open a USB stick from a web page. Use Chrome, Edge, Brave, Arc or Opera on a computer."); }
+
+// Sign out: revoke the AISA token (so a shared computer doesn't keep a paid sign-in) and forget it here.
+async function signOut() {
+  const a = auth(), client = JSON.parse(localStorage.getItem("dj4eva-aisa-client") || "null");
+  if (a?.kind === "oauth" && client) fetch(AISA_AUTH + "/oauth/token/revoke", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ token: a.refresh || a.token, client_id: client.client_id }) }).catch(() => {});
+  setAuth(null);
+}
 
 /* ---------------- The agent ---------------- */
 async function runTool(name, args) {
