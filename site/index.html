@@ -58,6 +58,13 @@ details.tool pre{white-space:pre-wrap;max-height:260px;overflow:auto;margin:6px 
 .welcome{max-width:70ch}
 .welcome h1{font-stretch:75%;font-weight:850;font-size:clamp(30px,4vw,44px);line-height:1.02;margin:0 0 10px}
 .prompts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;max-width:78ch}
+.chips button{background:var(--paper);color:var(--ink);border:1.5px solid var(--ink);font-weight:650;border-radius:999px;padding:7px 14px}
+.chips button:hover{background:var(--ink);color:var(--paper)}
+button.mic{padding:0;width:46px;height:46px;display:grid;place-items:center;flex:none}
+button.mic svg{width:22px;height:22px}
+button.mic.on{background:var(--red);color:#fff;border-color:var(--red);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px #ee3b2433}}
 .prompts button{background:var(--paper);color:var(--ink);border:1px solid var(--line);font-weight:600;border-radius:12px;text-align:left}
 form#ask{display:flex;gap:10px;padding:12px;border-top:1px solid var(--line);align-items:flex-end}
 form#ask textarea{flex:1;resize:none;border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:46px;max-height:200px;background:var(--paper)}
@@ -150,16 +157,17 @@ main[hidden],.chip[hidden]{display:none}
         <h1>Ask for a set. It digs it out of your stick.</h1>
         <p class="muted">Anything that changes the stick shows you exactly what will change and waits for your yes. It backs up the stick's database in this browser first and puts it back if a check fails.</p>
         <div class="prompts" id="prompts">
-          <button>Find a Christmas set for Friday, about an hour</button>
-          <button>What's in my library? Give me the big picture</button>
-          <button>Check my stick before tonight's gig</button>
-          <button>Which tracks in my newest playlist have no cues yet?</button>
-          <button>Find duplicate tracks I could clean up</button>
+          <button>Give me the rundown on my stick</button>
+          <button>Build me an hour of Christmas house</button>
+          <button>Which tracks have no cues yet?</button>
         </div>
       </div>
     </div>
     <form id="ask">
       <textarea id="input" rows="1" placeholder="Ask for a set, a check, or a playlist change…" aria-label="Message"></textarea>
+      <button type="button" class="ghost mic" id="mic" title="Speak instead of typing" aria-label="Speak instead of typing" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V22h2v-3.08A7 7 0 0 0 19 12z" fill="currentColor"/></svg>
+      </button>
       <button type="submit" id="send">Send</button>
       <button type="button" class="ghost" id="newChat" title="Start over">New</button>
     </form>
@@ -750,6 +758,20 @@ function md(text) {
   }
   return html + (list ? `</${list}>` : "");
 }
+// Two or three things to tap instead of typing. The model ends each reply with ">> a | b | c".
+const STARTERS = ["Give me the rundown on my stick", "Build me an hour of Christmas house", "Which tracks have no cues yet?"];
+function showChips(list) {
+  document.querySelectorAll("#log .chips").forEach(c => c.remove());
+  if (!list?.length) return;
+  const box = document.createElement("div"); box.className = "chips";
+  for (const t of list.slice(0, 3)) { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.onclick = () => ask(t); box.append(b); }
+  $("log").append(box); $("log").scrollTop = $("log").scrollHeight;
+}
+function splitSuggestions(text) {
+  const m = (text || "").match(/\n?[ \t]*>>[ \t]*([^\n]+)\s*$/);
+  if (!m) return [text, []];
+  return [text.slice(0, m.index).trimEnd(), m[1].split("|").map(x => x.trim().replace(/^["“]|["”]$/g, "")).filter(Boolean)];
+}
 function add(cls, html) {
   $("welcome")?.remove();
   const el = document.createElement("div"); el.className = "msg " + cls; el.innerHTML = html;
@@ -766,7 +788,7 @@ function addTool(name, args, result) {
 let busy = false;
 async function ask(text) {
   if (busy || !text.trim()) return;
-  busy = true; $("send").disabled = true;
+  busy = true; $("send").disabled = true; showChips(null); let suggestions = [];
   add("me", esc(text));
   messages.push({ role: "user", content: text });
   const wait = add("thinking", "Thinking…");
@@ -774,7 +796,9 @@ async function ask(text) {
     for (let round = 0; round < 16; round++) {
       const m = await complete();
       messages.push({ role: "assistant", content: m.content ?? "", ...(m.tool_calls?.length ? { tool_calls: m.tool_calls } : {}) });
-      if (m.content) $("log").insertBefore(Object.assign(document.createElement("div"), { className: "msg ai", innerHTML: md(m.content) }), wait);
+      const [shown, next] = splitSuggestions(m.content);
+      if (next.length) suggestions = next;
+      if (shown) $("log").insertBefore(Object.assign(document.createElement("div"), { className: "msg ai", innerHTML: md(shown) }), wait);
       if (!m.tool_calls?.length) break;
       for (const c of m.tool_calls) {
         let args = {}; try { args = JSON.parse(c.function.arguments || "{}"); } catch {}
@@ -792,14 +816,39 @@ async function ask(text) {
     showError(e.message);
     if (e.offerOwnAi) { const b = add("ai", `<button class="small">Use my own AI account</button>`); b.querySelector("button").onclick = () => $("signinDlg").showModal(); }
   }
-  wait.remove(); busy = false; $("send").disabled = false; $("input").focus();
+  wait.remove(); busy = false; $("send").disabled = false;
+  showChips(suggestions);
 }
 
 $("ask").onsubmit = e => { e.preventDefault(); const t = $("input").value; $("input").value = ""; ask(t); };
 $("input").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("ask").requestSubmit(); } };
 $("input").oninput = () => { $("input").style.height = "auto"; $("input").style.height = $("input").scrollHeight + "px"; };
 $("prompts").onclick = e => { if (e.target.tagName === "BUTTON") ask(e.target.textContent); };
-$("newChat").onclick = () => { messages = []; $("log").innerHTML = ""; };
+$("newChat").onclick = () => { messages = []; $("log").innerHTML = ""; showChips(STARTERS); };
+
+// Speak instead of typing (Chrome's speech recognition; Chrome sends the audio to Google to turn it into text).
+const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (Speech) {
+  $("mic").hidden = false;
+  let rec = null;
+  $("mic").onclick = () => {
+    if (rec) { rec.stop(); return; }
+    rec = new Speech(); rec.lang = navigator.language || "en-US"; rec.interimResults = true; rec.continuous = false;
+    const before = $("input").value ? $("input").value.trimEnd() + " " : "";
+    let final = "";
+    rec.onresult = e => {
+      let interim = ""; final = "";
+      for (const r of e.results) (r.isFinal ? (final += r[0].transcript) : (interim += r[0].transcript));
+      $("input").value = before + final + interim; $("input").oninput();
+    };
+    rec.onerror = e => { if (e.error === "not-allowed") showError("The browser blocked the microphone. Allow it in the address bar to talk to DJ4EVA."); };
+    rec.onend = () => {
+      $("mic").classList.remove("on"); rec = null;
+      if (final.trim()) { const t = $("input").value; $("input").value = ""; $("input").oninput(); ask(t); }
+    };
+    $("mic").classList.add("on"); rec.start();
+  };
+}
 
 renderAuth();
 finishSignin().catch(e => showError(e.message));

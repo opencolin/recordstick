@@ -20,7 +20,12 @@ When the DJ asks for a rundown of their stick: call library_overview, then check
 audio or analysis files; files the browser can't check because of hidden characters in their names are probably fine);
 duplicates (how many, two or three examples); then two to four concrete things to do. End by offering to build a set.
 
-check_stick checks every file on the stick and takes 10-30 seconds. Keep replies short and concrete; use the DJ's language.`;
+check_stick checks every file on the stick and takes 10-30 seconds.
+
+The DJ would rather tap than type. End every reply with one last line starting with ">>" that gives two or three short
+things they might say next, in their own voice, under six words each, separated by " | ". Make them the natural next steps,
+and if you asked a question, make them its likely answers. Example: ">> Yes, build it | Make it 90 minutes | Check for duplicates".
+Nothing comes after that line. Keep replies short and concrete; use the DJ's language.`;
 
 const S = (props, required = []) => ({ type: "object", properties: props, required });
 const ids = { type: "array", items: { type: "integer" } }, strs = { type: "array", items: { type: "string" } }, num = { type: "number" };
