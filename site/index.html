@@ -32,7 +32,7 @@ body.boardview header{position:relative;z-index:60}   /* the colour palette open
 .bgpick > button{width:30px;height:30px;padding:0;border-radius:50%;border:2px solid currentColor;
   background:conic-gradient(#ee3b24,#f5c400,#1f9d55,#0fa3a3,#2563eb,#7c3aed,#e83e8c,#ee3b24)}
 .bgpal{position:absolute;right:0;top:38px;z-index:20;background:#18181b;border-radius:14px;padding:12px;box-shadow:0 16px 40px #0008;
-  display:grid;grid-template-columns:repeat(6,30px);gap:8px;color:#f2f2f5;font-size:12px}
+  display:grid;grid-template-columns:repeat(7,30px);gap:8px;color:#f2f2f5;font-size:12px}
 .bgpal[hidden]{display:none}
 #stickChip .pencil{width:26px;height:26px;padding:0;margin-left:-4px;border:0;background:transparent;color:inherit;opacity:.7;display:grid;place-items:center}
 #stickChip .pencil:hover{opacity:1}
@@ -43,6 +43,8 @@ body.darkbg #connect{--ink:#f7f2ee;color:var(--ink)}
 body.darkbg #connect button,body.darkbg #connect .addbtn:hover{color:#120a08}
 body.darkbg #connect .steps li{--ink:#120a08;color:var(--ink)}
 .bgpal .sw{width:30px;height:30px;padding:0;border-radius:50%;border:2px solid #ffffff30}
+.bgpal .sw.rgb{background:conic-gradient(#ff3b30,#ffcc00,#34c759,#00c7be,#007aff,#af52de,#ff2d55,#ff3b30);animation:rgbspin 3s linear infinite}
+@keyframes rgbspin{to{filter:hue-rotate(360deg)}}
 .bgpal .sw.cur{border-color:#fff;box-shadow:0 0 0 2px #2ecc40}
 .bgpal label{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin-top:2px}
 .bgpal input[type=color]{width:44px;height:28px;padding:0;border:1px solid #ffffff40;border-radius:6px;background:none;cursor:pointer}
@@ -727,7 +729,28 @@ $("stickName").onblur = () => endRename(true);
 /* ---------------- Background colour ---------------- */
 const BG_DEFAULT = "#ee3b24";
 const BG_SWATCHES = ["#ee3b24", "#ff7a1a", "#f5c400", "#1f9d55", "#0fa3a3", "#2563eb", "#7c3aed", "#e83e8c", "#f3ead8", "#8a8a92", "#2a2a30", "#0b0b0d"];
+// RGB mode: the page and the board's background drift round the colour wheel and pulse; on the beat while a deck plays.
+let rgbOn = false;
+function rgbFrame(now) {
+  if (!rgbOn) return;
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const hue = (now / 1000 * (calm ? 6 : 24)) % 360;
+  let pulse = calm ? 0 : (Math.sin(now / 1000 * Math.PI * 0.8) + 1) / 2 * 0.5;      // a slow breath when nothing plays
+  const n = typeof masterDeck === "function" ? masterDeck() : 1, a = audioOf(n);
+  if (!calm && a && !a.paused && decks[n].track) pulse = (1 - (beatAt(n, a.currentTime) % 1)) ** 2.2;  // a flash on each beat that fades
+  const page = `hsl(${hue} 85% ${46 + pulse * 10}%)`, board = `hsl(${(hue + 25) % 360} 80% ${12 + pulse * 22}%)`;
+  document.body.style.setProperty("--bg", page); document.body.style.setProperty("--boardbg", board);
+  requestAnimationFrame(rgbFrame);
+}
 function setBg(c, save = true) {
+  if (c === "rgb") {
+    document.body.style.setProperty("--fg", "#f7f2ee"); document.body.classList.add("darkbg");
+    if (save) localStorage.setItem("dj4eva-bg", "rgb");
+    $("bgPal").querySelectorAll(".sw").forEach(s => s.classList.toggle("cur", s.dataset.c === "rgb"));
+    if (!rgbOn) { rgbOn = true; requestAnimationFrame(rgbFrame); }
+    return;
+  }
+  rgbOn = false;
   const n = parseInt(c.slice(1), 16), [r, g, b] = [n >> 16, n >> 8 & 255, n & 255].map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; });
   const dark = .2126 * r + .7152 * g + .0722 * b < .25;
   document.body.style.setProperty("--bg", c);
@@ -739,7 +762,8 @@ function setBg(c, save = true) {
   $("bgPal").querySelectorAll(".sw").forEach(s => s.classList.toggle("cur", s.dataset.c === c));
   $("bgColor").value = c;
 }
-$("bgPal").innerHTML = BG_SWATCHES.map(c => `<button type="button" class="sw" data-c="${c}" style="background:${c}" aria-label="Background ${c}" title="${c}"></button>`).join("") +
+$("bgPal").innerHTML = `<button type="button" class="sw rgb" data-c="rgb" aria-label="RGB: colours that cycle and pulse" title="RGB: cycles through the colours and pulses, on the beat while a deck plays"></button>` +
+  BG_SWATCHES.map(c => `<button type="button" class="sw" data-c="${c}" style="background:${c}" aria-label="Background ${c}" title="${c}"></button>`).join("") +
   `<label>Any colour <input type="color" id="bgColor"><button type="button" class="reset" id="bgReset">Reset</button></label>`;
 $("bgPal").onclick = e => { const s = e.target.closest(".sw"); if (s) setBg(s.dataset.c); };
 $("bgColor").oninput = () => setBg($("bgColor").value);
