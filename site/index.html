@@ -1886,8 +1886,7 @@ function renderRsPanel() {
       : `<p>${esc(free)} Sign in to AISA for no daily limit and your choice of model; you pay AISA for what you use.</p>
          <div class="bs-row"><button type="button" data-rs="signin">Pay with AISA</button></div>`}</section>
     <section class="bs-card"><h3>Use it in your AI app</h3><p>Run recordstick from Claude, ChatGPT, Cursor or Codex, reading the stick on your computer. Paste this into your AI app:</p>
-      <div class="bs-prompt"><code id="rsPrompt">${esc(SETUP_PROMPT)}</code><button type="button" data-rs="copy">Copy</button></div>
-      <div class="bs-row"><a class="bs-btn" href="/recordstick.mcpb" download title="Open it, click Install, pick your stick">Add to Claude Desktop</a><a class="bs-btn ghost" href="/recordstick-skill.zip" download title="The recordstick skill for Claude">Skill</a><a class="bs-btn ghost" href="/about/#i">Other apps</a></div></section>`;
+      <div class="bs-prompt"><code id="rsPrompt">${esc(SETUP_PROMPT)}</code><button type="button" data-rs="copy">Copy</button></div></section>`;
   if (a) $("rsModel").append($("model"));
 }
 function openBoard() {
