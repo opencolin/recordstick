@@ -1,4 +1,4 @@
-# You’re never gonna believe it by DJ4EVA
+# recordstick
 
 An MCP server (package `dj4eva-library`) for DJs.
 
@@ -6,7 +6,7 @@ Ask Claude (or any MCP client) about the music on your rekordbox USB stick, and 
 "make me an hour of Christmas house", "songs about New York", "a spooky set for Halloween around 124 BPM".
 
 It reads `PIONEER/rekordbox/export.pdb` directly (no rekordbox needed). Searching and building playlists never
-touch the stick; playlist files go to `~/DJ4EVA/playlists` by default. It can also look after the stick: check it,
+touch the stick; playlist files go to `~/recordstick/playlists` by default. It can also look after the stick: check it,
 back it up, put a playlist on it so it shows on CDJs and XDJs, and restore a backup. Those last two ask first.
 
 ## How a themed playlist gets made
@@ -44,7 +44,7 @@ It only sees text metadata. It does not listen to the audio.
 | `ready_for_set` | Pre-gig check, for the whole stick or some playlists: what would fail at the venue and what's worth a look (formats, analysis, BPM, filesystem, partition scheme, free space) |
 | `eject_stick` | Safe eject (macOS, Linux, Windows) |
 | `list_stick_playlists` | The stick's playlists and folders as the player shows them |
-| `backup_stick` | Copies `PIONEER/rekordbox` (or all of `PIONEER/` with `full`) to `~/DJ4EVA/backups`, checksummed |
+| `backup_stick` | Copies `PIONEER/rekordbox` (or all of `PIONEER/` with `full`) to `~/recordstick/backups`, checksummed |
 | `list_stick_backups` | Backups made so far |
 | `put_playlist_on_stick` | Adds a playlist to the stick's export.pdb. Needs `confirm=true` |
 | `change_stick_playlists` | Several edits as one write: create, rename, delete, reorder, add or remove tracks, folders, move. Updates both `export.pdb` and `exportLibrary.db`. Needs `confirm=true` |
@@ -65,9 +65,9 @@ the database key come from [DJSync](https://github.com/Pikkol0/djsync) (GPL-3.0)
 1. The new database is built in memory and verified: every page still checks out, only the pages it meant to
    change differ, all tracks read back the same, and the playlist tree, every track list and the order inside
    each folder match a result computed separately from the requested changes.
-2. The stick's `PIONEER/rekordbox` folder is copied to `~/DJ4EVA/backups` with a SHA-256 per file.
+2. The stick's `PIONEER/rekordbox` folder is copied to `~/recordstick/backups` with a SHA-256 per file.
 3. The new file is written next to the old one and swapped in, then read back. If
-   [rekordcrate](https://github.com/Holzhaus/rekordcrate) is installed (or `DJ4EVA_REKORDCRATE` points at it),
+   [rekordcrate](https://github.com/Holzhaus/rekordcrate) is installed (or `RECORDSTICK_REKORDCRATE` points at it),
    it must read the new file too.
 4. If anything fails, the backup goes back on the stick and you get the reason.
 
@@ -86,12 +86,12 @@ Landing page with copy-paste setup for each client: https://recordstick.com
 ```json
 {
   "mcpServers": {
-    "dj4eva": {
+    "recordstick": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/opencolin/dj4eva-library", "dj4eva-mcp"],
+      "args": ["--from", "git+https://github.com/opencolin/dj4eva-library", "recordstick-mcp"],
       "env": {
-        "DJ4EVA_PDB": "/Volumes/SANDISK USB/PIONEER/rekordbox/export.pdb",
-        "DJ4EVA_ROOT": "/Volumes/SANDISK USB"
+        "RECORDSTICK_PDB": "/Volumes/SANDISK USB/PIONEER/rekordbox/export.pdb",
+        "RECORDSTICK_ROOT": "/Volumes/SANDISK USB"
       }
     }
   }
@@ -101,22 +101,24 @@ Landing page with copy-paste setup for each client: https://recordstick.com
 **Claude Code**:
 
 ```bash
-claude mcp add dj4eva -e DJ4EVA_PDB="/Volumes/SANDISK USB/PIONEER/rekordbox/export.pdb" \
-  -e DJ4EVA_ROOT="/Volumes/SANDISK USB" -- uvx --from git+https://github.com/opencolin/dj4eva-library dj4eva-mcp
+claude mcp add recordstick -e RECORDSTICK_PDB="/Volumes/SANDISK USB/PIONEER/rekordbox/export.pdb" \
+  -e RECORDSTICK_ROOT="/Volumes/SANDISK USB" -- uvx --from git+https://github.com/opencolin/dj4eva-library recordstick-mcp
 ```
 
-**ChatGPT** needs a URL, so run the server in HTTP mode (`dj4eva-mcp --http`). It listens on `127.0.0.1:8765`
-at a path with a random secret, `/mcp/<secret>`, printed at startup (set `DJ4EVA_HTTP_SECRET` to keep the same one).
+**ChatGPT** needs a URL, so run the server in HTTP mode (`recordstick-mcp --http`). It listens on `127.0.0.1:8765`
+at a path with a random secret, `/mcp/<secret>`, printed at startup (set `RECORDSTICK_HTTP_SECRET` to keep the same one).
 Put a tunnel in front (`cloudflared tunnel --url http://127.0.0.1:8765`), then add the tunnel URL + that path as a
 connector in ChatGPT's developer mode. Requests without the secret get a 404. Over HTTP, `save_playlist` is off
 unless you pass `--allow-save`. Treat the full URL like a password while it runs.
 
 Settings:
-- `DJ4EVA_PDB` (required): the stick's export.pdb, or a backup copy of it so you can browse without the stick.
-- `DJ4EVA_ROOT`: where the stick mounts, so playlist paths point at the real audio files.
-- `DJ4EVA_PLAYLISTS`: where playlists are saved (default `~/DJ4EVA/playlists`).
-- `DJ4EVA_BACKUPS`: where stick backups go (default `~/DJ4EVA/backups`).
-- `DJ4EVA_REKORDCRATE`: optional path to a rekordcrate binary, used as a second check after each stick write.
+The server used to be called DJ4EVA: the older `DJ4EVA_*` settings, the `dj4eva-mcp` command and an existing `~/DJ4EVA` folder still work.
+
+- `RECORDSTICK_PDB` (required): the stick's export.pdb, or a backup copy of it so you can browse without the stick.
+- `RECORDSTICK_ROOT`: where the stick mounts, so playlist paths point at the real audio files.
+- `RECORDSTICK_PLAYLISTS`: where playlists are saved (default `~/recordstick/playlists`).
+- `RECORDSTICK_BACKUPS`: where stick backups go (default `~/recordstick/backups`).
+- `RECORDSTICK_REKORDCRATE`: optional path to a rekordcrate binary, used as a second check after each stick write.
 
 ## Putting a playlist on the stick
 

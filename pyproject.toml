@@ -12,7 +12,8 @@ dependencies = [
 ]
 
 [project.scripts]
-dj4eva-mcp = "dj4eva.server:main"
+recordstick-mcp = "dj4eva.server:main"
+dj4eva-mcp = "dj4eva.server:main"  # the old name, kept so existing setups still start
 
 [build-system]
 requires = ["hatchling"]

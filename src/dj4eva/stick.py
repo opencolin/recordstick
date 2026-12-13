@@ -19,6 +19,7 @@ from pathlib import Path
 from .pdb import Pdb
 from . import onelibrary
 from .pdbwrite import PdbWriteError, PdbWriter, playlist_state, verify_playlist_change
+from . import names
 
 DB = Path("PIONEER") / "rekordbox"
 
@@ -28,7 +29,8 @@ class StickError(Exception):
 
 
 def default_backup_dir() -> Path:
-    return Path(os.environ.get("DJ4EVA_BACKUPS", "~/DJ4EVA/backups")).expanduser()
+    b = names.env("BACKUPS")
+    return Path(b).expanduser() if b else names.home() / "backups"
 
 
 def pdb_path(root: str | Path) -> Path:
@@ -53,7 +55,7 @@ def find_sticks() -> list[dict]:
 
 
 def resolve_root(root: str | None) -> Path:
-    root = root or os.environ.get("DJ4EVA_ROOT")
+    root = root or names.env("ROOT")
     if not root:
         found = find_sticks()
         if len(found) != 1:
@@ -296,7 +298,7 @@ def eject(root: str | Path) -> dict:
 
 
 def _rekordcrate_check(path: Path, name: str = "") -> str:
-    exe = os.environ.get("DJ4EVA_REKORDCRATE") or shutil.which("rekordcrate")
+    exe = names.env("REKORDCRATE") or shutil.which("rekordcrate")
     if not exe:
         return "rekordcrate not installed (skipped)"
     r = subprocess.run([exe, "dump-pdb", str(path)], capture_output=True, text=True, timeout=300)

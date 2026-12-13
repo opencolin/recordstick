@@ -10,6 +10,7 @@ from pathlib import Path
 
 from .pdb import Pdb, Track
 from .themes import THEMES, build_matcher, clean_terms, norm, resolve_theme
+from . import names
 
 # Camelot wheel: key name -> (number, letter)
 _MINOR = ["Abm", "Ebm", "Bbm", "Fm", "Cm", "Gm", "Dm", "Am", "Em", "Bm", "F#m", "Dbm"]
@@ -64,17 +65,17 @@ class Library:
         p = Path(self.pdb_path)
         guessed = p.parents[2] if len(p.parents) > 2 and p.parent.name == "rekordbox" else p.parent
         self.root = os.path.expanduser(root) if root else str(guessed)
-        self.playlist_dir = Path(os.path.expanduser(playlist_dir or "~/DJ4EVA/playlists"))
+        self.playlist_dir = Path(os.path.expanduser(playlist_dir)) if playlist_dir else names.home() / "playlists"
         self.loaded_at = 0.0
         self.tracks: dict[int, Track] = {}
         self.reload()
 
     @classmethod
     def from_env(cls) -> "Library":
-        pdb = os.environ.get("DJ4EVA_PDB")
+        pdb = names.env("PDB")
         if not pdb:
-            raise SystemExit("Set DJ4EVA_PDB to the path of PIONEER/rekordbox/export.pdb")
-        return cls(pdb, os.environ.get("DJ4EVA_ROOT"), os.environ.get("DJ4EVA_PLAYLISTS"))
+            raise SystemExit("Set RECORDSTICK_PDB to the path of PIONEER/rekordbox/export.pdb")
+        return cls(pdb, names.env("ROOT"), names.env("PLAYLISTS"))
 
     def reload(self):
         self.tracks = {t.id: t for t in Pdb(self.pdb_path).tracks()}

@@ -1,7 +1,7 @@
-"""DJ4EVA library MCP server: lets Claude, ChatGPT or Codex search a DJ's own library and build themed playlists.
+"""recordstick MCP server: lets Claude, ChatGPT or Codex search a DJ's own library and build themed playlists.
 
 Runs locally over stdio. Library tools read export.pdb read-only and write playlist files to
-~/DJ4EVA/playlists. The stick tools can back up a stick, check it, add a playlist to it and restore a
+~/recordstick/playlists. The stick tools can back up a stick, check it, add a playlist to it and restore a
 backup; the two that change the stick need confirm=true and back the stick up first.
 """
 from __future__ import annotations
@@ -17,6 +17,7 @@ from pydantic import Field
 
 from . import stick
 from .library import Library
+from . import names
 
 INSTRUCTIONS = """You are helping a DJ explore the music they already own (a rekordbox USB library).
 To build a themed playlist:
@@ -37,7 +38,7 @@ then call with confirm=true. Batch related playlist edits into one change_stick_
 backs up the stick's database first and puts it back automatically if a check fails. Only call eject_stick
 when the DJ asks to eject."""
 
-mcp = MCPServer("dj4eva-library", instructions=INSTRUCTIONS)
+mcp = MCPServer("recordstick", instructions=INSTRUCTIONS)
 _lib: Library | None = None
 
 
@@ -164,13 +165,13 @@ def _stick_root(root: str | None) -> str:
 @mcp.tool()
 @_plain_errors
 def list_sticks() -> dict:
-    """Mounted USB sticks that hold a rekordbox library, with free space, plus the default stick (DJ4EVA_ROOT)."""
-    return {"sticks": stick.find_sticks(), "default": os.environ.get("DJ4EVA_ROOT", "")}
+    """Mounted USB sticks that hold a rekordbox library, with free space, plus the default stick (RECORDSTICK_ROOT)."""
+    return {"sticks": stick.find_sticks(), "default": names.env("ROOT", "")}
 
 
 @mcp.tool()
 @_plain_errors
-def check_stick(root: Annotated[str | None, Field(description="Stick mount point; default DJ4EVA_ROOT or the only stick mounted")] = None) -> dict:
+def check_stick(root: Annotated[str | None, Field(description="Stick mount point; default RECORDSTICK_ROOT or the only stick mounted")] = None) -> dict:
     """Health check, read-only: tracks whose audio or analysis file is missing, playlist entries pointing at
     tracks that don't exist, orphan playlists, free space."""
     return stick.check(_stick_root(root))
@@ -180,7 +181,7 @@ def check_stick(root: Annotated[str | None, Field(description="Stick mount point
 @_plain_errors
 def ready_for_set(
     playlists: Annotated[list[str] | None, Field(description="Only check the tracks in these playlists (names); default: whole stick")] = None,
-    root: Annotated[str | None, Field(description="Stick mount point; default DJ4EVA_ROOT or the only stick mounted")] = None,
+    root: Annotated[str | None, Field(description="Stick mount point; default RECORDSTICK_ROOT or the only stick mounted")] = None,
 ) -> dict:
     """Pre-gig check, read-only: what would fail at the venue (missing audio, formats no player reads,
     broken playlists) and what's worth a look (FLAC on older players, no waveform or beat grid, no BPM,
@@ -191,17 +192,17 @@ def ready_for_set(
 @mcp.tool()
 @_plain_errors
 def backup_stick(
-    root: Annotated[str | None, Field(description="Stick mount point; default DJ4EVA_ROOT or the only stick mounted")] = None,
+    root: Annotated[str | None, Field(description="Stick mount point; default RECORDSTICK_ROOT or the only stick mounted")] = None,
     full: Annotated[bool, Field(description="Copy all of PIONEER/ (analysis files and artwork too, can be GBs) instead of just the database folder")] = False,
     note: str = "",
 ) -> dict:
-    """Back up the stick to this computer (~/DJ4EVA/backups) with a checksum for every file. Never writes to the stick."""
+    """Back up the stick to this computer (~/recordstick/backups) with a checksum for every file. Never writes to the stick."""
     return stick.backup(_stick_root(root), full=full, note=note)
 
 
 @mcp.tool()
 @_plain_errors
-def eject_stick(root: Annotated[str | None, Field(description="Stick mount point; default DJ4EVA_ROOT or the only stick mounted")] = None) -> dict:
+def eject_stick(root: Annotated[str | None, Field(description="Stick mount point; default RECORDSTICK_ROOT or the only stick mounted")] = None) -> dict:
     """Safely eject the stick (flushes writes) so the DJ can unplug it. Only call when the DJ asks to eject."""
     r = _stick_root(root)
     return stick.eject(r)
@@ -220,7 +221,7 @@ def put_playlist_on_stick(
     name: Annotated[str, Field(description="Playlist name as it will show on the player")],
     ids: Annotated[list[int], Field(description="Track ids in play order (from this library)")],
     confirm: Annotated[bool, Field(description="true only after the DJ said yes to this exact change")] = False,
-    root: Annotated[str | None, Field(description="Stick mount point; default DJ4EVA_ROOT or the only stick mounted")] = None,
+    root: Annotated[str | None, Field(description="Stick mount point; default RECORDSTICK_ROOT or the only stick mounted")] = None,
 ) -> dict:
     """Add a playlist to the USB stick's rekordbox database so it shows up on CDJs and XDJs. Tracks must
     already be on the stick. Backs up the database first, verifies the new file, reads it back, and restores
@@ -240,7 +241,7 @@ def put_playlist_on_stick(
 
 @mcp.tool()
 @_plain_errors
-def list_stick_playlists(root: Annotated[str | None, Field(description="Stick mount point; default DJ4EVA_ROOT or the only stick mounted")] = None) -> dict:
+def list_stick_playlists(root: Annotated[str | None, Field(description="Stick mount point; default RECORDSTICK_ROOT or the only stick mounted")] = None) -> dict:
     """The playlists and folders on the stick, as the player shows them, with ids and track counts."""
     return stick.list_playlists(_stick_root(root))
 
@@ -256,7 +257,7 @@ def change_stick_playlists(
         "list_stick_playlists, a name, or a path like 'Gigs/Friday'; folder null = top level. ids are "
         "track ids from this library, in play order. position is 0-based."))],
     confirm: Annotated[bool, Field(description="true only after the DJ said yes to these exact changes")] = False,
-    root: Annotated[str | None, Field(description="Stick mount point; default DJ4EVA_ROOT or the only stick mounted")] = None,
+    root: Annotated[str | None, Field(description="Stick mount point; default RECORDSTICK_ROOT or the only stick mounted")] = None,
 ) -> dict:
     """Edit playlists on the USB stick: create, rename, delete, reorder, add or remove tracks, folders, move.
     All changes go in as one write with one backup, verified against the expected result before the stick is
@@ -285,9 +286,9 @@ def change_stick_playlists(
 @mcp.tool()
 @_plain_errors
 def restore_stick_backup(
-    backup: Annotated[str, Field(description="Backup folder name or path from list_stick_backups (must be in ~/DJ4EVA/backups)")],
+    backup: Annotated[str, Field(description="Backup folder name or path from list_stick_backups (must be in ~/recordstick/backups)")],
     confirm: Annotated[bool, Field(description="true only after the DJ said yes")] = False,
-    root: Annotated[str | None, Field(description="Stick mount point; default DJ4EVA_ROOT or the only stick mounted")] = None,
+    root: Annotated[str | None, Field(description="Stick mount point; default RECORDSTICK_ROOT or the only stick mounted")] = None,
 ) -> dict:
     """Put a backup back on the stick, overwriting those files. Ask the DJ first; confirm=true only after they agree."""
     r = _stick_root(root)
@@ -301,7 +302,7 @@ def main():
     """stdio by default (Claude Desktop, Claude Code, Codex, Cursor).
 
     --http [port] serves streamable HTTP for clients such as ChatGPT that need a URL. The endpoint path carries a
-    random secret (printed at startup; set DJ4EVA_HTTP_SECRET to keep one across restarts), so a tunnel address
+    random secret (printed at startup; set RECORDSTICK_HTTP_SECRET to keep one across restarts), so a tunnel address
     alone is not enough to reach it. save_playlist is off over HTTP unless --allow-save is given; the tools that
 change a USB stick are off unless --allow-stick-writes is given.
     """
@@ -312,9 +313,9 @@ change a USB stick are off unless --allow-stick-writes is given.
         return
     i = sys.argv.index("--http")
     port = int(sys.argv[i + 1]) if len(sys.argv) > i + 1 and sys.argv[i + 1].isdigit() else 8765
-    secret = os.environ.get("DJ4EVA_HTTP_SECRET") or secrets.token_urlsafe(24)
+    secret = names.env("HTTP_SECRET") or secrets.token_urlsafe(24)
     if len(secret) < 16 or not secret.replace("-", "").replace("_", "").isalnum():
-        raise SystemExit("DJ4EVA_HTTP_SECRET must be at least 16 letters, digits, - or _")
+        raise SystemExit("RECORDSTICK_HTTP_SECRET must be at least 16 letters, digits, - or _")
     if "--allow-save" not in sys.argv:
         mcp.remove_tool("save_playlist")
     if "--allow-stick-writes" not in sys.argv:
@@ -322,9 +323,9 @@ change a USB stick are off unless --allow-stick-writes is given.
         mcp.remove_tool("change_stick_playlists")
         mcp.remove_tool("eject_stick")
         mcp.remove_tool("restore_stick_backup")
-    lib()  # fail fast if DJ4EVA_PDB is missing
+    lib()  # fail fast if RECORDSTICK_PDB is missing
     path = f"/mcp/{secret}"
-    print(f"\nDJ4EVA library over HTTP on 127.0.0.1:{port}\n"
+    print(f"\nrecordstick over HTTP on 127.0.0.1:{port}\n"
           f"Connector URL = your tunnel address + {path}\n"
           f"Keep it private: anyone with it can read your track list while this runs.\n"
           f"Saving playlists is {'ON' if '--allow-save' in sys.argv else 'OFF (add --allow-save to turn it on)'}.\n",

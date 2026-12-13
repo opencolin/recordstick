@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>You’re never gonna believe it by DJ4EVA</title>
-<meta name="claude:search" content="A landing page for You’re never gonna believe it by DJ4EVA, an MCP server that lets Claude or ChatGPT search a DJ's rekordbox USB stick and build themed playlists. It shows a chat where Claude builds a Christmas playlist, the resulting tracklist as a waveform strip, how it works in four steps, example prompts for DJs, twenty tools including cue and beat-grid reading, duplicates, USB stick checks, backup, playlist editing on the stick, restore and eject, and Add to Claude, Add to ChatGPT and Add MCP install steps. Bold red poster style with black type.">
+<title>recordstick</title>
+<meta name="claude:search" content="A landing page for recordstick, an MCP server that lets Claude or ChatGPT search a DJ's rekordbox USB stick and build themed playlists. It shows a chat where Claude builds a Christmas playlist, the resulting tracklist as a waveform strip, how it works in four steps, example prompts for DJs, twenty tools including cue and beat-grid reading, duplicates, USB stick checks, backup, playlist editing on the stick, restore and eject, and Add to Claude, Add to ChatGPT and Add MCP install steps. Bold red poster style with black type.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -160,9 +160,9 @@ footer .in{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
 <body>
 
 <nav>
-  <a class="logo" href="#top" aria-label="You’re never gonna believe it by DJ4EVA">
+  <a class="logo" href="#top" aria-label="recordstick">
     <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="9" width="20" height="14" rx="3" fill="currentColor"/><rect x="22" y="12" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M6 16h2M10 13v6M13 11v10M16 14v4" stroke="var(--red)" stroke-width="2" stroke-linecap="round"/></svg>
-    <span>You’re never gonna believe it<small>by DJ4EVA</small></span>
+    <span>recordstick</span>
   </a>
   <div class="links"><a href="#examples">Examples</a><a href="#how">How it works</a><a href="#tools">Tools</a><a href="#install">Install</a><a href="#next">Stick tools</a><a href="#faq">FAQ</a><a href="/"><b>Open the app</b></a></div>
 </nav>
@@ -181,7 +181,7 @@ footer .in{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
     </div>
 
     <div class="app" aria-label="Example chat in Claude Desktop">
-      <div class="bar"><i></i><i></i><i></i><span>Claude · dj4eva connected</span></div>
+      <div class="bar"><i></i><i></i><i></i><span>Claude · recordstick connected</span></div>
       <div class="chat">
         <div class="me">Make me a Christmas playlist for a house party, about an hour.</div>
         <div class="tool"><b>find_theme_tracks</b><em>theme: "christmas"</em><span style="margin-left:auto">119 matches</span>
@@ -248,10 +248,10 @@ footer .in{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
 <section class="band wave" id="install" aria-labelledby="i">
   <div class="in">
     <h2 id="i">Install</h2>
-    <p style="color:#c9b3aa">Needs <a href="https://docs.astral.sh/uv/">uv</a> (it fetches Python for you). Point <code>DJ4EVA_PDB</code> at your stick's export.pdb, or at a backup of it. The paths below assume a stick named SANDISK USB: change them to yours.</p>
+    <p style="color:#c9b3aa">Needs <a href="https://docs.astral.sh/uv/">uv</a> (it fetches Python for you). Point <code>RECORDSTICK_PDB</code> at your stick's export.pdb, or at a backup of it. The paths below assume a stick named SANDISK USB: change them to yours.</p>
     <div class="tabs" role="tablist" id="tabs"></div>
     <div id="panel"></div>
-    <div class="req"><span><b>DJ4EVA_PDB</b> path to export.pdb (required)</span><span><b>DJ4EVA_ROOT</b> where the stick mounts, for playlist paths</span><span><b>DJ4EVA_PLAYLISTS</b> output folder, default ~/DJ4EVA/playlists</span></div>
+    <div class="req"><span><b>RECORDSTICK_PDB</b> path to export.pdb (required)</span><span><b>RECORDSTICK_ROOT</b> where the stick mounts, for playlist paths</span><span><b>RECORDSTICK_PLAYLISTS</b> output folder, default ~/recordstick/playlists</span></div>
   </div>
 </section>
 
@@ -278,7 +278,7 @@ footer .in{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
 </section>
 
 <footer class="band" style="padding-block:28px">
-  <div class="in"><span>You’re never gonna believe it by DJ4EVA · an MCP server for DJs</span><span>Example chat and playlist are from a real library run.</span><span>Free and open source, <a href="https://github.com/opencolin/dj4eva-library/blob/main/LICENSE">AGPL-3.0</a> · <a href="https://github.com/opencolin/dj4eva-library">source on GitHub</a></span></div>
+  <div class="in"><span>recordstick · an MCP server for DJs</span><span>Example chat and playlist are from a real library run.</span><span>Free and open source, <a href="https://github.com/opencolin/dj4eva-library/blob/main/LICENSE">AGPL-3.0</a> · <a href="https://github.com/opencolin/dj4eva-library">source on GitHub</a></span></div>
 </footer>
 
 <script>
@@ -341,33 +341,33 @@ const TOOLS = [["library_overview","Library overview","Track count, hours, BPM r
   ["restore_stick_backup","Restore a backup","Puts a backup back on the stick, file by file, checked. Asks first."]];
 document.getElementById("toolgrid").innerHTML = TOOLS.map(t => `<div><h3>${t[1]}</h3><p>${t[2]}</p><code>${t[0]}</code></div>`).join("");
 
-const CFG = {command: "uvx", args: ["--from", REPO, "dj4eva-mcp"], env: {DJ4EVA_PDB: PDB, DJ4EVA_ROOT: ROOT}};
-const DESKTOP = JSON.stringify({mcpServers: {dj4eva: CFG}}, null, 2);
-const CURSOR = "cursor://anysphere.cursor-deeplink/mcp/install?name=dj4eva&config=" + btoa(JSON.stringify(CFG));
-const VSCODE = "vscode:mcp/install?" + encodeURIComponent(JSON.stringify({name: "dj4eva", ...CFG}));
+const CFG = {command: "uvx", args: ["--from", REPO, "recordstick-mcp"], env: {RECORDSTICK_PDB: PDB, RECORDSTICK_ROOT: ROOT}};
+const DESKTOP = JSON.stringify({mcpServers: {recordstick: CFG}}, null, 2);
+const CURSOR = "cursor://anysphere.cursor-deeplink/mcp/install?name=recordstick&config=" + btoa(JSON.stringify(CFG));
+const VSCODE = "vscode:mcp/install?" + encodeURIComponent(JSON.stringify({name: "recordstick", ...CFG}));
 const INSTALL = {
   "Claude": [
     ["Claude Desktop: Settings → Developer → Edit Config, paste this, then quit and reopen Claude.", DESKTOP],
     ["Claude Code: run once in a terminal.",
-`claude mcp add dj4eva \\
-  -e DJ4EVA_PDB="${PDB}" \\
-  -e DJ4EVA_ROOT="${ROOT}" \\
-  -- uvx --from ${REPO} dj4eva-mcp`]],
+`claude mcp add recordstick \\
+  -e RECORDSTICK_PDB="${PDB}" \\
+  -e RECORDSTICK_ROOT="${ROOT}" \\
+  -- uvx --from ${REPO} recordstick-mcp`]],
   "ChatGPT": [
     ["1. Start the server in HTTP mode on your computer. It prints a private path like /mcp/Xy7…; keep that window open.",
-`DJ4EVA_PDB="${PDB}" DJ4EVA_ROOT="${ROOT}" \\
-  uvx --from ${REPO} dj4eva-mcp --http`],
+`RECORDSTICK_PDB="${PDB}" RECORDSTICK_ROOT="${ROOT}" \\
+  uvx --from ${REPO} recordstick-mcp --http`],
     ["2. In a second terminal, give it a public https address (Cloudflare's free quick tunnel).",
 `cloudflared tunnel --url http://127.0.0.1:8765`]],
   "Any MCP client": [
     ["Most clients (Cursor, Windsurf, LM Studio and others) take this mcpServers entry.", DESKTOP],
     ["Codex: add to ~/.codex/config.toml.",
-`[mcp_servers.dj4eva]
+`[mcp_servers.recordstick]
 command = "uvx"
-args = ["--from", "${REPO}", "dj4eva-mcp"]
-env = { DJ4EVA_PDB = "${PDB}", DJ4EVA_ROOT = "${ROOT}" }`]]};
+args = ["--from", "${REPO}", "recordstick-mcp"]
+env = { RECORDSTICK_PDB = "${PDB}", RECORDSTICK_ROOT = "${ROOT}" }`]]};
 const EXTRA = {
-  "ChatGPT": `<ol class="steps2" start="3"><li>In ChatGPT, open Settings → Apps &amp; Connectors → Advanced settings and turn on Developer mode.</li><li>Choose Create, name it DJ4EVA, paste the tunnel address followed by the private path from step 1 (like <code>https://something.trycloudflare.com/mcp/Xy7…</code>) and pick No authentication: the private path is the key.</li><li>In a new chat, add DJ4EVA from the + menu and ask away.</li></ol>
+  "ChatGPT": `<ol class="steps2" start="3"><li>In ChatGPT, open Settings → Apps &amp; Connectors → Advanced settings and turn on Developer mode.</li><li>Choose Create, name it recordstick, paste the tunnel address followed by the private path from step 1 (like <code>https://something.trycloudflare.com/mcp/Xy7…</code>) and pick No authentication: the private path is the key.</li><li>In a new chat, add recordstick from the + menu and ask away.</li></ol>
   <p class="warn">Over ChatGPT it can read and search but not save playlists, unless you start it with <code>--allow-save</code>. Treat the full address like a password: anyone who has it can read your track list (never the audio) while it runs. Close both terminals when you're done; the next run gets a new address and path.</p>`,
   "Any MCP client": `<div class="one"><a href="${CURSOR}">Add to Cursor</a><a href="${VSCODE}">Add to VS Code</a></div><p style="color:#c9b3aa;font-size:14px">One-click links open the editor with the default stick paths filled in; edit them there.</p>`,
   "Claude": ""};
@@ -404,6 +404,17 @@ const NEXT = [["Back up before anything", "A copy of the stick's database on you
   ["Restore in one step", "Every write is verified and read back; if any check fails, the backup goes back automatically and you're told what happened."]];
 document.getElementById("nextlist").innerHTML = NEXT.map(n => `<div><b>${esc(n[0])}</b><p>${esc(n[1])}</p></div>`).join("");
 
+}
+</script>
+<script>
+// One site, two names: at rekordstick.com every "recordstick" on the page reads "rekordstick".
+if (/(^|\.)rekordstick\.com$/.test(location.hostname)) {
+  const swap = t => t.replace(/recordstick/g, "rekordstick");
+  document.title = swap(document.title);
+  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n; (n = walk.nextNode());) if (n.nodeValue.includes("recordstick")) n.nodeValue = swap(n.nodeValue);
+  for (const el of document.querySelectorAll("[href*=recordstick],[aria-label*=recordstick],[title*=recordstick]"))
+    for (const a of ["href", "aria-label", "title"]) if (el.hasAttribute(a)) el.setAttribute(a, swap(el.getAttribute(a)));
 }
 </script>
 </body>

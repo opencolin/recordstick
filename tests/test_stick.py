@@ -207,3 +207,18 @@ def test_ready_for_set(fake_stick):
     stick.put_playlist(fake_stick, "Gig", ["/Contents/t1.mp3", "/Contents/t2.mp3"])
     r = stick.ready_for_set(fake_stick, playlists=["Gig"])
     assert not r["ready"] and r["tracks"] == 2 and r["blocking"][0]["problem"] == "audio file missing"
+
+
+def test_settings_accept_new_and_old_names(tmp_path, monkeypatch):
+    from dj4eva import names
+    monkeypatch.delenv("RECORDSTICK_ROOT", raising=False)
+    monkeypatch.setenv("DJ4EVA_ROOT", "/old")
+    assert names.env("ROOT") == "/old"
+    monkeypatch.setenv("RECORDSTICK_ROOT", "/new")
+    assert names.env("ROOT") == "/new"
+    monkeypatch.setenv("HOME", str(tmp_path))
+    assert names.home() == tmp_path / "recordstick"
+    (tmp_path / "DJ4EVA").mkdir()
+    assert names.home() == tmp_path / "DJ4EVA"          # an existing old folder keeps being used
+    (tmp_path / "recordstick").mkdir()
+    assert names.home() == tmp_path / "recordstick"
