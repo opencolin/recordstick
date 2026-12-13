@@ -355,6 +355,11 @@ body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{dis
 .bleft[data-tab="rs"] > .bdeck,.bleft[data-tab="deck"] > .bstick{display:none}
 .bstick{background:#18181b;border-radius:1em;padding:1.3em;overflow:auto;font:400 15px/1.4 system-ui,sans-serif;letter-spacing:normal;color:#e6e6ea;user-select:text;display:flex;flex-direction:column;gap:.8em}
 #rsCards{display:flex;flex-direction:column;gap:.8em}
+.bs-view{display:grid;grid-template-columns:1fr 1fr;gap:.5em}
+.bs-view button{background:linear-gradient(#3b3b41,#26262b 55%,#202024);color:#f2f2f5;border:1px solid #070708;border-radius:.6em;padding:.7em;
+  font:800 1em/1 "Roboto Condensed","Arial Narrow",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;
+  box-shadow:inset 0 1px 0 #ffffff2e,inset 0 -2px 2px #0000008c,0 2px 0 #050506,0 3px 6px #000a}
+.bs-view button:active{transform:translateY(2px);box-shadow:inset 0 1px 3px #000c}
 .bs-model{display:grid;gap:.3em;font-size:.85em;color:#a3a3ad}
 .bs-model select{width:100%;background:#111;color:#f2f2f5;border:1px solid #ffffff30;border-radius:.6em;padding:.45em .6em;font:500 1.05em system-ui,sans-serif}
 .btabs .rs-tab{font:900 1.3em/1 "Roboto Condensed","Arial Narrow",system-ui,sans-serif;letter-spacing:0;text-transform:none;padding:.5em}
@@ -1008,7 +1013,7 @@ function mainMenu() {
   const L = here(), items = [], onOff = v => v ? "On" : "Off";
   if (!deckView && hasTracks(L)) items.push([`Sort: ${(SORTS.find(s => s[0] === L.sort) || SORTS[0])[1]}`, () => openMenu("Sort by", SORTS.map(([k, label]) => [label + (k === L.sort ? "  ✓" : ""), () => { L.sort = k; refresh(L); drawScreen(); }]))]);
   items.push([auto.on ? "Stop auto play" : "Auto play this list", () => $("autoBtn").click()]);
-  items.push([boardOpen() ? "Close the full board" : "Full board", () => boardOpen() ? closeBoard() : openBoard()]);
+  items.push([boardOpen() ? "Zoom in on the screen" : "Full board", () => boardOpen() ? closeBoard() : openBoard()]);
   items.push(["Player settings ▸", playerMenu], ["Mixer ▸", mixerMenu]);
   items.push([`Waveform colour: ${waveMode === "blue" ? "Blue" : "RGB"}`, () => { waveMode = waveMode === "blue" ? "rgb" : "blue"; localStorage.setItem("dj4eva-wave", waveMode); drawOverview(1); drawOverview(2); drawWaves(); }]);
   if (L?.tags && tags.length) items.push(["Save tag list as a playlist", saveTagList], ["Clear the tag list", () => { tags = []; saveTags(); refresh(L); drawScreen(); }]);
@@ -1137,7 +1142,8 @@ $("bigBtn").onclick = () => {
 };
 const redrawDecks = () => requestAnimationFrame(() => { drawOverview(1); drawOverview(2); drawWaves(); });
 document.addEventListener("fullscreenchange", () => {
-  $("bigBtn").title = document.fullscreenElement ? "Leave full screen" : "Full screen"; redrawDecks();
+  $("bigBtn").title = document.fullscreenElement ? "Leave full screen" : "Full screen";
+  if ($("rsFull")) $("rsFull").textContent = document.fullscreenElement ? "Leave full screen" : "Full screen"; redrawDecks();
 });
 // The chat sidebar runs exactly as tall as the XDJ beside it (side by side only; stacked on narrow windows).
 const wide = matchMedia("(min-width: 821px)");
@@ -1760,6 +1766,7 @@ function buildBoard() {
     <div class="btabs" role="tablist" aria-label="Left-hand column"><button type="button" role="tab" data-tab="rs" class="rs-tab" aria-label="recordstick"><span class="bs-mark" aria-hidden="true"></span>recordstick</button><button type="button" role="tab" data-tab="deck"><i class="bdot" id="deck1dot"></i>DECK 1</button></div>
     ${boardDeck(1)}
     <div class="bstick" id="bstick">
+      <div class="bs-view"><button type="button" data-rs="zoom" title="The big screen and the chat, without the decks and mixer">Zoom</button><button type="button" data-rs="full" id="rsFull" title="Fill the whole screen with the board">Full screen</button></div>
       <section class="bs-card"><h3>Background</h3><div class="bs-row" id="bgSlot"><span class="bs-hint">Pick a colour for the page</span></div></section>
       <div id="rsCards"></div></div>
   </section>
@@ -1790,7 +1797,9 @@ function buildBoard() {
   el.querySelector("#bleft .btabs").onclick = e => { const t = e.target.closest("[data-tab]"); if (t) setLeftTab(t.dataset.tab, true); };
   el.querySelector("#bstick").onclick = e => {
     const b = e.target.closest("button[data-rs]"); if (!b) return;
-    if (b.dataset.rs === "signin") payWithAisa();
+    if (b.dataset.rs === "zoom") $("viewBtn").click();
+    else if (b.dataset.rs === "full") $("bigBtn").click();
+    else if (b.dataset.rs === "signin") payWithAisa();
     else if (b.dataset.rs === "signout") { if (confirm("Sign out of AISA on this browser? Chat goes back to the free AI.")) signOut(); }
   };
   el.querySelector("#bright .btabs").onclick = e => { const t = e.target.closest("[data-tab]"); if (t) setRightTab(t.dataset.tab, true); };
@@ -1889,7 +1898,7 @@ function openBoard() {
   setLeftTab(localStorage.getItem("dj4eva-lefttab") || "deck");
   $("bgSlot").prepend(document.querySelector(".bgpick"));
   setBg(localStorage.getItem("dj4eva-bg") || BG_DEFAULT, false);
-  $("viewBtn").title = $("viewBtn").ariaLabel = "Back to the compact view";
+  $("viewBtn").title = $("viewBtn").ariaLabel = "Zoom in on the screen";
   placeBoard(); drawScreen(); drawBoard(); $("xdj").focus();
   if ($("welcome") && stick) renderWelcome();
 }
