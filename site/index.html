@@ -241,6 +241,11 @@ ul.tree .n{color:var(--soft);font-size:12px}
 .backup > span:last-child{flex:none;display:flex;flex-direction:column;gap:4px}.backup > span:first-child{min-width:0}
 .status{font-size:13px;margin-top:6px;white-space:pre-wrap}
 .status.ok{color:var(--ok)}.status.bad{color:var(--bad)}
+/* On the coloured landing page, a status is a dark pill with a coloured dot, readable on any background colour. */
+#connect .status:empty{display:none}
+#connect .status:not(:empty){display:inline-flex;align-items:center;gap:10px;background:#120a08;color:#f7f2ee;border-radius:999px;padding:10px 18px;font-size:16px;margin-top:14px;white-space:normal}
+#connect .status:not(:empty)::before{content:"";width:10px;height:10px;border-radius:50%;flex:none;background:#f7f2ee}
+#connect .status.ok::before{background:#2ecc40}#connect .status.bad::before{background:#ff6b5e}
 
 #log{flex:1;overflow:auto;padding:20px clamp(14px,3vw,32px);display:flex;flex-direction:column;gap:12px}
 .msg{max-width:78ch;overflow-wrap:anywhere}
