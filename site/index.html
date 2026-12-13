@@ -522,7 +522,7 @@ body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{dis
           <span class="xflag" id="xflag"></span>
           <span class="xpos" id="xpos"></span>
           <button type="button" class="xcolbtn" id="colBtn" title="Change the right-hand column">BPM</button>
-          <button type="button" class="xbig xview" id="viewBtn" title="Full board" aria-label="Full board"><svg viewBox="0 0 24 24"><g class="max"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 9h18" stroke="currentColor" stroke-width="2"/></g><g class="min"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="7" y="11" width="10" height="5" fill="currentColor"/></g></svg></button>
+          <button type="button" class="xbig xview" id="viewBtn" title="Zoom out" aria-label="Zoom out"><svg viewBox="0 0 24 24"><g class="max"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 9h18" stroke="currentColor" stroke-width="2"/></g><g class="min"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="7" y="11" width="10" height="5" fill="currentColor"/></g></svg></button>
           <button type="button" class="xbig" id="bigBtn" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 4h6v2H6v4H4zm10 0h6v6h-2V6h-4zM4 14h2v4h4v2H4zm14 0h2v6h-6v-2h4z" fill="currentColor"/></svg></button>
         </div>
         <div class="xlist" id="xlist" role="listbox"></div>
@@ -1013,7 +1013,7 @@ function mainMenu() {
   const L = here(), items = [], onOff = v => v ? "On" : "Off";
   if (!deckView && hasTracks(L)) items.push([`Sort: ${(SORTS.find(s => s[0] === L.sort) || SORTS[0])[1]}`, () => openMenu("Sort by", SORTS.map(([k, label]) => [label + (k === L.sort ? "  ✓" : ""), () => { L.sort = k; refresh(L); drawScreen(); }]))]);
   items.push([auto.on ? "Stop auto play" : "Auto play this list", () => $("autoBtn").click()]);
-  items.push([boardOpen() ? "Zoom in on the screen" : "Full board", () => boardOpen() ? closeBoard() : openBoard()]);
+  items.push([boardOpen() ? "Zoom in on the screen" : "Zoom out", () => boardOpen() ? closeBoard() : openBoard()]);
   items.push(["Player settings ▸", playerMenu], ["Mixer ▸", mixerMenu]);
   items.push([`Waveform colour: ${waveMode === "blue" ? "Blue" : "RGB"}`, () => { waveMode = waveMode === "blue" ? "rgb" : "blue"; localStorage.setItem("dj4eva-wave", waveMode); drawOverview(1); drawOverview(2); drawWaves(); }]);
   if (L?.tags && tags.length) items.push(["Save tag list as a playlist", saveTagList], ["Clear the tag list", () => { tags = []; saveTags(); refresh(L); drawScreen(); }]);
@@ -1909,7 +1909,7 @@ function closeBoard() {
   $("workspace").append($("chatSide")); showPal(false); homeModel();
   document.querySelector(".stickhead #stickChip").after(document.querySelector(".bgpick"));
   document.body.classList.remove("boardview"); document.documentElement.style.removeProperty("--hdr");
-  $("viewBtn").title = $("viewBtn").ariaLabel = "Full board";
+  $("viewBtn").title = $("viewBtn").ariaLabel = "Zoom out";
   drawScreen(); fitChat(); $("xdj").focus();
   if ($("welcome") && stick) renderWelcome();
 }
@@ -2645,7 +2645,7 @@ function renderWelcome() {
   const w = document.createElement("div"); w.className = "welcome"; w.id = "welcome";
   w.innerHTML = `<h1>What are you playing tonight?</h1>` +
     `<h3 class="ws-h">Your stick</h3><div class="prompts">${STICK_ASKS.map(a => `<button type="button" data-ask="${esc(a)}">${esc(a)}</button>`).join("")}</div>` +
-    `<h3 class="ws-h">On the decks</h3><div class="prompts">${[boardOpen() ? "Zoom in on the screen" : "Show the full board", ...DECK_ASKS].map(a => `<button type="button" data-ask="${esc(a)}">${esc(a)}</button>`).join("")}</div>`;
+    `<h3 class="ws-h">On the decks</h3><div class="prompts">${[boardOpen() ? "Zoom in on the screen" : "Zoom out", ...DECK_ASKS].map(a => `<button type="button" data-ask="${esc(a)}">${esc(a)}</button>`).join("")}</div>`;
   w.onclick = e => { const b = e.target.closest("button[data-ask]"); if (b) ask(b.dataset.ask); };
   $("log").prepend(w);
 }
