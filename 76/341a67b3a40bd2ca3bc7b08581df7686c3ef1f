@@ -1,0 +1,29 @@
+NOTICE.md
+  s_b7ac5ce9f7f3d6::t_1e072bd1012e55 4
+README.md
+  s_b7ac5ce9f7f3d6::t_a37fb79b186efd 98,112
+scripts/build_mcpb.py
+  s_b7ac5ce9f7f3d6::t_70a35b9074635d 41-42
+site/about/index.html
+  s_b7ac5ce9f7f3d6::t_eb38adcc0fec0d 283,288
+site/skill.md
+  s_b7ac5ce9f7f3d6::t_343bf0f3956c81 7,68,84,92,102
+skills/recordstick/SKILL.md
+  s_b7ac5ce9f7f3d6::t_6c47869686a1f2 7,68,84,92,102
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "76341a67b3a40bd2ca3bc7b08581df7686c3ef1f",
+  "prompts": {},
+  "sessions": {
+    "s_b7ac5ce9f7f3d6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "41ff84b1-f328-420f-a561-2b4e1b4cdd4e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}
