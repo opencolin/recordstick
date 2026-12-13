@@ -145,7 +145,16 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px)
 .xkeys{display:flex;gap:6px}
 /* CUE and PLAY/PAUSE as on the unit: big round buttons at the bottom-left of each deck, each with a lit ring
    (CUE orange at the cue point, PLAY green while playing; dim otherwise). */
-.xtransport{grid-area:transport;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px 2px 2px}
+.xtransport{grid-area:transport;display:grid;grid-template-columns:1fr minmax(140px,240px) 1fr;gap:12px;align-items:center;padding:4px 2px 2px}
+/* Crossfader: a horizontal fader between the decks. Left is all deck 1, right all deck 2, middle both at full. */
+.xfader{display:grid;justify-items:center;gap:4px;color:#8a8a92;font-size:11px;font-weight:800;letter-spacing:.12em}
+.xfader .xflabels{display:flex;justify-content:space-between;width:100%}
+.xfader input{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;cursor:pointer;margin:0}
+.xfader input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:#050506;box-shadow:inset 0 1px 2px #000,0 1px 0 #ffffff10}
+.xfader input::-moz-range-track{height:6px;border-radius:3px;background:#050506}
+.xfader input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:30px;margin-top:-12px;border-radius:3px;
+  background:linear-gradient(90deg,#3a3a40 0 45%,#e8e8ec 45% 55%,#3a3a40 55%);border:1px solid #55555c;box-shadow:0 2px 3px #000a}
+.xfader input::-moz-range-thumb{width:22px;height:30px;border-radius:3px;background:linear-gradient(90deg,#3a3a40 0 45%,#e8e8ec 45% 55%,#3a3a40 55%);border:1px solid #55555c}
 .xtdeck{display:flex;gap:16px;align-items:center}
 /* Mirrored: PLAY on the outside edges (deck 1 far left, deck 2 far right), CUE just inside each. */
 .xtdeck:first-child .xcue{order:1}
@@ -323,6 +332,10 @@ main[hidden],.chip[hidden]{display:none}
           <button type="button" class="xcue" data-cue="1" title="Cue deck 1: playing, back to the cue point; paused, set the cue here; hold at the cue to preview">CUE</button>
           <button type="button" class="xplay" data-play="1" title="Play or pause deck 1 (Space plays the active deck)" aria-label="Play or pause deck 1"><svg viewBox="0 0 48 24" aria-hidden="true"><path d="M4 4l12 8-12 8z" fill="currentColor"/><path d="M28 4h4v16h-4zm8 0h4v16h-4z" fill="currentColor"/></svg></button>
         </div>
+        <label class="xfader" title="Crossfader: slide left for deck 1, right for deck 2; double-click to centre">
+          <span class="xflabels"><span>1</span><span>CROSSFADER</span><span>2</span></span>
+          <input type="range" id="xfader" min="-1" max="1" step="0.01" value="0" aria-label="Crossfader between deck 1 and deck 2">
+        </label>
         <div class="xtdeck">
           <button type="button" class="xcue" data-cue="2" title="Cue deck 2: playing, back to the cue point; paused, set the cue here; hold at the cue to preview">CUE</button>
           <button type="button" class="xplay" data-play="2" title="Play or pause deck 2 (Space plays the active deck)" aria-label="Play or pause deck 2"><svg viewBox="0 0 48 24" aria-hidden="true"><path d="M4 4l12 8-12 8z" fill="currentColor"/><path d="M28 4h4v16h-4zm8 0h4v16h-4z" fill="currentColor"/></svg></button>
@@ -830,6 +843,16 @@ function cuePoint(n) {
 const atCue = n => Math.abs(audioOf(n).currentTime - cuePoint(n)) < 0.04;
 let activeDeck = 1;
 const audioOf = n => $("audio" + n);
+// Crossfader: constant power, so the middle plays both decks at full and the ends cut the far deck off.
+function applyFader() {
+  const x = Number($("xfader").value);                    // -1 = deck 1 only, 0 = both, 1 = deck 2 only
+  audioOf(1).volume = x <= 0 ? 1 : Math.cos(x * Math.PI / 2);
+  audioOf(2).volume = x >= 0 ? 1 : Math.cos(-x * Math.PI / 2);
+}
+$("xfader").value = localStorage.getItem("dj4eva-xfader") || 0;
+$("xfader").oninput = () => { applyFader(); localStorage.setItem("dj4eva-xfader", $("xfader").value); };
+$("xfader").ondblclick = () => { $("xfader").value = 0; $("xfader").oninput(); };
+applyFader();
 const b64 = s => s ? Uint8Array.from(atob(s), c => c.charCodeAt(0)) : null;
 const dataCache = new Map();
 async function deckData(t) {        // cues, beat grid and waveforms from the stick's analysis files
