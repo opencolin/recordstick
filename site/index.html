@@ -735,17 +735,13 @@ $("stickName").onblur = () => endRename(true);
 /* ---------------- Background colour ---------------- */
 const BG_DEFAULT = "#ee3b24";
 const BG_SWATCHES = ["#ee3b24", "#ff7a1a", "#f5c400", "#1f9d55", "#0fa3a3", "#2563eb", "#7c3aed", "#e83e8c", "#f3ead8", "#8a8a92", "#2a2a30", "#0b0b0d"];
-// RGB mode: the page and the board's background drift round the colour wheel and pulse; on the beat while a deck plays.
+// RGB mode: the page and the board's background glide slowly round the colour wheel (about a minute and a half a lap).
 let rgbOn = false;
 function rgbFrame(now) {
   if (!rgbOn) return;
-  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const hue = (now / 1000 * (calm ? 6 : 24)) % 360;
-  let pulse = calm ? 0 : (Math.sin(now / 1000 * Math.PI * 0.8) + 1) / 2 * 0.5;      // a slow breath when nothing plays
-  const n = typeof masterDeck === "function" ? masterDeck() : 1, a = audioOf(n);
-  if (!calm && a && !a.paused && decks[n].track) pulse = (1 - (beatAt(n, a.currentTime) % 1)) ** 2.2;  // a flash on each beat that fades
-  const page = `hsl(${hue} 85% ${46 + pulse * 10}%)`, board = `hsl(${(hue + 25) % 360} 80% ${12 + pulse * 22}%)`;
-  document.body.style.setProperty("--bg", page); document.body.style.setProperty("--boardbg", board);
+  const hue = (now / 1000 * (matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 4)) % 360;
+  document.body.style.setProperty("--bg", `hsl(${hue} 80% 50%)`);
+  document.body.style.setProperty("--boardbg", `hsl(${(hue + 25) % 360} 70% 20%)`);
   requestAnimationFrame(rgbFrame);
 }
 function setBg(c, save = true) {
@@ -768,7 +764,7 @@ function setBg(c, save = true) {
   $("bgPal").querySelectorAll(".sw").forEach(s => s.classList.toggle("cur", s.dataset.c === c));
   $("bgColor").value = c;
 }
-$("bgPal").innerHTML = `<button type="button" class="sw rgb" data-c="rgb" aria-label="RGB: colours that cycle and pulse" title="RGB: cycles through the colours and pulses, on the beat while a deck plays"></button>` +
+$("bgPal").innerHTML = `<button type="button" class="sw rgb" data-c="rgb" aria-label="RGB: colours that slowly change" title="RGB: glides slowly through the colours"></button>` +
   BG_SWATCHES.map(c => `<button type="button" class="sw" data-c="${c}" style="background:${c}" aria-label="Background ${c}" title="${c}"></button>`).join("") +
   `<label>Any colour <input type="color" id="bgColor"><button type="button" class="reset" id="bgReset">Reset</button></label>`;
 $("bgPal").onclick = e => { const s = e.target.closest(".sw"); if (s) setBg(s.dataset.c); };
