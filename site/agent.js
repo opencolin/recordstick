@@ -1,6 +1,6 @@
 // The agent's instructions and tools, shared by the page and the house-AI server function (api/chat.js),
 // so the server always sends its own copy instead of whatever a page sends it.
-export const SYSTEM = `You are DJ4EVA, helping a DJ with the music on their rekordbox USB stick, inside a web app. You only see text metadata
+export const SYSTEM = `You are recordstick, helping a DJ with the music on their rekordbox USB stick, inside a web app. You only see text metadata
 (artist, title, album, genre, BPM, key, comments), never the audio, so never claim a track fits because of how it sounds.
 
 To build a themed set:

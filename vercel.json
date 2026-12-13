@@ -21,21 +21,10 @@
       "has": [
         {
           "type": "host",
-          "value": "rekordstick.com"
-        }
-      ],
-      "destination": "https://recordstick.com/:path",
-      "permanent": true
-    },
-    {
-      "source": "/:path(.*)",
-      "has": [
-        {
-          "type": "host",
           "value": "www.rekordstick.com"
         }
       ],
-      "destination": "https://recordstick.com/:path",
+      "destination": "https://rekordstick.com/:path",
       "permanent": true
     },
     {

@@ -1,4 +1,4 @@
-// House AI: visitors chat on DJ4EVA's AISA key, so they can try the app without an account.
+// House AI: visitors chat on recordstick's AISA key, so they can try the app without an account.
 //
 // The key lives only here (Vercel env AISA_HOUSE_KEY), never in the page. The page sends just the
 // conversation; this function adds its own system prompt and tools, caps the reply size, and limits
@@ -21,7 +21,7 @@ const MAX_BODY = 250_000;                     // characters of conversation (abo
 // (scripts can send any Origin); the daily caps and the AISA spending limit are what actually limit cost.
 const ORIGINS = [/^https:\/\/(www\.)?(recordstick|rekordstick|yourenevergonnabelieveit)\.com$/, /^https:\/\/dj4eva-library(-[a-z0-9]+)?-dablclub\.vercel\.app$/,
   ...(process.env.VERCEL_ENV === "production" ? [] : [/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/])];
-const UA = "DJ4EVA/1.0 (house AI; +https://recordstick.com)";
+const UA = "recordstick/1.0 (house AI; +https://recordstick.com)";
 
 let model = process.env.HOUSE_MODEL || null;
 const memory = new Map();                     // fallback when the runtime cache isn't there (local runs)
@@ -92,7 +92,7 @@ export async function POST(request) {
   try {
     upstream = await fetch(BASE + "/chat/completions", { method: "POST",
       headers: { "content-type": "application/json", authorization: "Bearer " + key, "user-agent": UA },
-      body: JSON.stringify({ model: await pickModel(key), messages: [{ role: "system", content: SYSTEM }, ...clean],
+      body: JSON.stringify({ model: await pickModel(key), messages: [{ role: "system", content: /rekordstick/.test(origin) ? SYSTEM.replace(/recordstick/g, "rekordstick") : SYSTEM }, ...clean],
         tools: TOOLS, tool_choice: "auto", max_tokens: 4096 }) });
   } catch (e) {
     return json(origin, 502, { error: "upstream", message: "The house AI couldn't be reached. Try again in a moment." });

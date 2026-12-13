@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DJ4EVA app: your USB stick, in the browser</title>
+<title>recordstick: your USB stick, in the browser</title>
 <meta name="description" content="Open your rekordbox USB stick in the browser, sign in with OpenRouter or AISA, and ask for themed sets, cue checks and playlist edits.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -213,9 +213,9 @@ main[hidden],.chip[hidden]{display:none}
 <body>
 <div class="banner" id="unsupported" hidden>This needs Chrome, Edge, Brave, Arc or Opera on a computer. Safari, Firefox and phones can't open a USB stick from a web page.</div>
 <header>
-  <a class="logo" href="/" aria-label="DJ4EVA home">
+  <a class="logo" href="/" aria-label="recordstick home">
     <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#120a08"/><circle cx="16" cy="16" r="9" fill="none" stroke="#ee3b24" stroke-width="2"/><circle cx="16" cy="16" r="3" fill="#ee3b24"/></svg>
-    DJ4EVA <small>app</small>
+    recordstick
   </a>
   <a class="about" href="/about/">About</a>
   <div class="chip" id="stickChip" hidden><span class="dot"></span><span id="stickLabel">No stick open</span><button class="small" id="pickBtn">Change</button></div>
@@ -225,7 +225,7 @@ main[hidden],.chip[hidden]{display:none}
 <section id="connect" aria-labelledby="connectTitle">
   <div class="connect-in">
     <h1 id="connectTitle">Plug in your USB stick.</h1>
-    <p class="lede">DJ4EVA reads your rekordbox library right here in the browser and tells you what's on it, what's missing and what to fix before your next gig. Then ask it to build a playlist from your music, like <i>“an hour of Christmas house for Friday.”</i></p>
+    <p class="lede">recordstick reads your rekordbox library right here in the browser and tells you what's on it, what's missing and what to fix before your next gig. Then ask it to build a playlist from your music, like <i>“an hour of Christmas house for Friday.”</i></p>
     <div class="connect-cta">
       <button class="huge" id="connectBtn">Connect your stick</button>
       <button class="huge ghost" id="reopenBtn" hidden></button>
@@ -240,7 +240,7 @@ main[hidden],.chip[hidden]{display:none}
   </div>
 </section>
 
-<div class="moved" id="moved" hidden>DJ4EVA has moved to <a href="https://recordstick.com/">recordstick.com</a>. Backups you made at this address stay here: use <b>Save</b> next to each one to keep a copy.</div>
+<div class="moved" id="moved" hidden>This app has moved to <a href="https://recordstick.com/">recordstick.com</a>. Backups you made at this address stay here: use <b>Save</b> next to each one to keep a copy.</div>
 <main id="workspace" hidden>
   <div class="side">
   <section class="panel" aria-label="Playlists on the stick">
@@ -316,7 +316,7 @@ main[hidden],.chip[hidden]{display:none}
 
 <dialog id="signinDlg">
   <h3>Use your own AI</h3>
-  <p class="muted">The house AI is free for 20 messages a day. With your own account there's no limit and you pick the model. You pay the provider for what you use; your key and chats go straight from this browser to them, not through DJ4EVA.</p>
+  <p class="muted">The house AI is free for 20 messages a day. With your own account there's no limit and you pick the model. You pay the provider for what you use; your key and chats go straight from this browser to them, not through recordstick.</p>
   <div class="choice">
     <button id="orSignin">Sign in with OpenRouter<small>Hundreds of models: Claude, GPT, Gemini, Kimi and more. Pay as you go.</small></button>
     <button id="aisaSignin">Sign in with AISA<small>One account for many models, plus credits.</small></button>
@@ -347,7 +347,20 @@ main[hidden],.chip[hidden]{display:none}
 </dialog>
 
 <script type="module">
-import { SYSTEM, TOOLS, LABELS } from "./agent.js";
+import { SYSTEM as SYSTEM_TEXT, TOOLS, LABELS } from "./agent.js";
+// One site, two names: at rekordstick.com every "recordstick" on the page reads "rekordstick".
+const BRAND = /(^|\.)rekordstick\.com$/.test(location.hostname) ? "rekordstick" : "recordstick";
+const APP_URL = `https://${BRAND}.com/`;
+const SYSTEM = SYSTEM_TEXT.replace(/recordstick/g, BRAND);
+if (BRAND !== "recordstick") {
+  const swap = t => t.replace(/recordstick/g, BRAND);
+  document.title = swap(document.title);
+  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n; (n = walk.nextNode());) if (n.nodeValue.includes("recordstick")) n.nodeValue = swap(n.nodeValue);
+  for (const el of document.querySelectorAll("[href*=recordstick],[aria-label*=recordstick],[title*=recordstick],[placeholder*=recordstick]"))
+    for (const a of ["href", "aria-label", "title", "placeholder"]) if (el.hasAttribute(a)) el.setAttribute(a, swap(el.getAttribute(a)));
+  document.querySelector('meta[name="description"]')?.setAttribute("content", swap(document.querySelector('meta[name="description"]').content));
+}
 import { isAiff, aiffToWav } from "./aiff.js";
 const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/";
 const REDIRECT = new URL("./", location.href).href;          // .../app/
@@ -1098,12 +1111,16 @@ async function renderBackups() {
 // Two files at the top of the stick, next to PIONEER (never inside it); players ignore files like these.
 // The .html page shows the conversation on any computer, offline, with a button back to the app.
 // The .json file is what the app reads when the stick is connected again, on any computer.
-const CONVO_HTML = "DJ4EVA conversation.html", CONVO_JSON = "DJ4EVA conversation.json", APP_URL = "https://recordstick.com/";
+const CONVO_HTML = `${BRAND} conversation.html`, CONVO_JSON = `${BRAND} conversation.json`;
+const OTHER_CONVO_JSON = ["recordstick", "rekordstick", "DJ4EVA"].map(n => `${n} conversation.json`).filter(n => n !== CONVO_JSON);   // saved under the other name
 function updateSave() { $("saveChat").hidden = !stick || !messages.length; }
 async function readSaved(handle) {
   try {
-    const d = JSON.parse(await (await (await handle.getFileHandle(CONVO_JSON)).getFile()).text());
-    const ok = d?.app === "DJ4EVA" && Array.isArray(d.messages) && d.messages.length &&
+    let fh = null;
+    for (const name of [CONVO_JSON, ...OTHER_CONVO_JSON]) { fh = await handle.getFileHandle(name).catch(() => null); if (fh) break; }
+    if (!fh) return null;
+    const d = JSON.parse(await (await fh.getFile()).text());
+    const ok = ["recordstick", "rekordstick", "DJ4EVA"].includes(d?.app) && Array.isArray(d.messages) && d.messages.length &&
       d.messages.every(m => m && ["user", "assistant", "tool"].includes(m.role) && (m.content == null || typeof m.content === "string"));
     return ok ? d : null;
   } catch { return null; }
@@ -1153,7 +1170,7 @@ function conversationPage(saved) {
   }).join("\n");
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DJ4EVA conversation · ${esc(saved.stick || "")}</title>
+<title>${BRAND} conversation · ${esc(saved.stick || "")}</title>
 <style>
 body{margin:0;font:16px/1.5 system-ui,-apple-system,sans-serif;background:#f4efe9;color:#1d1410}
 header{position:sticky;top:0;background:#ee3b24;color:#120a08;padding:14px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
@@ -1166,12 +1183,12 @@ main{max-width:760px;margin:0 auto;padding:20px}
 details{margin:6px 0;font-size:13px;color:#6b5a50}pre{white-space:pre-wrap;word-break:break-word;background:#fff;padding:10px;border-radius:8px;max-height:24em;overflow:auto}
 footer{color:#6b5a50;font-size:13px;text-align:center;padding:24px}
 </style></head>
-<body><header><h1>DJ4EVA conversation</h1><a class="open" href="${APP_URL}">Open DJ4EVA</a>
-<p>Saved ${esc(when)} from the stick “${esc(saved.stick || "")}”. To keep going, open DJ4EVA in Chrome, Edge, Brave, Arc or Opera, connect this stick and choose <b>Continue where you left off</b>.</p></header>
+<body><header><h1>${BRAND} conversation</h1><a class="open" href="${APP_URL}">Open ${BRAND}</a>
+<p>Saved ${esc(when)} from the stick “${esc(saved.stick || "")}”. To keep going, open ${BRAND} in Chrome, Edge, Brave, Arc or Opera, connect this stick and choose <b>Continue where you left off</b>.</p></header>
 <main>
 ${body}
 </main>
-<footer>Saved by DJ4EVA · ${esc(APP_URL.replace(/^https:\/\/|\/$/g, ""))}</footer>
+<footer>Saved by ${BRAND} · ${esc(APP_URL.replace(/^https:\/\/|\/$/g, ""))}</footer>
 </body></html>
 `;
 }
@@ -1180,12 +1197,12 @@ async function saveConversation() {
   let exists = false; try { await stick.handle.getFileHandle(CONVO_JSON); exists = true; } catch {}
   const ok = await confirmChange(`Save this conversation on ${stick.name}?`,
     `<p>This puts two files at the top of the stick, next to the <code>PIONEER</code> folder:</p>
-     <ul><li><b>${CONVO_HTML}</b>: double-click it on any computer to read the conversation, even offline. Its button opens DJ4EVA.</li>
-     <li><b>${CONVO_JSON}</b>: the next time you connect this stick, on any computer, DJ4EVA offers to continue where you left off.</li></ul>
+     <ul><li><b>${CONVO_HTML}</b>: double-click it on any computer to read the conversation, even offline. Its button opens ${BRAND}.</li>
+     <li><b>${CONVO_JSON}</b>: the next time you connect this stick, on any computer, ${BRAND} offers to continue where you left off.</li></ul>
      ${exists ? `<p><b>This replaces the conversation saved on the stick before.</b></p>` : ""}
      <p class="muted">Nothing in the <code>PIONEER</code> folder changes, and players ignore files like these.</p>`);
   if (!ok) return;
-  const saved = { app: "DJ4EVA", version: 1, saved: new Date().toISOString(), stick: stick.name, messages };
+  const saved = { app: BRAND, version: 1, saved: new Date().toISOString(), stick: stick.name, messages };
   try {
     for (const [name, text] of [[CONVO_JSON, JSON.stringify(saved)], [CONVO_HTML, conversationPage(saved)]]) {
       const fh = await stick.handle.getFileHandle(name, { create: true });
@@ -1393,14 +1410,14 @@ async function startSignin(provider) {
   const challenge = b64url(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
   let url;
   if (KEY_SIGNIN[provider]) {
-    url = KEY_SIGNIN[provider].auth + "?" + new URLSearchParams({ callback_url: REDIRECT, code_challenge: challenge, code_challenge_method: "S256", state, key_label: "DJ4EVA" });
+    url = KEY_SIGNIN[provider].auth + "?" + new URLSearchParams({ callback_url: REDIRECT, code_challenge: challenge, code_challenge_method: "S256", state, key_label: "recordstick" });
   } else if (provider === "pollinations") {
     url = "https://enter.pollinations.ai/authorize?" + new URLSearchParams({ response_type: "code", redirect_uri: REDIRECT, state, code_challenge: challenge, code_challenge_method: "S256" });
   } else {
     let client = JSON.parse(localStorage.getItem("dj4eva-aisa-client") || "null");
     if (!client || client.redirect_uri !== REDIRECT) {
       const r = await fetch(AISA_AUTH + "/oauth/register", { method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ client_name: "DJ4EVA", redirect_uris: [REDIRECT], grant_types: ["authorization_code", "refresh_token"],
+        body: JSON.stringify({ client_name: BRAND, redirect_uris: [REDIRECT], grant_types: ["authorization_code", "refresh_token"],
           response_types: ["code"], token_endpoint_auth_method: "none", scope: "openid profile email offline_access" }) });
       if (!r.ok) throw new Error(`AISA wouldn't register the app (${r.status}): ${(await r.text()).slice(0, 200)}`);
       client = { redirect_uri: REDIRECT, client_id: (await r.json()).client_id };
@@ -1575,7 +1592,7 @@ async function complete() {
   for (let attempt = 0; ; attempt++) {
     const r = await fetch(p.base + "/chat/completions", { method: "POST",
       headers: { "content-type": "application/json", authorization: "Bearer " + await token(), ...(p.headers || {}),
-        ...(a.provider === "openrouter" ? { "HTTP-Referer": "https://recordstick.com/", "X-Title": "DJ4EVA" } : {}) },
+        ...(a.provider === "openrouter" ? { "HTTP-Referer": APP_URL, "X-Title": BRAND } : {}) },
       body: JSON.stringify({ model: $("model").value, messages: [{ role: "system", content: SYSTEM }, ...messages], tools: TOOLS, tool_choice: "auto" }) });
     if (r.ok) { const j = await r.json(); if (j.error) throw new Error(j.error.message || JSON.stringify(j.error)); return j.choices[0].message; }
     const text = await r.text();
@@ -1684,7 +1701,7 @@ if (Speech) {
       for (const r of e.results) (r.isFinal ? (final += r[0].transcript) : (interim += r[0].transcript));
       $("input").value = before + final + interim; $("input").oninput();
     };
-    rec.onerror = e => { if (e.error === "not-allowed") showError("The browser blocked the microphone. Allow it in the address bar to talk to DJ4EVA."); };
+    rec.onerror = e => { if (e.error === "not-allowed") showError(`The browser blocked the microphone. Allow it in the address bar to talk to ${BRAND}.`); };
     rec.onend = () => {
       $("mic").classList.remove("on"); rec = null;
       if (final.trim()) { const t = $("input").value; $("input").value = ""; $("input").oninput(); ask(t); }
