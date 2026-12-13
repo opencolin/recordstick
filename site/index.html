@@ -36,7 +36,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px)
 .screenpane{container-type:size;min-width:0;min-height:0;display:flex;justify-content:center;align-items:flex-start}
 .chatside{align-self:start;display:flex;flex-direction:column;gap:10px;min-height:0;min-width:0}
 .chatside .panel.chat{flex:1 1 0}
-.chatside .status{margin:0}.chatside .status:not(:empty){background:var(--card);border-radius:12px;padding:8px 12px}
+.chatside .status{margin:0}.chatside .status:empty{display:none}.chatside .status:not(:empty){background:var(--card);border-radius:12px;padding:8px 12px}
 .chathead{padding:10px 12px;border-bottom:1px solid var(--line)}
 .chathead .chip{background:var(--paper);flex-wrap:wrap;border-radius:14px;padding:6px 8px 6px 12px;font-size:13px}
 .chathead .chip select{flex:1 1 120px;max-width:none;min-width:0}
