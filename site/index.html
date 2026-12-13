@@ -334,6 +334,9 @@ body.hasstick > header{display:none}
   .chatside > *{border-radius:0;box-shadow:none}
   .chatside > * + *{border-top:1px solid #ffffff14}
   .chatside .status:not(:empty){border-radius:0}
+  body.hasstick main{padding:max(3vw,14px)}
+  body.hasstick .screenpane{align-items:center}
+  body.hasstick main > .chatside{align-self:center}
 }
 @media (max-width:820px){.steps{grid-template-columns:1fr}}
 @media (max-width:820px){main{grid-template-columns:1fr;grid-template-rows:none}.xtransport{grid-template-columns:1fr 1fr}.xfader{grid-column:1/-1;grid-row:2}.xtdeck{flex-wrap:wrap;row-gap:8px}.screenpane{container-type:inline-size}.xdj.big{width:100%}.chatside .panel.chat{min-height:60vh}#backupPanel{max-height:none}}
@@ -1119,7 +1122,15 @@ document.addEventListener("fullscreenchange", () => {
 });
 // The chat sidebar runs exactly as tall as the XDJ beside it (side by side only; stacked on narrow windows).
 const wide = matchMedia("(min-width: 821px)");
-const fitChat = () => { $("chatSide").style.height = wide.matches ? $("xdj").offsetHeight + "px" : ""; };
+const fitChat = () => {
+  $("chatSide").style.height = wide.matches ? $("xdj").offsetHeight + "px" : "";
+  // Centre the player and chat side to side: give the right margin half the room the player leaves spare.
+  const main = $("workspace"); main.style.paddingRight = "";
+  if (!wide.matches || boardOpen() || $("workspace").hidden) return;
+  const spare = document.querySelector(".screenpane").clientWidth - $("xdj").offsetWidth;
+  if (spare > 2) main.style.paddingRight = `calc(max(3vw, 14px) + ${Math.round(spare / 2)}px)`;
+};
+addEventListener("resize", fitChat);
 new ResizeObserver(fitChat).observe($("xdj")); wide.addEventListener("change", fitChat);
 $("xq").oninput = () => { const L = here(); L.query = L.req.query = $("xq").value; refresh(L); drawScreen(); };
 const SHIFT_KEYS = { B: "browse", L: "tags", I: "info", M: "menu", T: "tag", F: "filter" };
@@ -1858,6 +1869,7 @@ function openBoard() {
   $("bgSlot").prepend(document.querySelector(".bgpick"));
   $("viewBtn").title = $("viewBtn").ariaLabel = "Back to the compact view";
   placeBoard(); drawScreen(); drawBoard(); $("xdj").focus();
+  if ($("welcome") && stick) renderWelcome();
 }
 function closeBoard() {
   if (!boardOpen()) return;
@@ -1868,6 +1880,7 @@ function closeBoard() {
   document.body.classList.remove("boardview"); document.documentElement.style.removeProperty("--hdr");
   $("viewBtn").title = $("viewBtn").ariaLabel = "Full board";
   drawScreen(); fitChat(); $("xdj").focus();
+  if ($("welcome") && stick) renderWelcome();
 }
 const meterBuf = new Float32Array(1024);
 function meterLevel(an) {
@@ -2603,7 +2616,7 @@ function renderWelcome() {
       <div><b>${bpm}</b><span>BPM</span></div><div><b>${pls.length}</b><span>playlists</span></div></div>
     <div class="ws-tags" aria-label="Top genres">${(o.top_genres || []).slice(0, 10).map(([g, n]) => `<span>${esc(g)} <i>${n}</i></span>`).join("")}</div>` : "") +
     `<h3 class="ws-h">Your stick</h3><div class="prompts">${STICK_ASKS.map(a => `<button type="button" data-ask="${esc(a)}">${esc(a)}</button>`).join("")}</div>` +
-    `<h3 class="ws-h">On the decks</h3><div class="prompts">${DECK_ASKS.map(a => `<button type="button" data-ask="${esc(a)}">${esc(a)}</button>`).join("")}</div>`;
+    `<h3 class="ws-h">On the decks</h3><div class="prompts">${[boardOpen() ? "Zoom in on the screen" : "Show the full board", ...DECK_ASKS].map(a => `<button type="button" data-ask="${esc(a)}">${esc(a)}</button>`).join("")}</div>`;
   w.onclick = e => { const b = e.target.closest("button[data-ask]"); if (b) ask(b.dataset.ask); };
   $("log").prepend(w);
 }
