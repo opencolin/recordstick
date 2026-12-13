@@ -33,6 +33,11 @@ header{color:var(--fg,var(--ink))}
 .bgpal{position:absolute;right:0;top:38px;z-index:20;background:#18181b;border-radius:14px;padding:12px;box-shadow:0 16px 40px #0008;
   display:grid;grid-template-columns:repeat(6,30px);gap:8px;color:#f2f2f5;font-size:12px}
 .bgpal[hidden]{display:none}
+#stickChip .pencil{width:26px;height:26px;padding:0;margin-left:-4px;border:0;background:transparent;color:inherit;opacity:.7;display:grid;place-items:center}
+#stickChip .pencil:hover{opacity:1}
+#stickChip .pencil svg{width:15px;height:15px}
+#stickChip .pencil[hidden],#stickName[hidden]{display:none}
+#stickName{width:13ch;font:inherit;font-weight:600;background:#0b0b0d;color:var(--ink);border:1px solid #ffffff40;border-radius:6px;padding:1px 6px}
 body.darkbg #connect{--ink:#f7f2ee;color:var(--ink)}
 body.darkbg #connect button,body.darkbg #connect .addbtn:hover{color:#120a08}
 body.darkbg #connect .steps li{--ink:#120a08;color:var(--ink)}
@@ -301,7 +306,7 @@ main[hidden],.chip[hidden]{display:none}
   <div class="bgpick"><button type="button" id="bgBtn" title="Background colour" aria-label="Background colour" aria-haspopup="true" aria-expanded="false"></button>
     <div class="bgpal" id="bgPal" hidden role="dialog" aria-label="Background colour"></div></div>
   <a class="about" href="/about/">About</a>
-  <div class="chip" id="stickChip" hidden><span class="dot"></span><span id="stickLabel">No stick open</span><button class="small" id="pickBtn">Change</button></div>
+  <div class="chip" id="stickChip" hidden><span class="dot"></span><span id="stickLabel">No stick open</span><input id="stickName" hidden maxlength="24" spellcheck="false" aria-label="Stick name"><button type="button" class="pencil" id="renameBtn" hidden title="Rename the stick" aria-label="Rename the stick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M13.5 6.5l4 4" stroke="currentColor" stroke-width="2"/></svg></button><button class="small" id="pickBtn">Change</button></div>
 </header>
 
 <section id="connect" aria-labelledby="connectTitle">
@@ -516,11 +521,11 @@ async function openStick(handle, analyze = false) {
   const files = new Map(JSON.parse(web.track_files()).map(t => [t.id, t]));
   let hasOneLibrary = false;
   try { await rb.getFileHandle("exportLibrary.db"); hasOneLibrary = true; } catch {}
-  stick = { handle, name: handle.name, root, sha: await sha256(bytes), files, hasOneLibrary, overview };
+  stick = { handle, name: handle.name, label: localStorage.getItem("dj4eva-label:" + handle.name) || handle.name, root, sha: await sha256(bytes), files, hasOneLibrary, overview };
   await idbPut("stick", handle);
   $("stickChip").classList.add("on");
   $("stickChip").hidden = false; $("connect").hidden = true; $("workspace").hidden = false;
-  $("stickLabel").textContent = handle.name;
+  $("stickLabel").textContent = stick.label; $("renameBtn").hidden = false;
   $("pickBtn").textContent = "Change";
   renderPlaylists();
   renderBackups();
@@ -535,6 +540,28 @@ const pickStick = async () => {
   catch (e) { if (e.name !== "AbortError") setStickStatus(`${e.name}: ${e.message}`, "bad"); }
 };
 $("connectBtn").onclick = pickStick;
+
+/* ---------------- Rename the stick ----------------
+   A web page can't rename a drive, so this names the stick in recordstick (kept in this browser). The name the XDJ
+   shows is the drive's own: the note after saving says how to change that. */
+function startRename() {
+  const inp = $("stickName"); inp.value = stick.label;
+  $("stickLabel").hidden = $("renameBtn").hidden = true; inp.hidden = false; inp.focus(); inp.select();
+}
+function endRename(save) {
+  const inp = $("stickName"); if (inp.hidden) return;
+  inp.hidden = true; $("stickLabel").hidden = $("renameBtn").hidden = false;
+  if (!save) return;
+  const v = inp.value.trim().slice(0, 24) || stick.name;
+  if (v === stick.label) return;
+  stick.label = v;
+  v === stick.name ? localStorage.removeItem("dj4eva-label:" + stick.name) : localStorage.setItem("dj4eva-label:" + stick.name, v);
+  $("stickLabel").textContent = v; drawScreen();
+  if (v !== stick.name) say(`Shown as "${v}" here. The XDJ shows the drive's own name, "${stick.name}": to change it, rename the drive in Finder or File Explorer (up to 11 letters).`, true);
+}
+$("renameBtn").onclick = startRename;
+$("stickName").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); endRename(true); } else if (e.key === "Escape") endRename(false); e.stopPropagation(); };
+$("stickName").onblur = () => endRename(true);
 
 /* ---------------- Background colour ---------------- */
 const BG_DEFAULT = "#ee3b24";
@@ -687,14 +714,14 @@ function drawScreen() {
   $("xq").hidden = deckView || !L.search || summaryOpen;
   $("colBtn").hidden = deckView;
   if (deckView) { $("crumb").textContent = "[DECKS]"; $("xpos").textContent = ""; drawWaves(); return; }
-  $("crumb").textContent = nav.length === 1 ? `[${stick?.name || "USB"}]` : `[${L.title || ""}]`;
+  $("crumb").textContent = nav.length === 1 ? `[${stick?.label || "USB"}]` : `[${L.title || ""}]`;
   $("colBtn").textContent = (COLUMNS.find(c => c[0] === col) || COLUMNS[0])[1];
   const ROWS = rowCount(), rowsShown = L.search ? ROWS - 1 : ROWS;
   $("xlist").classList.toggle("search", !!L.search && !summaryOpen);
   $("xpos").textContent = L.rows.length > rowsShown ? `${L.cur + 1}/${L.rows.length}` : "";
   if (summaryOpen) {
     const s = JSON.parse(web.summary());
-    $("xlist").innerHTML = `<div class="xsum"><b>${esc(stick.name)}</b><br>${plural(s.tracks, "track")} · ${plural(s.playlists, "playlist")} · ${plural(s.folders, "folder")}<br>${s.hours.toLocaleString()} hours · ${plural(s.artists, "artist")} · ${plural(tags.length, "tagged track")}<br><span style="color:#8a8a93">Press Back or Enter to return.</span></div>`;
+    $("xlist").innerHTML = `<div class="xsum"><b>${esc(stick.label)}</b><br>${plural(s.tracks, "track")} · ${plural(s.playlists, "playlist")} · ${plural(s.folders, "folder")}<br>${s.hours.toLocaleString()} hours · ${plural(s.artists, "artist")} · ${plural(tags.length, "tagged track")}<br><span style="color:#8a8a93">Press Back or Enter to return.</span></div>`;
     return;
   }
   if (L.cur < L.top) L.top = L.cur;
