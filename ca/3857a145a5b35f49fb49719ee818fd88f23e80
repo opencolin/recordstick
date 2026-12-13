@@ -1,0 +1,43 @@
+src/dj4eva/server.py
+  s_12b5c3c389ea74::t_1b6b2e30af4a95 1-115
+  s_12b5c3c389ea74::t_46425059d4a21b 116-124
+src/dj4eva/pdb.py
+  s_12b5c3c389ea74::t_681b9aaa23bc13 1-161
+site/index.html
+  s_12b5c3c389ea74::t_9833c8f285e722 1-323
+  s_12b5c3c389ea74::t_d658977404b081 324-368
+src/dj4eva/library.py
+  s_12b5c3c389ea74::t_03fd89b10abfc5 1-214
+  s_12b5c3c389ea74::t_e92592208cadb6 215-228
+src/dj4eva/themes.py
+  s_12b5c3c389ea74::t_f09b2eb664c39a 1-149
+  s_12b5c3c389ea74::t_1c938a3d179eaf 150-159
+.gitignore
+  s_12b5c3c389ea74::t_5b09b56ee2168a 1-5
+README.md
+  s_12b5c3c389ea74::t_667ad9c745c438 1-90
+pyproject.toml
+  s_12b5c3c389ea74::t_4d77f60ec0952e 1-20
+tests/test_core.py
+  s_12b5c3c389ea74::t_168a20923fceff 1-53
+uv.lock
+  s_12b5c3c389ea74::t_ac46eb1e056a87 1-857
+vercel.json
+  s_12b5c3c389ea74::t_43df20e9b63730 1-7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ca3857a145a5b35f49fb49719ee818fd88f23e80",
+  "prompts": {},
+  "sessions": {
+    "s_12b5c3c389ea74": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1cfa920e-977e-4b7e-8b8e-8b67335d2795",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}
