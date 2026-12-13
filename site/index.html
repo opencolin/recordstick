@@ -2672,13 +2672,23 @@ function md(text) {
 }
 // Two or three things to tap instead of typing. The model ends each reply with ">> a | b | c".
 // The chat's welcome: the stick at a glance, and questions to send with one tap.
-const STICK_ASKS = ["Give me the rundown on my stick", "Build me a one-hour set"];
-const DECK_ASKS = ["Autoplay house music with crossfades", "Load two tracks that mix well and sync them"];
+// The welcome shows the rundown, the zoom prompt and three ideas from this pool, picked once per page load.
+const IDEA_POOL = ["Build me a one-hour set", "Autoplay house music with crossfades", "Load two tracks that mix well and sync them",
+  "Build me 45 minutes for sunrise on the boat, 118 to 122 BPM, warm and melodic",
+  "Spooky titles for the first hour of a Halloween night, nothing over 124 BPM",
+  "What can come after the track on deck 1 without a key clash?",
+  "Check my stick for anything broken before the gig",
+  "Disco night: anything with boogie, funk or disco in the title or genre, ordered for mixing",
+  "I'm playing in Brooklyn on Friday. Pull every track about New York",
+  "Every Daft Punk track and remix I have between 120 and 130 BPM",
+  "It's pouring outside. Make a rainy-day deep house playlist, about an hour"];
+const IDEAS = IDEA_POOL.map(a => [Math.random(), a]).sort((x, y) => x[0] - y[0]).slice(0, 3).map(x => x[1]);
+const STICK_ASKS = ["Give me the rundown on my stick"];
 function renderWelcome() {
   $("welcome")?.remove();
   const w = document.createElement("div"); w.className = "welcome"; w.id = "welcome";
   w.innerHTML = `<h1>What are you playing tonight?</h1>` +
-    `<div class="prompts">${[...STICK_ASKS, ...(NARROW.matches ? [] : [boardOpen() ? "Zoom in on the screen" : "Zoom out"]), ...DECK_ASKS].map(a => `<button type="button" data-ask="${esc(a)}">${esc(a)}</button>`).join("")}</div>`;
+    `<div class="prompts">${[...STICK_ASKS, ...(NARROW.matches ? [] : [boardOpen() ? "Zoom in on the screen" : "Zoom out"]), ...IDEAS].map(a => `<button type="button" data-ask="${esc(a)}">${esc(a)}</button>`).join("")}</div>`;
   w.onclick = e => { const b = e.target.closest("button[data-ask]"); if (b) ask(b.dataset.ask); };
   $("log").prepend(w);
 }
