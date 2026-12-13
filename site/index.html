@@ -125,8 +125,10 @@ nav .links a:hover{text-decoration:underline}
 /* tools */
 .tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:2px;background:var(--ink);border:2px solid var(--ink);border-radius:14px;overflow:hidden;margin-top:26px}
 .tools div{background:var(--red);padding:18px}
-.tools code{font-weight:600;font-size:15px}
-.tools p{margin:.4em 0 0;font-size:15px}
+.tools div{display:flex;flex-direction:column}
+.tools h3{margin:0;font-size:19px;line-height:1.2}
+.tools p{margin:.4em 0 .9em;font-size:15px;flex:1}
+.tools code{font-size:12px;opacity:.6}
 
 /* install */
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:24px 0 14px}
@@ -317,27 +319,27 @@ document.getElementById("strip").innerHTML = T.map((t, i) =>
 document.getElementById("labels").innerHTML = T.map(t =>
   `<div style="flex:${t[3]} 1 0"><b>${Math.round(t[2])}</b>${esc(t[1])}</div>`).join("");
 
-const TOOLS = [["library_overview","Track count, hours, BPM range, genres, keys and the playlists already on the stick."],
-  ["find_theme_tracks","Theme matching across every genre, with a tier and a reason for each pick."],
-  ["search_tracks","Words plus filters: artist, genre, BPM range, Camelot keys."],
-  ["order_for_mixing","A mixable order with every transition explained: tempo change and key move."],
-  ["save_playlist","Writes .m3u8, a USB-ready path list and .json, after you approve."],
-  ["get_tracks","Full details for any track: file path, comment, album, year."],
-  ["get_track_cues","Hot cues, memory cues, loops and the beat grid, to plan transitions."],
-  ["find_tracks_without_cues","What still needs cue points before the gig."],
-  ["find_duplicates","The same song stored twice, and which copy to keep."],
-  ["reload_library","Re-reads export.pdb after you export new music to the stick."],
-  ["list_sticks","Finds every mounted stick with a rekordbox library, with free space."],
-  ["check_stick","Read-only health check: missing audio, missing analysis, broken playlist entries."],
-  ["ready_for_set","Pre-gig check: what would fail at the venue, and what's worth a look."],
-  ["eject_stick","Safe eject, so you can pull the stick."],
-  ["list_stick_playlists","The stick's playlists and folders, as the player shows them."],
-  ["change_stick_playlists","Rename, delete, reorder, folders, add or remove tracks, in one checked write, for older and newer players alike."],
-  ["backup_stick","Copies the stick's database (or all of PIONEER/) to your computer, checksummed."],
-  ["list_stick_backups","Every backup it has made, newest first."],
-  ["put_playlist_on_stick","Adds a playlist to the stick so it shows up on the decks. Asks first, backs up first."],
-  ["restore_stick_backup","Puts a backup back on the stick, file by file, checked. Asks first."]];
-document.getElementById("toolgrid").innerHTML = TOOLS.map(t => `<div><code>${t[0]}</code><p>${t[1]}</p></div>`).join("");
+const TOOLS = [["library_overview","Library overview","Track count, hours, BPM range, genres, keys and the playlists already on the stick."],
+  ["find_theme_tracks","Find tracks for a theme","Theme matching across every genre, with a tier and a reason for each pick."],
+  ["search_tracks","Search tracks","Words plus filters: artist, genre, BPM range, Camelot keys."],
+  ["order_for_mixing","Order for mixing","A mixable order with every transition explained: tempo change and key move."],
+  ["save_playlist","Save a playlist","Writes .m3u8, a USB-ready path list and .json, after you approve."],
+  ["get_tracks","Track details","Full details for any track: file path, comment, album, year."],
+  ["get_track_cues","Cues and beat grid","Hot cues, memory cues, loops and the beat grid, to plan transitions."],
+  ["find_tracks_without_cues","Tracks without cues","What still needs cue points before the gig."],
+  ["find_duplicates","Find duplicates","The same song stored twice, and which copy to keep."],
+  ["reload_library","Reload the library","Re-reads export.pdb after you export new music to the stick."],
+  ["list_sticks","Find sticks","Finds every mounted stick with a rekordbox library, with free space."],
+  ["check_stick","Check a stick","Read-only health check: missing audio, missing analysis, broken playlist entries."],
+  ["ready_for_set","Ready for the set?","Pre-gig check: what would fail at the venue, and what's worth a look."],
+  ["eject_stick","Eject the stick","Safe eject, so you can pull the stick."],
+  ["list_stick_playlists","Stick playlists","The stick's playlists and folders, as the player shows them."],
+  ["change_stick_playlists","Edit stick playlists","Rename, delete, reorder, folders, add or remove tracks, in one checked write, for older and newer players alike."],
+  ["backup_stick","Back up a stick","Copies the stick's database (or all of PIONEER/) to your computer, checksummed."],
+  ["list_stick_backups","List backups","Every backup it has made, newest first."],
+  ["put_playlist_on_stick","Put a playlist on the stick","Adds a playlist to the stick so it shows up on the decks. Asks first, backs up first."],
+  ["restore_stick_backup","Restore a backup","Puts a backup back on the stick, file by file, checked. Asks first."]];
+document.getElementById("toolgrid").innerHTML = TOOLS.map(t => `<div><h3>${t[1]}</h3><p>${t[2]}</p><code>${t[0]}</code></div>`).join("");
 
 const CFG = {command: "uvx", args: ["--from", REPO, "dj4eva-mcp"], env: {DJ4EVA_PDB: PDB, DJ4EVA_ROOT: ROOT}};
 const DESKTOP = JSON.stringify({mcpServers: {dj4eva: CFG}}, null, 2);
