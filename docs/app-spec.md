@@ -206,7 +206,36 @@ can change it. Theme judging needs a capable model, so warn when a small local m
   until clicked.
 - Security: requests with the wrong Origin or Host, or without the session token, are refused.
 
-## 11. Open questions
+## 11. Web version: tested on a real stick
+
+A hosted web app (Chrome or Edge on desktop, File System Access API) was tested on 2026-12-12 with
+Chrome 158 on macOS: first on a FAT32 disk image, then on the real 15,617-track SANDISK stick
+(FAT32, MBR). The test page only read files and asked for write permission; it wrote nothing.
+
+| Question | Result |
+|---|---|
+| Can the picker open the drive's top folder? | **Yes**, both the disk image and the real stick. No block |
+| Read export.pdb (8.2 MB) | 16–27 ms to read, 22 ms to parse in JavaScript; all 15,617 tracks and 31 playlists |
+| Check every track's audio and analysis file (31,234 lookups, 25,870 folders) | **16.4 s** first run, 9.3 s second run |
+| Remembered access after reload | Granted without asking again |
+| Write permission | Granted when asked (one prompt) |
+
+**One limitation found:** Chrome would not open 8 of the 15,617 audio files. Every one has an invisible
+control or formatting character in its folder or file name (C1 controls U+0080–U+009F, soft hyphen
+U+00AD, left-to-right mark U+200E). Most came from names whose UTF-8 bytes were read as Latin-1 at some
+point (`RÜFÜS` stored as `RÃ\x9cFÃ\x9cS`). The files are there: macOS and Python open them all, and the
+other 444 non-ASCII paths opened fine in Chrome. So it looks like Chrome refuses such names on purpose.
+The web app must report these as "can't check from the browser", not "missing", and suggest the
+desktop app or a rename.
+
+Side finding: those 8 names are mojibake on the stick itself, so the player probably shows them that way
+too. A future `check_stick` could flag double-encoded names and offer to fix them.
+
+Not tested yet: an actual write (createWritable's temporary-file swap on FAT32), Windows (where the
+drive root picker may behave differently), Safari and Firefox (no write support expected), and what
+happens when the stick is pulled out mid-write.
+
+## 12. Open questions
 
 1. App name and whether it ships under the same site.
 2. License: Sign in with ChatGPT plan usage needs the app to be open source. The repo has no license
