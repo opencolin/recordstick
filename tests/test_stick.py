@@ -133,3 +133,20 @@ def test_failed_write_restores_backup(fake_stick, monkeypatch):
     with pytest.raises(stick.StickError, match="backup was put back"):
         stick.put_playlist(fake_stick, "Y", ["/Contents/t1.mp3"])
     assert (fake_stick / "PIONEER/rekordbox/export.pdb").read_bytes() == before
+
+
+def test_restore_refuses_unsafe_backups(fake_stick, tmp_path):
+    import json
+    out = stick.backup(fake_stick)
+    m = Path(out["backup"]) / "manifest.json"
+    j = json.loads(m.read_text())
+    j["files"]["../../evil.txt"] = {"sha256": "x", "bytes": 1}
+    m.write_text(json.dumps(j))
+    with pytest.raises(stick.StickError, match="unsafe path"):
+        stick.restore(out["backup"], fake_stick)
+    elsewhere = tmp_path / "elsewhere"
+    elsewhere.mkdir()
+    (elsewhere / "manifest.json").write_text('{"files": {}}')
+    with pytest.raises(stick.StickError, match="not a backup"):
+        stick.restore(elsewhere, fake_stick)
+    assert not (tmp_path / "evil.txt").exists()

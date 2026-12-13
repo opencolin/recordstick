@@ -193,7 +193,7 @@ def put_playlist_on_stick(
 @mcp.tool()
 @_plain_errors
 def restore_stick_backup(
-    backup: Annotated[str, Field(description="Backup folder from list_stick_backups")],
+    backup: Annotated[str, Field(description="Backup folder name or path from list_stick_backups (must be in ~/DJ4EVA/backups)")],
     confirm: Annotated[bool, Field(description="true only after the DJ said yes")] = False,
     root: Annotated[str | None, Field(description="Stick mount point; default DJ4EVA_ROOT or the only stick mounted")] = None,
 ) -> dict:

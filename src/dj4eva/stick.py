@@ -114,8 +114,22 @@ def list_backups(dest: Path | None = None) -> list[dict]:
 
 def restore(backup_dir: str | Path, root: str | Path) -> dict:
     """Put a backup's files back on the stick (files the backup lacks are left alone), checking each."""
-    backup_dir, root = Path(backup_dir), Path(root)
+    base = default_backup_dir().resolve()
+    backup_dir = Path(backup_dir)
+    if not backup_dir.is_absolute():
+        backup_dir = base / backup_dir
+    backup_dir = backup_dir.resolve()
+    if backup_dir.parent != base or not (backup_dir / "manifest.json").is_file():
+        raise StickError(f"{backup_dir} is not a backup made by this server (expected a folder in {base})")
+    root = Path(root).resolve()
+    pioneer, src_base = (root / "PIONEER").resolve(), (backup_dir / "PIONEER").resolve()
     m = json.loads((backup_dir / "manifest.json").read_text())
+    for rel in m["files"]:
+        r = Path(rel)
+        if r.is_absolute() or ".." in r.parts or r.drive \
+                or not (pioneer / r).resolve().is_relative_to(pioneer) \
+                or not (src_base / r).resolve().is_relative_to(src_base):
+            raise StickError(f"unsafe path in backup manifest: {rel!r}; not restoring")
     for rel, info in m["files"].items():
         src = backup_dir / "PIONEER" / rel
         if _sha(src) != info["sha256"]:
