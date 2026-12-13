@@ -310,6 +310,9 @@ a.about{font-weight:650;text-decoration:none}a.about:hover{text-decoration:under
 .addto{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0 4px;font-weight:600}
 .addto .addbtn{display:inline-flex;align-items:center;min-height:40px;padding:0 18px;border-radius:999px;border:2px solid var(--ink);color:var(--ink);text-decoration:none;font-weight:700}
 .addto .addbtn:hover{background:var(--ink);color:var(--paper)}
+.addto{flex-direction:column;align-items:flex-start}
+.hp-prompt{max-width:640px;width:100%;font-size:16px;box-sizing:border-box}
+.hp-prompt code{font-size:15px}
 button.huge{font-size:20px;padding:16px 30px;min-height:60px}
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:0;margin:34px 0 22px;list-style:none;counter-reset:s}
 .steps li{background:var(--paper);border-radius:14px;padding:14px 16px;counter-increment:s;font-size:15px}
@@ -524,8 +527,8 @@ body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{dis
       <li><b>Ask for what you need:</b> a rundown of the stick, a set for tonight, a check for missing files.</li>
     </ol>
     <div class="addto">
-      <span>Or use it in your AI app:</span>
-      <a class="addbtn" href="/recordstick-skill.zip" download title="The recordstick skill for Claude and other AI apps">Get the skill</a>
+      <span>Or use it in your AI app (Claude, ChatGPT, Cursor, Codex). Paste this in:</span>
+      <div class="bs-prompt hp-prompt"><code id="homePrompt">Set up recordstick for me: read https://recordstick.com/skill.md and follow it to connect my rekordbox USB stick.</code><button type="button" id="homeCopy">Copy</button></div>
     </div>
     <p class="fine">The AI only sees track details it asks for (artist, title, BPM, key), sent through our server to AISA and not kept. Nothing on the stick changes unless you click yes. Free: 20 messages a day on us, or <a href="#" id="ownAi">pay with AISA</a> for as many as you like. <a href="/about/">What is this?</a></p>
   </div>
@@ -1889,7 +1892,8 @@ function setLeftTab(t, save) {
   if (save) localStorage.setItem("dj4eva-lefttab", t);
   if (t === "rs") renderRsPanel(); else homeModel();
 }
-const SETUP_PROMPT = "Set up recordstick for me: read https://recordstick.com/skill.md and follow it to connect my rekordbox USB stick.";
+const SETUP_PROMPT = $("homePrompt").textContent;   // one copy of the prompt: the front page's
+$("homeCopy").onclick = e => navigator.clipboard.writeText(SETUP_PROMPT).then(() => { e.target.textContent = "Copied"; setTimeout(() => e.target.textContent = "Copy", 1500); }, () => getSelection().selectAllChildren($("homePrompt")));
 // The model picker lives in the chat's AI panel, and moves into the RECORDSTICK tab while that's showing.
 const homeModel = () => $("aiChip").insertBefore($("model"), $("signBtn"));
 // The RECORDSTICK tab: the background colour, the AI (sign-in and model), and recordstick for Claude and other AI apps.
