@@ -757,8 +757,8 @@ let rgbOn = false;
 function rgbFrame(now) {
   if (!rgbOn) return;
   const hue = (now / 1000 * (matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 4)) % 360;
-  document.body.style.setProperty("--bg", `hsl(${hue} 80% 50%)`);
-  document.body.style.setProperty("--boardbg", `hsl(${(hue + 25) % 360} 70% 20%)`);
+  document.body.style.setProperty("--bg", `hsl(${hue} 100% 50%)`);
+  document.body.style.setProperty("--boardbg", `hsl(${(hue + 25) % 360} 100% 50%)`);
   requestAnimationFrame(rgbFrame);
 }
 function setBg(c, save = true) {
