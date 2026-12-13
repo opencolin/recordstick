@@ -33,9 +33,12 @@ header{display:flex;align-items:center;gap:14px;padding:12px max(3vw,14px);flex-
 
 main{flex:1;display:grid;grid-template-columns:minmax(260px,330px) minmax(0,1fr);gap:14px;padding:0 max(3vw,14px) 14px;min-height:0}
 .panel{background:var(--card);border-radius:16px;box-shadow:0 20px 40px -20px #0005;display:flex;flex-direction:column;min-height:0;overflow:hidden}
-aside.panel{overflow:auto;padding:16px 18px;gap:6px;display:block}
-aside h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin:18px 0 6px;color:var(--soft)}
-aside h2:first-child{margin-top:0}
+.side{display:flex;flex-direction:column;gap:14px;min-height:0}
+.side .panel{display:block;padding:14px 18px;flex:none}
+.side .panel.scroll{overflow:auto}
+#stickPanel{max-height:34vh}
+#backupPanel{flex:1 1 auto;min-height:90px}
+.side h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin:0 0 8px;color:var(--soft)}
 .big{font-stretch:75%;font-weight:850;font-size:26px;line-height:1.05}
 .muted{color:var(--soft);font-size:13px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
@@ -164,7 +167,7 @@ button.huge{font-size:20px;padding:16px 30px;min-height:60px}
 .promise svg{width:22px;height:22px;flex:none}
 main[hidden],.chip[hidden]{display:none}
 @media (max-width:820px){.steps{grid-template-columns:1fr}}
-@media (max-width:820px){main{grid-template-columns:1fr}aside.panel{max-height:38vh}}
+@media (max-width:820px){main{grid-template-columns:1fr}#stickPanel,#backupPanel{max-height:none;flex:none}}
 </style>
 </head>
 <body>
@@ -200,13 +203,16 @@ main[hidden],.chip[hidden]{display:none}
 </section>
 
 <main id="workspace" hidden>
-  <aside class="panel" aria-label="Stick">
+  <div class="side">
+  <section class="panel scroll" id="stickPanel" aria-label="Stick">
     <h2>Stick</h2>
     <div id="stickInfo" class="muted">Open your USB stick to start. Pick the drive itself (for example <b>SANDISK USB</b>), not a folder on it.</div>
     <div class="row" id="stickActions" hidden>
       <button class="small ghost" id="checkBtn">Check files</button>
     </div>
     <div class="status" id="checkStatus"></div>
+  </section>
+  <section class="panel" aria-label="Playlists on the stick">
     <h2>On the stick</h2>
     <section class="xdj" id="xdj" tabindex="0" aria-label="Stick screen: arrow keys move, Enter opens, Backspace goes back, 1 or 2 loads a track">
       <div class="xhead">
@@ -225,11 +231,12 @@ main[hidden],.chip[hidden]{display:none}
       <audio id="audio1" preload="auto"></audio><audio id="audio2" preload="auto"></audio>
       <div class="xnote" id="xnote" role="status"></div>
     </section>
+  </section>
+  <section class="panel scroll" id="backupPanel" aria-label="Backups">
     <h2>Backups on this computer</h2>
     <div id="backups" class="muted">None yet. Every change to the stick backs up its database here first.</div>
-    <h2>Engine</h2>
-    <div id="engine" class="muted">Loading…</div>
-  </aside>
+  </section>
+  </div>
 
   <section class="panel" aria-label="Chat">
     <div id="log" aria-live="polite">
@@ -344,8 +351,8 @@ const engine = (async () => {
   }
   py.runPython("import sys; sys.path.insert(0, '/lib')");
   web = py.pyimport("dj4eva.web");
-  $("engine").textContent = `Ready (Python ${py.runPython("import sys; sys.version.split()[0]")}, ${((performance.now() - t0) / 1000).toFixed(1)} s, version ${bundle.version}).`;
-})().catch(e => { $("engine").textContent = "Couldn't load: " + e; $("engine").className = "status bad"; throw e; });
+  console.info(`dj4eva engine ready: Python ${py.runPython("import sys; sys.version.split()[0]")}, ${((performance.now() - t0) / 1000).toFixed(1)} s, version ${bundle.version}`);
+})().catch(e => { $("checkStatus").textContent = "The app couldn't start: " + e + ". Reload the page to try again."; $("checkStatus").className = "status bad"; throw e; });
 
 /* ---------------- The stick ---------------- */
 let stick = null;   // { handle, name, root (in-memory path), sha, files: Map(id -> {file, anlz}), hasOneLibrary }
