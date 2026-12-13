@@ -140,12 +140,12 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px)
 .xnote.ok{background:#0f2e1a;color:#c9f5d6;border-color:#1f7a3f}
 .xnote:empty{display:none}
 /* The unit's buttons, under the display. */
-.xdj{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"top top" "screen side" "bottom bottom" "transport transport";gap:6px}
+.xdj{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"top top" "screen side" "bottom ." "transport transport";gap:6px}
 .xdj > .xscreen{grid-area:screen}.xtop{grid-area:top}.xside{grid-area:side;flex-direction:column}.xbottom{grid-area:bottom}
 .xkeys{display:flex;gap:6px}
 /* CUE and PLAY/PAUSE as on the unit: big round buttons at the bottom-left of each deck, each with a lit ring
    (CUE orange at the cue point, PLAY green while playing; dim otherwise). */
-.xtransport{grid-area:transport;display:grid;grid-template-columns:1fr minmax(140px,240px) 1fr;gap:12px;align-items:center;padding:4px 2px 2px}
+.xtransport{grid-area:transport;display:grid;grid-template-columns:1fr minmax(130px,200px) 1fr;gap:12px;align-items:center;padding:4px 2px 2px}
 /* Crossfader: a horizontal fader between the decks. Left is all deck 1, right all deck 2, middle both at full. */
 .xfader{display:grid;justify-items:center;gap:4px;color:#8a8a92;font-size:11px;font-weight:800;letter-spacing:.12em}
 .xfader .xflabels{display:flex;justify-content:space-between;width:100%}
@@ -158,7 +158,8 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px)
 .xtdeck{display:flex;gap:clamp(8px,1.4cqw,16px);align-items:center}
 /* Mirrored: PLAY on the outside edges (deck 1 far left, deck 2 far right), CUE just inside each. */
 .xtdeck:first-child .xcue{order:1}
-.xtdeck:first-child .xeq{order:2}
+.xtdeck:first-child .xsync{order:2}
+.xtdeck:first-child .xeq{order:3}
 .xtdeck:last-child{justify-content:flex-end}
 .xtransport button{width:clamp(44px,5.6cqw,64px);height:clamp(44px,5.6cqw,64px);border-radius:50%;background:radial-gradient(circle at 50% 40%,#2c2c31,#141416);color:#d9d9de;
   border:3px solid #3a3a40;box-shadow:0 3px 0 #050506,inset 0 1px 0 #ffffff14;font:inherit;font-size:15px;font-weight:800;letter-spacing:.06em;
@@ -177,6 +178,10 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px)
   background:linear-gradient(#f2f2f5,#f2f2f5) 50% 0/3px 40% no-repeat}
 .xknob:focus-visible i{box-shadow:0 2px 3px #000a,0 0 0 3px #2ecc40}
 .xknob.off i::after{background-image:linear-gradient(#ff9500,#ff9500)}
+.xtransport .xsync{width:clamp(36px,4.4cqw,50px);height:clamp(36px,4.4cqw,50px);font-size:clamp(8px,.85cqw,10px);line-height:1.1;letter-spacing:.04em;
+  border-color:#1d3f74;color:#6d9be8}
+.xtransport .xsync.lit{border-color:#3d8bff;color:#cfe2ff;box-shadow:0 3px 0 #050506,0 0 14px #3d8bff99}
+.xdeck .dbpm.synced b{color:#7fb3ff}
 .xtransport .xplay.lit{border-color:#2ecc40;color:#8dff9f;box-shadow:0 3px 0 #050506,0 0 14px #2ecc4088}
 .xside button{flex:1 1 0;min-width:4.6em;line-height:1.15}
 .xkeys button{flex:1 0 auto;background:#2b2b30;color:#e6e6ea;border:1px solid #111;border-bottom-width:3px;border-radius:5px;padding:9px 8px;font:inherit;font-size:13px;font-weight:800;letter-spacing:.04em;cursor:pointer}
@@ -349,6 +354,7 @@ main[hidden],.chip[hidden]{display:none}
       <div class="xtransport" aria-label="Deck transport">
         <div class="xtdeck">
           <div class="xeq" aria-label="Deck 1 EQ"><div class="xknob" role="slider" tabindex="0" data-deck="1" data-band="hi" aria-label="Deck 1 HI EQ" aria-valuemin="-26" aria-valuemax="6" aria-valuenow="0" title="Deck 1 HI: drag up or down, scroll, or arrow keys; double-click resets"><i></i><span>HI</span></div><div class="xknob" role="slider" tabindex="0" data-deck="1" data-band="mid" aria-label="Deck 1 MID EQ" aria-valuemin="-26" aria-valuemax="6" aria-valuenow="0" title="Deck 1 MID: drag up or down, scroll, or arrow keys; double-click resets"><i></i><span>MID</span></div><div class="xknob" role="slider" tabindex="0" data-deck="1" data-band="low" aria-label="Deck 1 LOW EQ" aria-valuemin="-26" aria-valuemax="6" aria-valuenow="0" title="Deck 1 LOW: drag up or down, scroll, or arrow keys; double-click resets"><i></i><span>LOW</span></div></div>
+          <button type="button" class="xsync" data-sync="1" title="Beat sync: match deck 1's tempo to deck 2 and line up the beats">BEAT<br>SYNC</button>
           <button type="button" class="xcue" data-cue="1" title="Cue deck 1: playing, back to the cue point; paused, set the cue here; hold at the cue to preview">CUE</button>
           <button type="button" class="xplay" data-play="1" title="Play or pause deck 1 (Space plays the active deck)" aria-label="Play or pause deck 1"><svg viewBox="0 0 48 24" aria-hidden="true"><path d="M4 4l12 8-12 8z" fill="currentColor"/><path d="M28 4h4v16h-4zm8 0h4v16h-4z" fill="currentColor"/></svg></button>
         </div>
@@ -358,6 +364,7 @@ main[hidden],.chip[hidden]{display:none}
         </label>
         <div class="xtdeck">
           <div class="xeq" aria-label="Deck 2 EQ"><div class="xknob" role="slider" tabindex="0" data-deck="2" data-band="hi" aria-label="Deck 2 HI EQ" aria-valuemin="-26" aria-valuemax="6" aria-valuenow="0" title="Deck 2 HI: drag up or down, scroll, or arrow keys; double-click resets"><i></i><span>HI</span></div><div class="xknob" role="slider" tabindex="0" data-deck="2" data-band="mid" aria-label="Deck 2 MID EQ" aria-valuemin="-26" aria-valuemax="6" aria-valuenow="0" title="Deck 2 MID: drag up or down, scroll, or arrow keys; double-click resets"><i></i><span>MID</span></div><div class="xknob" role="slider" tabindex="0" data-deck="2" data-band="low" aria-label="Deck 2 LOW EQ" aria-valuemin="-26" aria-valuemax="6" aria-valuenow="0" title="Deck 2 LOW: drag up or down, scroll, or arrow keys; double-click resets"><i></i><span>LOW</span></div></div>
+          <button type="button" class="xsync" data-sync="2" title="Beat sync: match deck 2's tempo to deck 1 and line up the beats">BEAT<br>SYNC</button>
           <button type="button" class="xcue" data-cue="2" title="Cue deck 2: playing, back to the cue point; paused, set the cue here; hold at the cue to preview">CUE</button>
           <button type="button" class="xplay" data-play="2" title="Play or pause deck 2 (Space plays the active deck)" aria-label="Play or pause deck 2"><svg viewBox="0 0 48 24" aria-hidden="true"><path d="M4 4l12 8-12 8z" fill="currentColor"/><path d="M28 4h4v16h-4zm8 0h4v16h-4z" fill="currentColor"/></svg></button>
         </div>
@@ -952,7 +959,9 @@ function drawDeck(n) {
   el.querySelector(".dtt").textContent = t ? (t.title || "(untitled)") + (t.artist ? " — " + t.artist : "") : "No track loaded";
   el.querySelector(".dtime").innerHTML = t ? remainText(remain) : "--:--<small>.---</small>";
   el.querySelector(".dkey").textContent = t?.key || "";
-  el.querySelector(".dbpm b").textContent = t?.bpm ? t.bpm.toFixed(1) : "---";
+  el.querySelector(".dbpm b").textContent = t?.bpm ? liveBpm(n).toFixed(1) : "---";
+  el.querySelector(".dbpm").classList.toggle("synced", sync[n] && baseRate[n] !== 1);
+  document.querySelector(`#xdj [data-sync="${n}"]`)?.classList.toggle("lit", sync[n]);
   // Swap the icon only when play/pause changes: rebuilding it every frame while playing swallowed clicks on it.
   const btn = el.querySelector(".dplay"), state = a.paused ? "play" : "pause"; btn.disabled = !t;
   if (btn.dataset.state !== state) { btn.dataset.state = state; btn.innerHTML = ICON[state]; }
@@ -1052,6 +1061,7 @@ async function fileOnStick(path) {
 async function load(n, t) {
   const d = decks[n], a = audioOf(n);
   activeDeck = n; d.track = t; d.data = null; d.cue = null; say("");
+  if (!sync[n]) setRate(n, 1);
   a.pause(); a.removeAttribute("src"); a.load();
   drawDeck(1); drawDeck(2); drawOverview(n); drawScreen();
   deckData(t).then(data => {
@@ -1073,9 +1083,62 @@ async function load(n, t) {
     if (d.track !== t) return;
   }
   if (d.url) URL.revokeObjectURL(d.url);
-  d.url = URL.createObjectURL(blob); a.src = d.url;
+  d.url = URL.createObjectURL(blob); a.src = d.url; applySync();
   // Like the player: a loaded track waits at its cue point for PLAY.
   a.addEventListener("loadedmetadata", () => { if (d.track === t && a.paused) { a.currentTime = cuePoint(n); drawDeck(n); drawWaves(); } }, { once: true });
+}
+/* BEAT SYNC: the synced deck follows the other one. Its tempo is set to the other deck's BPM (playing rate, pitch kept,
+   like MASTER TEMPO; half or double time when the BPMs are far apart), and when it starts or syncs while the other deck
+   plays, it jumps to the same point in the beat using both tracks' beat grids. Only one deck syncs at a time. */
+const sync = { 1: false, 2: false }, baseRate = { 1: 1, 2: 1 }, lastJump = { 1: 0, 2: 0 };
+const liveBpm = n => (decks[n].track?.bpm || 0) * baseRate[n];
+function setRate(n, r) { const a = audioOf(n); baseRate[n] = r; a.preservesPitch = true; a.defaultPlaybackRate = r; a.playbackRate = r; }
+// Where a deck is in its beat grid, in beats (3.25 = a quarter of the way from beat 3 to beat 4).
+function beatPos(n) {
+  const beats = decks[n].data?.beats, ms = audioOf(n).currentTime * 1000; if (!beats?.length) return null;
+  const i = beats.findIndex(b => b[1] > ms); if (i <= 0) return null;
+  return i - 1 + (ms - beats[i - 1][1]) / (beats[i][1] - beats[i - 1][1]);
+}
+// While both play, keep the synced deck on the beat: nudge its tempo for small slips (seeks land late, players drift),
+// jump for big ones. Runs every frame.
+function holdSync() {
+  for (const n of [1, 2]) {
+    const a = audioOf(n), am = audioOf(3 - n);
+    if (!sync[n] || a.paused || am.paused || a.seeking || am.seeking) continue;
+    const ps = beatPos(n), pm = beatPos(3 - n); if (ps == null || pm == null) continue;
+    const err = (((ps - pm) % 1) + 1.5) % 1 - 0.5;                    // beats ahead (+) or behind (-), -0.5..0.5
+    const errS = err * 60 / (decks[n].track.bpm * baseRate[n] || 120);
+    if (Math.abs(err) > 0.2 && performance.now() - lastJump[n] > 1500) { lastJump[n] = performance.now(); alignBeats(n); continue; }
+    const want = Math.abs(errS) < 0.004 ? baseRate[n] : baseRate[n] * (1 - Math.max(-0.04, Math.min(0.04, errS * 1.5)));
+    if (Math.abs(a.playbackRate - want) > 1e-4) a.playbackRate = want;
+  }
+}
+function applySync() {
+  for (const n of [1, 2]) {
+    if (!sync[n]) continue;
+    const bpm = decks[n].track?.bpm, master = liveBpm(3 - n);
+    if (!bpm || !master) { setRate(n, 1); continue; }
+    let r = master / bpm; while (r > 1.5) r /= 2; while (r < 0.75) r *= 2;
+    setRate(n, r);
+  }
+  drawDeck(1); drawDeck(2);
+}
+function alignBeats(n) {
+  const m = 3 - n, a = audioOf(n), am = audioOf(m), bs = decks[n].data?.beats, bm = decks[m].data?.beats;
+  if (!sync[n] || am.paused || !bs?.length || !bm?.length) return;
+  const around = (beats, ms) => { const i = beats.findIndex(b => b[1] > ms); return i > 0 ? [beats[i - 1][1], beats[i][1]] : null; };
+  const pm = around(bm, am.currentTime * 1000), ps = around(bs, a.currentTime * 1000); if (!pm || !ps) return;
+  const len = ps[1] - ps[0], now = a.currentTime * 1000;
+  let target = ps[0] + (am.currentTime * 1000 - pm[0]) / (pm[1] - pm[0]) * len;
+  if (target - now > len / 2) target -= len; else if (now - target > len / 2) target += len;
+  a.currentTime = Math.max(0, target / 1000);
+}
+function toggleSync(n) {
+  if (!decks[n].track) return say(`Deck ${n}: load a track first.`);
+  if (!sync[n] && !liveBpm(3 - n)) return say(`Beat sync needs a track with a BPM on deck ${3 - n}.`);
+  sync[n] = !sync[n];
+  if (sync[n]) { sync[3 - n] = false; applySync(); alignBeats(n); }
+  else { setRate(n, 1); drawDeck(n); }
 }
 function cantPlay(n) {
   const t = decks[n].track; if (!t) return;
@@ -1085,7 +1148,7 @@ function toggle(n) {
   const a = audioOf(n), d = decks[n]; if (!d.track || !a.src) return;
   activeDeck = n;
   if (d.previewing) { d.previewing = false; drawDeck(n); return; }   // PLAY while holding CUE: keep playing on release
-  if (a.paused) ensureAudio();
+  if (a.paused) { ensureAudio(); alignBeats(n); }
   a.paused ? a.play().catch(() => cantPlay(n)) : a.pause();
 }
 /* CUE, as on the player: while playing, back to the cue point and pause; paused at the cue point, play for as long as
@@ -1109,9 +1172,10 @@ for (const n of [1, 2]) {
   cue.onkeydown = e => { if ((e.key === "Enter" || e.key === " ") && !e.repeat) { e.preventDefault(); e.stopPropagation(); cueDown(n); } };
   cue.onkeyup = e => { if (e.key === "Enter" || e.key === " ") { e.stopPropagation(); cueUp(n); } };
   document.querySelector(`#xdj [data-play="${n}"]`).onclick = e => { e.stopPropagation(); toggle(n); $("xdj").focus(); };
+  document.querySelector(`#xdj [data-sync="${n}"]`).onclick = e => { e.stopPropagation(); toggleSync(n); $("xdj").focus(); };
 }
 function frame() {                 // keep the waveforms and times moving while anything plays
-  if (!audioOf(1).paused || !audioOf(2).paused) { drawDeck(1); drawDeck(2); drawWaves(); }
+  if (!audioOf(1).paused || !audioOf(2).paused) { holdSync(); drawDeck(1); drawDeck(2); drawWaves(); }
   requestAnimationFrame(frame);
 }
 for (const n of [1, 2]) {
@@ -1858,7 +1922,7 @@ finishSignin().catch(e => showError(e.message));
 
 // For automated tests on a local copy: open a stick from bytes instead of the picker.
 if (/(^|\.)your(e)?nevergonnabelieveit\.com$/.test(location.hostname)) $("moved").hidden = false;
-if (location.hostname === "localhost" || location.hostname === "127.0.0.1") window.dj4eva = { engine, openStick, runTool, get mix() { return mix; }, get stick() { return stick; }, get web() { return web; }, get py() { return py; } };
+if (location.hostname === "localhost" || location.hostname === "127.0.0.1") window.dj4eva = { engine, openStick, runTool, load, decks, get mix() { return mix; }, get stick() { return stick; }, get web() { return web; }, get py() { return py; } };
 </script>
 </body>
 </html>
