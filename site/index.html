@@ -76,10 +76,13 @@ main{flex:1;display:grid;grid-template-columns:minmax(260px,330px) minmax(0,1fr)
 .xsum{padding:10px 12px;line-height:1.7}
 .xsum b{font-size:1.25em}
 /* The deck display: two scrolling waveforms, deck 1 above deck 2. */
-.xwaves{height:calc(var(--rh) * 8);display:grid;grid-template-rows:1fr 1fr;background:#000}
-.wv{position:relative;border-bottom:1px solid #222}
-.wv canvas{position:absolute;inset:0;width:100%;height:100%}
-.wv span{position:absolute;left:6px;top:4px;font-size:.75em;font-weight:800;color:#9da0a8;background:#000a;padding:0 4px;border-radius:2px}
+.xwaves{height:calc(var(--rh) * 8);display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);background:#000}
+.wv{position:relative;border-bottom:1px solid #222;overflow:hidden;min-height:0}
+.wv canvas{position:absolute;left:7.5em;right:0;top:0;width:calc(100% - 7.5em);height:100%}
+.wv .wl{position:absolute;left:0;top:0;bottom:0;width:7.5em;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;padding:4px 6px;border-right:1px solid #333;font-weight:700;line-height:1.1;overflow:hidden}
+.wv .wl b{display:block;background:linear-gradient(#3b4a6b,#1e2638);color:#fff;font-size:.8em;padding:2px 6px;border-radius:3px 10px 0 0;width:max-content}
+.wv .wl .wk{color:#fff;font-size:1em}
+.wv .wl .wb{color:#ff9f1a;font-size:1.05em;font-variant-numeric:tabular-nums}.wv .wl .wb small{font-size:.6em;color:#9da0a8;margin-left:2px}
 /* INFO: a light panel with the track's details; each detail opens that category. */
 .xinfo{position:absolute;left:0;right:0;top:var(--hh);height:calc(var(--rh) * 8);background:#e4e4e6;color:#111;z-index:2;display:grid;grid-template-columns:1fr auto;overflow:hidden}
 .xinfo .fields{overflow:hidden;padding:2px 0}
@@ -104,7 +107,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(260px,330px) minmax(0,1fr)
 .xdeck.active .dno{color:#fff;border-color:#fff}
 .xdeck .drem{display:flex;flex-direction:column;line-height:1}
 .xdeck .drem small,.xdeck .dbpm small{font-size:.62em;color:#9da0a8;letter-spacing:.06em}
-.xdeck .dtime{font-size:1.45em;font-weight:700;font-variant-numeric:tabular-nums}
+.xdeck .dtime{font-size:1.45em;font-weight:700;font-variant-numeric:tabular-nums}.xdeck .dtime small{font-size:.6em}
 .xdeck .dbpm{display:flex;flex-direction:column;align-items:center;line-height:1;border:1px solid #4a4a52;border-radius:3px;padding:2px 5px;margin-left:auto}
 .xdeck .dbpm b{font-variant-numeric:tabular-nums}
 .xdeck .dkey{color:#d8dbe2;font-weight:700;min-width:2.2em;text-align:center}
@@ -258,8 +261,8 @@ main[hidden],.chip[hidden]{display:none}
         <div class="xlist" id="xlist" role="listbox"></div>
         <input class="xq" id="xq" type="search" placeholder="Type to search title, artist, album" autocomplete="off" spellcheck="false" hidden>
         <div class="xwaves" id="xwaves" hidden>
-          <div class="wv"><canvas id="wave1"></canvas><span>DECK 1</span></div>
-          <div class="wv"><canvas id="wave2"></canvas><span>DECK 2</span></div>
+          <div class="wv"><div class="wl"><b>DECK 1</b><span class="wk" id="wk1"></span><span class="wb" id="wb1"></span></div><canvas id="wave1"></canvas></div>
+          <div class="wv"><div class="wl"><b>DECK 2</b><span class="wk" id="wk2"></span><span class="wb" id="wb2"></span></div><canvas id="wave2"></canvas></div>
         </div>
         <div class="xinfo" id="xinfo" hidden></div>
         <div class="xdecks">
@@ -827,13 +830,24 @@ function drawDeck(n) {
   const len = duration(n), remain = t ? len - a.currentTime : 0, pct = t && len ? Math.min(100, a.currentTime / len * 100) : 0;
   el.classList.toggle("end", !!t && !a.paused && remain < 30);
   el.querySelector(".dtt").textContent = t ? (t.title || "(untitled)") + (t.artist ? " — " + t.artist : "") : "No track loaded";
-  el.querySelector(".dtime").textContent = t ? "-" + mmss(remain) : "-:--";
+  el.querySelector(".dtime").innerHTML = t ? remainText(remain) : "--:--<small>.---</small>";
   el.querySelector(".dkey").textContent = t?.key || "";
   el.querySelector(".dbpm b").textContent = t?.bpm ? t.bpm.toFixed(1) : "---";
   const btn = el.querySelector(".dplay"); btn.disabled = !t; btn.innerHTML = a.paused ? ICON.play : ICON.pause;
   el.querySelector(".dpast").style.width = pct + "%";
   el.querySelector(".dhead").style.left = pct + "%";
   el.querySelector(".dov").title = a.paused ? "Click to jump here" : "Pause to jump (needle lock, like the player)";
+}
+function remainText(s) {
+  s = Math.max(0, s || 0);
+  const m = Math.floor(s / 60), sec = Math.floor(s % 60), ms = Math.floor((s % 1) * 1000);
+  return `${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}<small>.${String(ms).padStart(3, "0")}</small>`;
+}
+function barBeat(beats, ms) {        // "17.2": bar 17, beat 2, counted from the first downbeat
+  if (!beats?.length) return "";
+  let bar = 0, beat = 0;
+  for (const [num, at] of beats) { if (at > ms) break; if (num === 1) bar++; beat = num; }
+  return bar ? `${bar}.${beat}` : "0.0";
 }
 function fitCanvas(c) {
   const r = c.getBoundingClientRect(), dpr = devicePixelRatio || 1;
@@ -874,6 +888,8 @@ function drawWaves() {               // the deck display: a zoomed waveform that
   if (!deckView) return;
   for (const n of [1, 2]) {
     const c = $("wave" + n), ctx = fitCanvas(c), W = c.width, H = c.height, d = decks[n].data, a = audioOf(n);
+    $("wk" + n).textContent = decks[n].track?.key || "";
+    $("wb" + n).innerHTML = d?.beats?.length ? `${barBeat(d.beats, a.currentTime * 1000)}<small>Bars</small>` : "";
     ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
     const mid = H / 2, span = 150 * 8, centre = a.currentTime * 150, per = span / W;   // 8 seconds across, 150 columns a second
     if (d?.available && (d.blue || d.color)) {
