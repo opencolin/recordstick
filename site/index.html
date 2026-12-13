@@ -269,7 +269,13 @@ button.mic.on{background:var(--red);color:#fff;border-color:var(--red);animation
 @keyframes pulse{50%{box-shadow:0 0 0 8px #ee3b2433}}
 .prompts button{background:var(--paper);color:var(--ink);border:1px solid var(--line);font-weight:600;border-radius:12px;text-align:left}
 form#ask{display:flex;gap:10px;padding:12px;border-top:1px solid var(--line);align-items:flex-end}
-.chatside form#ask{flex-wrap:wrap;gap:8px}.chatside form#ask textarea{flex:1 0 100%}.chatside form#ask #send{margin-left:auto}
+/* The box on top, then one row: mic, the AI control (shrinks to fit), Send, Save, New. */
+.chatside form#ask{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;gap:8px;align-items:center}
+.chatside form#ask textarea{grid-column:1/-1}
+.chatside form#ask #mic{grid-column:1;grid-row:2}.chatside form#ask .aictl{grid-column:2;grid-row:2}
+.chatside form#ask #send{grid-column:3;grid-row:2}.chatside form#ask #saveChat{grid-column:4;grid-row:2}.chatside form#ask #newChat{grid-column:5;grid-row:2}
+.chatside form#ask .aictl select{width:100%;max-width:100%;min-width:0;text-overflow:ellipsis}
+.chatside form#ask [hidden]{display:none}
 form#ask textarea{flex:1;resize:none;border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:46px;max-height:200px;background:var(--paper)}
 .thinking{color:var(--soft);font-size:14px}
 
@@ -361,7 +367,10 @@ body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{dis
 .bs-prompt{display:flex;gap:.5em;align-items:flex-start;background:#111113;border:1px solid #ffffff1f;border-radius:.6em;padding:.6em .6em .6em .8em}
 .bs-prompt code{flex:1;font:500 .85em/1.45 ui-monospace,Menlo,monospace;color:#e6e6ea;white-space:normal;user-select:all}
 .bs-prompt button{background:#f2f2f5;color:#111;border:0;border-radius:999px;padding:.35em .8em;font:650 .85em system-ui,sans-serif;cursor:pointer;flex:none}
-.bs-view{display:grid;grid-template-columns:1fr 1fr;gap:.5em}
+.bs-view{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.5em}
+.bs-colour,.bs-colour .bgpick{display:grid}
+.bs-view .bgpick > button{width:100%;height:100%;min-height:2.6em;border-radius:.6em;border:1px solid #070708;background:var(--bg,var(--red));
+  box-shadow:inset 0 1px 0 #ffffff40,inset 0 -2px 2px #0000006e,0 2px 0 #050506,0 3px 6px #000a}
 .bs-view button{background:linear-gradient(#3b3b41,#26262b 55%,#202024);color:#f2f2f5;border:1px solid #070708;border-radius:.6em;padding:.7em;
   font:800 1em/1 "Roboto Condensed","Arial Narrow",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;
   box-shadow:inset 0 1px 0 #ffffff2e,inset 0 -2px 2px #0000008c,0 2px 0 #050506,0 3px 6px #000a}
@@ -716,7 +725,8 @@ async function openStick(handle, analyze = false) {
   await idbPut("stick", handle);
   $("stickChip").classList.add("on");
   $("stickChip").hidden = false; $("connect").hidden = true; $("workspace").hidden = false;
-  document.body.classList.add("hasstick"); document.querySelector(".stickhead").append(document.querySelector(".bgpick"), $("zoomOut"));   // About stays in the hidden top bar
+  document.body.classList.add("hasstick"); document.querySelector(".stickhead").append($("zoomOut"));   // About stays in the hidden top bar
+  (boardOpen() ? $("bgSlot") : document.querySelector(".stickhead")).append(document.querySelector(".bgpick"));
   $("stickLabel").textContent = stick.label; $("renameBtn").hidden = false;
   $("pickBtn").textContent = "Eject"; $("pickBtn").title = "Close this stick here; then eject it on your computer";
   renderPlaylists();
@@ -1765,8 +1775,7 @@ function buildBoard() {
     <div class="btabs" role="tablist" aria-label="Left-hand column"><button type="button" role="tab" data-tab="rs" class="rs-tab" aria-label="recordstick"><span class="bs-mark" aria-hidden="true"></span>recordstick</button><button type="button" role="tab" data-tab="deck"><i class="bdot" id="deck1dot"></i>DECK 1</button></div>
     ${boardDeck(1)}
     <div class="bstick" id="bstick">
-      <div class="bs-view"><button type="button" data-rs="zoom" title="The big screen and the chat, without the decks and mixer">Zoom</button><button type="button" data-rs="full" id="rsFull" title="Fill the whole screen with the board">Full screen</button></div>
-      <section class="bs-card"><h3>Background</h3><div class="bs-row" id="bgSlot"><span class="bs-hint">Pick a colour for the page</span></div></section>
+      <div class="bs-view"><button type="button" data-rs="zoom" title="The big screen and the chat, without the decks and mixer">Zoom</button><button type="button" data-rs="full" id="rsFull" title="Fill the whole screen with the board">Full screen</button><div class="bs-colour" id="bgSlot" title="Colour"></div></div>
       <div id="rsCards"></div></div>
   </section>
   <section class="bcenter">
