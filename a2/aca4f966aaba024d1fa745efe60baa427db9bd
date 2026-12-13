@@ -1,0 +1,31 @@
+src/dj4eva/stick.py
+  s_12b5c3c389ea74::t_10747406aa6862 1-209
+src/dj4eva/pdbwrite.py
+  s_12b5c3c389ea74::t_2e6b9d85a18c11 1-290
+tests/test_stick.py
+  s_12b5c3c389ea74::t_92a118c21e5b60 1-135
+README.md
+  s_12b5c3c389ea74::t_d7bb589ce12bce 8-10,39-61,102-103
+site/index.html
+  s_12b5c3c389ea74::t_d93eed8331dd80 7,165,177,240,259-261,270,273,326-332,382,392-393,395
+src/dj4eva/pdb.py
+  s_12b5c3c389ea74::t_769bbf44a81a07 51,56-61,163
+src/dj4eva/server.py
+  s_12b5c3c389ea74::t_3a3424f6cceec2 3-5,12-13,15,18,31-36,121-207,213-214,228-230
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a2aca4f966aaba024d1fa745efe60baa427db9bd",
+  "prompts": {},
+  "sessions": {
+    "s_12b5c3c389ea74": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1cfa920e-977e-4b7e-8b8e-8b67335d2795",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}
