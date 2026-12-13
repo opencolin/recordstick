@@ -33,19 +33,13 @@ header{display:flex;align-items:center;gap:14px;padding:12px max(3vw,14px);flex-
 
 main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px);grid-template-rows:minmax(0,1fr);gap:14px;padding:0 max(3vw,14px) 14px;min-height:0}
 /* The XDJ screen fills the page; the chat is a sidebar on the right that folds away to a tab. */
-main.chatclosed{grid-template-columns:minmax(0,1fr) auto}
 .screenpane{container-type:size;min-width:0;min-height:0;display:flex;justify-content:center;align-items:flex-start}
-.chatside{display:flex;flex-direction:column;gap:10px;min-height:0;min-width:0}
+.chatside{align-self:start;display:flex;flex-direction:column;gap:10px;min-height:0;min-width:0}
 .chatside .panel.chat{flex:1 1 0}
 .chatside .status{margin:0}.chatside .status:not(:empty){background:var(--card);border-radius:12px;padding:8px 12px}
 .chathead{padding:10px 12px;border-bottom:1px solid var(--line)}
 .chathead .chip{background:var(--paper);flex-wrap:wrap;border-radius:14px;padding:6px 8px 6px 12px;font-size:13px}
 .chathead .chip select{flex:1 1 120px;max-width:none;min-width:0}
-.chattoggle{align-self:flex-end;display:flex;align-items:center;gap:6px;padding:4px 10px 4px 14px;font-size:13px}
-.chattoggle svg{width:16px;height:16px}
-main.chatclosed .chatside > :not(.chattoggle){display:none !important}
-main.chatclosed .chattoggle{writing-mode:vertical-rl;padding:14px 6px;gap:8px;height:auto}
-main.chatclosed .chattoggle svg{transform:rotate(180deg)}
 .chatside .welcome h1{font-size:30px}
 #log .welcome .prompts button{text-align:left}
 .panel{background:var(--card);border-radius:16px;box-shadow:0 20px 40px -20px #0005;display:flex;flex-direction:column;min-height:0;overflow:hidden}
@@ -226,7 +220,7 @@ main[hidden],.chip[hidden]{display:none}
 .moved a{color:#fff;font-weight:700}
 .moved[hidden]{display:none}
 @media (max-width:820px){.steps{grid-template-columns:1fr}}
-@media (max-width:820px){main,main.chatclosed{grid-template-columns:1fr;grid-template-rows:none}.screenpane{container-type:inline-size}.xdj.big{width:100%}.chatside .panel.chat{min-height:60vh}#backupPanel{max-height:none}}
+@media (max-width:820px){main{grid-template-columns:1fr;grid-template-rows:none}.screenpane{container-type:inline-size}.xdj.big{width:100%}.chatside .panel.chat{min-height:60vh}#backupPanel{max-height:none}}
 </style>
 </head>
 <body>
@@ -304,7 +298,6 @@ main[hidden],.chip[hidden]{display:none}
     </section>
   </section>
   <aside class="chatside" id="chatSide" aria-label="Chat">
-  <button type="button" class="chattoggle" id="chatToggle" aria-expanded="true" title="Hide the chat"><span>Chat</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button>
   <div class="status" id="checkStatus"></div>
   <section class="panel scroll" id="backupPanel" aria-label="Backups" hidden>
     <h2>Backups on this computer</h2>
@@ -796,16 +789,10 @@ const redrawDecks = () => requestAnimationFrame(() => { drawOverview(1); drawOve
 document.addEventListener("fullscreenchange", () => {
   $("bigBtn").title = document.fullscreenElement ? "Leave full screen" : "Full screen"; redrawDecks();
 });
-const CHAT_KEY = "recordstick-chat-closed";
-function setChat(open) {
-  $("workspace").classList.toggle("chatclosed", !open);
-  $("chatToggle").setAttribute("aria-expanded", open);
-  $("chatToggle").title = open ? "Hide the chat" : "Show the chat";
-  try { localStorage.setItem(CHAT_KEY, open ? "" : "1"); } catch {}
-  redrawDecks();
-}
-$("chatToggle").onclick = () => setChat($("workspace").classList.contains("chatclosed"));
-try { if (localStorage.getItem(CHAT_KEY)) setChat(false); } catch {}
+// The chat sidebar runs exactly as tall as the XDJ beside it (side by side only; stacked on narrow windows).
+const wide = matchMedia("(min-width: 821px)");
+const fitChat = () => { $("chatSide").style.height = wide.matches ? $("xdj").offsetHeight + "px" : ""; };
+new ResizeObserver(fitChat).observe($("xdj")); wide.addEventListener("change", fitChat);
 $("xq").oninput = () => { const L = here(); L.query = L.req.query = $("xq").value; refresh(L); drawScreen(); };
 const SHIFT_KEYS = { B: "browse", L: "tags", I: "info", M: "menu", T: "tag", F: "filter" };
 function onKey(e) {
