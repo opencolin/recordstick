@@ -717,7 +717,7 @@ async function openStick(handle, analyze = false) {
   await idbPut("stick", handle);
   $("stickChip").classList.add("on");
   $("stickChip").hidden = false; $("connect").hidden = true; $("workspace").hidden = false;
-  document.body.classList.add("hasstick"); document.querySelector(".stickhead").append(document.querySelector(".bgpick"), document.querySelector("a.about"));
+  document.body.classList.add("hasstick"); document.querySelector(".stickhead").append(document.querySelector(".bgpick"));   // About stays in the hidden top bar
   $("stickLabel").textContent = stick.label; $("renameBtn").hidden = false;
   $("pickBtn").textContent = "Eject"; $("pickBtn").title = "Close this stick here; then eject it on your computer";
   renderPlaylists();
@@ -2956,7 +2956,7 @@ async function ejectStick() {
   for (const n of [1, 2]) { const a = audioOf(n); a.pause(); a.removeAttribute("src"); a.load(); if (decks[n].url) URL.revokeObjectURL(decks[n].url); Object.assign(decks[n], { track: null, url: null, data: null, cue: null, previewing: false }); }
   await idbPut("stick", null).catch(() => {});
   stick = null; allTracks = null;
-  showPal(false); document.body.classList.remove("hasstick"); document.querySelector("header").append(document.querySelector(".bgpick"), document.querySelector("a.about"));
+  showPal(false); document.body.classList.remove("hasstick"); document.querySelector("header a.about").before(document.querySelector(".bgpick"));
   $("stickChip").hidden = true; $("stickChip").classList.remove("on"); $("workspace").hidden = true; $("connect").hidden = false; $("reopenBtn").hidden = true;
   setStickStatus(`${name} is closed. Eject it on your computer before unplugging it.`, "ok");
   $("ejectName").textContent = name; $("ejectDlg").showModal();
