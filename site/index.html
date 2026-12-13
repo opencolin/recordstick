@@ -297,7 +297,11 @@ main[hidden],.chip[hidden]{display:none}
 .chatside,#stickChip{--ink:#f2f2f5;--paper:#26262b;--card:#18181b;--line:#ffffff1c;--soft:#a3a3ad;--ok:#2ecc40;--bad:#ff6b5e;color:var(--ink)}
 #stickChip{background:#26262b;border-radius:14px;padding:6px 6px 6px 14px}
 #stickLabel{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.stickhead{padding:10px 12px 0;flex:none}
+.stickhead{padding:10px 12px 0;flex:none;display:flex;align-items:center;gap:10px}
+.stickhead #stickChip{flex:1;min-width:0}
+.stickhead a.about{color:#f2f2f5;font-size:14px}
+.stickhead .bgpal{position:fixed;z-index:70}
+body.hasstick > header{display:none}
 .stickhead #stickChip[hidden]{display:none}
 .chatside .panel{box-shadow:0 20px 40px -20px #0008}
 .chatside .chip select{background:#101012;color:var(--ink);border-color:#ffffff2a}
@@ -669,6 +673,7 @@ async function openStick(handle, analyze = false) {
   await idbPut("stick", handle);
   $("stickChip").classList.add("on");
   $("stickChip").hidden = false; $("connect").hidden = true; $("workspace").hidden = false;
+  document.body.classList.add("hasstick"); document.querySelector(".stickhead").append(document.querySelector(".bgpick"), document.querySelector("a.about"));
   $("stickLabel").textContent = stick.label; $("renameBtn").hidden = false;
   $("pickBtn").textContent = "Eject"; $("pickBtn").title = "Close this stick here; then eject it on your computer";
   renderPlaylists();
@@ -727,7 +732,11 @@ $("bgPal").innerHTML = BG_SWATCHES.map(c => `<button type="button" class="sw" da
 $("bgPal").onclick = e => { const s = e.target.closest(".sw"); if (s) setBg(s.dataset.c); };
 $("bgColor").oninput = () => setBg($("bgColor").value);
 $("bgReset").onclick = () => setBg(BG_DEFAULT);
-const showPal = open => { $("bgPal").hidden = !open; $("bgBtn").setAttribute("aria-expanded", open); };
+const showPal = open => {
+  $("bgPal").hidden = !open; $("bgBtn").setAttribute("aria-expanded", open);
+  const fixed = open && $("bgBtn").closest(".stickhead"), r = $("bgBtn").getBoundingClientRect();   // in the chat panel it opens over everything
+  $("bgPal").style.top = fixed ? r.bottom + 8 + "px" : ""; $("bgPal").style.right = fixed ? Math.max(8, innerWidth - r.right) + "px" : "";
+};
 $("bgBtn").onclick = e => { e.stopPropagation(); showPal($("bgPal").hidden); };
 document.addEventListener("pointerdown", e => { if (!$("bgPal").hidden && !e.target.closest(".bgpick")) showPal(false); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("bgPal").hidden) { showPal(false); $("bgBtn").focus(); } });
@@ -2831,6 +2840,7 @@ async function ejectStick() {
   for (const n of [1, 2]) { const a = audioOf(n); a.pause(); a.removeAttribute("src"); a.load(); if (decks[n].url) URL.revokeObjectURL(decks[n].url); Object.assign(decks[n], { track: null, url: null, data: null, cue: null, previewing: false }); }
   await idbPut("stick", null).catch(() => {});
   stick = null; allTracks = null;
+  showPal(false); document.body.classList.remove("hasstick"); document.querySelector("header").append(document.querySelector(".bgpick"), document.querySelector("a.about"));
   $("stickChip").hidden = true; $("stickChip").classList.remove("on"); $("workspace").hidden = true; $("connect").hidden = false; $("reopenBtn").hidden = true;
   setStickStatus(`${name} is closed. Eject it on your computer before unplugging it.`, "ok");
   $("ejectName").textContent = name; $("ejectDlg").showModal();
