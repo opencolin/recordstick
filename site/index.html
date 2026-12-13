@@ -446,7 +446,6 @@ main[hidden],.chip[hidden]{display:none}
         <button type="button" data-k="tags" title="Tag list (Shift+L)">TAG LIST</button>
         <button type="button" data-k="info" title="Track details (Shift+I)">INFO</button>
         <button type="button" data-k="menu" title="Sort and settings (Shift+M)">MENU</button>
-        <button type="button" data-k="board" title="Full board: both decks, jog wheels, pads and the mixer (Shift+O)">BOARD</button>
       </div>
       <div class="xscreen">
         <div class="xhead">
@@ -940,7 +939,7 @@ function keysMenu() {
   openMenu("KEYBOARD SHORTCUTS", [
     ["↑ ↓  move   ⏎ / →  open   ← / Esc  back", none], ["1 / 2  load to deck 1 / 2", none],
     ["Shift+B browse   Shift+L tag list   Shift+I info", none], ["Shift+M menu   Shift+F track filter   Shift+T tag", none],
-    ["Shift+O full board   Esc closes it", none], ["Space  play / pause the last deck used", none], ["A–Z, 0–9  jump through the list", none], ["◀ Back", mainMenu]]);
+    ["Space  play / pause the last deck used", none], ["A–Z, 0–9  jump through the list", none], ["◀ Back", mainMenu]]);
 }
 
 function filterMenu() {
@@ -1011,7 +1010,6 @@ function press(k, shift = false) {
   else if (k === "tags") { if (info) closeInfo(); deckView = false; nav = [nav[0]]; go({ cat: "tags" }); }
   else if (k === "info") info ? closeInfo() : openInfo();
   else if (k === "menu") mainMenu();
-  else if (k === "board") boardOpen() ? closeBoard() : openBoard();
   else if (k === "back") back(shift);
   else if (k === "tag") currentTrack() ? toggleTag(currentTrack()) : say("Highlight a track to tag it.");
   else if (k === "filter") filterMenu();
@@ -1043,7 +1041,7 @@ const wide = matchMedia("(min-width: 821px)");
 const fitChat = () => { $("chatSide").style.height = wide.matches ? $("xdj").offsetHeight + "px" : ""; };
 new ResizeObserver(fitChat).observe($("xdj")); wide.addEventListener("change", fitChat);
 $("xq").oninput = () => { const L = here(); L.query = L.req.query = $("xq").value; refresh(L); drawScreen(); };
-const SHIFT_KEYS = { B: "browse", L: "tags", I: "info", M: "menu", T: "tag", F: "filter", O: "board" };
+const SHIFT_KEYS = { B: "browse", L: "tags", I: "info", M: "menu", T: "tag", F: "filter" };
 function onKey(e) {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   const k = e.key, inSearch = e.target === $("xq");
