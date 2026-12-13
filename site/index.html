@@ -308,7 +308,7 @@ a.about{font-weight:650;text-decoration:none}a.about:hover{text-decoration:under
 .half{min-width:0;border-radius:clamp(16px,2vw,28px);padding:clamp(20px,3vw,44px)}
 .half-stick{padding-left:0}
 .half-ai{background:#120a08;--ink:#f7f2ee;color:var(--ink);box-shadow:0 24px 60px #0005}
-#connect .half h1{font-size:clamp(40px,5.4vw,84px)}
+:is(#connect,#xconnect,#bstick) .half h1{font-size:clamp(40px,5.4vw,84px)}
 .half-ai .hp-prompt{max-width:none}
 .ai-cta{margin:0 0 26px}
 .ai-alt{margin:0 0 10px;font-weight:600}
@@ -316,17 +316,17 @@ a.about{font-weight:650;text-decoration:none}a.about:hover{text-decoration:under
 .gptbtn:hover{background:#fff}
 .gptbtn{gap:10px}.gptbtn .bi{width:24px;height:24px;flex:none}
 /* Front page buttons as XDJ keys: moulded dark keys with condensed caps, sitting up off the panel and sinking when pressed. */
-#connect button.huge,#connect a.gptbtn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:60px;padding:0 28px;border-radius:8px;
+:is(#connect,#xconnect,#bstick) button.huge,:is(#connect,#xconnect,#bstick) a.gptbtn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:60px;padding:0 28px;border-radius:8px;
   font-family:inherit;font-stretch:75%;font-weight:800;font-size:22px;letter-spacing:.04em;text-transform:uppercase;text-decoration:none;cursor:pointer;
   color:#eeeef2;background:linear-gradient(#3b3b41,#26262b 55%,#202024);border:1px solid #070708;
   box-shadow:inset 0 1px 0 #ffffff2e,inset 0 -2px 2px #0000008c,0 3px 0 #050506,0 6px 14px #000a;text-shadow:0 -1px 0 #000;transition:transform .05s,box-shadow .05s}
-#connect button.huge:hover:not(:disabled),#connect a.gptbtn:hover{background:linear-gradient(#45454c,#2c2c32 55%,#232328);color:#fff}
-#connect button.huge:active:not(:disabled),#connect a.gptbtn:active{transform:translateY(3px);box-shadow:inset 0 1px 3px #000c,0 0 0 #000}
-#connect button.huge:disabled{cursor:not-allowed;color:#77777f;background:linear-gradient(#2e2e33,#1f1f23);box-shadow:inset 0 1px 0 #ffffff14,0 1px 0 #050506}
-#connect button.huge[hidden]{display:none}
-body #connect button.huge,body #connect a.gptbtn,body #connect button.gptbtn{color:#eeeef2}
-body #connect button.huge:disabled{color:#77777f}
-#connect .gptbtn .bi{filter:drop-shadow(0 -1px 0 #000)}
+:is(#connect,#xconnect,#bstick) button.huge:hover:not(:disabled),:is(#connect,#xconnect,#bstick) a.gptbtn:hover{background:linear-gradient(#45454c,#2c2c32 55%,#232328);color:#fff}
+:is(#connect,#xconnect,#bstick) button.huge:active:not(:disabled),:is(#connect,#xconnect,#bstick) a.gptbtn:active{transform:translateY(3px);box-shadow:inset 0 1px 3px #000c,0 0 0 #000}
+:is(#connect,#xconnect,#bstick) button.huge:disabled{cursor:not-allowed;color:#77777f;background:linear-gradient(#2e2e33,#1f1f23);box-shadow:inset 0 1px 0 #ffffff14,0 1px 0 #050506}
+:is(#connect,#xconnect,#bstick) button.huge[hidden]{display:none}
+body :is(#connect,#xconnect,#bstick) button.huge,body :is(#connect,#xconnect,#bstick) a.gptbtn,body :is(#connect,#xconnect,#bstick) button.gptbtn{color:#eeeef2}
+body :is(#connect,#xconnect,#bstick) button.huge:disabled{color:#77777f}
+:is(#connect,#xconnect,#bstick) .gptbtn .bi{filter:drop-shadow(0 -1px 0 #000)}
 /* A little picture of the folder picker: pick the drive, click Select. */
 .pickhint{margin:22px 0 0;max-width:420px}
 .ph-win{display:grid;grid-template-columns:42% 1fr;background:#2b2a2f;border-radius:12px;overflow:hidden;box-shadow:0 18px 40px #0006,0 0 0 1px #0006;font:13px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#e8e8ec}
@@ -363,7 +363,7 @@ body #connect button.huge:disabled{color:#77777f}
 .w-faq details p{margin:12px 0 0;font-size:17px;line-height:1.5;max-width:70ch}
 .w-foot{font-size:14px;margin:0}.w-foot a{color:inherit}
 @media (max-width:800px){.w-points,.w-cards{grid-template-columns:1fr}}
-#connect #homeCopy{padding:0;width:60px}#connect #homeCopy.copied{color:#2ecc40}
+:is(#connect,#xconnect,#bstick) #homeCopy{padding:0;width:60px}:is(#connect,#xconnect,#bstick) #homeCopy.copied{color:#2ecc40}
 @media (max-width:900px){.split{grid-template-columns:1fr}.half-stick{padding:0}}
 /* Screenshots: big, below the text, nearly the full width of the page. */
 #connect{flex-direction:column;align-items:stretch;gap:clamp(32px,5vw,72px)}
@@ -372,8 +372,8 @@ body #connect button.huge:disabled{color:#77777f}
 .shots .shot-board{width:84%}
 .shots .shot-compact{position:absolute;width:56%;right:0;bottom:0}
 @media (max-width:700px){.shots{padding-bottom:0}.shots .shot-board{width:100%}.shots .shot-compact{position:static;width:100%;margin-top:16px}}
-#connect h1{font-stretch:75%;font-weight:900;font-size:clamp(48px,8vw,104px);line-height:.95;margin:0 0 18px;letter-spacing:-.015em}
-#connect .lede{font-size:clamp(18px,1.8vw,22px);max-width:46ch;margin:0 0 26px}
+:is(#connect,#xconnect,#bstick) h1{font-stretch:75%;font-weight:900;font-size:clamp(48px,8vw,104px);line-height:.95;margin:0 0 18px;letter-spacing:-.015em}
+:is(#connect,#xconnect,#bstick) .lede{font-size:clamp(18px,1.8vw,22px);max-width:46ch;margin:0 0 26px}
 .connect-cta{display:flex;gap:12px;flex-wrap:wrap}
 .addto{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0 4px;font-weight:600}
 .addto .addbtn{display:inline-flex;align-items:center;min-height:40px;padding:0 18px;border-radius:999px;border:2px solid var(--ink);color:var(--ink);text-decoration:none;font-weight:700}
@@ -428,6 +428,21 @@ body:not(.hasstick) .zoomout,body.boardview .zoomout{display:none}
 @media (max-width:820px){main{grid-template-columns:1fr;grid-template-rows:none;flex:none}main > .screenpane{min-height:auto}.xtransport{grid-template-columns:1fr 1fr}.xfader{grid-column:1/-1;grid-row:2}.xtdeck{flex-wrap:wrap;row-gap:8px}.screenpane{container-type:inline-size}.xdj.big{width:100%}.chatside .panel.chat{min-height:60vh}#backupPanel{max-height:none}}
 /* The corner button (under TRACK FILTER) and the full board it opens. */
 .xdj.inboard .xtransport{display:none}
+/* Homepage on a computer: the board fills the first screen (in the page, so the rest scrolls below it) and its
+   player screen asks for the stick. */
+#xconnect{position:absolute;inset:0;z-index:6;background:var(--bg,#ee3b24);color:#f7f2ee;--ink:#f7f2ee;overflow:auto;display:flex;align-items:center;padding:3cqw 5cqw;font-size:max(9px,1.6cqw)}
+#xconnect[hidden]{display:none}
+#xconnect .half-stick{padding:0;width:100%;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:4cqw;align-items:center}
+#xconnect .half-stick > *{grid-column:1}
+#xconnect .half h1{font-size:6.4cqw;margin:0 0 .25em;line-height:.95}
+#xconnect .lede{font-size:2.3cqw;line-height:1.3;margin:0 0 1em;max-width:none}
+#xconnect .connect-cta{gap:1.5cqw}
+#xconnect button.huge{font-size:2.7cqw;min-height:0;padding:1.6cqw 3cqw;border-radius:.6cqw}
+#xconnect .status{font-size:1.9cqw;margin:.6em 0 0}
+#xconnect .status:empty{display:none}
+#xconnect .pickhint{grid-column:2;grid-row:1/6;margin:0;max-width:none;zoom:calc(100cqw / 1000px)}
+#xconnect .pickhint figcaption{font-size:22px}
+body:not(.hasstick) #viewBtn{opacity:.4;pointer-events:none}
 .board{position:fixed;inset:0;top:var(--hdr,0px);right:var(--chatw,0px);z-index:50;background:var(--boardbg,#0e0e10);color:#d9d9de;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.32fr) minmax(0,1fr);
   gap:.8em;padding:.8em;font:800 clamp(9px,.5vw + .32vh,15px)/1.1 "Roboto Condensed","Arial Narrow",system-ui,sans-serif;letter-spacing:.03em;overflow:auto;user-select:none}
 .board[hidden]{display:none}
@@ -444,10 +459,26 @@ body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{dis
 .bleft[data-tab="rs"] > .bdeck,.bleft[data-tab="deck"] > .bstick{display:none}
 .bstick{background:#18181b;border-radius:1em;padding:1.3em;overflow:auto;font:400 15px/1.4 system-ui,sans-serif;letter-spacing:normal;color:#e6e6ea;user-select:text;display:flex;flex-direction:column;gap:.8em}
 #rsCards{display:flex;flex-direction:column;gap:.8em}
+/* The RECORDSTICK tab holds the homepage: your AI app, why it's worth it, what the plugin does, questions. */
+#bstick{container-type:inline-size}
+#bstick .half-ai{padding:1.2em;border-radius:.8em;background:#222226;box-shadow:none}
+#bstick .half h1{font-size:clamp(26px,9cqw,44px);margin:0 0 .3em}
+#bstick .lede{font-size:1em;margin:0 0 1em}
+#bstick .ai-cta{margin:0;gap:.5em}
+#bstick a.gptbtn,#bstick button.gptbtn{min-height:46px;font-size:17px;padding:0 16px}
+#bstick .why{display:grid;gap:1.6em;padding:0;margin:.4em 0 0}
+#bstick .w-points,#bstick .w-cards{grid-template-columns:1fr;gap:.6em}
+#bstick .w-points b,#bstick .w-cards b{font-size:clamp(18px,6cqw,24px)}
+#bstick .w-points li,#bstick .w-cards li{font-size:.95em}
+#bstick .w-cards li{background:#222226;padding:1em}
+#bstick .w-sec h2{font-size:clamp(24px,8cqw,36px);margin:0 0 .5em}
+#bstick .w-chat{font-size:.95em}
+#bstick .w-faq summary{font-size:1em}
+#bstick .w-faq details p{font-size:.95em}
 .bs-prompt{display:flex;gap:.5em;align-items:flex-start;background:#111113;border:1px solid #ffffff1f;border-radius:.6em;padding:.6em .6em .6em .8em}
 .bs-prompt code{flex:1;font:500 .85em/1.45 ui-monospace,Menlo,monospace;color:#e6e6ea;white-space:normal;user-select:all}
 .bs-prompt button{background:#f2f2f5;color:#111;border:0;border-radius:999px;padding:.35em .8em;font:650 .85em system-ui,sans-serif;cursor:pointer;flex:none}
-.bs-view{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.5em}
+.bs-view{display:grid;grid-template-columns:1fr;gap:.5em}
 .bs-colour,.bs-colour .bgpick{display:grid}
 .bs-view .bgpick > button{width:100%;height:100%;min-height:2.6em;border-radius:.6em;border:1px solid #070708;display:grid;place-items:center;
   background:linear-gradient(#3b3b41,#26262b 55%,#202024);box-shadow:inset 0 1px 0 #ffffff2e,inset 0 -2px 2px #0000008c,0 2px 0 #050506,0 3px 6px #000a}
@@ -718,6 +749,7 @@ body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{dis
           <button type="button" class="xcolbtn" id="colBtn" title="Change the right-hand column">BPM</button>
         </div>
         <div class="xlist" id="xlist" role="listbox"></div>
+        <div class="xconnect" id="xconnect" hidden></div>
         <input class="xq" id="xq" type="search" placeholder="Type to search title, artist, album" autocomplete="off" spellcheck="false" hidden>
         <div class="xwaves" id="xwaves" hidden>
           <div class="wv"><div class="wl"><b>DECK 1</b><span class="wk" id="wk1"></span><span class="wb" id="wb1"></span></div><canvas id="wave1"></canvas></div>
@@ -910,6 +942,7 @@ async function openStick(handle, analyze = false) {
   if (saved) offerSaved(saved);
   else if (!messages.length) renderWelcome();                            // no automatic rundown: the questions wait for a tap
   if (innerWidth >= 900 && !boardOpen()) openBoard();                    // the full board is the default view
+  else if (boardOpen()) { syncHome(); scrollTo(0, 0); document.body.classList.add("boardview"); setRightTab(localStorage.getItem("dj4eva-righttab") || "chat"); drawScreen(); drawBoard(); }
 }
 const pickStick = async () => {
   try { await openStick(await showDirectoryPicker({ id: "dj4eva-stick", mode: "read" }), true); }
@@ -1955,7 +1988,7 @@ function buildBoard() {
     <div class="btabs" role="tablist" aria-label="Left-hand column"><button type="button" role="tab" data-tab="rs" class="rs-tab" aria-label="recordstick"><span class="bs-mark" aria-hidden="true"></span>recordstick</button><button type="button" role="tab" data-tab="deck"><i class="bdot" id="deck1dot"></i>DECK 1</button></div>
     ${boardDeck(1)}
     <div class="bstick" id="bstick">
-      <div class="bs-view"><button type="button" data-rs="zoom" title="The big screen and the chat, without the decks and mixer">Zoom</button><button type="button" data-rs="full" id="rsFull" title="Fill the whole screen with the board">Full screen</button><div class="bs-colour" id="bgSlot" title="Colour"></div></div>
+      <div class="bs-view"><div class="bs-colour" id="bgSlot" title="Colour"></div></div>
       <div id="rsCards"></div></div>
   </section>
   <section class="bcenter">
@@ -1977,10 +2010,10 @@ function buildBoard() {
     </div>
   </section>
   <section class="bright" id="bright" data-tab="chat">
-    <div class="btabs" role="tablist" aria-label="Right-hand column"><button type="button" role="tab" data-tab="deck"><i class="bdot" id="deck2dot"></i>DECK 2</button><button type="button" role="tab" data-tab="chat">CONNECT</button></div>
+    <div class="btabs" role="tablist" aria-label="Right-hand column"><button type="button" role="tab" data-tab="deck"><i class="bdot" id="deck2dot"></i>DECK 2</button><button type="button" role="tab" data-tab="chat">CHAT</button></div>
     ${boardDeck(2)}
   </section>`;
-  document.body.append(el);
+  document.querySelector("header").after(el);
   for (const k in PARAMS) drawKnobs(k);
   el.querySelector("#bleft .btabs").onclick = e => { const t = e.target.closest("[data-tab]"); if (t) setLeftTab(t.dataset.tab, true); };
   el.querySelector("#bstick").onclick = e => {
@@ -2074,24 +2107,20 @@ const homeModel = () => $("aiChip").insertBefore($("model"), $("signBtn"));
 function renderRsPanel() {
   const el = $("rsCards"); if (!el) return;
   homeModel();
-  const a = auth();
-  const free = !house.on ? "The free AI is off today." : `Free AI${house.remaining !== null ? `: ${house.remaining} of ${house.daily} questions left today` : ""}.`;
-  el.innerHTML = `<section class="bs-card"><h3>AI for the chat</h3>${a
-      ? `<p><span class="bs-ok"></span>Signed in to <b>AISA</b>.</p>
-         <label class="bs-model">Model<span id="rsModel"></span></label>
-         <div class="bs-row"><button type="button" class="ghost" data-rs="signout">Sign out of AISA</button></div>`
-      : `<p>${esc(free)} Sign in to AISA for no daily limit and your choice of model.</p>
-         <div class="bs-row"><button type="button" data-rs="signin">Add Credits</button></div>`}</section>
-    <section class="bs-card"><h3>Use it in your AI app</h3><p>Run recordstick from Claude, ChatGPT, Cursor or Codex. Paste this into your AI app:</p>
-      <div class="bs-prompt"><code id="rsPrompt">${esc(SETUP_PROMPT)}</code><button type="button" data-rs="copy">Copy</button></div></section>`;
-  if (a) $("rsModel").append($("model"));
+  el.append(document.querySelector(".half-ai"), document.querySelector(".why"));
+}
+// The homepage content goes back to the page when the board closes (phones and narrow windows use the page).
+function homeContentBack() {
+  const ai = document.querySelector(".half-ai"), why = document.querySelector(".why");
+  if (ai.parentNode !== document.querySelector(".split")) document.querySelector(".split").append(ai);
+  if (why.parentNode !== $("connect")) $("connect").append(why);
 }
 // Below 900px the board's three columns don't fit, so narrow windows stay on the screen and chat.
 const NARROW = matchMedia("(max-width:899px)");
 let boardWanted = false;      // open when the window got narrow: comes back when it widens again
 NARROW.addEventListener("change", () => {
   if (NARROW.matches) { boardWanted = boardOpen(); if (boardWanted) closeBoard(); }
-  else if (boardWanted && stick) { boardWanted = false; openBoard(); }
+  else if ((boardWanted && stick) || (!stick && canBoardHome())) { boardWanted = false; openBoard(); }
   renderWelcome?.();
 });
 function openBoard() {
@@ -2104,8 +2133,18 @@ function openBoard() {
   $("bgSlot").prepend(document.querySelector(".bgpick"));
   setBg(myBg(), false);
   $("viewBtn").title = $("viewBtn").ariaLabel = "Zoom in on the screen";
-  placeBoard(); drawScreen(); drawBoard(); $("xdj").focus();
+  placeBoard(); drawScreen(); drawBoard(); syncHome(); $("xdj").focus();
   if ($("welcome") && stick) renderWelcome();
+}
+// No stick on a computer: the stick half of the hero moves into the player's screen.
+const canBoardHome = () => !NARROW.matches && "showDirectoryPicker" in window;
+function syncHome() {
+  const home = !stick && boardOpen(), hs = document.querySelector(".half-stick");
+  document.body.classList.toggle("boardhome", home);
+  if (home && hs.parentNode !== $("xconnect")) $("xconnect").append(hs);
+  if (!home && hs.parentNode !== document.querySelector(".split")) document.querySelector(".split").prepend(hs);
+  $("xconnect").hidden = !home;
+  if (home) { placeBoard(); setLeftTab("rs"); }
 }
 function closeBoard(keepFull = false) {
   if (!boardOpen()) return;
@@ -2115,7 +2154,7 @@ function closeBoard(keepFull = false) {
   document.querySelector(".stickhead #stickChip").after(document.querySelector(".bgpick"), $("zoomOut"));
   document.body.classList.remove("boardview"); document.documentElement.style.removeProperty("--hdr");
   $("viewBtn").title = $("viewBtn").ariaLabel = "Zoom out";
-  drawScreen(); fitChat(); $("xdj").focus();
+  syncHome(); homeContentBack(); drawScreen(); fitChat(); $("xdj").focus();
   if ($("welcome") && stick) renderWelcome();
 }
 const meterBuf = new Float32Array(1024);
@@ -3188,8 +3227,9 @@ async function ejectStick() {
   for (const n of [1, 2]) { const a = audioOf(n); a.pause(); a.removeAttribute("src"); a.load(); if (decks[n].url) URL.revokeObjectURL(decks[n].url); Object.assign(decks[n], { track: null, url: null, data: null, cue: null, previewing: false }); }
   await idbPut("stick", null).catch(() => {});
   stick = null; allTracks = null;
-  showPal(false); document.body.classList.remove("hasstick"); setBg(BG_DEFAULT, false); document.querySelector("header a.about").before(document.querySelector(".bgpick"));
+  showPal(false); document.body.classList.remove("hasstick"); setBg(BG_DEFAULT, false); document.querySelector("header").append(document.querySelector(".bgpick"));
   $("stickChip").hidden = true; $("stickChip").classList.remove("on"); $("workspace").hidden = true; $("connect").hidden = false; $("reopenBtn").hidden = true;
+  if (canBoardHome()) openBoard();
   setStickStatus(`${name} is closed. Eject it on your computer before unplugging it.`, "ok");
   $("ejectName").textContent = name; $("ejectDlg").showModal();
 }
@@ -3198,6 +3238,7 @@ $("zoomOut").onclick = () => openBoard();
 // ZOOM only switches between the board and the screen: in full screen, the new view takes over full screen.
 $("viewBtn").onclick = e => {
   e.stopPropagation();
+  if (!stick) return;
   const full = !!document.fullscreenElement;
   boardOpen() ? closeBoard(full) : openBoard();
   if (full) (boardOpen() ? board : $("xdj")).requestFullscreen?.().catch(() => {});
@@ -3215,6 +3256,7 @@ $("autoBtn").onclick = async () => {
 $("ejectOk").onclick = () => $("ejectDlg").close();
 
 if (location.hostname === "localhost" || location.hostname === "127.0.0.1") window.dj4eva = { get auto() { return auto; }, runDeck: deckTool, engine, openStick, runTool, load, decks, get mix() { return mix; }, get stick() { return stick; }, get web() { return web; }, get py() { return py; } };
+if (!stick && canBoardHome()) openBoard();   // the homepage is the board; a remembered stick opens into it
 </script>
 </body>
 </html>
