@@ -1,4 +1,6 @@
-# DJ4EVA library
+# You’re not gonna believe it by DJ4EVA
+
+An MCP server (package `dj4eva-library`) for DJs.
 
 Ask Claude (or any MCP client) about the music on your rekordbox USB stick, and have it build themed playlists:
 "make me an hour of Christmas house", "songs about New York", "a spooky set for Halloween around 124 BPM".
