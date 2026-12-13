@@ -1,0 +1,35 @@
+README.md
+  s_b7ac5ce9f7f3d6::t_d2f39969d9387a 1,9,47,68,70,89,91,93-94,104-105,108-109,115-121
+pyproject.toml
+  s_b7ac5ce9f7f3d6::t_f85b91555fb393 15-16
+site/about/index.html
+  s_b7ac5ce9f7f3d6::t_53fe84a49ddba8 6-7,163,165,184,251,254,281,344-347,352-355,358-359,365,367-368,370,407-417
+site/py-bundle.json
+  s_b7ac5ce9f7f3d6::t_40d68780bae1e1 1
+src/dj4eva/library.py
+  s_b7ac5ce9f7f3d6::t_52b7f1e827997b 13,68,75,77-78
+src/dj4eva/names.py
+  s_b7ac5ce9f7f3d6::t_09cf329e4d6d99 1-14
+src/dj4eva/server.py
+  s_b7ac5ce9f7f3d6::t_8022cd1ef08b08 1,4,20,41,168-169,174,184,195,199,205,224,244,260,289,291,305,316,318,326,328
+src/dj4eva/stick.py
+  s_b7ac5ce9f7f3d6::t_ed95f80b794a82 22,32-33,58,301
+tests/test_stick.py
+  s_b7ac5ce9f7f3d6::t_d010f476fc1b72 210-224
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "908658627849e297eaa442b007240bcd0875bd96",
+  "prompts": {},
+  "sessions": {
+    "s_b7ac5ce9f7f3d6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "41ff84b1-f328-420f-a561-2b4e1b4cdd4e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}
