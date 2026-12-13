@@ -182,28 +182,29 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px)
 .xtdeck:first-child .xsync{order:2}
 .xtdeck:first-child .xeq{order:3}
 .xtdeck:last-child{justify-content:flex-end}
-.xtransport button{width:clamp(44px,5.6cqw,64px);height:clamp(44px,5.6cqw,64px);border-radius:50%;background:radial-gradient(circle at 50% 40%,#2c2c31,#141416);color:#d9d9de;
-  border:3px solid #3a3a40;box-shadow:0 3px 0 #050506,inset 0 1px 0 #ffffff14;font:inherit;font-size:15px;font-weight:800;letter-spacing:.06em;
+.xtransport button{width:clamp(44px,5.6cqw,64px);height:auto;aspect-ratio:1;flex:none;border-radius:50%;
+  background:radial-gradient(circle at 50% 50%,#26262b 0 55%,#17171a 100%);color:#d9d9de;
+  border:3px solid #3a3a40;box-shadow:inset 0 0 0 2px #0b0b0d;font:inherit;font-size:15px;font-weight:800;letter-spacing:.06em;
   display:grid;place-items:center;cursor:pointer;padding:0}
-.xtransport button:active{transform:translateY(2px);box-shadow:0 1px 0 #050506}
+.xtransport button:active{filter:brightness(1.25)}
 .xtransport .xplay svg{width:34px;height:17px}
 .xtransport .xcue{border-color:#6a4610;color:#e0a040}
 .xtransport .xplay{border-color:#1f5a2a;color:#5fd477}
-.xtransport .xcue.lit{border-color:#ff9500;color:#ffc04d;box-shadow:0 3px 0 #050506,0 0 14px #ff950088}
+.xtransport .xcue.lit{border-color:#ff9500;color:#ffc04d;box-shadow:inset 0 0 0 2px #0b0b0d,0 0 14px #ff950088}
 /* EQ knobs: HI / MID / LOW per deck, -26 dB to +6 dB with 0 dB at twelve o'clock. */
 .xeq{display:flex;gap:clamp(4px,.8cqw,10px)}
 .xknob{display:grid;justify-items:center;gap:3px;cursor:ns-resize;touch-action:none;outline:none;color:#8a8a92;font-size:10px;font-weight:800;letter-spacing:.08em}
 .xknob i{--a:0deg;width:clamp(28px,3.4cqw,40px);aspect-ratio:1;border-radius:50%;position:relative;
-  background:radial-gradient(circle at 50% 35%,#4a4a52,#1c1c20 70%);border:2px solid #0a0a0b;box-shadow:0 2px 3px #000a,0 0 0 3px #2a2a2f}
+  background:radial-gradient(circle at 50% 50%,#3c3c44,#1c1c20 75%);border:2px solid #0a0a0b;box-shadow:0 0 0 3px #2a2a2f;flex:none}
 .xknob i::after{content:"";position:absolute;inset:3px;border-radius:50%;transform:rotate(var(--a));
   background:linear-gradient(#f2f2f5,#f2f2f5) 50% 0/3px 40% no-repeat}
 .xknob:focus-visible i{box-shadow:0 2px 3px #000a,0 0 0 3px #2ecc40}
 .xknob.off i::after{background-image:linear-gradient(#ff9500,#ff9500)}
-.xtransport .xsync{width:clamp(36px,4.4cqw,50px);height:clamp(36px,4.4cqw,50px);font-size:clamp(8px,.85cqw,10px);line-height:1.1;letter-spacing:.04em;
+.xtransport .xsync{width:clamp(36px,4.4cqw,50px);font-size:clamp(8px,.85cqw,10px);line-height:1.1;letter-spacing:.04em;
   border-color:#1d3f74;color:#6d9be8}
-.xtransport .xsync.lit{border-color:#3d8bff;color:#cfe2ff;box-shadow:0 3px 0 #050506,0 0 14px #3d8bff99}
+.xtransport .xsync.lit{border-color:#3d8bff;color:#cfe2ff;box-shadow:inset 0 0 0 2px #0b0b0d,0 0 14px #3d8bff99}
 .xdeck .dbpm.synced b{color:#7fb3ff}
-.xtransport .xplay.lit{border-color:#2ecc40;color:#8dff9f;box-shadow:0 3px 0 #050506,0 0 14px #2ecc4088}
+.xtransport .xplay.lit{border-color:#2ecc40;color:#8dff9f;box-shadow:inset 0 0 0 2px #0b0b0d,0 0 14px #2ecc4088}
 .xside button{flex:1 1 0;min-width:4.6em;line-height:1.15}
 .xkeys button{flex:1 0 auto;background:#2b2b30;color:#e6e6ea;border:1px solid #111;border-bottom-width:3px;border-radius:5px;padding:9px 8px;font:inherit;font-size:13px;font-weight:800;letter-spacing:.04em;cursor:pointer}
 .xkeys button:active{transform:translateY(1px);border-bottom-width:2px}
