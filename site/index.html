@@ -295,7 +295,10 @@ button.huge{font-size:20px;padding:16px 30px;min-height:60px}
 main[hidden],.chip[hidden]{display:none}
 /* Dark like the player: the chat sidebar (backups, status, chat) and the stick chip in the header. */
 .chatside,#stickChip{--ink:#f2f2f5;--paper:#26262b;--card:#18181b;--line:#ffffff1c;--soft:#a3a3ad;--ok:#2ecc40;--bad:#ff6b5e;color:var(--ink)}
-#stickChip{background:#18181b}
+#stickChip{background:#26262b;border-radius:14px;padding:6px 6px 6px 14px}
+#stickLabel{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stickhead{padding:10px 12px 0;flex:none}
+.stickhead #stickChip[hidden]{display:none}
 .chatside .panel{box-shadow:0 20px 40px -20px #0008}
 .chatside .chip select{background:#101012;color:var(--ink);border-color:#ffffff2a}
 .chatside .msg.ai hr{border-top-color:#ffffff22}
@@ -421,7 +424,6 @@ body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{dis
   <div class="bgpick"><button type="button" id="bgBtn" title="Background colour" aria-label="Background colour" aria-haspopup="true" aria-expanded="false"></button>
     <div class="bgpal" id="bgPal" hidden role="dialog" aria-label="Background colour"></div></div>
   <a class="about" href="/about/">About</a>
-  <div class="chip" id="stickChip" hidden><span class="dot"></span><span id="stickLabel">No stick open</span><input id="stickName" hidden maxlength="24" spellcheck="false" aria-label="Stick name"><button type="button" class="pencil" id="renameBtn" hidden title="Rename the stick" aria-label="Rename the stick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M13.5 6.5l4 4" stroke="currentColor" stroke-width="2"/></svg></button><button class="small" id="pickBtn">Eject</button></div>
 </header>
 
 <section id="connect" aria-labelledby="connectTitle">
@@ -514,7 +516,8 @@ body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{dis
       <audio id="audio1" preload="auto"></audio><audio id="audio2" preload="auto"></audio>
     </section>
   </section>
-  <aside class="chatside" id="chatSide" aria-label="Chat">
+  <aside class="chatside" id="chatSide" aria-label="USB stick and chat">
+  <div class="stickhead"><div class="chip" id="stickChip" hidden><span class="dot"></span><span id="stickLabel">No stick open</span><input id="stickName" hidden maxlength="24" spellcheck="false" aria-label="Stick name"><button type="button" class="pencil" id="renameBtn" hidden title="Rename the stick" aria-label="Rename the stick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M13.5 6.5l4 4" stroke="currentColor" stroke-width="2"/></svg></button><button class="small" id="pickBtn">Eject</button></div></div>
   <div class="status" id="checkStatus"></div>
   <section class="panel scroll" id="backupPanel" aria-label="Backups" hidden>
     <h2>Backups on this computer</h2>
@@ -1677,7 +1680,7 @@ function buildBoard() {
     </div>
   </section>
   <section class="bright" id="bright" data-tab="chat">
-    <div class="btabs" role="tablist" aria-label="Right-hand column"><button type="button" role="tab" data-tab="deck"><i class="bdot" id="deck2dot"></i>DECK 2</button><button type="button" role="tab" data-tab="chat">CHAT</button></div>
+    <div class="btabs" role="tablist" aria-label="Right-hand column"><button type="button" role="tab" data-tab="deck"><i class="bdot" id="deck2dot"></i>DECK 2</button><button type="button" role="tab" data-tab="chat">USB</button></div>
     ${boardDeck(2)}
   </section>`;
   document.body.append(el);
