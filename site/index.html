@@ -3,408 +3,804 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>You’re never gonna believe it by DJ4EVA</title>
-<meta name="claude:search" content="A landing page for You’re never gonna believe it by DJ4EVA, an MCP server that lets Claude or ChatGPT search a DJ's rekordbox USB stick and build themed playlists. It shows a chat where Claude builds a Christmas playlist, the resulting tracklist as a waveform strip, how it works in four steps, example prompts for DJs, twenty tools including cue and beat-grid reading, duplicates, USB stick checks, backup, playlist editing on the stick, restore and eject, and Add to Claude, Add to ChatGPT and Add MCP install steps. Bold red poster style with black type.">
+<title>DJ4EVA app: your USB stick, in the browser</title>
+<meta name="description" content="Open your rekordbox USB stick in the browser, sign in with OpenRouter or AISA, and ask for themed sets, cue checks and playlist edits. Nothing leaves your computer except the chat with the AI you pick.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;
---red:light-dark(#ee3b24,#1c0d0a);--ink:light-dark(#120a08,#f6eee8);--paper:light-dark(#fff8f2,#2a1511);
---card:light-dark(#fff,#140907);--line:light-dark(#12090822,#f6eee822);--hot:light-dark(#120a08,#ff5a3c);
---soft:light-dark(#5b3a33,#c9b3aa);--deep:light-dark(#120a08,#0c0504);--on-deep:#f6eee8}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{--red:#ee3b24;--ink:#120a08;--paper:#fff8f2;--card:#fff;--line:#12090822;--soft:#5b3a33;--ok:#0a7a32;--bad:#b3261e}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:72px;scroll-behavior:smooth}
-body{margin:0;background:var(--red);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+html,body{height:100%}
+body{margin:0;background:var(--red);color:var(--ink);font:15px/1.5 Archivo,system-ui,sans-serif;display:flex;flex-direction:column}
+code,pre,.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
 a{color:inherit}
-code,pre{font-family:"JetBrains Mono",ui-monospace,monospace}
-code{overflow-wrap:anywhere}
-pre{overflow-x:auto;margin:0}
-.band{padding-block:clamp(36px,6vw,88px);padding-inline:max(5vw,16px)}
-.in{max-width:1240px;margin-inline:auto}
-h1,h2,h3{font-stretch:75%;font-weight:850;line-height:1.02;margin:0;letter-spacing:-.01em}
-h1{font-size:clamp(40px,6.4vw,76px)}
-h2{font-size:clamp(32px,4.4vw,52px);margin-bottom:.5em}
-h3{font-size:24px}
-p{margin:.6em 0;max-width:62ch}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:2px solid var(--ink);background:var(--ink);color:var(--paper);border-radius:999px;padding:6px 16px;font-weight:700}
+button.ghost{background:transparent;color:var(--ink)}
+button.small{padding:3px 12px;font-size:13px;border-width:1.5px}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 
-/* nav */
-nav{display:flex;align-items:center;gap:20px;padding:16px max(5vw,16px);flex-wrap:wrap}
-.logo{font-stretch:62%;font-weight:900;font-size:26px;text-decoration:none;display:flex;gap:10px;align-items:center}
-.logo svg{width:30px;height:30px;flex:none}
-.logo span{line-height:1}
-.logo small{display:block;font-stretch:100%;font-weight:650;font-size:13px;margin-top:4px}
-nav .links{display:flex;gap:18px;margin-left:auto;flex-wrap:wrap}
-nav .links a{text-decoration:none;font-weight:600}
-nav .links a:hover{text-decoration:underline}
+header{display:flex;align-items:center;gap:14px;padding:12px max(3vw,14px);flex-wrap:wrap}
+.logo{font-stretch:62%;font-weight:900;font-size:24px;text-decoration:none;display:flex;gap:9px;align-items:center;margin-right:auto}
+.logo svg{width:28px;height:28px}
+.logo small{font-stretch:100%;font-weight:650;font-size:13px;margin-left:4px}
+.chip{display:flex;align-items:center;gap:8px;background:var(--paper);border-radius:999px;padding:4px 6px 4px 14px;font-size:14px;font-weight:600}
+.chip .dot{width:9px;height:9px;border-radius:50%;background:#bbb;flex:none}
+.chip.on .dot{background:var(--ok)}
+.chip select{border:1px solid var(--line);border-radius:999px;padding:3px 8px;background:#fff;max-width:230px;font-size:13px}
 
-/* hero */
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:center;padding-top:clamp(16px,3vw,40px)}
-.lede{font-size:clamp(18px,1.6vw,21px);max-width:34ch;margin:22px 0 28px}
-.cta{display:flex;gap:12px;flex-wrap:wrap}
-.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;font-weight:750;text-decoration:none;border:2px solid var(--ink);font-size:17px}
-.btn.solid{background:var(--ink);color:var(--red)}
-.btn:focus-visible,button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-.facts{display:flex;gap:28px;margin-top:34px;flex-wrap:wrap}
-.facts b{display:block;font-stretch:70%;font-size:34px;font-weight:850;line-height:1}
-.facts span{font-size:14px;color:var(--soft)}
+main{flex:1;display:grid;grid-template-columns:minmax(260px,330px) minmax(0,1fr);gap:14px;padding:0 max(3vw,14px) 14px;min-height:0}
+.panel{background:var(--card);border-radius:16px;box-shadow:0 20px 40px -20px #0005;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+aside.panel{overflow:auto;padding:16px 18px;gap:6px;display:block}
+aside h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin:18px 0 6px;color:var(--soft)}
+aside h2:first-child{margin-top:0}
+.big{font-stretch:75%;font-weight:850;font-size:26px;line-height:1.05}
+.muted{color:var(--soft);font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+ul.tree{list-style:none;margin:4px 0;padding-left:0;font-size:14px}
+ul.tree ul{list-style:none;padding-left:16px;margin:0}
+ul.tree li{padding:1px 0;overflow-wrap:anywhere}
+ul.tree .n{color:var(--soft);font-size:12px}
+.backup{display:flex;justify-content:space-between;gap:6px;align-items:center;font-size:13px;padding:4px 0;border-top:1px solid var(--line)}
+.status{font-size:13px;margin-top:6px;white-space:pre-wrap}
+.status.ok{color:var(--ok)}.status.bad{color:var(--bad)}
 
-/* chat mock */
-.app{background:var(--card);border-radius:18px;box-shadow:0 30px 60px -20px #0006,0 0 0 1px var(--line);overflow:hidden}
-.bar{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);font-size:14px;color:var(--soft)}
-.bar i{width:11px;height:11px;border-radius:50%;background:var(--line);display:block}
-.bar span{margin-left:8px}
-.chat{padding:18px;display:grid;gap:12px;font-size:15px}
-.me{justify-self:end;background:var(--paper);padding:10px 14px;border-radius:14px 14px 4px 14px;max-width:85%}
-.tool{display:flex;gap:10px;align-items:center;font:13px/1.4 "JetBrains Mono",monospace;border:1px solid var(--line);border-radius:10px;padding:8px 12px;flex-wrap:wrap}
-.tool b{color:var(--hot)}
-.tool em{font-style:normal;color:var(--soft)}
-.tiers{display:flex;height:8px;border-radius:4px;overflow:hidden;width:100%;margin-top:2px}
-.tiers div{height:100%}
-.ai{max-width:95%}
-.ai p{margin:0 0 6px}
-.tl{display:grid;gap:3px;margin-top:6px}
-.tr{display:grid;grid-template-columns:34px minmax(0,1fr) 90px;gap:10px;align-items:center;font-size:13.5px}
-.tr .b{font:600 12px "JetBrains Mono",monospace;color:var(--soft);text-align:right}
-.tr .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tr .t small{color:var(--soft);font-size:13px}
-.tr .m{height:6px;background:var(--paper);border-radius:3px;overflow:hidden}
-.tr .m div{height:100%;background:var(--hot)}
-.note{font-size:13px;color:var(--soft);margin-top:10px}
+#log{flex:1;overflow:auto;padding:20px clamp(14px,3vw,32px);display:flex;flex-direction:column;gap:12px}
+.msg{max-width:78ch;overflow-wrap:anywhere}
+.msg.me{align-self:flex-end;background:var(--paper);padding:10px 14px;border-radius:14px 14px 4px 14px}
+.msg.ai p{margin:.4em 0}.msg.ai ul,.msg.ai ol{margin:.3em 0;padding-left:1.3em}
+.msg.err{color:var(--bad);font-weight:600}
+details.tool{font:12.5px/1.4 "JetBrains Mono",monospace;border:1px solid var(--line);border-radius:10px;padding:6px 10px;max-width:78ch}
+details.tool summary{cursor:pointer}
+details.tool pre{white-space:pre-wrap;max-height:260px;overflow:auto;margin:6px 0 0;font-size:12px}
+.welcome{max-width:70ch}
+.welcome h1{font-stretch:75%;font-weight:850;font-size:clamp(30px,4vw,44px);line-height:1.02;margin:0 0 10px}
+.prompts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.prompts button{background:var(--paper);color:var(--ink);border:1px solid var(--line);font-weight:600;border-radius:12px;text-align:left}
+form#ask{display:flex;gap:10px;padding:12px;border-top:1px solid var(--line);align-items:flex-end}
+form#ask textarea{flex:1;resize:none;border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:46px;max-height:200px;background:var(--paper)}
+.thinking{color:var(--soft);font-size:14px}
 
-/* waveform band */
-.wave{background:var(--deep);color:var(--on-deep)}
-.wave h2{color:var(--on-deep)}
-.strip{display:flex;align-items:flex-end;gap:3px;height:clamp(140px,20vw,220px);margin-top:28px}
-.seg{position:relative;height:100%;display:flex;align-items:flex-end}
-.seg svg{width:100%;height:100%;display:block}
-.labels{display:flex;gap:3px;margin-top:10px;font-size:13px}
-.labels div{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#c9b3aa}
-.labels div b{display:block;color:var(--on-deep);font-weight:650}
-.legend-row{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:22px;font-size:15px;color:#c9b3aa}
+dialog{border:none;border-radius:18px;padding:22px 24px;max-width:560px;width:calc(100vw - 32px);box-shadow:0 30px 80px #0007}
+dialog::backdrop{background:#120a0888}
+dialog h3{font-stretch:75%;font-weight:850;font-size:26px;margin:0 0 8px;line-height:1.05}
+dialog ul{padding-left:1.2em}
+dialog .actions{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+dialog label{display:block;font-weight:600;margin:10px 0 4px}
+dialog input,dialog select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:10px}
+.choice{display:grid;gap:10px;margin:12px 0}
+.choice button{text-align:left;border-radius:12px;padding:12px 16px}
+.choice button small{display:block;font-weight:500;opacity:.8}
+.note{background:var(--paper);border-radius:10px;padding:8px 12px;font-size:13px;margin:10px 0}
+.banner{background:var(--ink);color:var(--paper);padding:10px max(3vw,14px);font-weight:600}
+.banner[hidden]{display:none}
 
-/* examples */
-.ex{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-top:26px}
-.ex button{all:unset;box-sizing:border-box;cursor:pointer;background:var(--card);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:12px;box-shadow:0 0 0 1px var(--line);min-height:44px}
-.ex button:hover{box-shadow:0 0 0 2px var(--ink)}
-.ex button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-.ex .when{font-stretch:75%;font-weight:850;font-size:20px;line-height:1.1}
-.ex q{font-size:17px;line-height:1.4;quotes:"“" "”"}
-.ex .how{font-size:14px;color:var(--soft);margin-top:auto;display:flex;justify-content:space-between;gap:12px}
-.ex .how code{color:var(--hot);font-size:13px}
-.ex .ok{font-weight:700;color:var(--ink)}
-.one{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
-.one a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:var(--on-deep);color:var(--deep);font-weight:700;text-decoration:none}
-.steps2{margin:14px 0 0;padding-left:22px;color:#e8dcd5;max-width:70ch}
-.steps2 li{margin:6px 0}
-.warn{border-left:3px solid #ff5a3c;padding:8px 14px;margin-top:16px;color:#e8dcd5;max-width:70ch}
-
-/* next */
-.nextlist{display:grid;gap:0}
-.nextlist div{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}
-.nextlist b{font-stretch:75%;font-size:21px;line-height:1.15}
-.nextlist p{margin:0;font-size:15px;color:var(--soft)}
-@media(max-width:520px){.nextlist div{grid-template-columns:minmax(0,1fr);gap:4px}}
-
-/* steps */
-.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,2.4vw,32px);margin-top:30px}
-.step{border-top:3px solid var(--ink);padding-top:14px}
-.step .n{font-stretch:62%;font-weight:900;font-size:64px;line-height:.9;display:block;margin-bottom:10px}
-.step p{font-size:16px}
-
-/* tiers explainer */
-.paper{background:var(--paper)}
-.tierrow{display:grid;grid-template-columns:150px minmax(0,1fr) 70px;gap:16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
-.tierrow .bar2{height:26px;border-radius:4px}
-.tierrow b{font-stretch:75%;font-size:22px}
-.tierrow .num{font-stretch:70%;font-weight:850;font-size:28px;text-align:right}
-.tierrow p{grid-column:2/4;margin:0;font-size:15px;color:var(--soft)}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px)}
-
-/* tools */
-.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:2px;background:var(--ink);border:2px solid var(--ink);border-radius:14px;overflow:hidden;margin-top:26px}
-.tools div{background:var(--red);padding:18px}
-.tools div{display:flex;flex-direction:column}
-.tools h3{margin:0;font-size:19px;line-height:1.2}
-.tools p{margin:.4em 0 .9em;font-size:15px;flex:1}
-.tools code{font-size:12px;opacity:.6}
-
-/* install */
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:24px 0 14px}
-.tabs button{min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--on-deep);background:none;color:var(--on-deep);font:650 16px Archivo,sans-serif;cursor:pointer}
-.tabs button[aria-selected=true]{background:var(--on-deep);color:var(--deep)}
-.code{background:#000;color:#f6eee8;border-radius:14px;position:relative;margin-top:12px}
-.code pre{padding:20px 20px 20px;font-size:14px;line-height:1.6}
-.code .copy{position:absolute;top:10px;right:10px;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid #f6eee855;background:#1c0d0a;color:#f6eee8;font:600 14px Archivo,sans-serif;cursor:pointer}
-.code .lbl{font-size:14px;color:#c9b3aa;padding:14px 20px 0;display:block}
-.c-k{color:#ff8a70}.c-s{color:#ffd2c4}
-.req{display:flex;gap:10px 28px;flex-wrap:wrap;margin-top:22px;color:#c9b3aa;font-size:15px}
-.req b{color:var(--on-deep)}
-
-/* faq */
-details{border-bottom:2px solid var(--ink);padding:16px 0}
-summary{font-stretch:80%;font-weight:800;font-size:22px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px}
-summary::after{content:"+";font-weight:900}
-details[open] summary::after{content:"–"}
-summary::-webkit-details-marker{display:none}
-details p{font-size:16px}
-footer{background:var(--deep);color:#c9b3aa;font-size:14px}
-footer .in{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
-
-@media(max-width:900px){.hero,.two{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:520px){.steps{grid-template-columns:minmax(0,1fr)}.tierrow{grid-template-columns:110px minmax(0,1fr) 54px}.tr{grid-template-columns:30px minmax(0,1fr) 54px}.labels{display:none}nav .links{margin-left:0}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+a.about{font-weight:650;text-decoration:none}a.about:hover{text-decoration:underline}
+#connect{flex:1;display:flex;align-items:center;padding:clamp(16px,4vw,56px) max(5vw,16px) 40px}
+#connect[hidden]{display:none}
+.connect-in{max-width:880px}
+#connect h1{font-stretch:75%;font-weight:900;font-size:clamp(48px,8vw,104px);line-height:.95;margin:0 0 18px;letter-spacing:-.015em}
+#connect .lede{font-size:clamp(18px,1.8vw,22px);max-width:46ch;margin:0 0 26px}
+.connect-cta{display:flex;gap:12px;flex-wrap:wrap}
+button.huge{font-size:20px;padding:16px 30px;min-height:60px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:0;margin:34px 0 22px;list-style:none;counter-reset:s}
+.steps li{background:var(--paper);border-radius:14px;padding:14px 16px;counter-increment:s;font-size:15px}
+.steps li::before{content:counter(s);display:block;font-stretch:70%;font-weight:900;font-size:30px;line-height:1;margin-bottom:6px}
+.fine{font-size:14px;max-width:70ch}
+main[hidden],.chip[hidden]{display:none}
+@media (max-width:820px){.steps{grid-template-columns:1fr}}
+@media (max-width:820px){main{grid-template-columns:1fr}aside.panel{max-height:38vh}}
 </style>
 </head>
 <body>
-
-<nav>
-  <a class="logo" href="#top" aria-label="You’re never gonna believe it by DJ4EVA">
-    <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="9" width="20" height="14" rx="3" fill="currentColor"/><rect x="22" y="12" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M6 16h2M10 13v6M13 11v10M16 14v4" stroke="var(--red)" stroke-width="2" stroke-linecap="round"/></svg>
-    <span>You’re never gonna believe it<small>by DJ4EVA</small></span>
+<div class="banner" id="unsupported" hidden>This needs Chrome, Edge, Brave, Arc or Opera on a computer. Safari, Firefox and phones can't open a USB stick from a web page.</div>
+<header>
+  <a class="logo" href="/" aria-label="DJ4EVA home">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#120a08"/><circle cx="16" cy="16" r="9" fill="none" stroke="#ee3b24" stroke-width="2"/><circle cx="16" cy="16" r="3" fill="#ee3b24"/></svg>
+    DJ4EVA <small>app</small>
   </a>
-  <div class="links"><a href="#examples">Examples</a><a href="#how">How it works</a><a href="#tools">Tools</a><a href="#install">Install</a><a href="#next">Stick tools</a><a href="#faq">FAQ</a><a href="/app/"><b>Open the web app</b></a></div>
-</nav>
-
-<header class="band" id="top" style="padding-top:0">
-  <div class="in hero">
-    <div>
-      <h1>Ask Claude for a Christmas set. It digs it out of your USB stick.</h1>
-      <p class="lede">An MCP server that reads your rekordbox USB library and lets Claude, ChatGPT or any MCP client search it and build themed playlists, ordered for mixing.</p>
-      <div class="cta"><a class="btn solid add" href="#install" data-tab="Claude">Add to Claude</a><a class="btn add" href="#install" data-tab="ChatGPT">Add to ChatGPT</a><a class="btn add" href="#install" data-tab="Any MCP client">Add MCP</a></div>
-      <div class="facts">
-        <div><b>15,617</b><span>tracks read in 0.1 s</span></div>
-        <div><b>0.3 s</b><span>per theme search</span></div>
-        <div><b>0</b><span>stick writes without your yes</span></div>
-      </div>
-    </div>
-
-    <div class="app" aria-label="Example chat in Claude Desktop">
-      <div class="bar"><i></i><i></i><i></i><span>Claude · dj4eva connected</span></div>
-      <div class="chat">
-        <div class="me">Make me a Christmas playlist for a house party, about an hour.</div>
-        <div class="tool"><b>find_theme_tracks</b><em>theme: "christmas"</em><span style="margin-left:auto">119 matches</span>
-          <div class="tiers" id="tiers"></div></div>
-        <div class="ai">
-          <p>Kept the 8 tracks that really are Christmas, plus 4 festive house cuts to fill the hour. Dropped 6 that only sit on Christmas compilations, and false hits like “Santa Monica” and Santana.</p>
-        </div>
-        <div class="tool"><b>save_playlist</b><em>"Christmas"</em><span style="margin-left:auto">12 tracks · 64 min</span></div>
-        <div class="tl" id="tl"></div>
-      </div>
-    </div>
-  </div>
+  <a class="about" href="/about/">About</a>
+  <div class="chip" id="stickChip" hidden><span class="dot"></span><span id="stickLabel">No stick open</span><button class="small" id="pickBtn">Change</button></div>
+  <div class="chip on" id="aiChip"><span class="dot"></span><span id="aiLabel">Free house AI</span><select id="model" hidden aria-label="Model"></select><button class="small ghost" id="signBtn">Use my own AI</button></div>
 </header>
 
-<section class="band wave" aria-labelledby="w">
-  <div class="in">
-    <h2 id="w">The playlist it saved, slow to fast</h2>
-    <p style="color:#c9b3aa">Each block is one track, as wide as it is long and as tall as its tempo. It starts at 112 BPM and climbs, stepping between compatible keys where it can.</p>
-    <div class="strip" id="strip"></div>
-    <div class="labels" id="labels"></div>
-    <div class="legend-row"><span>112 BPM</span><span>64 minutes · 12 tracks · saved as .m3u8, a USB-ready path list and .json</span><span>155 BPM</span></div>
-  </div>
-</section>
-
-<section class="band" id="examples" aria-labelledby="ex">
-  <div class="in">
-    <h2 id="ex">Things to ask before your next gig</h2>
-    <p>Talk to it like you'd talk to the friend who knows your crates. Tap a prompt to copy it.</p>
-    <div class="ex" id="exgrid"></div>
-  </div>
-</section>
-
-<section class="band" id="how" aria-labelledby="h">
-  <div class="in">
-    <h2 id="h">How a themed playlist gets made</h2>
-    <div class="steps">
-      <div class="step"><span class="n">1</span><h3>You name a theme</h3><p>Christmas, Halloween, sunrise, songs about New York. Twelve themes have built-in word lists; for anything else, Claude writes the list.</p></div>
-      <div class="step"><span class="n">2</span><h3>It searches every genre</h3><p>Titles, albums, genres, comments and folders, in several languages, with false friends filtered out. Each match says why it matched.</p></div>
-      <div class="step"><span class="n">3</span><h3>Claude judges the doubtful ones</h3><p>It keeps the real fits, drops the rest, and tells you what it dropped and why before anything is saved.</p></div>
-      <div class="step"><span class="n">4</span><h3>You approve, it orders</h3><p>Small tempo steps and compatible Camelot keys. Out comes a playlist for any player and a path list ready for your USB stick.</p></div>
+<section id="connect" aria-labelledby="connectTitle">
+  <div class="connect-in">
+    <h1 id="connectTitle">Plug in your USB stick.</h1>
+    <p class="lede">DJ4EVA reads your rekordbox library right here in the browser and tells you what's on it, what's missing and what to fix before your next gig. Then ask it for sets: <i>“an hour of Christmas house for Friday.”</i></p>
+    <div class="connect-cta">
+      <button class="huge" id="connectBtn">Connect your stick</button>
+      <button class="huge ghost" id="reopenBtn" hidden></button>
     </div>
+    <p class="status bad" id="connectStatus"></p>
+    <ol class="steps">
+      <li><b>Plug in</b> the stick you play from: one exported from rekordbox for CDJs or XDJs.</li>
+      <li><b>Pick the drive itself</b> (for example <i>SANDISK USB</i>), not a folder on it, and click <i>View files</i> or <i>Allow</i>.</li>
+      <li><b>Get the rundown:</b> tracks, missing files, duplicates, then ask for whatever you need.</li>
+    </ol>
+    <p class="fine">Your music never leaves your computer. The AI only sees track details it asks for (artist, title, BPM, key), sent through our server to AISA and not kept. Nothing on the stick changes unless you click yes. Free: 20 messages a day on us, or <a href="#" id="ownAi">use your own AI account</a>. <a href="/about/">What is this?</a></p>
   </div>
 </section>
 
-<section class="band paper" aria-labelledby="t">
-  <div class="in two">
-    <div>
-      <h2 id="t">Every pick comes with a reason</h2>
-      <p>Theme matching on a real 15,617-track library turns up plenty of near misses: Christmas compilations full of ordinary tech house, Everclear's “Santa Monica”, a remix credit for Steve Angello. So each match lands in a tier, and Claude reviews everything that isn't certain.</p>
-      <p>It reads text, not audio. A Christmas song with an unhelpful title won't be found, and it never claims a track sounds festive.</p>
+<main id="workspace" hidden>
+  <aside class="panel" aria-label="Stick">
+    <h2>Stick</h2>
+    <div id="stickInfo" class="muted">Open your USB stick to start. Pick the drive itself (for example <b>SANDISK USB</b>), not a folder on it.</div>
+    <div class="row" id="stickActions" hidden>
+      <button class="small ghost" id="checkBtn">Check files</button>
     </div>
-    <div id="tierrows" aria-label="Christmas search on the example library"></div>
-  </div>
-</section>
+    <div class="status" id="checkStatus"></div>
+    <h2>Playlists on the stick</h2>
+    <div id="playlists" class="muted">–</div>
+    <h2>Backups in this browser</h2>
+    <div id="backups" class="muted">None yet. Every change to the stick backs up its database here first.</div>
+    <h2>Engine</h2>
+    <div id="engine" class="muted">Loading…</div>
+  </aside>
 
-<section class="band" id="tools" aria-labelledby="tt">
-  <div class="in">
-    <h2 id="tt">Twenty tools, all local</h2>
-    <p>Runs on your computer over stdio. Reads <code>PIONEER/rekordbox/export.pdb</code> directly, so you don't need rekordbox installed, and it works from a backup copy when the stick is in your bag.</p>
-    <div class="tools" id="toolgrid"></div>
-  </div>
-</section>
-
-<section class="band wave" id="install" aria-labelledby="i">
-  <div class="in">
-    <h2 id="i">Install</h2>
-    <p style="color:#c9b3aa">Needs <a href="https://docs.astral.sh/uv/">uv</a> (it fetches Python for you). Point <code>DJ4EVA_PDB</code> at your stick's export.pdb, or at a backup of it. The paths below assume a stick named SANDISK USB: change them to yours.</p>
-    <div class="tabs" role="tablist" id="tabs"></div>
-    <div id="panel"></div>
-    <div class="req"><span><b>DJ4EVA_PDB</b> path to export.pdb (required)</span><span><b>DJ4EVA_ROOT</b> where the stick mounts, for playlist paths</span><span><b>DJ4EVA_PLAYLISTS</b> output folder, default ~/DJ4EVA/playlists</span></div>
-  </div>
-</section>
-
-<section class="band paper" id="next" aria-labelledby="nx">
-  <div class="in two">
-    <div>
-      <h2 id="nx">It looks after your stick</h2>
-      <p>Ask it to check a stick before a gig, back it up, or add, rename, reorder and delete playlists on it. Changes go into both databases on the stick, so older players like the XDJ-XZ and newer ones like the CDJ-3000X see the same playlists. Every change backs up first, checks the result and puts the backup back if a check fails.</p>
-      <p class="note" style="font-size:15px">Anything that changes the stick asks you first. Tracks must already be on the stick; copying new music on is not supported yet. Back up the whole <code>PIONEER</code> folder once before you start, to be safe.</p>
+  <section class="panel" aria-label="Chat">
+    <div id="log" aria-live="polite">
+      <div class="welcome" id="welcome">
+        <h1>Ask for a set. It digs it out of your stick.</h1>
+        <p class="muted">Anything that changes the stick shows you exactly what will change and waits for your yes. It backs up the stick's database in this browser first and puts it back if a check fails.</p>
+        <div class="prompts" id="prompts">
+          <button>Find a Christmas set for Friday, about an hour</button>
+          <button>What's in my library? Give me the big picture</button>
+          <button>Check my stick before tonight's gig</button>
+          <button>Which tracks in my newest playlist have no cues yet?</button>
+          <button>Find duplicate tracks I could clean up</button>
+        </div>
+      </div>
     </div>
-    <div class="nextlist" id="nextlist"></div>
+    <form id="ask">
+      <textarea id="input" rows="1" placeholder="Ask for a set, a check, or a playlist change…" aria-label="Message"></textarea>
+      <button type="submit" id="send">Send</button>
+      <button type="button" class="ghost" id="newChat" title="Start over">New</button>
+    </form>
+  </section>
+</main>
+
+<dialog id="signinDlg">
+  <h3>Use your own AI</h3>
+  <p class="muted">The house AI is free for 20 messages a day. With your own account there's no limit and you pick the model. You pay the provider for what you use; your key and chats go straight from this browser to them, not through DJ4EVA.</p>
+  <div class="choice">
+    <button id="orSignin">Sign in with OpenRouter<small>Hundreds of models: Claude, GPT, Gemini, Kimi and more. Pay as you go.</small></button>
+    <button id="aisaSignin">Sign in with AISA<small>One account for many models, plus credits.</small></button>
+    <button id="trSignin">Sign in with TrustedRouter<small>Many models through a router that says it keeps no logs of your prompts.</small></button>
+    <button id="polSignin">Sign in with Pollinations<small>Many models, paid with Pollinations credits (pollen).</small></button>
   </div>
-</section>
+  <details><summary>Or use an API key</summary>
+    <label for="keyProvider">Provider</label>
+    <select id="keyProvider"></select>
+    <div id="customBase" hidden>
+      <label for="baseInput">Base URL (ends in /v1, serves /chat/completions)</label>
+      <input id="baseInput" type="url" placeholder="http://localhost:11434/v1" spellcheck="false">
+      <p class="muted">Local Ollama or LM Studio work too: start Ollama with <code>OLLAMA_ORIGINS=https://yourenevergonnabelieveit.com</code>. Pick a model that supports tool calls.</p>
+    </div>
+    <label for="keyInput">API key <a id="keyLink" class="muted" target="_blank" rel="noopener">get one</a></label>
+    <input id="keyInput" type="password" autocomplete="off" spellcheck="false">
+    <p class="muted">The key stays in this browser. Use a key with a spending limit.</p>
+    <div class="actions"><button class="small" id="keySave">Use this key</button></div>
+  </details>
+  <div class="actions"><button class="ghost" id="signinClose">Close</button></div>
+</dialog>
 
-<section class="band" id="faq" aria-labelledby="f">
-  <div class="in">
-    <h2 id="f">Questions</h2>
-    <details open><summary>Does it change my USB stick?</summary><p>Only when you say so. Searching and building playlists never touch it. Putting a playlist on the stick or restoring a backup asks you first, backs up the stick's database to your computer, changes only the playlist rows, and puts the backup back automatically if any check fails.</p></details>
-    <details><summary>Does my music leave my computer?</summary><p>The server runs locally and never uploads audio. Track names, artists and tempos it returns go to whichever AI client you connect, as part of your chat.</p></details>
-    <details><summary>Which players and sticks work?</summary><p>Any stick exported in the classic rekordbox device format (export.pdb), which CDJ and XDJ players read. The newer encrypted OneLibrary format on its own isn't supported yet.</p></details>
-    <details><summary>How do I get a playlist onto the stick?</summary><p>Say “put it on my stick”. The <code>put_playlist_on_stick</code> tool adds it to the stick's rekordbox database, so it shows up on CDJs and XDJs. The tracks are already on the stick, so nothing is copied.</p></details>
-    <details><summary>Can it hear what a track sounds like?</summary><p>Not yet. It works from metadata only. Audio similarity is on the list.</p></details>
-  </div>
-</section>
+<dialog id="confirmDlg">
+  <h3 id="confirmTitle">Change the stick?</h3>
+  <div id="confirmBody"></div>
+  <div class="status" id="confirmStatus"></div>
+  <div class="actions"><button class="ghost" id="confirmNo">No, leave it</button><button id="confirmYes">Yes, change the stick</button></div>
+</dialog>
 
-<footer class="band" style="padding-block:28px">
-  <div class="in"><span>You’re never gonna believe it by DJ4EVA · an MCP server for DJs</span><span>Example chat and playlist are from a real library run.</span><span>Free and open source, <a href="https://github.com/opencolin/dj4eva-library/blob/main/LICENSE">AGPL-3.0</a> · <a href="https://github.com/opencolin/dj4eva-library">source on GitHub</a></span></div>
-</footer>
-
-<script>
-{
-const REPO = "git+https://github.com/opencolin/dj4eva-library";
-const PDB = "/Volumes/SANDISK USB/PIONEER/rekordbox/export.pdb", ROOT = "/Volumes/SANDISK USB";
-const T = [
-  ["Grimes","Christmas Song",112,179,"9B"],["Le Knight Club","Holiday On Ice",113.3,312,"3A"],
-  ["Le Knight Club","Soul Bells",125.3,309,"4A"],["Le Knight Club","Santa Claus",130.5,320,"3A"],
-  ["Marc Marzenit","Trozitos De Navidad",132,297,"4A"],["Sarah McLachlan","The First Noel (Dash Berlin Remix)",131.8,423,"5A"],
-  ["Paul Johnson","Santa Claus (Remix)",130.6,329,"2B"],["Johnny O Bazz","Xmas Eve",128,274,"8A"],
-  ["Boris","Funky Bells",125,430,"8A"],["Citizen Kain","Snow Ball",125,486,"5B"],
-  ["Tiësto","North Pole",142.5,365,"3A"],["Dean Martin","Let It Snow (Tom Flynny remix)",155,127,"6A"]];
-const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const copy = async (text, el, label) => {
-  try { await navigator.clipboard.writeText(text); el.textContent = "Copied"; } catch { el.textContent = "Select to copy"; }
-  setTimeout(() => el.textContent = label, 1800);
+<script type="module">
+import { SYSTEM, TOOLS, LABELS } from "./agent.js";
+const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/";
+const REDIRECT = new URL("./", location.href).href;          // .../app/
+const AISA_AUTH = "https://clerk.aisa.one";
+// Every provider here takes calls straight from a web page (checked 12 Dec 2026). "suggested" picks from the provider's
+// own model list, first match wins; "fallback" is used when that list can't be read.
+const PROVIDERS = {
+  openrouter: { name: "OpenRouter", base: "https://openrouter.ai/api/v1", keys: "https://openrouter.ai/keys", toolsOnly: true,
+    suggested: ["anthropic/claude-sonnet-5.5", "anthropic/claude-haiku-5.5", "openai/gpt-5.6-terra", "moonshotai/kimi-k3", /deepseek-v4/],
+    fallback: ["anthropic/claude-sonnet-5.5"] },
+  aisa: { name: "AISA", base: "https://api.aisa.one/v1", keys: "https://aisa.one", suggested: [/claude-sonnet/, /claude-haiku/, /gpt-5/, /gemini/, /kimi/, /deepseek/] },
+  openai: { name: "OpenAI", base: "https://api.openai.com/v1", keys: "https://platform.openai.com/api-keys", suggested: [/^gpt-5\.\d+(-terra)?$/, /^gpt-5.*mini/], fallback: ["gpt-5.6-terra"] },
+  anthropic: { name: "Anthropic (Claude API key)", base: "https://api.anthropic.com/v1", keys: "https://console.anthropic.com/settings/keys",
+    headers: { "anthropic-dangerous-direct-browser-access": "true" }, suggested: [/claude-sonnet-5/, /claude-haiku-5/, /claude-opus-5/], fallback: ["claude-sonnet-5-5", "claude-haiku-5-5"] },
+  gemini: { name: "Google Gemini", base: "https://generativelanguage.googleapis.com/v1beta/openai", keys: "https://aistudio.google.com/apikey", suggested: [/gemini-.*pro/, /gemini-.*flash/] },
+  xai: { name: "xAI Grok", base: "https://api.x.ai/v1", keys: "https://console.x.ai", suggested: [/grok/] },
+  mistral: { name: "Mistral", base: "https://api.mistral.ai/v1", keys: "https://console.mistral.ai/api-keys", suggested: [/mistral-large/, /mistral-medium/] },
+  deepseek: { name: "DeepSeek", base: "https://api.deepseek.com/v1", keys: "https://platform.deepseek.com/api_keys", suggested: [/deepseek-chat/], fallback: ["deepseek-chat"] },
+  moonshot: { name: "Moonshot Kimi", base: "https://api.moonshot.ai/v1", keys: "https://platform.moonshot.ai/console/api-keys", suggested: [/kimi-k3/, /kimi/] },
+  groq: { name: "Groq", base: "https://api.groq.com/openai/v1", keys: "https://console.groq.com/keys", suggested: [/kimi/, /gpt-oss-120b/, /llama/] },
+  cerebras: { name: "Cerebras", base: "https://api.cerebras.ai/v1", keys: "https://cloud.cerebras.ai", suggested: [/qwen/, /gpt-oss/, /llama/] },
+  together: { name: "Together AI", base: "https://api.together.xyz/v1", keys: "https://api.together.ai/settings/api-keys", suggested: [/Kimi/, /DeepSeek-V/, /Qwen/] },
+  fireworks: { name: "Fireworks", base: "https://api.fireworks.ai/inference/v1", keys: "https://fireworks.ai/account/api-keys", suggested: [/kimi/, /deepseek/, /qwen/] },
+  deepinfra: { name: "DeepInfra", base: "https://api.deepinfra.com/v1/openai", keys: "https://deepinfra.com/dash/api_keys", suggested: [/Kimi/, /DeepSeek-V/, /Qwen/] },
+  nebius: { name: "Nebius Token Factory", base: "https://api.tokenfactory.nebius.com/v1", keys: "https://tokenfactory.nebius.com", suggested: [/Kimi/, /DeepSeek-V/, /Qwen/] },
+  huggingface: { name: "Hugging Face", base: "https://router.huggingface.co/v1", keys: "https://huggingface.co/settings/tokens", suggested: [/Kimi/, /DeepSeek-V/, /Qwen/] },
+  requesty: { name: "Requesty", base: "https://router.requesty.ai/v1", keys: "https://app.requesty.ai/api-keys", suggested: [/claude-sonnet/, /gpt-5/] },
+  vercel: { name: "Vercel AI Gateway", base: "https://ai-gateway.vercel.sh/v1", keys: "https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai%2Fapi-keys", suggested: [/claude-sonnet-5/, /gpt-5/] },
+  trustedrouter: { name: "TrustedRouter", base: "https://api.trustedrouter.com/v1", keys: "https://trustedrouter.com", toolsOnly: true, suggested: [/claude-sonnet/, /gpt-5/, /kimi/] },
+  pollinations: { name: "Pollinations", base: "https://gen.pollinations.ai/v1", keys: "https://enter.pollinations.ai", suggested: [/^openai/, /claude/, /gemini/] },
+  poe: { name: "Poe", base: "https://api.poe.com/v1", keys: "https://poe.com/api_key", suggested: [/Claude-Sonnet/i, /GPT-5/i] },
+  custom: { name: "Custom (OpenAI-compatible)", base: "", keys: "", suggested: [] },
 };
-const pct = b => Math.round((b - 100) / 60 * 100);
+const providerOf = a => a.provider === "custom" ? { ...PROVIDERS.custom, base: a.base.replace(/\/+$/, ""), name: new URL(a.base).host } : PROVIDERS[a.provider];
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const b64url = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const randomString = (n = 32) => b64url(crypto.getRandomValues(new Uint8Array(n)));
+const sha256 = async bytes => [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))].map(b => b.toString(16).padStart(2, "0")).join("");
+const pyErr = e => (e && e.message ? e.message : String(e)).trim().split("\n").filter(Boolean).pop();
 
-document.getElementById("tl").innerHTML = T.map(t =>
-  `<div class="tr"><span class="b">${Math.round(t[2])}</span><span class="t">${esc(t[1])} <small>${esc(t[0])}</small></span><span class="m"><div style="width:${pct(t[2])}%"></div></span></div>`).join("");
+if (!("showDirectoryPicker" in window)) $("unsupported").hidden = false;
 
-const TIERS = [["Strong","Title or genre fits",8,"var(--hot)"],["Album only","Only the release name fits, often a label compilation",6,"var(--soft)"],["Maybe","A weak word: snow, bells, winter, angel",105,"var(--line)"]];
-document.getElementById("tiers").innerHTML = TIERS.map(t => `<div style="width:${t[2]/119*100}%;background:${t[3]}"></div>`).join("");
-document.getElementById("tierrows").innerHTML = TIERS.map(t =>
-  `<div class="tierrow"><b>${t[0]}</b><div class="bar2" style="width:${Math.max(t[2]/105*100,4)}%;background:${t[3]};${t[2]>50?'outline:1px solid var(--ink)':''}"></div><span class="num">${t[2]}</span><p>${t[1]}</p></div>`).join("") +
-  `<p style="font-size:14px;color:var(--soft);margin-top:14px">“christmas” on a 15,617-track library. Claude kept all 8 strong, judged the other 111, and added 4 festive tracks.</p>`;
+/* ---------------- Python engine (Pyodide) ---------------- */
+let py, web;
+const engine = (async () => {
+  const t0 = performance.now();
+  const { loadPyodide } = await import(PYODIDE + "pyodide.mjs");
+  py = await loadPyodide({ indexURL: PYODIDE });
+  const bundle = await (await fetch("py-bundle.json", { cache: "no-cache" })).json();
+  for (const [rel, src] of Object.entries(bundle.files)) {
+    py.FS.mkdirTree("/lib/" + rel.split("/").slice(0, -1).join("/"));
+    py.FS.writeFile("/lib/" + rel, src);
+  }
+  py.runPython("import sys; sys.path.insert(0, '/lib')");
+  web = py.pyimport("dj4eva.web");
+  $("engine").textContent = `Ready (Python ${py.runPython("import sys; sys.version.split()[0]")}, ${((performance.now() - t0) / 1000).toFixed(1)} s, version ${bundle.version}).`;
+})().catch(e => { $("engine").textContent = "Couldn't load: " + e; $("engine").className = "status bad"; throw e; });
 
-// waveform blocks: deterministic pseudo-waveform per track
-const total = T.reduce((a, t) => a + t[3], 0);
-const wf = (seed, h) => { let x = seed, d = ""; const n = 40;
-  for (let i = 0; i < n; i++) { x = (x * 9301 + 49297) % 233280; const r = x / 233280;
-    const env = Math.sin(Math.PI * (i + .5) / n) ** .4; const v = h * (0.45 + 0.55 * r) * env;
-    d += `<rect x="${i * 2.5}" y="${100 - v}" width="1.7" height="${v}" rx=".6"/>`; } return d; };
-document.getElementById("strip").innerHTML = T.map((t, i) =>
-  `<div class="seg" style="flex:${t[3]} 1 0" title="${esc(t[0])} – ${esc(t[1])}, ${Math.round(t[2])} BPM"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><g fill="${i % 2 ? '#ff5a3c' : '#f6eee8'}">${wf(i * 7919 + 13, 30 + pct(t[2]) * .7)}</g></svg></div>`).join("");
-document.getElementById("labels").innerHTML = T.map(t =>
-  `<div style="flex:${t[3]} 1 0"><b>${Math.round(t[2])}</b>${esc(t[1])}</div>`).join("");
+/* ---------------- The stick ---------------- */
+let stick = null;   // { handle, name, root (in-memory path), sha, files: Map(id -> {file, anlz}), hasOneLibrary }
+let loads = 0;
+const idb = () => new Promise((res, rej) => { const r = indexedDB.open("dj4eva-app", 1);
+  r.onupgradeneeded = () => r.result.createObjectStore("kv"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+const idbPut = async (k, v) => { const d = await idb(); await new Promise(r => { const t = d.transaction("kv", "readwrite"); t.objectStore("kv").put(v, k); t.oncomplete = r; }); };
+const idbGet = async k => { const d = await idb(); return new Promise(r => { const q = d.transaction("kv").objectStore("kv").get(k); q.onsuccess = () => r(q.result); }); };
 
-const TOOLS = [["library_overview","Library overview","Track count, hours, BPM range, genres, keys and the playlists already on the stick."],
-  ["find_theme_tracks","Find tracks for a theme","Theme matching across every genre, with a tier and a reason for each pick."],
-  ["search_tracks","Search tracks","Words plus filters: artist, genre, BPM range, Camelot keys."],
-  ["order_for_mixing","Order for mixing","A mixable order with every transition explained: tempo change and key move."],
-  ["save_playlist","Save a playlist","Writes .m3u8, a USB-ready path list and .json, after you approve."],
-  ["get_tracks","Track details","Full details for any track: file path, comment, album, year."],
-  ["get_track_cues","Cues and beat grid","Hot cues, memory cues, loops and the beat grid, to plan transitions."],
-  ["find_tracks_without_cues","Tracks without cues","What still needs cue points before the gig."],
-  ["find_duplicates","Find duplicates","The same song stored twice, and which copy to keep."],
-  ["reload_library","Reload the library","Re-reads export.pdb after you export new music to the stick."],
-  ["list_sticks","Find sticks","Finds every mounted stick with a rekordbox library, with free space."],
-  ["check_stick","Check a stick","Read-only health check: missing audio, missing analysis, broken playlist entries."],
-  ["ready_for_set","Ready for the set?","Pre-gig check: what would fail at the venue, and what's worth a look."],
-  ["eject_stick","Eject the stick","Safe eject, so you can pull the stick."],
-  ["list_stick_playlists","Stick playlists","The stick's playlists and folders, as the player shows them."],
-  ["change_stick_playlists","Edit stick playlists","Rename, delete, reorder, folders, add or remove tracks, in one checked write, for older and newer players alike."],
-  ["backup_stick","Back up a stick","Copies the stick's database (or all of PIONEER/) to your computer, checksummed."],
-  ["list_stick_backups","List backups","Every backup it has made, newest first."],
-  ["put_playlist_on_stick","Put a playlist on the stick","Adds a playlist to the stick so it shows up on the decks. Asks first, backs up first."],
-  ["restore_stick_backup","Restore a backup","Puts a backup back on the stick, file by file, checked. Asks first."]];
-document.getElementById("toolgrid").innerHTML = TOOLS.map(t => `<div><h3>${t[1]}</h3><p>${t[2]}</p><code>${t[0]}</code></div>`).join("");
+async function dirAt(handle, parts, create = false) { let h = handle; for (const n of parts) h = await h.getDirectoryHandle(n, { create }); return h; }
+const rekordboxDir = h => dirAt(h, ["PIONEER", "rekordbox"]);
+async function readFile(dir, name) { return new Uint8Array(await (await (await dir.getFileHandle(name)).getFile()).arrayBuffer()); }
 
-const CFG = {command: "uvx", args: ["--from", REPO, "dj4eva-mcp"], env: {DJ4EVA_PDB: PDB, DJ4EVA_ROOT: ROOT}};
-const DESKTOP = JSON.stringify({mcpServers: {dj4eva: CFG}}, null, 2);
-const CURSOR = "cursor://anysphere.cursor-deeplink/mcp/install?name=dj4eva&config=" + btoa(JSON.stringify(CFG));
-const VSCODE = "vscode:mcp/install?" + encodeURIComponent(JSON.stringify({name: "dj4eva", ...CFG}));
-const INSTALL = {
-  "Claude": [
-    ["Claude Desktop: Settings → Developer → Edit Config, paste this, then quit and reopen Claude.", DESKTOP],
-    ["Claude Code: run once in a terminal.",
-`claude mcp add dj4eva \\
-  -e DJ4EVA_PDB="${PDB}" \\
-  -e DJ4EVA_ROOT="${ROOT}" \\
-  -- uvx --from ${REPO} dj4eva-mcp`]],
-  "ChatGPT": [
-    ["1. Start the server in HTTP mode on your computer. It prints a private path like /mcp/Xy7…; keep that window open.",
-`DJ4EVA_PDB="${PDB}" DJ4EVA_ROOT="${ROOT}" \\
-  uvx --from ${REPO} dj4eva-mcp --http`],
-    ["2. In a second terminal, give it a public https address (Cloudflare's free quick tunnel).",
-`cloudflared tunnel --url http://127.0.0.1:8765`]],
-  "Any MCP client": [
-    ["Most clients (Cursor, Windsurf, LM Studio and others) take this mcpServers entry.", DESKTOP],
-    ["Codex: add to ~/.codex/config.toml.",
-`[mcp_servers.dj4eva]
-command = "uvx"
-args = ["--from", "${REPO}", "dj4eva-mcp"]
-env = { DJ4EVA_PDB = "${PDB}", DJ4EVA_ROOT = "${ROOT}" }`]]};
-const EXTRA = {
-  "ChatGPT": `<ol class="steps2" start="3"><li>In ChatGPT, open Settings → Apps &amp; Connectors → Advanced settings and turn on Developer mode.</li><li>Choose Create, name it DJ4EVA, paste the tunnel address followed by the private path from step 1 (like <code>https://something.trycloudflare.com/mcp/Xy7…</code>) and pick No authentication: the private path is the key.</li><li>In a new chat, add DJ4EVA from the + menu and ask away.</li></ol>
-  <p class="warn">Over ChatGPT it can read and search but not save playlists, unless you start it with <code>--allow-save</code>. Treat the full address like a password: anyone who has it can read your track list (never the audio) while it runs. Close both terminals when you're done; the next run gets a new address and path.</p>`,
-  "Any MCP client": `<div class="one"><a href="${CURSOR}">Add to Cursor</a><a href="${VSCODE}">Add to VS Code</a></div><p style="color:#c9b3aa;font-size:14px">One-click links open the editor with the default stick paths filled in; edit them there.</p>`,
-  "Claude": ""};
-const names = Object.keys(INSTALL);
-const tabs = document.getElementById("tabs"), panel = document.getElementById("panel");
-const show = k => {
-  tabs.querySelectorAll("button").forEach(b => b.setAttribute("aria-selected", b.dataset.k === k));
-  panel.innerHTML = INSTALL[k].map((x, i) => `<div class="code"><span class="lbl">${esc(x[0])}</span><button class="copy" type="button" data-i="${i}">Copy</button><pre><code></code></pre></div>`).join("") + EXTRA[k];
-  panel.querySelectorAll("code").forEach((c, i) => { if (INSTALL[k][i]) c.textContent = INSTALL[k][i][1]; });
-  panel.querySelectorAll(".copy").forEach(b => b.addEventListener("click", () => copy(INSTALL[k][b.dataset.i][1], b, "Copy")));
-};
-tabs.innerHTML = names.map((k, i) => `<button role="tab" id="tab-${i}" data-k="${k}" type="button">${k}</button>`).join("");
-tabs.addEventListener("click", e => { const b = e.target.closest("button"); if (b) show(b.dataset.k); });
-show(names[0]);
-document.querySelectorAll(".add").forEach(a => a.addEventListener("click", () => show(a.dataset.tab)));
-
-const EX = [
-  ["Closing a boat party", "Build me 45 minutes for sunrise on the boat, 118 to 122 BPM, warm and melodic.", "find_theme_tracks · sunrise"],
-  ["Halloween warm-up", "Spooky titles only for the first hour of a Halloween night. Nothing over 124 BPM.", "find_theme_tracks · halloween"],
-  ["Rescue a mix", "I'm playing Paul Johnson's Santa Claus. What can come next without a key clash?", "search_tracks · keys + BPM"],
-  ["Before the gig", "Check my stick for anything broken, then put tonight's Christmas set on it so it shows on the decks.", "check_stick · put_playlist_on_stick"],
-  ["Theme of your own", "Disco night: anything with boogie, funk or disco in the title or genre. Order it for mixing.", "find_theme_tracks · your words"],
-  ["Gig-specific", "I'm playing in Brooklyn on Friday. Pull every track about New York.", "find_theme_tracks · new-york"],
-  ["Dig an artist", "Every Daft Punk track and remix I have between 120 and 130 BPM.", "search_tracks"],
-  ["Weather set", "It's pouring outside. Make a rainy-day deep house playlist, about an hour.", "find_theme_tracks · rain + genre"],
-  ["Plan the curve", "Take these tracks and give me an order that climbs from 120 to 128 with smooth key changes.", "order_for_mixing"]];
-const ex = document.getElementById("exgrid");
-ex.innerHTML = EX.map((e, i) => `<button type="button" id="ex-${i}"><span class="when">${esc(e[0])}</span><q>${esc(e[1])}</q><span class="how"><code>${esc(e[2])}</code><span class="ok">Copy</span></span></button>`).join("");
-ex.querySelectorAll("button").forEach((b, i) => b.addEventListener("click", () => copy(EX[i][1], b.querySelector(".ok"), "Copy")));
-
-const NEXT = [["Back up before anything", "A copy of the stick's database on your computer, with a checksum for every file, before any write."],
-  ["Check a stick", "Ready for the set? Missing audio, formats the player can't read, missing waveforms, filesystem and free space, for the whole stick or just tonight's playlists."],
-  ["Put a playlist on the stick", "The themed playlist you just approved goes onto the stick as a rekordbox playlist, and you can rename, reorder, file into folders or delete playlists the same way. Tracks already there are not copied again."],
-  ["Restore in one step", "Every write is verified and read back; if any check fails, the backup goes back automatically and you're told what happened."]];
-document.getElementById("nextlist").innerHTML = NEXT.map(n => `<div><b>${esc(n[0])}</b><p>${esc(n[1])}</p></div>`).join("");
-
+async function openStick(handle, analyze = false) {
+  let rb;
+  try { rb = await rekordboxDir(handle); await rb.getFileHandle("export.pdb"); }
+  catch {
+    const hint = handle.name === "PIONEER" || handle.name === "rekordbox" ? " You picked a folder on the stick: pick the drive itself." : "";
+    setStickStatus(`"${handle.name}" has no PIONEER/rekordbox/export.pdb.${hint}`, "bad"); return;
+  }
+  $("stickLabel").textContent = `Reading ${handle.name}…`;
+  await engine;
+  await sleep(20);
+  const t0 = performance.now();
+  const bytes = await readFile(rb, "export.pdb");
+  const root = `/stick-${++loads}`;
+  py.FS.mkdirTree(root + "/PIONEER/rekordbox");
+  py.FS.writeFile(root + "/PIONEER/rekordbox/export.pdb", bytes);
+  let overview;
+  try { overview = JSON.parse(web.load(root)); }
+  catch (e) { setStickStatus("This export.pdb couldn't be read: " + pyErr(e), "bad"); $("stickLabel").textContent = "No stick open"; return; }
+  const files = new Map(JSON.parse(web.track_files()).map(t => [t.id, t]));
+  let hasOneLibrary = false;
+  try { await rb.getFileHandle("exportLibrary.db"); hasOneLibrary = true; } catch {}
+  stick = { handle, name: handle.name, root, sha: await sha256(bytes), files, hasOneLibrary, overview };
+  await idbPut("stick", handle);
+  $("stickChip").classList.add("on");
+  $("stickChip").hidden = false; $("connect").hidden = true; $("workspace").hidden = false;
+  $("stickLabel").textContent = handle.name;
+  $("pickBtn").textContent = "Change";
+  $("stickActions").hidden = false;
+  $("stickInfo").innerHTML = `<div class="big">${overview.tracks.toLocaleString()} tracks</div>` +
+    `<div class="muted">${overview.hours} hours · ${overview.bpm_range ? overview.bpm_range.join("–") + " BPM" : ""} · read in ${Math.round(performance.now() - t0)} ms</div>` +
+    (hasOneLibrary ? `<div class="muted" style="margin-top:6px">Also has <code>exportLibrary.db</code> for newer players: the browser can't update that one yet (see below).</div>` : "");
+  renderPlaylists();
+  renderBackups();
+  if (analyze && !messages.length) ask(ANALYZE);
 }
+const ANALYZE = "I just plugged in my stick. Give me the rundown: what's on it, and anything I should fix before my next gig.";
+const pickStick = async () => {
+  try { await openStick(await showDirectoryPicker({ id: "dj4eva-stick", mode: "read" }), true); }
+  catch (e) { if (e.name !== "AbortError") setStickStatus(`${e.name}: ${e.message}`, "bad"); }
+};
+$("connectBtn").onclick = pickStick;
+$("ownAi").onclick = e => { e.preventDefault(); $("signinDlg").showModal(); };
+
+function renderPlaylists() {
+  if (!stick) return;
+  const tree = JSON.parse(web.call("list_stick_playlists")).tree || [];
+  const node = n => n.folder !== undefined
+    ? `<li>📁 ${esc(n.folder)}<ul>${n.items.map(node).join("")}</ul></li>`
+    : `<li>${esc(n.playlist)} <span class="n">${n.tracks}</span></li>`;
+  $("playlists").innerHTML = tree.length ? `<ul class="tree">${tree.map(node).join("")}</ul>` : "None yet.";
+  $("playlists").className = "";
+}
+const setStickStatus = (text, cls = "") => { const el = stick ? $("checkStatus") : $("connectStatus"); el.textContent = text; el.className = "status " + cls; };
+
+$("pickBtn").onclick = pickStick;
+
+// Reopen the stick from last time. Chrome keeps access for sticks you allowed; otherwise one click asks again.
+(async () => {
+  const h = await idbGet("stick").catch(() => null);
+  if (!h) return;
+  const p = await h.queryPermission({ mode: "read" });
+  if (p === "granted") return openStick(h).catch(() => {});
+  $("reopenBtn").textContent = `Reopen ${h.name}`; $("reopenBtn").hidden = false;
+  $("reopenBtn").onclick = async () => {
+    try {
+      if (await h.requestPermission({ mode: "read" }) === "granted") await openStick(h, true);
+    } catch { setStickStatus(`${h.name} isn't plugged in. Plug it in, or connect another stick.`, "bad"); }
+  };
+})();
+
+/* File check: every track's audio and analysis file. */
+const HIDDEN_CHARS = /[\u0080-\u009F­​-‏‪-‮⁠-⁤﻿]/;
+async function checkStick(limit = 20) {
+  if (!stick) return { error: "no stick open" };
+  const cache = new Map(), t0 = performance.now();
+  const dirOf = parts => { const k = parts.join("/"); if (!cache.has(k)) cache.set(k, dirAt(stick.handle, parts).catch(() => null)); return cache.get(k); };
+  const exists = async rel => { if (!rel) return null; const parts = rel.replace(/^\//, "").split("/"); const name = parts.pop();
+    const d = await dirOf(parts); return d ? d.getFileHandle(name).then(() => true, () => false) : false; };
+  const tracks = [...stick.files.values()];
+  const missingAudio = [], cantCheck = [], missingAnalysis = [];
+  for (let i = 0; i < tracks.length; i += 200) {
+    const batch = tracks.slice(i, i + 200);
+    for (const [t, a, z] of await Promise.all(batch.map(async t => [t, await exists(t.file), await exists(t.anlz)]))) {
+      if (a === false) (HIDDEN_CHARS.test(t.file) ? cantCheck : missingAudio).push(t);
+      if (z === false && !HIDDEN_CHARS.test(t.anlz)) missingAnalysis.push(t);
+    }
+    setStickStatus(`Checking… ${Math.min(i + 200, tracks.length).toLocaleString()} of ${tracks.length.toLocaleString()} tracks`);
+  }
+  const brief = t => ({ id: t.id, artist: t.artist, title: t.title, path: t.file });
+  const out = { tracks: tracks.length, seconds: +((performance.now() - t0) / 1000).toFixed(1),
+    missing_audio: missingAudio.length, missing_analysis: missingAnalysis.length, cant_check_in_browser: cantCheck.length,
+    missing_audio_tracks: missingAudio.slice(0, limit).map(brief), missing_analysis_tracks: missingAnalysis.slice(0, limit).map(brief),
+    cant_check_tracks: cantCheck.slice(0, limit).map(brief),
+    note: cantCheck.length ? "The browser won't open file names with hidden control characters (often garbled accents). Those files are probably there; the desktop version can check them." : undefined };
+  setStickStatus(`Checked ${tracks.length.toLocaleString()} tracks in ${out.seconds} s: ${out.missing_audio} missing audio, ${out.missing_analysis} missing analysis` +
+    (cantCheck.length ? `, ${cantCheck.length} the browser can't check (hidden characters in the name)` : ""), out.missing_audio ? "bad" : "ok");
+  return out;
+}
+$("checkBtn").onclick = () => checkStick();
+
+/* Copy analysis files into the in-memory stick so the cue tools can read them. */
+async function copyAnalysis(ids) {
+  for (const id of ids) {
+    const t = stick.files.get(Number(id));
+    if (!t || !t.anlz) continue;
+    const parts = t.anlz.replace(/^\//, "").split("/"), name = parts.pop();
+    const dir = await dirAt(stick.handle, parts).catch(() => null);
+    if (!dir) continue;
+    for (const n of [name, name.replace(/\.DAT$/i, ".EXT")]) {
+      const target = `${stick.root}/${parts.join("/")}/${n}`;
+      if (py.FS.analyzePath(target).exists) continue;
+      try { const bytes = await readFile(dir, n); py.FS.mkdirTree(`${stick.root}/${parts.join("/")}`); py.FS.writeFile(target, bytes); } catch {}
+    }
+  }
+}
+
+/* ---------------- Backups (in this browser's private storage) ---------------- */
+async function backupsDir() { return (await navigator.storage.getDirectory()).getDirectoryHandle("backups", { create: true }); }
+
+async function backupStick(note) {
+  navigator.storage.persist?.();
+  const rb = await rekordboxDir(stick.handle);
+  const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\..*/, "").replace("T", "-");
+  const name = `${stick.name.replace(/[^\w.-]+/g, "_")}-${stamp}`;
+  const dir = await (await backupsDir()).getDirectoryHandle(name, { create: true });
+  const manifest = { stick: stick.name, made: new Date().toISOString(), note, files: {} };
+  for await (const [fname, h] of rb.entries()) {
+    if (h.kind !== "file") continue;
+    const bytes = new Uint8Array(await (await h.getFile()).arrayBuffer());
+    const w = await (await dir.getFileHandle(fname, { create: true })).createWritable();
+    await w.write(bytes); await w.close();
+    const back = await readFile(dir, fname);
+    const sum = await sha256(bytes);
+    if (await sha256(back) !== sum) throw new Error(`backup of ${fname} didn't read back the same`);
+    manifest.files[fname] = { sha256: sum, bytes: bytes.length };
+  }
+  if (!manifest.files["export.pdb"]) throw new Error("backup has no export.pdb");
+  const w = await (await dir.getFileHandle("manifest.json", { create: true })).createWritable();
+  await w.write(JSON.stringify(manifest, null, 1)); await w.close();
+  return { name, dir, manifest };
+}
+
+async function listBackups() {
+  const out = [];
+  for await (const [name, h] of (await backupsDir()).entries()) {
+    if (h.kind !== "directory") continue;
+    try { out.push({ name, dir: h, manifest: JSON.parse(new TextDecoder().decode(await readFile(h, "manifest.json"))) }); } catch {}
+  }
+  return out.sort((a, b) => b.manifest.made.localeCompare(a.manifest.made));
+}
+
+async function renderBackups() {
+  const all = (await listBackups()).filter(b => !stick || b.manifest.stick === stick.name);
+  if (!all.length) return;
+  $("backups").className = "";
+  $("backups").innerHTML = all.slice(0, 12).map((b, i) => `<div class="backup"><span>${esc(new Date(b.manifest.made).toLocaleString())}<br><span class="muted">${esc(b.manifest.note || "")}</span></span>` +
+    `<span><button class="small ghost" data-dl="${i}">Save</button> <button class="small ghost" data-restore="${i}">Restore</button></span></div>`).join("");
+  $("backups").querySelectorAll("[data-dl]").forEach(btn => btn.onclick = async () => {
+    const b = all[+btn.dataset.dl], bytes = await readFile(b.dir, "export.pdb");
+    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([bytes])), download: `${b.name}-export.pdb` }); a.click();
+  });
+  $("backups").querySelectorAll("[data-restore]").forEach(btn => btn.onclick = () => restoreBackup(all[+btn.dataset.restore]));
+}
+
+/* ---------------- Writing to the stick ---------------- */
+function confirmChange(title, html) {
+  return new Promise(resolve => {
+    $("confirmTitle").textContent = title; $("confirmBody").innerHTML = html; $("confirmStatus").textContent = "";
+    $("confirmYes").disabled = false;
+    $("confirmNo").onclick = () => { $("confirmDlg").close(); resolve(false); };
+    $("confirmYes").onclick = async () => {
+      // Ask for write access straight from the click, while the browser still counts it as the DJ's action.
+      const p = await stick.handle.requestPermission({ mode: "readwrite" }).catch(e => e.name);
+      if (p !== "granted") { $("confirmStatus").textContent = "The browser didn't allow writing to the stick, so nothing changed."; $("confirmStatus").className = "status bad"; return; }
+      $("confirmDlg").close(); resolve(true);
+    };
+    $("confirmDlg").showModal();
+  });
+}
+
+async function writeExportPdb(bytes) {
+  const rb = await rekordboxDir(stick.handle);
+  const fh = await rb.getFileHandle("export.pdb");
+  const w = await fh.createWritable({ keepExistingData: false });   // Chrome writes a side file and swaps it in on close
+  await w.write(bytes); await w.close();
+  return new Uint8Array(await (await fh.getFile()).arrayBuffer());
+}
+
+async function reloadAfterWrite(bytes) {
+  py.FS.writeFile(stick.root + "/PIONEER/rekordbox/export.pdb", bytes);
+  stick.overview = JSON.parse(web.load(stick.root));
+  stick.sha = await sha256(bytes);
+  renderPlaylists(); renderBackups();
+}
+
+async function changePlaylists(changes) {
+  let plan;
+  try { plan = JSON.parse(web.plan_change(JSON.stringify(changes))); }
+  catch (e) { return { error: pyErr(e), written: false }; }
+  if (!plan.changed) return { written: false, note: "nothing to change", changes: plan.changes };
+  const oneLib = stick.hasOneLibrary
+    ? `<div class="note"><b>Older players only for now.</b> This updates <code>export.pdb</code>, which the XDJ-XZ and other CDJ/XDJ players read. Newer players that read <code>exportLibrary.db</code> (CDJ-3000X, OPUS-QUAD) won't see the change until you make it with the desktop version.</div>` : "";
+  const ok = await confirmChange(`Change ${stick.name}?`,
+    `<ul>${plan.changes.map(c => `<li>${esc(c)}</li>`).join("")}</ul>` +
+    `<p class="muted">First it backs up the stick's database in this browser. Then it writes the new <code>export.pdb</code>, reads it back and checks it. If anything is off, it puts the backup back.</p>` + oneLib);
+  if (!ok) return { written: false, cancelled: true, message: "The DJ said no. Nothing was written." };
+
+  const rb = await rekordboxDir(stick.handle);
+  if (await sha256(await readFile(rb, "export.pdb")) !== stick.sha) {
+    await openStick(stick.handle);
+    return { written: false, error: "The stick's library changed since it was opened (another app wrote to it). It has been re-read: plan the change again." };
+  }
+  let backup;
+  try { backup = await backupStick(plan.changes.join("; ").slice(0, 160)); }
+  catch (e) { return { written: false, error: "Backup failed, so nothing was written: " + e.message }; }
+
+  const newBytes = py.FS.readFile(stick.root + "/" + "pending-export.pdb");
+  try {
+    const back = await writeExportPdb(newBytes);
+    py.FS.writeFile(stick.root + "/readback.pdb", back);
+    web.check_written(stick.root + "/readback.pdb");
+    await reloadAfterWrite(back);
+    return { written: true, changes: plan.changes, backup: backup.name, pages_changed: plan.pages_changed,
+      exportLibrary_db: stick.hasOneLibrary ? "not updated (the browser can't write it yet): newer players won't show this change" : "none on this stick" };
+  } catch (e) {
+    const why = pyErr(e);
+    try {
+      const old = await readFile(backup.dir, "export.pdb");
+      const back = await writeExportPdb(old);
+      if (await sha256(back) !== backup.manifest.files["export.pdb"].sha256) throw new Error("restored file reads back different");
+      await reloadAfterWrite(back);
+      return { written: false, error: `The write failed a check (${why}). The backup was put back and the stick is as it was.` };
+    } catch (e2) {
+      return { written: false, error: `The write failed (${why}) AND putting the backup back failed (${e2.message}). Don't use the stick. The backup is saved in this browser as ${backup.name}: use Save next to it in the sidebar.` };
+    }
+  }
+}
+
+async function restoreBackup(b) {
+  if (!stick) return;
+  const files = Object.keys(b.manifest.files);
+  const ok = await confirmChange(`Restore ${stick.name}?`,
+    `<p>This overwrites these files in <code>PIONEER/rekordbox</code> on the stick with the backup from <b>${esc(new Date(b.manifest.made).toLocaleString())}</b>:</p><ul>${files.map(f => `<li><code>${esc(f)}</code></li>`).join("")}</ul>` +
+    `<p class="muted">It backs up the stick as it is now first, so you can undo this.</p>`);
+  if (!ok) return;
+  try {
+    const before = await backupStick(`before restoring ${b.name}`);
+    const rb = await rekordboxDir(stick.handle);
+    for (const f of files) {
+      const bytes = await readFile(b.dir, f);
+      if (await sha256(bytes) !== b.manifest.files[f].sha256) throw new Error(`the backup's ${f} is damaged; nothing more written`);
+      const w = await (await rb.getFileHandle(f, { create: true })).createWritable({ keepExistingData: false });
+      await w.write(bytes); await w.close();
+      if (await sha256(await readFile(rb, f)) !== b.manifest.files[f].sha256) throw new Error(`${f} read back different`);
+    }
+    await openStick(stick.handle);
+    setStickStatus(`Restored the backup from ${new Date(b.manifest.made).toLocaleString()}. The state before is backed up as ${before.name}.`, "ok");
+  } catch (e) { setStickStatus("Restore failed: " + e.message + ". Check the backups list; the state before the restore was backed up first.", "bad"); }
+}
+
+/* ---------------- Sign-in ---------------- */
+const auth = () => JSON.parse(localStorage.getItem("dj4eva-auth") || "null");
+const setAuth = a => { a ? localStorage.setItem("dj4eva-auth", JSON.stringify(a)) : localStorage.removeItem("dj4eva-auth"); renderAuth(); };
+
+// Sign-ins that hand back an API key on the user's account (OpenRouter's PKCE flow; TrustedRouter's copy of it).
+const KEY_SIGNIN = {
+  openrouter: { auth: "https://openrouter.ai/auth", exchange: "https://openrouter.ai/api/v1/auth/keys" },
+  trustedrouter: { auth: "https://trustedrouter.com/v1/auth", exchange: "https://trustedrouter.com/v1/auth/keys" },
+};
+async function startSignin(provider) {
+  const verifier = randomString(48), state = randomString(16);
+  const challenge = b64url(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
+  let url;
+  if (KEY_SIGNIN[provider]) {
+    url = KEY_SIGNIN[provider].auth + "?" + new URLSearchParams({ callback_url: REDIRECT, code_challenge: challenge, code_challenge_method: "S256", state, key_label: "DJ4EVA" });
+  } else if (provider === "pollinations") {
+    url = "https://enter.pollinations.ai/authorize?" + new URLSearchParams({ response_type: "code", redirect_uri: REDIRECT, state, code_challenge: challenge, code_challenge_method: "S256" });
+  } else {
+    let client = JSON.parse(localStorage.getItem("dj4eva-aisa-client") || "null");
+    if (!client || client.redirect_uri !== REDIRECT) {
+      const r = await fetch(AISA_AUTH + "/oauth/register", { method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ client_name: "DJ4EVA", redirect_uris: [REDIRECT], grant_types: ["authorization_code", "refresh_token"],
+          response_types: ["code"], token_endpoint_auth_method: "none", scope: "openid profile email offline_access" }) });
+      if (!r.ok) throw new Error(`AISA wouldn't register the app (${r.status}): ${(await r.text()).slice(0, 200)}`);
+      client = { redirect_uri: REDIRECT, client_id: (await r.json()).client_id };
+      localStorage.setItem("dj4eva-aisa-client", JSON.stringify(client));
+    }
+    url = AISA_AUTH + "/oauth/authorize?" + new URLSearchParams({ response_type: "code", client_id: client.client_id, redirect_uri: REDIRECT,
+      scope: "openid profile email offline_access", state, code_challenge: challenge, code_challenge_method: "S256" });
+  }
+  sessionStorage.setItem("dj4eva-signin", JSON.stringify({ provider, verifier, state }));
+  location.assign(url);
+}
+
+async function finishSignin() {
+  const q = new URLSearchParams(location.search);
+  if (!q.has("code") && !q.has("error")) return;
+  history.replaceState(null, "", location.pathname);
+  const pending = JSON.parse(sessionStorage.getItem("dj4eva-signin") || "null");
+  sessionStorage.removeItem("dj4eva-signin");
+  if (q.has("error")) return showError(`Sign-in stopped: ${q.get("error_description") || q.get("error")}`);
+  if (!pending || q.get("state") !== pending.state) return showError("Sign-in didn't match the one this page started. Try again.");
+  const name = PROVIDERS[pending.provider].name;
+  if (KEY_SIGNIN[pending.provider]) {
+    const r = await fetch(KEY_SIGNIN[pending.provider].exchange, { method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ code: q.get("code"), code_verifier: pending.verifier, code_challenge_method: "S256" }) });
+    if (!r.ok) return showError(`${name} sign-in failed (${r.status}).`);
+    setAuth({ provider: pending.provider, kind: "oauth", token: (await r.json()).key });
+  } else if (pending.provider === "pollinations") {
+    const r = await fetch("https://enter.pollinations.ai/api/oauth/token", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ grant_type: "authorization_code", code: q.get("code"), redirect_uri: REDIRECT, code_verifier: pending.verifier }) });
+    if (!r.ok) return showError(`${name} sign-in failed (${r.status}).`);
+    const t = await r.json();
+    setAuth({ provider: "pollinations", kind: "oauth", token: t.access_token, expires: Date.now() + (t.expires_in || 604800) * 1000 });
+  } else {
+    const client = JSON.parse(localStorage.getItem("dj4eva-aisa-client"));
+    const r = await fetch(AISA_AUTH + "/oauth/token", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ grant_type: "authorization_code", code: q.get("code"), redirect_uri: REDIRECT, client_id: client.client_id, code_verifier: pending.verifier }) });
+    if (!r.ok) return showError(`AISA sign-in failed (${r.status}).`);
+    const t = await r.json();
+    setAuth({ provider: "aisa", kind: "oauth", token: t.access_token, refresh: t.refresh_token, expires: Date.now() + (t.expires_in || 3600) * 1000 });
+  }
+}
+
+async function token() {
+  const a = auth();
+  if (!a) throw new Error("Connect an AI first (Sign in, top right).");
+  if (a.provider === "aisa" && a.kind === "oauth" && a.expires && Date.now() > a.expires - 60000) {
+    const client = JSON.parse(localStorage.getItem("dj4eva-aisa-client"));
+    const r = await fetch(AISA_AUTH + "/oauth/token", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ grant_type: "refresh_token", refresh_token: a.refresh, client_id: client.client_id }) });
+    if (!r.ok) { setAuth(null); throw new Error("Your AISA sign-in expired. Sign in again."); }
+    const t = await r.json();
+    setAuth({ ...a, token: t.access_token, refresh: t.refresh_token || a.refresh, expires: Date.now() + (t.expires_in || 3600) * 1000 });
+  }
+  if (a.provider === "pollinations" && a.kind === "oauth" && a.expires && Date.now() > a.expires) { setAuth(null); throw new Error("Your Pollinations sign-in expired after 7 days. Sign in again."); }
+  return auth().token;
+}
+
+async function signOut() {
+  const a = auth();
+  if (a?.provider === "aisa" && a.kind === "oauth") {
+    const client = JSON.parse(localStorage.getItem("dj4eva-aisa-client") || "null");
+    if (client) fetch(AISA_AUTH + "/oauth/token/revoke", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ token: a.refresh || a.token, client_id: client.client_id }) }).catch(() => {});
+  }
+  setAuth(null);
+}
+
+const modelKey = () => "dj4eva-model-" + auth().provider + (auth().base ? ":" + auth().base : "");
+async function loadModels() {
+  const a = auth(); if (!a) return;
+  const p = providerOf(a);
+  let ids = [];
+  try {
+    const r = await fetch(p.base + "/models", { headers: { authorization: "Bearer " + await token(), ...(p.headers || {}) } });
+    const data = (await r.json()).data || [];
+    ids = data.filter(m => !p.toolsOnly || (m.supported_parameters || []).includes("tools")).map(m => m.id).sort();
+  } catch {}
+  const suggested = [];
+  for (const s of p.suggested) { const hit = ids.find(id => typeof s === "string" ? id === s : s.test(id)); if (hit && !suggested.includes(hit)) suggested.push(hit); }
+  const saved = localStorage.getItem(modelKey());
+  if (!ids.length) for (const f of [saved, ...(p.fallback || [])]) if (f && !suggested.includes(f)) suggested.push(f);
+  const opt = id => `<option>${esc(id)}</option>`;
+  const rest = ids.filter(id => !suggested.includes(id));
+  const sel = $("model");
+  sel.innerHTML = (suggested.length ? `<optgroup label="Suggested">${suggested.map(opt).join("")}</optgroup>` : "") +
+    (rest.length ? `<optgroup label="All">${rest.map(opt).join("")}</optgroup>` : "") + `<option value="__other">Other model…</option>`;
+  sel.value = saved && [...sel.options].some(o => o.value === saved) ? saved : sel.options[0].value;
+  if (sel.value === "__other") sel.onchange();
+  sel.hidden = false;
+}
+$("model").onchange = () => {
+  const sel = $("model");
+  if (sel.value === "__other") {
+    const id = (prompt("Model id, exactly as the provider names it:") || "").trim();
+    if (!id) { sel.selectedIndex = 0; return; }
+    sel.insertAdjacentHTML("afterbegin", `<option>${esc(id)}</option>`); sel.value = id;
+  }
+  localStorage.setItem(modelKey(), sel.value);
+};
+
+let house = { on: true, remaining: null, daily: 20 };
+function renderAuth() {
+  const a = auth();
+  $("aiLabel").textContent = a ? providerOf(a).name
+    : `Free house AI${house.remaining !== null ? ` · ${house.remaining} of ${house.daily} left today` : ""}`;
+  $("aiChip").classList.toggle("on", !!a || (house.on && house.remaining !== 0));
+  $("signBtn").textContent = a ? "Back to house AI" : "Use my own AI";
+  $("model").hidden = !a;
+  if (a) loadModels();
+}
+fetch("/api/chat").then(r => r.ok ? r.json() : null).then(h => { if (h) { house = h; renderAuth(); } }).catch(() => {});
+$("signBtn").onclick = () => auth() ? signOut() : $("signinDlg").showModal();
+if (!("showDirectoryPicker" in window)) { $("connectBtn").disabled = true; setStickStatus("This browser can't open a USB stick from a web page. Use Chrome, Edge, Brave, Arc or Opera on a computer."); }
+$("signinClose").onclick = () => $("signinDlg").close();
+$("orSignin").onclick = () => startSignin("openrouter").catch(e => { $("signinDlg").close(); showError(e.message); });
+$("aisaSignin").onclick = () => startSignin("aisa").catch(e => { $("signinDlg").close(); showError(e.message); });
+$("trSignin").onclick = () => startSignin("trustedrouter").catch(e => { $("signinDlg").close(); showError(e.message); });
+$("polSignin").onclick = () => startSignin("pollinations").catch(e => { $("signinDlg").close(); showError(e.message); });
+$("keyProvider").innerHTML = Object.entries(PROVIDERS).map(([id, p]) => `<option value="${id}">${esc(p.name)}</option>`).join("");
+$("keyProvider").onchange = () => {
+  const p = PROVIDERS[$("keyProvider").value];
+  $("customBase").hidden = $("keyProvider").value !== "custom";
+  $("keyLink").hidden = !p.keys; $("keyLink").href = p.keys || "#";
+  $("keyInput").placeholder = $("keyProvider").value === "custom" ? "optional for local servers" : "";
+};
+$("keyProvider").onchange();
+$("keySave").onclick = () => {
+  const provider = $("keyProvider").value, key = $("keyInput").value.trim();
+  let base;
+  if (provider === "custom") {
+    try { base = new URL($("baseInput").value.trim()).href.replace(/\/+$/, ""); } catch { $("baseInput").focus(); return; }
+  } else if (!key) return;
+  setAuth({ provider, kind: "key", token: key || "none", ...(base ? { base } : {}) }); $("keyInput").value = ""; $("signinDlg").close();
+};
+
+/* ---------------- The agent ---------------- */
+async function runTool(name, args) {
+  await engine;
+  if (!stick) return { error: "No stick is open. Ask the DJ to open their USB stick (button at the top)." };
+  if (name === "check_stick") return checkStick(args.limit || 20);
+  if (name === "change_stick_playlists") return changePlaylists(args.changes || []);
+  if (name === "get_track_cues" || name === "find_tracks_without_cues") {
+    const max = name === "get_track_cues" ? 50 : 300;
+    if (!args.ids?.length) return { error: "pass ids (for example a playlist's tracks)" };
+    if (args.ids.length > max) return { error: `at most ${max} ids at a time: the browser copies each analysis file from the stick` };
+    await copyAnalysis(args.ids);
+  }
+  try { return JSON.parse(web.call(name, JSON.stringify(args))); }
+  catch (e) { return { error: pyErr(e) }; }
+}
+
+let messages = [];
+async function completeHouse() {
+  for (let attempt = 0; ; attempt++) {
+    const r = await fetch("/api/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ messages }) });
+    if (r.headers.has("x-house-remaining")) { house.remaining = +r.headers.get("x-house-remaining"); renderAuth(); }
+    if (r.ok) { const j = await r.json(); if (j.error) throw new Error(j.error.message || "The house AI had a problem."); return j.choices[0].message; }
+    let j = {}; try { j = await r.json(); } catch {}
+    if (j.error === "house_limit" || j.error === "house_off") {
+      if (j.error === "house_limit") { house.remaining = 0; renderAuth(); }
+      const e = new Error(j.message); e.offerOwnAi = true; throw e;
+    }
+    if (r.status >= 500 && attempt < 2) { await sleep(1500 * (attempt + 1)); continue; }
+    throw new Error(j.message || `The house AI had a problem (${r.status}).`);
+  }
+}
+async function complete() {
+  const a = auth();
+  if (!a) return completeHouse();
+  const p = providerOf(a);
+  for (let attempt = 0; ; attempt++) {
+    const r = await fetch(p.base + "/chat/completions", { method: "POST",
+      headers: { "content-type": "application/json", authorization: "Bearer " + await token(), ...(p.headers || {}),
+        ...(a.provider === "openrouter" ? { "HTTP-Referer": "https://yourenevergonnabelieveit.com/", "X-Title": "DJ4EVA" } : {}) },
+      body: JSON.stringify({ model: $("model").value, messages: [{ role: "system", content: SYSTEM }, ...messages], tools: TOOLS, tool_choice: "auto" }) });
+    if (r.ok) { const j = await r.json(); if (j.error) throw new Error(j.error.message || JSON.stringify(j.error)); return j.choices[0].message; }
+    const text = await r.text();
+    if ((r.status === 429 || r.status >= 500) && attempt < 2) { await sleep(1500 * (attempt + 1)); continue; }
+    if (r.status === 401) throw new Error(`${p.name} didn't accept the sign-in (401). Sign out and in again.`);
+    if (r.status === 402) throw new Error(`${p.name} says the account is out of credit (402).`);
+    let msg = text; try { msg = JSON.parse(text).error?.message || text; } catch {}
+    throw new Error(`${p.name} error ${r.status}: ${String(msg).slice(0, 300)}`);
+  }
+}
+
+function md(text) {
+  const lines = esc(text || "").replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").split("\n");
+  let html = "", list = null;
+  for (const l of lines) {
+    const m = l.match(/^\s*(?:([-*•])|(\d+)[.)])\s+(.*)/);
+    if (m) { const kind = m[1] ? "ul" : "ol"; if (list !== kind) { if (list) html += `</${list}>`; html += `<${kind}>`; list = kind; } html += `<li>${m[3]}</li>`; continue; }
+    if (list) { html += `</${list}>`; list = null; }
+    if (l.trim()) html += `<p>${l.replace(/^#+\s*/, "")}</p>`;
+  }
+  return html + (list ? `</${list}>` : "");
+}
+function add(cls, html) {
+  $("welcome")?.remove();
+  const el = document.createElement("div"); el.className = "msg " + cls; el.innerHTML = html;
+  $("log").append(el); $("log").scrollTop = $("log").scrollHeight; return el;
+}
+function showError(text) { add("err", esc(text)); }
+function addTool(name, args, result) {
+  const d = document.createElement("details"); d.className = "tool";
+  const brief = result?.error ? ` · ${result.error}` : result?.cancelled ? " · not approved" : result?.written ? " · written" : "";
+  d.innerHTML = `<summary>${esc(LABELS[name] || name)}${esc(brief)}</summary><pre>${esc(name + " " + JSON.stringify(args))}\n\n${esc(JSON.stringify(result, null, 1).slice(0, 4000))}</pre>`;
+  $("log").append(d); $("log").scrollTop = $("log").scrollHeight;
+}
+
+let busy = false;
+async function ask(text) {
+  if (busy || !text.trim()) return;
+  busy = true; $("send").disabled = true;
+  add("me", esc(text));
+  messages.push({ role: "user", content: text });
+  const wait = add("thinking", "Thinking…");
+  try {
+    for (let round = 0; round < 16; round++) {
+      const m = await complete();
+      messages.push({ role: "assistant", content: m.content ?? "", ...(m.tool_calls?.length ? { tool_calls: m.tool_calls } : {}) });
+      if (m.content) $("log").insertBefore(Object.assign(document.createElement("div"), { className: "msg ai", innerHTML: md(m.content) }), wait);
+      if (!m.tool_calls?.length) break;
+      for (const c of m.tool_calls) {
+        let args = {}; try { args = JSON.parse(c.function.arguments || "{}"); } catch {}
+        wait.textContent = (LABELS[c.function.name] || c.function.name) + "…";
+        const result = await runTool(c.function.name, args);
+        addTool(c.function.name, args, result);
+        $("log").append(wait);
+        let content = JSON.stringify(result);
+        if (content.length > 60000) content = content.slice(0, 60000) + ' …(cut: ask for fewer with "limit")';
+        messages.push({ role: "tool", tool_call_id: c.id, content });
+      }
+      wait.textContent = "Thinking…";
+    }
+  } catch (e) {
+    showError(e.message);
+    if (e.offerOwnAi) { const b = add("ai", `<button class="small">Use my own AI account</button>`); b.querySelector("button").onclick = () => $("signinDlg").showModal(); }
+  }
+  wait.remove(); busy = false; $("send").disabled = false; $("input").focus();
+}
+
+$("ask").onsubmit = e => { e.preventDefault(); const t = $("input").value; $("input").value = ""; ask(t); };
+$("input").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("ask").requestSubmit(); } };
+$("input").oninput = () => { $("input").style.height = "auto"; $("input").style.height = $("input").scrollHeight + "px"; };
+$("prompts").onclick = e => { if (e.target.tagName === "BUTTON") ask(e.target.textContent); };
+$("newChat").onclick = () => { messages = []; $("log").innerHTML = ""; };
+
+renderAuth();
+finishSignin().catch(e => showError(e.message));
+
+// For automated tests on a local copy: open a stick from bytes instead of the picker.
+if (location.hostname === "localhost" || location.hostname === "127.0.0.1") window.dj4eva = { engine, openStick, runTool, get stick() { return stick; }, get web() { return web; } };
 </script>
 </body>
 </html>

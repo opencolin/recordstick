@@ -62,5 +62,5 @@ def test_track_files(loaded):
 def test_web_bundle_is_up_to_date():
     sys.path.insert(0, str(ROOT / "scripts"))
     import build_web
-    built = json.loads((ROOT / "site" / "app" / "py-bundle.json").read_text())
+    built = json.loads((ROOT / "site" / "py-bundle.json").read_text())
     assert built["version"] == build_web.bundle()["version"], "run: python3 scripts/build_web.py"

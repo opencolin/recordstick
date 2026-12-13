@@ -1,0 +1,10 @@
+{
+  "name": "dj4eva-web",
+  "private": true,
+  "type": "module",
+  "description": "The DJ4EVA web app (site/) and its house-AI server function (api/).",
+  "license": "AGPL-3.0-or-later",
+  "dependencies": {
+    "@vercel/functions": "^4.0.0"
+  }
+}

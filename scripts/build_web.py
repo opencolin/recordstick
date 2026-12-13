@@ -1,4 +1,4 @@
-"""Bundle the Python package for the web app (site/app/py-bundle.json), which loads it into Pyodide.
+"""Bundle the Python package for the web app (site/py-bundle.json), which loads it into Pyodide.
 
 Run after changing anything in src/dj4eva:  python3 scripts/build_web.py
 tests/test_web.py fails while the bundle is out of date.
@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "src" / "dj4eva"
-OUT = ROOT / "site" / "app" / "py-bundle.json"
+OUT = ROOT / "site" / "py-bundle.json"
 SKIP = {"server.py"}  # needs the MCP SDK; the web app has its own tool loop
 
 
