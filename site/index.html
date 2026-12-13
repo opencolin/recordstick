@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>You’re never gonna believe it by DJ4EVA</title>
-<meta name="claude:search" content="A landing page for You’re never gonna believe it by DJ4EVA, an MCP server that lets Claude or ChatGPT search a DJ's rekordbox USB stick and build themed playlists. It shows a chat where Claude builds a Christmas playlist, the resulting tracklist as a waveform strip, how it works in four steps, example prompts for DJs, the seven tools, and Add to Claude, Add to ChatGPT and Add MCP install steps. Bold red poster style with black type.">
+<meta name="claude:search" content="A landing page for You’re never gonna believe it by DJ4EVA, an MCP server that lets Claude or ChatGPT search a DJ's rekordbox USB stick and build themed playlists. It shows a chat where Claude builds a Christmas playlist, the resulting tracklist as a waveform strip, how it works in four steps, example prompts for DJs, the seven tools, upcoming USB stick backup and write tools, and Add to Claude, Add to ChatGPT and Add MCP install steps. Bold red poster style with black type.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -100,6 +100,13 @@ nav .links a:hover{text-decoration:underline}
 .steps2 li{margin:6px 0}
 .warn{border-left:3px solid #ff5a3c;padding:8px 14px;margin-top:16px;color:#e8dcd5;max-width:70ch}
 
+/* next */
+.nextlist{display:grid;gap:0}
+.nextlist div{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}
+.nextlist b{font-stretch:75%;font-size:21px;line-height:1.15}
+.nextlist p{margin:0;font-size:15px;color:var(--soft)}
+@media(max-width:520px){.nextlist div{grid-template-columns:minmax(0,1fr);gap:4px}}
+
 /* steps */
 .steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,2.4vw,32px);margin-top:30px}
 .step{border-top:3px solid var(--ink);padding-top:14px}
@@ -155,7 +162,7 @@ footer .in{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
     <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="9" width="20" height="14" rx="3" fill="currentColor"/><rect x="22" y="12" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M6 16h2M10 13v6M13 11v10M16 14v4" stroke="var(--red)" stroke-width="2" stroke-linecap="round"/></svg>
     <span>You’re never gonna believe it<small>by DJ4EVA</small></span>
   </a>
-  <div class="links"><a href="#examples">Examples</a><a href="#how">How it works</a><a href="#tools">Tools</a><a href="#install">Install</a><a href="#faq">FAQ</a></div>
+  <div class="links"><a href="#examples">Examples</a><a href="#how">How it works</a><a href="#tools">Tools</a><a href="#install">Install</a><a href="#next">Coming next</a><a href="#faq">FAQ</a></div>
 </nav>
 
 <header class="band" id="top" style="padding-top:0">
@@ -243,6 +250,17 @@ footer .in{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
     <div class="tabs" role="tablist" id="tabs"></div>
     <div id="panel"></div>
     <div class="req"><span><b>DJ4EVA_PDB</b> path to export.pdb (required)</span><span><b>DJ4EVA_ROOT</b> where the stick mounts, for playlist paths</span><span><b>DJ4EVA_PLAYLISTS</b> output folder, default ~/DJ4EVA/playlists</span></div>
+  </div>
+</section>
+
+<section class="band paper" id="next" aria-labelledby="nx">
+  <div class="in two">
+    <div>
+      <h2 id="nx">Coming next: it looks after your stick too</h2>
+      <p>We built a 15,617-track USB stick without rekordbox, backing up before every write and checking after. Those steps are going into the server as tools, so you can ask your AI to do them safely.</p>
+      <p class="note" style="font-size:15px">In progress, not in the current release. Watch the <a href="https://github.com/opencolin/dj4eva-library">GitHub repo</a>.</p>
+    </div>
+    <div class="nextlist" id="nextlist"></div>
   </div>
 </section>
 
@@ -364,6 +382,13 @@ const EX = [
 const ex = document.getElementById("exgrid");
 ex.innerHTML = EX.map((e, i) => `<button type="button" id="ex-${i}"><span class="when">${esc(e[0])}</span><q>${esc(e[1])}</q><span class="how"><code>${esc(e[2])}</code><span class="ok">Copy</span></span></button>`).join("");
 ex.querySelectorAll("button").forEach((b, i) => b.addEventListener("click", () => copy(EX[i][1], b.querySelector(".ok"), "Copy")));
+
+const NEXT = [["Back up before anything", "A full snapshot of the stick's library folder, with a checksum for every file, before any write."],
+  ["Check a stick", "Opens the library like a player would and lists missing audio, missing waveforms and broken playlist entries."],
+  ["Put a playlist on the stick", "The themed playlist you just approved goes onto the stick as a rekordbox playlist. Tracks already there are not copied again."],
+  ["Restore in one step", "If a check fails after a write, the snapshot goes back automatically and you're told what happened."]];
+document.getElementById("nextlist").innerHTML = NEXT.map(n => `<div><b>${esc(n[0])}</b><p>${esc(n[1])}</p></div>`).join("");
+
 }
 </script>
 </body>
