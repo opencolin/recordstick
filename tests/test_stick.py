@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 
 from dj4eva import stick
+from dj4eva.pdbwrite import playlist_state
 from dj4eva.pdb import Pdb
 from dj4eva.pdbwrite import PAGE, PdbWriteError, PdbWriter, encode_string, pad4, verify_added_playlist
 
@@ -150,3 +151,59 @@ def test_restore_refuses_unsafe_backups(fake_stick, tmp_path):
     with pytest.raises(stick.StickError, match="not a backup"):
         stick.restore(elsewhere, fake_stick)
     assert not (tmp_path / "evil.txt").exists()
+
+
+def _names(tree):
+    out = []
+    for n in tree:
+        out.append(n.get("playlist") or n.get("folder"))
+        out += [f"  {x}" for x in _names(n.get("items", []))]
+    return out
+
+
+def test_edit_playlists_in_one_batch(fake_stick):
+    t = lambda *ns: [f"/Contents/t{n}.mp3" for n in ns]
+    stick.put_playlist(fake_stick, "Warmup", t(1, 2))
+    out = stick.change_playlists(fake_stick, [
+        {"op": "create_folder", "name": "Gigs"},
+        {"op": "create", "name": "Friday", "tracks": t(1, 2, 3), "folder": "Gigs"},
+        {"op": "add_tracks", "target": "Gigs/Friday", "tracks": t(5), "position": 0},
+        {"op": "remove_tracks", "target": "Friday", "tracks": t(2)},
+        {"op": "rename", "target": "Warmup", "name": "Warm-up"},
+        {"op": "move", "target": "Gigs", "folder": None, "position": 0},
+    ])
+    assert len(out["changes"]) == 6
+    tree = stick.list_playlists(fake_stick)["tree"]
+    assert _names(tree) == ["Gigs", "  Friday", "Warm-up"]
+    _, lists, _ = playlist_state((fake_stick / "PIONEER/rekordbox/export.pdb").read_bytes())
+    assert sorted(lists.values()) == [[1, 2], [5, 1, 3]]
+    # reorder, then delete the folder with what's in it
+    stick.change_playlists(fake_stick, [{"op": "set_tracks", "target": "Gigs/Friday", "tracks": t(3, 1)}])
+    with pytest.raises(stick.StickError, match="not empty"):
+        stick.change_playlists(fake_stick, [{"op": "delete", "target": "Gigs"}])
+    stick.change_playlists(fake_stick, [{"op": "delete", "target": "Gigs", "recursive": True}])
+    assert _names(stick.list_playlists(fake_stick)["tree"]) == ["Warm-up"]
+    _, lists, _ = playlist_state((fake_stick / "PIONEER/rekordbox/export.pdb").read_bytes())
+    assert list(lists.values()) == [[1, 2]]
+    assert len(stick.list_backups()) == 4  # one per batch
+
+
+def test_bad_batch_changes_nothing(fake_stick):
+    before = (fake_stick / "PIONEER/rekordbox/export.pdb").read_bytes()
+    with pytest.raises(stick.StickError):
+        stick.change_playlists(fake_stick, [
+            {"op": "create", "name": "Ok", "tracks": ["/Contents/t1.mp3"]},
+            {"op": "rename", "target": "Does not exist", "name": "x"},
+        ])
+    assert (fake_stick / "PIONEER/rekordbox/export.pdb").read_bytes() == before
+    assert stick.list_backups() == []
+
+
+def test_ready_for_set(fake_stick):
+    r = stick.ready_for_set(fake_stick)
+    assert r["ready"] and r["tracks"] == 5
+    assert any("no analysis file" in w["problem"] for w in r["warnings"])
+    (fake_stick / "Contents" / "t1.mp3").unlink()
+    stick.put_playlist(fake_stick, "Gig", ["/Contents/t1.mp3", "/Contents/t2.mp3"])
+    r = stick.ready_for_set(fake_stick, playlists=["Gig"])
+    assert not r["ready"] and r["tracks"] == 2 and r["blocking"][0]["problem"] == "audio file missing"

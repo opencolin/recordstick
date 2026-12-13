@@ -17,7 +17,7 @@ import time
 from pathlib import Path
 
 from .pdb import Pdb
-from .pdbwrite import PdbWriteError, PdbWriter, verify_added_playlist
+from .pdbwrite import PdbWriteError, PdbWriter, playlist_state, verify_playlist_change
 
 DB = Path("PIONEER") / "rekordbox"
 
@@ -187,48 +187,291 @@ def check(root: str | Path, limit: int = 20) -> dict:
                          "dangling_playlist_entries": dangling[:limit]}}
 
 
-def _rekordcrate_check(path: Path, name: str) -> str:
+NEVER_PLAYABLE = {".ogg", ".oga", ".opus", ".wma", ".ape", ".dsf", ".dff", ".mka", ".webm"}
+NEWER_PLAYERS_ONLY = {".flac": "FLAC", ".alac": "ALAC"}  # .m4a may also be ALAC; not checked
+
+
+def filesystem(root: str | Path) -> dict:
+    """Filesystem and partition scheme of the volume, where the OS can tell us."""
+    import platform
+    import plistlib
+    out = {"filesystem": "unknown", "partition_scheme": "unknown"}
+    try:
+        if platform.system() == "Darwin":
+            info = plistlib.loads(subprocess.run(["diskutil", "info", "-plist", str(root)],
+                                                 capture_output=True, timeout=20).stdout)
+            out["filesystem"] = info.get("FilesystemUserVisibleName") or info.get("FilesystemType", "unknown")
+            whole = info.get("ParentWholeDisk")
+            if whole:
+                disk = plistlib.loads(subprocess.run(["diskutil", "info", "-plist", whole],
+                                                     capture_output=True, timeout=20).stdout)
+                out["partition_scheme"] = {"FDisk_partition_scheme": "MBR", "GUID_partition_scheme": "GPT"}.get(
+                    disk.get("Content", ""), disk.get("Content") or "unknown")
+        elif platform.system() == "Linux":
+            r = subprocess.run(["findmnt", "-no", "FSTYPE", "--target", str(root)], capture_output=True, text=True, timeout=20)
+            out["filesystem"] = r.stdout.strip() or "unknown"
+    except (OSError, subprocess.SubprocessError, plistlib.InvalidFileException):
+        pass
+    return out
+
+
+def ready_for_set(root: str | Path, playlists: list[str] | None = None, limit: int = 20) -> dict:
+    """Everything that could go wrong at the venue, split into what blocks a track and what's worth a look.
+
+    playlists: only check the tracks in these playlists (names); default: the whole stick."""
+    root = Path(root)
+    c = check(root, limit)
+    pdb = Pdb(str(pdb_path(root)))
+    tracks = {t.id: t for t in pdb.tracks()}
+    scope = "whole stick"
+    if playlists:
+        tree, entries = pdb.playlists()
+        want = {pid for pid, (name, _, folder) in tree.items() if name in playlists and not folder}
+        unknown = set(playlists) - {tree[p][0] for p in want}
+        if unknown:
+            raise StickError(f"no playlist called {sorted(unknown)[0]!r} on the stick")
+        ids = {tid for pid in want for _, tid in entries.get(pid, [])}
+        tracks = {i: tracks[i] for i in ids if i in tracks}
+        scope = ", ".join(playlists)
+    on = lambda rel: rel and (root / rel.lstrip("/")).is_file()
+    blocking, warnings = [], []
+
+    def add(bucket, what, items):
+        if items:
+            bucket.append({"problem": what, "count": len(items),
+                           "examples": [f"{t.artist} - {t.title}" for t in items[:limit]]})
+
+    ts = list(tracks.values())
+    add(blocking, "audio file missing", [t for t in ts if not on(t.file_path)])
+    add(blocking, "format no Pioneer player reads (OGG, Opus, WMA, APE, DSD)",
+        [t for t in ts if Path(t.file_path).suffix.lower() in NEVER_PLAYABLE])
+    add(warnings, "FLAC or ALAC: newer players read it (e.g. CDJ-2000NXS2, CDJ-3000), older ones do not; check your model",
+        [t for t in ts if Path(t.file_path).suffix.lower() in NEWER_PLAYERS_ONLY])
+    add(warnings, "no analysis file (no waveform or beat grid on the player)",
+        [t for t in ts if not t.analyze_path or not on(t.analyze_path)])
+    add(warnings, "no BPM in the library", [t for t in ts if not t.bpm])
+    add(warnings, "file path over 255 characters", [t for t in ts if len(t.file_path) > 255])
+    if c["dangling_playlist_entries"]:
+        blocking.append({"problem": "playlist entries pointing at tracks that don't exist",
+                         "count": c["dangling_playlist_entries"]})
+    fs = filesystem(root)
+    name = fs["filesystem"].lower()
+    if "fat32" not in name and "msdos" not in name and "vfat" not in name and name != "unknown":
+        warnings.append({"problem": f"filesystem is {fs['filesystem']}: FAT32 is the safe choice for every Pioneer player"})
+    if fs["partition_scheme"] not in ("MBR", "unknown"):
+        warnings.append({"problem": f"partition scheme is {fs['partition_scheme']}: MBR is the safe choice for older players"})
+    if c["free_gb"] < 1:
+        warnings.append({"problem": f"only {c['free_gb']} GB free: players write history and settings to the stick"})
+    return {"stick": str(root), "checked": scope, "tracks": len(ts), "ready": not blocking,
+            "blocking": blocking, "warnings": warnings, **fs, "free_gb": c["free_gb"],
+            "playlists_on_stick": c["playlists"]}
+
+
+def eject(root: str | Path) -> dict:
+    """Flush and eject the stick so it is safe to pull out."""
+    import platform
+    root = Path(root)
+    system = platform.system()
+    if system == "Darwin":
+        cmd = ["diskutil", "eject", str(root)]
+    elif system == "Linux":
+        dev = subprocess.run(["findmnt", "-no", "SOURCE", "--target", str(root)], capture_output=True, text=True).stdout.strip()
+        if not dev:
+            raise StickError("could not find the device behind this mount point")
+        r = subprocess.run(["udisksctl", "unmount", "-b", dev], capture_output=True, text=True, timeout=120)
+        if r.returncode != 0:
+            raise StickError("unmount failed (is something still using the stick?): " + r.stderr.strip()[-200:])
+        cmd = ["udisksctl", "power-off", "-b", dev]
+    elif system == "Windows":
+        drive = str(root)[:2]
+        cmd = ["powershell", "-NoProfile", "-Command",
+               f"(New-Object -ComObject Shell.Application).Namespace(17).ParseName('{drive}').InvokeVerb('Eject')"]
+    else:
+        raise StickError(f"ejecting is not supported on {system}")
+    r = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+    if r.returncode != 0:
+        raise StickError("eject failed (is something still using the stick?): " + (r.stderr or r.stdout).strip()[-200:])
+    return {"stick": str(root), "ejected": True, "message": "Safe to unplug."}
+
+
+def _rekordcrate_check(path: Path, name: str = "") -> str:
     exe = os.environ.get("DJ4EVA_REKORDCRATE") or shutil.which("rekordcrate")
     if not exe:
         return "rekordcrate not installed (skipped)"
     r = subprocess.run([exe, "dump-pdb", str(path)], capture_output=True, text=True, timeout=300)
     if r.returncode != 0:
         raise StickError("rekordcrate could not read the new database: " + r.stderr.strip()[-300:])
-    if f'DeviceSQLString("{name}")' not in r.stdout and name.isascii():
+    if name and f'DeviceSQLString("{name}")' not in r.stdout and name.isascii():
         raise StickError("rekordcrate does not see the new playlist")
     return "rekordcrate reads it"
 
 
-def put_playlist(root: str | Path, name: str, file_paths: list[str], note: str = "") -> dict:
-    """Add a playlist of tracks already on the stick, identified by their path on the stick."""
+def list_playlists(root: str | Path) -> dict:
+    """The stick's playlist tree as the player shows it."""
+    tree, lists, order = playlist_state(pdb_path(root).read_bytes())
+
+    def node(pid: int) -> dict:
+        name, _parent, folder = tree[pid]
+        if folder:
+            return {"id": pid, "folder": name, "items": [node(c) for c in order.get(pid, [])]}
+        return {"id": pid, "playlist": name, "tracks": len(lists.get(pid, []))}
+    return {"stick": str(root), "tree": [node(c) for c in order.get(0, [])]}
+
+
+OPS = ("create", "create_folder", "rename", "delete", "set_tracks", "add_tracks", "remove_tracks", "move")
+
+
+def change_playlists(root: str | Path, ops: list[dict], note: str = "") -> dict:
+    """Apply several playlist changes as one write: one backup, one proof, one swap.
+
+    Each op is a dict with "op" (one of OPS). Playlists and folders are named by id, by name, or by a
+    path like "Gigs/Friday". Tracks are given as paths on the stick ("tracks").
+    Keys: create(name, tracks, folder?, position?), create_folder(name, folder?), rename(target, name),
+    delete(target, recursive?), set_tracks(target, tracks), add_tracks(target, tracks, position?),
+    remove_tracks(target, tracks), move(target, folder, position?). folder "" or None = top level.
+    """
     root = Path(root)
     target = pdb_path(root)
     old = target.read_bytes()
     by_path = {t.file_path: t.id for t in Pdb(old).tracks()}
-    missing = [p for p in file_paths if p not in by_path]
-    if missing:
-        raise StickError(f"{len(missing)} track(s) are not on this stick, e.g. {missing[:3]}. "
-                         "Copying new music onto a stick is not supported yet.")
-    ids = [by_path[p] for p in file_paths]
-    w = PdbWriter(old)  # build and prove the new file before touching the stick
-    pid = w.add_playlist(name, ids)
+    tree, lists, order = playlist_state(old)  # the expected result, kept apart from the writer
+    w = PdbWriter(old)
+    done = []
+
+    def ids_of(paths) -> list[int]:
+        missing = [p for p in paths or [] if p not in by_path]
+        if missing:
+            raise StickError(f"{len(missing)} track(s) are not on this stick, e.g. {missing[:3]}. "
+                             "Copying new music onto a stick is not supported yet.")
+        return [by_path[p] for p in paths or []]
+
+    def ref(r, want_folder=None) -> int:
+        if r in (None, "", 0, "/"):
+            if want_folder is False:
+                raise StickError("say which playlist")
+            return 0
+        if isinstance(r, int) or (isinstance(r, str) and r.isdigit()):
+            pid = int(r)
+            if pid not in tree:
+                raise StickError(f"no playlist or folder with id {pid}")
+        else:
+            parent, pid = 0, None
+            parts = [x for x in str(r).split("/") if x]
+            for n, part in enumerate(parts):
+                hits = [c for c in order.get(parent, []) if tree[c][0] == part]
+                if not hits and n == 0 and len(parts) == 1:  # a bare name anywhere, if unique
+                    hits = [c for c in tree if tree[c][0] == part]
+                if len(hits) != 1:
+                    raise StickError(f"{'no' if not hits else 'more than one'} playlist or folder called {part!r}"
+                                     + ("; use its id or full path" if hits else ""))
+                pid = parent = hits[0]
+        if want_folder is not None and tree[pid][2] != want_folder:
+            raise StickError(f"{tree[pid][0]!r} is {'a playlist' if want_folder else 'a folder'}")
+        return pid
+
+    def place(pid: int, parent: int, position) -> None:
+        for kids in order.values():
+            if pid in kids:
+                kids.remove(pid)
+        kids = order.setdefault(parent, [])
+        kids.insert(len(kids) if position is None else max(0, min(int(position), len(kids))), pid)
+
+    for op in ops:
+        kind = op.get("op")
+        if kind not in OPS:
+            raise StickError(f"unknown op {kind!r}; use one of {', '.join(OPS)}")
+        if kind in ("create", "create_folder"):
+            parent = ref(op.get("folder"), want_folder=True)
+            folder = kind == "create_folder"
+            tids = [] if folder else ids_of(op.get("tracks"))
+            pid = w.add_playlist(op["name"], tids, parent, folder=folder)
+            tree[pid] = (op["name"], parent, folder)
+            if tids:
+                lists[pid] = tids
+            place(pid, parent, None)
+            if op.get("position") is not None:
+                w.move_node(pid, parent, int(op["position"]))
+                place(pid, parent, op["position"])
+            done.append(f"created {'folder' if folder else 'playlist'} {op['name']!r} ({len(tids)} tracks)")
+        elif kind == "rename":
+            pid = ref(op["target"])
+            w.rename_node(pid, op["name"])
+            done.append(f"renamed {tree[pid][0]!r} to {op['name']!r}")
+            tree[pid] = (op["name"],) + tree[pid][1:]
+        elif kind == "delete":
+            pid = ref(op["target"])
+            gone, todo = [], [pid]
+            while todo:
+                n = todo.pop()
+                gone.append(n)
+                todo += order.get(n, [])
+            if len(gone) > 1 and not op.get("recursive"):
+                raise StickError(f"folder {tree[pid][0]!r} is not empty; pass recursive to delete what's in it")
+            w.delete_node(pid, recursive=bool(op.get("recursive")))
+            done.append(f"deleted {tree[pid][0]!r}" + (f" and {len(gone) - 1} item(s) in it" if len(gone) > 1 else ""))
+            for n in gone:
+                tree.pop(n)
+                lists.pop(n, None)
+                order.pop(n, None)
+            for kids in order.values():
+                kids[:] = [c for c in kids if c not in gone]
+        elif kind in ("set_tracks", "add_tracks", "remove_tracks"):
+            pid = ref(op["target"], want_folder=False)
+            tids, cur = ids_of(op.get("tracks")), list(lists.get(pid, []))
+            if kind == "set_tracks":
+                new = tids
+            elif kind == "add_tracks":
+                at = len(cur) if op.get("position") is None else max(0, min(int(op["position"]), len(cur)))
+                new = cur[:at] + tids + cur[at:]
+            else:
+                drop = set(tids)
+                new = [t for t in cur if t not in drop]
+            w.set_tracks(pid, new)
+            lists[pid] = new
+            if not new:
+                lists.pop(pid)
+            done.append(f"{tree[pid][0]!r}: {len(cur)} -> {len(new)} tracks")
+        elif kind == "move":
+            pid = ref(op["target"])
+            parent = ref(op.get("folder"), want_folder=True)
+            w.move_node(pid, parent, None if op.get("position") is None else int(op["position"]))
+            tree[pid] = (tree[pid][0], parent, tree[pid][2])
+            place(pid, parent, op.get("position"))
+            done.append(f"moved {tree[pid][0]!r}")
     new = w.to_bytes()
-    verify_added_playlist(old, new, w.touched, pid, name, 0, ids)
-    bk = backup(root, note=note or f"before adding playlist {name!r}")
+    if new == old:
+        return {"stick": str(root), "changes": done, "note": "nothing to change"}
+    verify_playlist_change(old, new, w.touched, tree, lists, order)
+    out = _commit(root, new, note or "; ".join(done)[:200])
+    return {"stick": str(root), "changes": done, **out, "pages_changed": sorted(w.touched)}
+
+
+def _commit(root: Path, new: bytes, note: str) -> dict:
+    """Back up, swap in the new export.pdb, read it back; put the backup back on any failure."""
+    target = pdb_path(root)
+    bk = backup(root, note=note)
     try:
         if target.is_symlink():
             raise StickError("export.pdb is a link; refusing to write through it")
         _atomic_write(target, new)
         if target.read_bytes() != new:
             raise StickError("the stick returned different bytes than were written")
-        second = _rekordcrate_check(target, name)
+        second = _rekordcrate_check(target)
     except Exception as e:
         restore(bk["backup"], root)
         raise StickError(f"write failed and the backup was put back: {e}") from e
-    return {"stick": str(root), "playlist": name, "playlist_id": pid, "tracks": len(ids),
-            "backup": bk["backup"], "checks": ["structure and read-back verified", second],
-            "pages_changed": sorted(w.touched)}
+    return {"backup": bk["backup"], "checks": ["structure and read-back verified", second]}
+
+
+def put_playlist(root: str | Path, name: str, file_paths: list[str], note: str = "") -> dict:
+    """Add a playlist of tracks already on the stick, identified by their path on the stick."""
+    out = change_playlists(root, [{"op": "create", "name": name, "tracks": file_paths}],
+                           note=note or f"before adding playlist {name!r}")
+    tree, _, _ = playlist_state(pdb_path(root).read_bytes())
+    pid = max(i for i, v in tree.items() if v[0] == name and v[1] == 0)
+    return {"stick": out["stick"], "playlist": name, "playlist_id": pid, "tracks": len(file_paths),
+            "backup": out["backup"], "checks": out["checks"], "pages_changed": out["pages_changed"]}
 
 
 __all__ = ["StickError", "PdbWriteError", "find_sticks", "resolve_root", "backup", "list_backups",
-           "restore", "check", "put_playlist"]
+           "restore", "check", "ready_for_set", "eject", "filesystem", "put_playlist", "list_playlists", "change_playlists"]

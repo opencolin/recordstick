@@ -80,6 +80,98 @@ class Library:
         self.tracks = {t.id: t for t in Pdb(self.pdb_path).tracks()}
         self.loaded_at = time.time()
 
+    # ---- analysis files ----------------------------------------------------
+    def anlz_file(self, t: Track) -> Path | None:
+        """The track's ANLZ .DAT: on the stick if mounted, else next to the export.pdb copy."""
+        if not t.analyze_path:
+            return None
+        rel = t.analyze_path.lstrip("/")
+        pioneer = Path(self.pdb_path).parents[1]  # .../PIONEER (or a copy of it)
+        for c in (Path(self.root) / rel, pioneer / rel.split("/", 1)[-1] if rel.startswith("PIONEER/") else None):
+            if c is not None and c.is_file():
+                return c
+        return None
+
+    def cues(self, ids: list[int]) -> list[dict]:
+        from . import anlz
+        out = []
+        for i in ids:
+            t = self.tracks.get(i)
+            if not t:
+                continue
+            f = self.anlz_file(t)
+            info = {"available": False, "reason": "no analysis file found"} if f is None else anlz.read(f)
+            out.append(self.brief(t, **info))
+        return out
+
+    def without_cues(self, ids: list[int] | None = None, limit: int = 100) -> dict:
+        from . import anlz
+        pool = [self.tracks[i] for i in ids if i in self.tracks] if ids else list(self.tracks.values())
+        missing, no_file = [], 0
+        for t in pool:
+            f = self.anlz_file(t)
+            if f is None:
+                no_file += 1
+            elif not anlz.has_cues(f):
+                missing.append(t)
+        return {"checked": len(pool), "without_cues": len(missing), "no_analysis_file": no_file,
+                "with_cues": len(pool) - len(missing) - no_file,
+                "tracks": [self.brief(t) for t in missing[:limit]]}
+
+    # ---- duplicates --------------------------------------------------------
+    def duplicates(self, ids: list[int] | None = None, limit: int = 50) -> dict:
+        """Same song stored more than once: same artist and title (ignoring "Original Mix", case, accents,
+        punctuation) and lengths within 3 seconds. Suggests which copy to keep."""
+        import re
+        from collections import defaultdict
+
+        from . import anlz
+        from .themes import norm
+        pool = [self.tracks[i] for i in ids if i in self.tracks] if ids else list(self.tracks.values())
+        strip = re.compile(r"\b(original mix|original)\b")
+        groups = defaultdict(list)
+        for t in pool:
+            key = (norm(t.artist), strip.sub("", norm(t.title)).strip())
+            if key[1]:
+                groups[key].append(t)
+        lossless = {".flac", ".wav", ".aif", ".aiff", ".alac"}
+
+        def size(t):
+            try:
+                return os.path.getsize(os.path.join(self.root, t.file_path.lstrip("/")))
+            except OSError:
+                return None
+
+        out = []
+        for ts in groups.values():
+            ts.sort(key=lambda t: t.duration_s)
+            clusters, cur = [], [ts[0]]
+            for t in ts[1:]:
+                if t.duration_s - cur[-1].duration_s <= 3:
+                    cur.append(t)
+                else:
+                    clusters.append(cur)
+                    cur = [t]
+            clusters.append(cur)
+            for c in clusters:
+                if len(c) < 2:
+                    continue
+                rows = []
+                for t in c:
+                    f = self.anlz_file(t)
+                    rows.append({"id": t.id, "path": t.file_path, "format": Path(t.file_path).suffix.lower().lstrip("."),
+                                 "mb": round(size(t) / 2**20, 1) if size(t) else None,
+                                 "playlists": t.playlists, "has_cues": bool(f and anlz.has_cues(f)),
+                                 "play_count": t.play_count, "rating": t.rating})
+                best = max(rows, key=lambda r: (len(r["playlists"]) > 0, r["has_cues"],
+                                                "." + r["format"] in lossless, r["mb"] or 0, r["play_count"]))
+                out.append({"artist": c[0].artist, "title": c[0].title, "copies": rows, "keep": best["id"],
+                            "why_keep": "in a playlist" if best["playlists"] else "has cues" if best["has_cues"]
+                            else "lossless" if "." + best["format"] in lossless else "largest file"})
+        out.sort(key=lambda g: (g["artist"].lower(), g["title"].lower()))
+        return {"checked": len(pool), "duplicate_groups": len(out),
+                "extra_copies": sum(len(g["copies"]) - 1 for g in out), "groups": out[:limit]}
+
     # ---- views -------------------------------------------------------------
     def brief(self, t: Track, **extra) -> dict:
         d = {"id": t.id, "artist": t.artist, "title": t.title, "album": t.album, "genre": t.genre,

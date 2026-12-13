@@ -30,10 +30,12 @@ To build a themed playlist:
 4. Only when the DJ agrees, call save_playlist with the kept ids. It orders them for mixing by BPM and key.
 Never claim a track fits a theme because of how it sounds: this server only sees text metadata.
 
-USB stick tools: check_stick and backup_stick are safe any time. put_playlist_on_stick and
-restore_stick_backup change the stick: first tell the DJ exactly what will change (stick, playlist name,
-track count, or which backup), get a clear yes, then call with confirm=true. Every write backs up the
-stick's database first and puts it back automatically if a check fails."""
+USB stick tools: list_sticks, check_stick, ready_for_set, list_stick_playlists and backup_stick are safe
+any time. put_playlist_on_stick, change_stick_playlists and restore_stick_backup change the stick: first
+tell the DJ exactly what will change (stick, playlists, track counts, or which backup), get a clear yes,
+then call with confirm=true. Batch related playlist edits into one change_stick_playlists call. Every write
+backs up the stick's database first and puts it back automatically if a check fails. Only call eject_stick
+when the DJ asks to eject."""
 
 mcp = MCPServer("dj4eva-library", instructions=INSTRUCTIONS)
 _lib: Library | None = None
@@ -112,6 +114,32 @@ def save_playlist(
 
 
 @mcp.tool()
+def get_track_cues(ids: list[int]) -> list[dict]:
+    """Hot cues (A-H, with comments and colours), memory cues, loops and the beat grid (first beat, first
+    downbeat, tempo) for these tracks, read from their rekordbox analysis files. Use it to plan transitions."""
+    return lib().cues(ids)
+
+
+@mcp.tool()
+def find_tracks_without_cues(
+    ids: Annotated[list[int] | None, Field(description="Only check these tracks (e.g. a playlist); default: whole library")] = None,
+    limit: int = 100,
+) -> dict:
+    """Which tracks have no hot or memory cues yet, so the DJ knows what to prepare before a gig."""
+    return lib().without_cues(ids, limit)
+
+
+@mcp.tool()
+def find_duplicates(
+    ids: Annotated[list[int] | None, Field(description="Only check these tracks; default: whole library")] = None,
+    limit: int = 50,
+) -> dict:
+    """The same song stored more than once (same artist and title, lengths within 3 s), with which copy to
+    keep and why: in a playlist, has cues, lossless, largest file. Read-only."""
+    return lib().duplicates(ids, limit)
+
+
+@mcp.tool()
 def reload_library() -> dict:
     """Re-read export.pdb, e.g. after new music was exported to the stick."""
     lib().reload()
@@ -150,6 +178,18 @@ def check_stick(root: Annotated[str | None, Field(description="Stick mount point
 
 @mcp.tool()
 @_plain_errors
+def ready_for_set(
+    playlists: Annotated[list[str] | None, Field(description="Only check the tracks in these playlists (names); default: whole stick")] = None,
+    root: Annotated[str | None, Field(description="Stick mount point; default DJ4EVA_ROOT or the only stick mounted")] = None,
+) -> dict:
+    """Pre-gig check, read-only: what would fail at the venue (missing audio, formats no player reads,
+    broken playlists) and what's worth a look (FLAC on older players, no waveform or beat grid, no BPM,
+    filesystem and partition scheme, free space)."""
+    return stick.ready_for_set(_stick_root(root), playlists)
+
+
+@mcp.tool()
+@_plain_errors
 def backup_stick(
     root: Annotated[str | None, Field(description="Stick mount point; default DJ4EVA_ROOT or the only stick mounted")] = None,
     full: Annotated[bool, Field(description="Copy all of PIONEER/ (analysis files and artwork too, can be GBs) instead of just the database folder")] = False,
@@ -157,6 +197,14 @@ def backup_stick(
 ) -> dict:
     """Back up the stick to this computer (~/DJ4EVA/backups) with a checksum for every file. Never writes to the stick."""
     return stick.backup(_stick_root(root), full=full, note=note)
+
+
+@mcp.tool()
+@_plain_errors
+def eject_stick(root: Annotated[str | None, Field(description="Stick mount point; default DJ4EVA_ROOT or the only stick mounted")] = None) -> dict:
+    """Safely eject the stick (flushes writes) so the DJ can unplug it. Only call when the DJ asks to eject."""
+    r = _stick_root(root)
+    return stick.eject(r)
 
 
 @mcp.tool()
@@ -185,6 +233,50 @@ def put_playlist_on_stick(
         return {"needs_confirmation": True, "stick": r, "playlist": name, "tracks": len(ids),
                 "message": "Ask the DJ to confirm, then call again with confirm=true."}
     out = stick.put_playlist(r, name, [t["path"] for t in tracks])
+    if os.path.abspath(lib().pdb_path).startswith(os.path.abspath(r)):
+        lib().reload()
+    return out
+
+
+@mcp.tool()
+@_plain_errors
+def list_stick_playlists(root: Annotated[str | None, Field(description="Stick mount point; default DJ4EVA_ROOT or the only stick mounted")] = None) -> dict:
+    """The playlists and folders on the stick, as the player shows them, with ids and track counts."""
+    return stick.list_playlists(_stick_root(root))
+
+
+@mcp.tool()
+@_plain_errors
+def change_stick_playlists(
+    changes: Annotated[list[dict], Field(description=(
+        "Changes applied in order, as one write. Each is an object with 'op' and its fields: "
+        "create {name, ids, folder?, position?}; create_folder {name, folder?}; rename {target, name}; "
+        "delete {target, recursive?}; set_tracks {target, ids}; add_tracks {target, ids, position?}; "
+        "remove_tracks {target, ids}; move {target, folder, position?}. target and folder are an id from "
+        "list_stick_playlists, a name, or a path like 'Gigs/Friday'; folder null = top level. ids are "
+        "track ids from this library, in play order. position is 0-based."))],
+    confirm: Annotated[bool, Field(description="true only after the DJ said yes to these exact changes")] = False,
+    root: Annotated[str | None, Field(description="Stick mount point; default DJ4EVA_ROOT or the only stick mounted")] = None,
+) -> dict:
+    """Edit playlists on the USB stick: create, rename, delete, reorder, add or remove tracks, folders, move.
+    All changes go in as one write with one backup, verified against the expected result before the stick is
+    touched; if anything fails the backup goes back. Tracks must already be on the stick. Describe the changes
+    to the DJ first; pass confirm=true only after they agree."""
+    r = _stick_root(root)
+    ops = []
+    for c in changes:
+        c = dict(c)
+        if "ids" in c:
+            ids = [int(i) for i in c.pop("ids")]
+            tracks = lib().get(ids)
+            if len(tracks) != len(ids):
+                raise ValueError(f"some ids are not in the library: {[i for i in ids if i not in lib().tracks][:5]}")
+            c["tracks"] = [t["path"] for t in tracks]
+        ops.append(c)
+    if not confirm:
+        return {"needs_confirmation": True, "stick": r, "changes": changes,
+                "message": "Tell the DJ exactly what will change, then call again with confirm=true."}
+    out = stick.change_playlists(r, ops)
     if os.path.abspath(lib().pdb_path).startswith(os.path.abspath(r)):
         lib().reload()
     return out
@@ -227,6 +319,8 @@ change a USB stick are off unless --allow-stick-writes is given.
         mcp.remove_tool("save_playlist")
     if "--allow-stick-writes" not in sys.argv:
         mcp.remove_tool("put_playlist_on_stick")
+        mcp.remove_tool("change_stick_playlists")
+        mcp.remove_tool("eject_stick")
         mcp.remove_tool("restore_stick_backup")
     lib()  # fail fast if DJ4EVA_PDB is missing
     path = f"/mcp/{secret}"

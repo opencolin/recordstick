@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>You’re never gonna believe it by DJ4EVA</title>
-<meta name="claude:search" content="A landing page for You’re never gonna believe it by DJ4EVA, an MCP server that lets Claude or ChatGPT search a DJ's rekordbox USB stick and build themed playlists. It shows a chat where Claude builds a Christmas playlist, the resulting tracklist as a waveform strip, how it works in four steps, example prompts for DJs, the tools, USB stick backup, check, playlist-to-stick and restore tools, and Add to Claude, Add to ChatGPT and Add MCP install steps. Bold red poster style with black type.">
+<meta name="claude:search" content="A landing page for You’re never gonna believe it by DJ4EVA, an MCP server that lets Claude or ChatGPT search a DJ's rekordbox USB stick and build themed playlists. It shows a chat where Claude builds a Christmas playlist, the resulting tracklist as a waveform strip, how it works in four steps, example prompts for DJs, twenty tools including cue and beat-grid reading, duplicates, USB stick checks, backup, playlist editing on the stick, restore and eject, and Add to Claude, Add to ChatGPT and Add MCP install steps. Bold red poster style with black type.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -237,7 +237,7 @@ footer .in{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
 
 <section class="band" id="tools" aria-labelledby="tt">
   <div class="in">
-    <h2 id="tt">Thirteen tools, all local</h2>
+    <h2 id="tt">Twenty tools, all local</h2>
     <p>Runs on your computer over stdio. Reads <code>PIONEER/rekordbox/export.pdb</code> directly, so you don't need rekordbox installed, and it works from a backup copy when the stick is in your bag.</p>
     <div class="tools" id="toolgrid"></div>
   </div>
@@ -323,9 +323,16 @@ const TOOLS = [["library_overview","Track count, hours, BPM range, genres, keys 
   ["order_for_mixing","A mixable order with every transition explained: tempo change and key move."],
   ["save_playlist","Writes .m3u8, a USB-ready path list and .json, after you approve."],
   ["get_tracks","Full details for any track: file path, comment, album, year."],
+  ["get_track_cues","Hot cues, memory cues, loops and the beat grid, to plan transitions."],
+  ["find_tracks_without_cues","What still needs cue points before the gig."],
+  ["find_duplicates","The same song stored twice, and which copy to keep."],
   ["reload_library","Re-reads export.pdb after you export new music to the stick."],
   ["list_sticks","Finds every mounted stick with a rekordbox library, with free space."],
   ["check_stick","Read-only health check: missing audio, missing analysis, broken playlist entries."],
+  ["ready_for_set","Pre-gig check: what would fail at the venue, and what's worth a look."],
+  ["eject_stick","Safe eject, so you can pull the stick."],
+  ["list_stick_playlists","The stick's playlists and folders, as the player shows them."],
+  ["change_stick_playlists","Rename, delete, reorder, folders, add or remove tracks, in one checked write."],
   ["backup_stick","Copies the stick's database (or all of PIONEER/) to your computer, checksummed."],
   ["list_stick_backups","Every backup it has made, newest first."],
   ["put_playlist_on_stick","Adds a playlist to the stick so it shows up on the decks. Asks first, backs up first."],
@@ -390,8 +397,8 @@ ex.innerHTML = EX.map((e, i) => `<button type="button" id="ex-${i}"><span class=
 ex.querySelectorAll("button").forEach((b, i) => b.addEventListener("click", () => copy(EX[i][1], b.querySelector(".ok"), "Copy")));
 
 const NEXT = [["Back up before anything", "A copy of the stick's database on your computer, with a checksum for every file, before any write."],
-  ["Check a stick", "Opens the library like a player would and lists missing audio, missing analysis files and broken playlist entries."],
-  ["Put a playlist on the stick", "The themed playlist you just approved goes onto the stick as a rekordbox playlist. Tracks already there are not copied again."],
+  ["Check a stick", "Ready for the set? Missing audio, formats the player can't read, missing waveforms, filesystem and free space, for the whole stick or just tonight's playlists."],
+  ["Put a playlist on the stick", "The themed playlist you just approved goes onto the stick as a rekordbox playlist, and you can rename, reorder, file into folders or delete playlists the same way. Tracks already there are not copied again."],
   ["Restore in one step", "Every write is verified and read back; if any check fails, the backup goes back automatically and you're told what happened."]];
 document.getElementById("nextlist").innerHTML = NEXT.map(n => `<div><b>${esc(n[0])}</b><p>${esc(n[1])}</p></div>`).join("");
 

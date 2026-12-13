@@ -35,20 +35,29 @@ It only sees text metadata. It does not listen to the audio.
 | `get_tracks` | Full details by id |
 | `order_for_mixing` | A mixable order, with each transition explained |
 | `save_playlist` | Writes the playlist files (only after you approve) |
+| `get_track_cues` | Hot cues A–H (with comments and colours), memory cues, loops and the beat grid |
+| `find_tracks_without_cues` | Tracks with no cues yet, for gig prep |
+| `find_duplicates` | The same song stored twice, with which copy to keep and why |
 | `reload_library` | Re-reads export.pdb after a new export |
 | `list_sticks` | Mounted sticks with a rekordbox library, and free space |
 | `check_stick` | Read-only health check: missing audio, missing analysis, broken playlist entries |
+| `ready_for_set` | Pre-gig check, for the whole stick or some playlists: what would fail at the venue and what's worth a look (formats, analysis, BPM, filesystem, partition scheme, free space) |
+| `eject_stick` | Safe eject (macOS, Linux, Windows) |
+| `list_stick_playlists` | The stick's playlists and folders as the player shows them |
 | `backup_stick` | Copies `PIONEER/rekordbox` (or all of `PIONEER/` with `full`) to `~/DJ4EVA/backups`, checksummed |
 | `list_stick_backups` | Backups made so far |
 | `put_playlist_on_stick` | Adds a playlist to the stick's export.pdb. Needs `confirm=true` |
+| `change_stick_playlists` | Several edits as one write: create, rename, delete, reorder, add or remove tracks, folders, move. Needs `confirm=true` |
 | `restore_stick_backup` | Puts a backup back on the stick. Needs `confirm=true` |
 
 ### How a write to the stick works
 
-`put_playlist_on_stick` only adds rows to the playlist tables of `export.pdb`; it changes nothing else.
+`put_playlist_on_stick` and `change_stick_playlists` only touch the playlist tables of `export.pdb`
+(adding rows, editing them in place, or marking them deleted the way rekordbox does); nothing else changes.
 
 1. The new database is built in memory and verified: every page still checks out, only the pages it meant to
-   change differ, all tracks and other playlists read back the same, and the new playlist reads back exactly.
+   change differ, all tracks read back the same, and the playlist tree, every track list and the order inside
+   each folder match a result computed separately from the requested changes.
 2. The stick's `PIONEER/rekordbox` folder is copied to `~/DJ4EVA/backups` with a SHA-256 per file.
 3. The new file is written next to the old one and swapped in, then read back. If
    [rekordcrate](https://github.com/Holzhaus/rekordcrate) is installed (or `DJ4EVA_REKORDCRATE` points at it),
@@ -57,7 +66,7 @@ It only sees text metadata. It does not listen to the audio.
 
 Limits: tracks must already be on the stick (no copying new music yet); an export with no playlists at all is not
 supported; only `export.pdb` is updated (players that read it, such as CDJs and the XDJ-XZ, see the playlist; the
-newer `exportLibrary.db` is left as it was). Over HTTP the two write tools are off unless you start the server
+newer `exportLibrary.db` is left as it was). Over HTTP the stick write tools and eject are off unless you start the server
 with `--allow-stick-writes`.
 
 ## Install
