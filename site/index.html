@@ -89,6 +89,8 @@ button.huge{font-size:20px;padding:16px 30px;min-height:60px}
 .steps li{background:var(--paper);border-radius:14px;padding:14px 16px;counter-increment:s;font-size:15px}
 .steps li::before{content:counter(s);display:block;font-stretch:70%;font-weight:900;font-size:30px;line-height:1;margin-bottom:6px}
 .fine{font-size:14px;max-width:70ch}
+.promise{display:flex;gap:10px;align-items:center;font-size:17px;margin:18px 0 0;max-width:60ch}
+.promise svg{width:22px;height:22px;flex:none}
 main[hidden],.chip[hidden]{display:none}
 @media (max-width:820px){.steps{grid-template-columns:1fr}}
 @media (max-width:820px){main{grid-template-columns:1fr}aside.panel{max-height:38vh}}
@@ -114,13 +116,15 @@ main[hidden],.chip[hidden]{display:none}
       <button class="huge" id="connectBtn">Connect your stick</button>
       <button class="huge ghost" id="reopenBtn" hidden></button>
     </div>
+    <p class="promise"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h1.5a.5.5 0 0 1 .5.5v10a.5.5 0 0 1-.5.5h-13a.5.5 0 0 1-.5-.5v-10a.5.5 0 0 1 .5-.5zm2 0h6V7a3 3 0 0 0-6 0z" fill="currentColor"/></svg>
+      <span><b>Your music never leaves your computer.</b> Nothing is uploaded: the stick is read right here in your browser.</span></p>
     <p class="status bad" id="connectStatus"></p>
     <ol class="steps">
       <li><b>Plug in</b> the stick you play from: one exported from rekordbox for CDJs or XDJs.</li>
       <li><b>Pick the drive itself</b> (for example <i>SANDISK USB</i>), not a folder on it, and click <i>View files</i> or <i>Allow</i>.</li>
       <li><b>Get the rundown:</b> tracks, missing files, duplicates, then ask for whatever you need.</li>
     </ol>
-    <p class="fine">Your music never leaves your computer. The AI only sees track details it asks for (artist, title, BPM, key), sent through our server to AISA and not kept. Nothing on the stick changes unless you click yes. Free: 20 messages a day on us, or <a href="#" id="ownAi">use your own AI account</a>. <a href="/about/">What is this?</a></p>
+    <p class="fine">The AI only sees track details it asks for (artist, title, BPM, key), sent through our server to AISA and not kept. Nothing on the stick changes unless you click yes. Free: 20 messages a day on us, or <a href="#" id="ownAi">use your own AI account</a>. <a href="/about/">What is this?</a></p>
   </div>
 </section>
 
