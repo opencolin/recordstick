@@ -1889,12 +1889,12 @@ function renderRsPanel() {
   const a = auth();
   const free = !house.on ? "The free AI is off today." : `Free AI${house.remaining !== null ? `: ${house.remaining} of ${house.daily} questions left today` : ""}.`;
   el.innerHTML = `<section class="bs-card"><h3>AI for the chat</h3>${a
-      ? `<p><span class="bs-ok"></span>Signed in to <b>AISA</b>. You pay AISA for what you use.</p>
+      ? `<p><span class="bs-ok"></span>Signed in to <b>AISA</b>.</p>
          <label class="bs-model">Model<span id="rsModel"></span></label>
          <div class="bs-row"><button type="button" class="ghost" data-rs="signout">Sign out of AISA</button></div>`
-      : `<p>${esc(free)} Sign in to AISA for no daily limit and your choice of model; you pay AISA for what you use.</p>
+      : `<p>${esc(free)} Sign in to AISA for no daily limit and your choice of model.</p>
          <div class="bs-row"><button type="button" data-rs="signin">Pay with AISA</button></div>`}</section>
-    <section class="bs-card"><h3>Use it in your AI app</h3><p>Run recordstick from Claude, ChatGPT, Cursor or Codex, reading the stick on your computer. Paste this into your AI app:</p>
+    <section class="bs-card"><h3>Use it in your AI app</h3><p>Run recordstick from Claude, ChatGPT, Cursor or Codex. Paste this into your AI app:</p>
       <div class="bs-prompt"><code id="rsPrompt">${esc(SETUP_PROMPT)}</code><button type="button" data-rs="copy">Copy</button></div></section>`;
   if (a) $("rsModel").append($("model"));
 }
