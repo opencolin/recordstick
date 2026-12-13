@@ -63,7 +63,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px)
 .chatside .status{margin:0}.chatside .status:empty{display:none}.chatside .status:not(:empty){background:var(--card);border-radius:12px;padding:8px 12px}
 .chatside .welcome h1{font-size:30px}
 #log .welcome .prompts button{text-align:left}
-.ws-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0 8px}
+.ws-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(5.5em,1fr));gap:6px;margin:12px 0 8px}
 .ws-stats div{background:var(--paper);border-radius:10px;padding:7px 10px;display:grid;min-width:0}
 .ws-stats b{font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ws-stats span{color:var(--soft);font-size:12px}
 .ws-h{margin:16px 0 0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
@@ -2603,16 +2603,14 @@ function md(text) {
 }
 // Two or three things to tap instead of typing. The model ends each reply with ">> a | b | c".
 // The chat's welcome: the stick at a glance, and questions to send with one tap.
-const STICK_ASKS = ["Give me the rundown on my stick", "Am I ready for the gig?", "Check the stick's files", "Find duplicates",
-  "Which tracks have no cues yet?", "Build me a one-hour set", "Back up the stick"];
-const DECK_ASKS = ["Autoplay house music with crossfades", "Autoplay a deep house warm-up, slowest first", "Play something around 124 BPM on deck 1",
-  "Load two tracks that mix well and sync them", "Put a 4-beat loop on deck 1", "Add a half-beat echo to the master"];
+const STICK_ASKS = ["Give me the rundown on my stick", "Am I ready for the gig?", "Build me a one-hour set"];
+const DECK_ASKS = ["Autoplay house music with crossfades", "Load two tracks that mix well and sync them"];
 function renderWelcome() {
   $("welcome")?.remove();
   const w = document.createElement("div"); w.className = "welcome"; w.id = "welcome";
   const o = stick?.overview || {}, pls = o.playlists_on_stick || [], bpm = o.bpm_range ? `${Math.round(o.bpm_range[0])}–${Math.round(o.bpm_range[1])}` : "–";
   w.innerHTML = `<h1>What are you playing tonight?</h1>` + (stick ? `
-    <div class="ws-stats"><div><b>${(o.tracks ?? 0).toLocaleString()}</b><span>tracks</span></div><div><b>${o.hours ?? 0}</b><span>hours</span></div>
+    <div class="ws-stats"><div><b>${(o.tracks ?? 0).toLocaleString()}</b><span>tracks</span></div><div><b>${Math.round(o.hours ?? 0).toLocaleString()}</b><span>hours</span></div>
       <div><b>${bpm}</b><span>BPM</span></div><div><b>${pls.length}</b><span>playlists</span></div></div>
     <div class="ws-tags" aria-label="Top genres">${(o.top_genres || []).slice(0, 10).map(([g, n]) => `<span>${esc(g)} <i>${n}</i></span>`).join("")}</div>` : "") +
     `<h3 class="ws-h">Your stick</h3><div class="prompts">${STICK_ASKS.map(a => `<button type="button" data-ask="${esc(a)}">${esc(a)}</button>`).join("")}</div>` +
