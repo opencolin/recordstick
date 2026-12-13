@@ -296,7 +296,14 @@ dialog input,dialog select{width:100%;padding:8px 10px;border:1px solid var(--li
 a.about{font-weight:650;text-decoration:none}a.about:hover{text-decoration:underline}
 #connect{flex:1;display:flex;align-items:center;padding:clamp(16px,4vw,56px) max(5vw,16px) 40px}
 #connect[hidden]{display:none}
-.connect-in{max-width:880px}
+.connect-in{max-width:880px;min-width:0;flex:0 1 640px}
+/* Screenshots beside the text on wide screens, below it on narrow ones. */
+#connect{gap:clamp(24px,4vw,64px)}
+.shots{position:relative;margin:0;flex:1 1 0;min-width:0;padding-bottom:12%}
+.shots img{display:block;width:100%;height:auto;border-radius:12px;box-shadow:0 24px 60px #0007,0 0 0 1px #0004}
+.shots .shot-compact{position:absolute;width:62%;right:-4%;bottom:0}
+.shots .shot-board{width:92%}
+@media (max-width:1100px){#connect{flex-direction:column;align-items:flex-start}.connect-in{flex:none}.shots{width:100%;max-width:760px;flex:none}}
 #connect h1{font-stretch:75%;font-weight:900;font-size:clamp(48px,8vw,104px);line-height:.95;margin:0 0 18px;letter-spacing:-.015em}
 #connect .lede{font-size:clamp(18px,1.8vw,22px);max-width:46ch;margin:0 0 26px}
 .connect-cta{display:flex;gap:12px;flex-wrap:wrap}
@@ -518,11 +525,14 @@ body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{dis
     </ol>
     <div class="addto">
       <span>Or use it in your AI app:</span>
-      <a class="addbtn" href="/recordstick.mcpb" download title="Downloads the Claude Desktop extension: open it, click Install, pick your stick">Add to Claude</a>
-      <a class="addbtn" href="/about/?add=ChatGPT#i" title="ChatGPT needs a few setup steps">Add to ChatGPT</a>
+      <a class="addbtn" href="/recordstick-skill.zip" download title="The recordstick skill for Claude and other AI apps">Get the skill</a>
     </div>
     <p class="fine">The AI only sees track details it asks for (artist, title, BPM, key), sent through our server to AISA and not kept. Nothing on the stick changes unless you click yes. Free: 20 messages a day on us, or <a href="#" id="ownAi">pay with AISA</a> for as many as you like. <a href="/about/">What is this?</a></p>
   </div>
+  <figure class="shots" aria-label="Screenshots of recordstick">
+    <img class="shot-board" src="/img/board.webp" width="1440" height="900" alt="recordstick's full board: two decks, a mixer, the player screen browsing a House playlist, and the chat">
+    <img class="shot-compact" src="/img/compact.webp" width="1354" height="752" alt="The zoomed-in view: the player screen beside the chat, with suggested prompts">
+  </figure>
 </section>
 
 <div class="moved" id="moved" hidden>This app has moved to <a href="https://recordstick.com/">recordstick.com</a>. Backups you made at this address stay here: use <b>Save</b> next to each one to keep a copy.</div>
