@@ -355,6 +355,7 @@ body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{dis
 .bright > .bdeck,.bright > .chatside,.bleft > .bdeck,.bleft > .bstick{flex:1;min-height:0}
 .bleft[data-tab="rs"] > .bdeck,.bleft[data-tab="deck"] > .bstick{display:none}
 .bstick{background:#18181b;border-radius:1em;padding:1.3em;overflow:auto;font:400 15px/1.4 system-ui,sans-serif;letter-spacing:normal;color:#e6e6ea;user-select:text;display:flex;flex-direction:column;gap:.8em}
+#rsCards{display:flex;flex-direction:column;gap:.8em}
 .bs-brand{display:flex;align-items:center;gap:.5em;font:900 1.4em/1 "Roboto Condensed","Arial Narrow",system-ui,sans-serif;color:#fff;margin-bottom:.2em}
 .bs-mark{width:1.1em;height:1.1em;border-radius:50%;border:.22em solid #ee3b24;box-shadow:inset 0 0 0 .18em #18181b,inset 0 0 0 1em #ee3b24}
 .bs-card{background:#222226;border-radius:.8em;padding:.9em 1em;display:grid;gap:.5em}
@@ -1740,8 +1741,9 @@ function buildBoard() {
   el.innerHTML = `<section class="bleft" id="bleft" data-tab="deck">
     <div class="btabs" role="tablist" aria-label="Left-hand column"><button type="button" role="tab" data-tab="rs">RECORDSTICK</button><button type="button" role="tab" data-tab="deck"><i class="bdot" id="deck1dot"></i>DECK 1</button></div>
     ${boardDeck(1)}
-    <div class="bstick" id="bstick"><div id="rsCards"></div>
-      <section class="bs-card"><h3>Background</h3><div class="bs-row" id="bgSlot"><span class="bs-hint">Pick a colour for the page</span></div></section></div>
+    <div class="bstick" id="bstick"><div class="bs-brand"><span class="bs-mark" aria-hidden="true"></span>recordstick</div>
+      <section class="bs-card"><h3>Background</h3><div class="bs-row" id="bgSlot"><span class="bs-hint">Pick a colour for the page</span></div></section>
+      <div id="rsCards"></div></div>
   </section>
   <section class="bcenter">
     <div class="bscreen" id="bscreen"></div>
@@ -1847,8 +1849,7 @@ function renderRsPanel() {
   const el = $("rsCards"); if (!el) return;
   const a = auth(), model = a && $("model").value && !$("model").value.startsWith("__") ? $("model").value : "";
   const free = !house.on ? "The free AI is off today." : `Free AI${house.remaining !== null ? `: ${house.remaining} of ${house.daily} questions left today` : ""}.`;
-  el.innerHTML = `<div class="bs-brand"><span class="bs-mark" aria-hidden="true"></span>recordstick</div>
-    <section class="bs-card"><h3>AI for the chat</h3>${a
+  el.innerHTML = `<section class="bs-card"><h3>AI for the chat</h3>${a
       ? `<p><span class="bs-ok"></span>Signed in to <b>AISA</b>${model ? ` · <code>${esc(model)}</code>` : ""}. You pay AISA for what you use.</p>
          <div class="bs-row"><button type="button" data-rs="model">Change model</button><button type="button" class="ghost" data-rs="signout">Sign out of AISA</button></div>`
       : `<p>${esc(free)} Sign in to AISA for no daily limit and your choice of model; you pay AISA for what you use.</p>
