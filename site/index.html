@@ -2146,7 +2146,7 @@ function syncHome() {
   if (home && hs.parentNode !== $("xconnect")) $("xconnect").append(hs);
   if (!home && hs.parentNode !== document.querySelector(".split")) document.querySelector(".split").prepend(hs);
   $("xconnect").hidden = !home;
-  if (home) { placeBoard(); setLeftTab("rs"); }
+  if (home) placeBoard();
 }
 function closeBoard(keepFull = false) {
   if (!boardOpen()) return;
