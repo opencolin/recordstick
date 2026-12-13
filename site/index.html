@@ -560,14 +560,6 @@ body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{dis
     <img class="shot-board" src="/img/board.webp" width="1440" height="900" alt="recordstick's full board: two decks, a mixer, the player screen browsing a House playlist, and the chat">
     <img class="shot-compact" src="/img/compact.webp" width="1354" height="752" alt="The zoomed-in view: the player screen beside the chat, with suggested prompts">
   </figure>
-  <div class="connect-in">
-    <ol class="steps">
-      <li><b>Plug in</b> the stick you play from: one exported from rekordbox for CDJs or XDJs.</li>
-      <li><b>Pick the drive itself</b> (for example <i>SANDISK USB</i>), not a folder on it, and click <i>View files</i> or <i>Allow</i>.</li>
-      <li><b>Ask for what you need:</b> a rundown of the stick, a set for tonight, a check for missing files.</li>
-    </ol>
-    <p class="fine">The AI only sees track details it asks for (artist, title, BPM, key), sent through our server to AISA and not kept. Nothing on the stick changes unless you click yes. Free: 50 messages a day on us, or <a href="#" id="ownAi">add credits</a> for as many as you like. <a href="/about/">What is this?</a></p>
-  </div>
 </section>
 
 <div class="moved" id="moved" hidden>This app has moved to <a href="https://recordstick.com/">recordstick.com</a>. Backups you made at this address stay here: use <b>Save</b> next to each one to keep a copy.</div>
@@ -866,7 +858,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("bgPal"
 // The landing page is always recordstick red; your own colour comes back once a stick is open.
 const myBg = () => localStorage.getItem("dj4eva-bg") || BG_DEFAULT;
 setBg(BG_DEFAULT, false);
-$("ownAi").onclick = e => { e.preventDefault(); payWithAisa(); };
+
 
 /* ---------------- The stick screen (see browse.py for what each level lists) ---------------- */
 const ICON = {
