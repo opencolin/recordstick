@@ -761,19 +761,20 @@ function setBg(c, save = true) {
   document.body.style.setProperty("--bg", c);
   document.body.style.setProperty("--fg", dark ? "#f7f2ee" : "#120a08");
   // The board's space around the decks takes the colour too (black until a colour is picked).
-  c === BG_DEFAULT ? document.body.style.removeProperty("--boardbg") : document.body.style.setProperty("--boardbg", c);
+  const picked = save ? true : !!localStorage.getItem("dj4eva-bg");      // a colour you picked, red included, also fills the board
+  picked ? document.body.style.setProperty("--boardbg", c) : document.body.style.removeProperty("--boardbg");
   document.body.classList.toggle("darkbg", dark);
-  if (save) c === BG_DEFAULT ? localStorage.removeItem("dj4eva-bg") : localStorage.setItem("dj4eva-bg", c);
+  if (save) localStorage.setItem("dj4eva-bg", c);
   $("bgPal").querySelectorAll(".sw").forEach(s => s.classList.toggle("cur", s.dataset.c === c));
   $("bgColor").value = c;
-  document.querySelector(".bs-hint") && (document.querySelector(".bs-hint").textContent = c === BG_DEFAULT ? "recordstick red" : c);
+  document.querySelector(".bs-hint") && (document.querySelector(".bs-hint").textContent = !picked ? "recordstick red (the board stays black)" : c === BG_DEFAULT ? "recordstick red" : c);
 }
 $("bgPal").innerHTML = `<button type="button" class="sw rgb" data-c="rgb" aria-label="RGB: colours that slowly change" title="RGB: glides slowly through the colours"></button>` +
   BG_SWATCHES.map(c => `<button type="button" class="sw" data-c="${c}" style="background:${c}" aria-label="Background ${c}" title="${c}"></button>`).join("") +
   `<label>Any colour <input type="color" id="bgColor"><button type="button" class="reset" id="bgReset">Reset</button></label>`;
 $("bgPal").onclick = e => { const s = e.target.closest(".sw"); if (s) setBg(s.dataset.c); };
 $("bgColor").oninput = () => setBg($("bgColor").value);
-$("bgReset").onclick = () => setBg(BG_DEFAULT);
+$("bgReset").onclick = () => { localStorage.removeItem("dj4eva-bg"); setBg(BG_DEFAULT, false); };
 const showPal = open => {
   $("bgPal").hidden = !open; $("bgBtn").setAttribute("aria-expanded", open);
   // Beside the stick or in the RECORDSTICK tab it opens over everything (those panels clip what spills out).
