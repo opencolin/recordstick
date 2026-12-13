@@ -38,6 +38,9 @@ main.chatclosed{grid-template-columns:minmax(0,1fr) auto}
 .chatside{display:flex;flex-direction:column;gap:10px;min-height:0;min-width:0}
 .chatside .panel.chat{flex:1 1 0}
 .chatside .status{margin:0}.chatside .status:not(:empty){background:var(--card);border-radius:12px;padding:8px 12px}
+.chathead{padding:10px 12px;border-bottom:1px solid var(--line)}
+.chathead .chip{background:var(--paper);flex-wrap:wrap;border-radius:14px;padding:6px 8px 6px 12px;font-size:13px}
+.chathead .chip select{flex:1 1 120px;max-width:none;min-width:0}
 .chattoggle{align-self:flex-end;display:flex;align-items:center;gap:6px;padding:4px 10px 4px 14px;font-size:13px}
 .chattoggle svg{width:16px;height:16px}
 main.chatclosed .chatside > :not(.chattoggle){display:none !important}
@@ -235,7 +238,6 @@ main[hidden],.chip[hidden]{display:none}
   </a>
   <a class="about" href="/about/">About</a>
   <div class="chip" id="stickChip" hidden><span class="dot"></span><span id="stickLabel">No stick open</span><button class="small" id="pickBtn">Change</button></div>
-  <div class="chip on" id="aiChip"><span class="dot"></span><span id="aiLabel">Free house AI</span><select id="model" hidden aria-label="Model"></select><button class="small ghost" id="signBtn">Use my own AI</button></div>
 </header>
 
 <section id="connect" aria-labelledby="connectTitle">
@@ -310,6 +312,9 @@ main[hidden],.chip[hidden]{display:none}
   </section>
 
   <section class="panel chat" aria-label="Chat">
+    <div class="chathead">
+    <div class="chip on" id="aiChip"><span class="dot"></span><span id="aiLabel">Free house AI</span><select id="model" hidden aria-label="Model"></select><button class="small ghost" id="signBtn">Use my own AI</button></div>
+    </div>
     <div id="log" aria-live="polite">
       <div class="welcome" id="welcome">
         <h1>What are you playing tonight?</h1>
