@@ -787,6 +787,7 @@ $("xinfo").onclick = e => { const f = e.target.closest("[data-go]"); if (!f) ret
 /* ---- Buttons and keys ---- */
 function press(k, shift = false) {
   say("");
+  if (menu) { const was = menu.title; closeMenu(); if (k === "menu" && was === "MENU" || k === "filter" && was === "TRACK FILTER" || k === "back") return; }
   if (k === "browse") { if (info) closeInfo(); deckView = !deckView; drawScreen(); }
   else if (k === "tags") { if (info) closeInfo(); deckView = false; nav = [nav[0]]; go({ cat: "tags" }); }
   else if (k === "info") info ? closeInfo() : openInfo();
@@ -804,6 +805,8 @@ $("xlist").onclick = e => {
 };
 $("xlist").addEventListener("wheel", e => { e.preventDefault(); move(Math.sign(e.deltaY) * (Math.abs(e.deltaY) > 60 ? 2 : 1)); }, { passive: false });
 $("xmenu").onclick = e => { const m = e.target.closest(".mi"); if (m) pickMenu(Number(m.dataset.m)); };
+// A menu is a popup, not a mode: a click anywhere outside it closes it (the panel buttons close it in press()).
+document.addEventListener("pointerdown", e => { if (menu && !e.target.closest("#xmenu, .xkeys button[data-k]")) { menu = null; $("xmenu").hidden = true; } }, true);
 $("xnote").onclick = () => say("");
 $("colBtn").onclick = e => { e.stopPropagation(); const i = COLUMNS.findIndex(c => c[0] === col); col = COLUMNS[(i + 1) % COLUMNS.length][0]; localStorage.setItem("dj4eva-col", col); drawScreen(); };
 // The decks sit in the bar along the bottom of the page, or inside the screen when it's full size.
