@@ -14,8 +14,8 @@ import { getCache } from "@vercel/functions";
 import { SYSTEM, TOOLS } from "../site/agent.js";
 
 const BASE = (process.env.HOUSE_BASE_URL || "https://api.aisa.one/v1").replace(/\/+$/, "");
-const DAILY = Number(process.env.HOUSE_DAILY_MESSAGES || 20);
-const CALLS_PER_DAY = Number(process.env.HOUSE_DAILY_CALLS || 200);  // every request counts here, whatever it claims to be
+const DAILY = Number(process.env.HOUSE_DAILY_MESSAGES || 50);
+const CALLS_PER_DAY = Number(process.env.HOUSE_DAILY_CALLS || 500);  // every request counts here, whatever it claims to be
 const MAX_BODY = 250_000;                     // characters of conversation (about 60k tokens)
 // The site, this team's preview deployments, and localhost outside production. Origin is only a speed bump
 // (scripts can send any Origin); the daily caps and the AISA spending limit are what actually limit cost.
@@ -62,7 +62,7 @@ export async function POST(request) {
   const key = process.env.AISA_HOUSE_KEY;
   const origin = allowed(request);
   if (!origin) return json("", 403, { error: "origin", message: "Use the app at recordstick.com." });
-  if (!key) return json(origin, 503, { error: "house_off", message: "The free AI isn't switched on. Use Pay with AISA to chat." });
+  if (!key) return json(origin, 503, { error: "house_off", message: "The free AI isn't switched on. Add credits to chat." });
 
   const raw = await request.text();
   if (raw.length > MAX_BODY) return json(origin, 413, { error: "too_long", message: "This chat is too long for the free AI. Start a new chat." });
@@ -85,7 +85,7 @@ export async function POST(request) {
   const callCount = await calls.get();
   if ((isNewMessage && used >= DAILY) || callCount >= CALLS_PER_DAY) {
     return json(origin, 429, { error: "house_limit", remaining: 0,
-      message: `That's today's ${DAILY} free messages. Use Pay with AISA to keep going, or come back tomorrow.` });
+      message: `That's today's ${DAILY} free messages. Add credits to keep going, or come back tomorrow.` });
   }
   if (isNewMessage) await msgs.set(++used);
   await calls.set(callCount + 1);

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>recordstick: your USB stick, in the browser</title>
-<meta name="description" content="Open your rekordbox USB stick in the browser, use the free AI or pay with AISA, and ask for themed sets, cue checks and playlist edits.">
+<meta name="description" content="Open your rekordbox USB stick in the browser, use the free AI or add credits, and ask for themed sets, cue checks and playlist edits.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -537,7 +537,7 @@ body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{dis
       <span>Or use it in your AI app (Claude, ChatGPT, Cursor, Codex). Paste this in:</span>
       <div class="bs-prompt hp-prompt"><code id="homePrompt">Set up recordstick for me: read https://recordstick.com/skill.md and follow it to connect my rekordbox USB stick.</code><button type="button" id="homeCopy">Copy</button></div>
     </div>
-    <p class="fine">The AI only sees track details it asks for (artist, title, BPM, key), sent through our server to AISA and not kept. Nothing on the stick changes unless you click yes. Free: 20 messages a day on us, or <a href="#" id="ownAi">pay with AISA</a> for as many as you like. <a href="/about/">What is this?</a></p>
+    <p class="fine">The AI only sees track details it asks for (artist, title, BPM, key), sent through our server to AISA and not kept. Nothing on the stick changes unless you click yes. Free: 50 messages a day on us, or <a href="#" id="ownAi">add credits</a> for as many as you like. <a href="/about/">What is this?</a></p>
   </div>
 </section>
 
@@ -628,7 +628,7 @@ body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{dis
       <button type="button" class="ghost mic" id="mic" title="Speak instead of typing" aria-label="Speak instead of typing" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V22h2v-3.08A7 7 0 0 0 19 12z" fill="currentColor"/></svg>
       </button>
-      <span class="aictl on" id="aiChip" title="The AI for the chat"><span class="dot"></span><span id="aiLabel">Free AI</span><select id="model" hidden aria-label="Model"></select><button type="button" id="signBtn">Pay with AISA</button></span>
+      <span class="aictl on" id="aiChip" title="The AI for the chat"><span class="dot"></span><span id="aiLabel">Free AI</span><select id="model" hidden aria-label="Model"></select><button type="button" id="signBtn">Add Credits</button></span>
       <button type="submit" id="send">Send</button>
       <button type="button" class="ghost" id="saveChat" title="Save this conversation on the stick" hidden>Save</button>
       <button type="button" class="ghost" id="newChat" title="Start over">New</button>
@@ -1912,7 +1912,7 @@ function renderRsPanel() {
          <label class="bs-model">Model<span id="rsModel"></span></label>
          <div class="bs-row"><button type="button" class="ghost" data-rs="signout">Sign out of AISA</button></div>`
       : `<p>${esc(free)} Sign in to AISA for no daily limit and your choice of model.</p>
-         <div class="bs-row"><button type="button" data-rs="signin">Pay with AISA</button></div>`}</section>
+         <div class="bs-row"><button type="button" data-rs="signin">Add Credits</button></div>`}</section>
     <section class="bs-card"><h3>Use it in your AI app</h3><p>Run recordstick from Claude, ChatGPT, Cursor or Codex. Paste this into your AI app:</p>
       <div class="bs-prompt"><code id="rsPrompt">${esc(SETUP_PROMPT)}</code><button type="button" data-rs="copy">Copy</button></div></section>`;
   if (a) $("rsModel").append($("model"));
@@ -2532,7 +2532,7 @@ async function finishSignin() {
 
 async function token() {
   const a = auth();
-  if (!a) throw new Error("Pay with AISA first (top of the chat).");
+  if (!a) throw new Error("Add credits first (beside the mic).");
   if (a.provider === "aisa" && a.kind === "oauth" && a.expires && Date.now() > a.expires - 60000) {
     const client = JSON.parse(localStorage.getItem("dj4eva-aisa-client"));
     const r = await fetch(AISA_AUTH + "/oauth/token", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" },
@@ -2589,7 +2589,7 @@ function renderAuth() {
     : `Free AI${house.remaining !== null ? ` · ${house.remaining} of ${house.daily} left today` : ""}`;
   $("aiChip").classList.toggle("on", !!a || (house.on && house.remaining !== 0));
   $("signBtn").hidden = !!a;           // once paying with AISA there's nothing to switch back to here
-  $("signBtn").textContent = "Pay with AISA";
+  $("signBtn").textContent = "Add Credits";
   $("signBtn").title = "Sign in to AISA: no daily limit, pick the model, pay AISA for what you use";
   $("model").hidden = !a;
   if (a) loadModels();
@@ -2720,8 +2720,8 @@ function showError(text) { add("err", esc(text)); }
 function offerAisa(off) {
   document.querySelectorAll("#log .aisacard").forEach(c => c.remove());
   const c = add("aisacard", `<b>${off ? "The free AI is off today." : "That's all of today's free messages."}</b>
-    <p>Sign in to AISA to keep going: no daily limit, your choice of model, and you pay AISA only for what you use. New to AISA? You can sign up on the same page.</p>
-    <button type="button">Sign in or sign up for AISA</button><span class="muted">Or come back tomorrow for more free messages.</span>`);
+    <p>Add credits to keep going: no daily limit and your choice of model. Credits are through AISA; new to AISA? You can sign up on the same page.</p>
+    <button type="button">Add Credits</button><span class="muted">Or come back tomorrow for more free messages.</span>`);
   c.querySelector("button").onclick = payWithAisa;
 }
 function addTool(name, args, result) {
