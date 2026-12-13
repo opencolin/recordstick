@@ -322,6 +322,7 @@ body.hasstick > header{display:none}
 .stickhead #stickChip[hidden]{display:none}
 .zoomout{background:#f2f2f5;color:#111;border:0;border-radius:999px;padding:9px 16px;font:700 14px system-ui,sans-serif;cursor:pointer;flex:none}
 body:not(.hasstick) .zoomout,body.boardview .zoomout{display:none}
+@media (max-width:899px){.zoomout,#viewBtn{display:none!important}}
 .chatside .panel{box-shadow:0 20px 40px -20px #0008}
 .chatside .chip select{background:#101012;color:var(--ink);border-color:#ffffff2a}
 .chatside .msg.ai hr{border-top-color:#ffffff22}
@@ -345,7 +346,7 @@ body:not(.hasstick) .zoomout,body.boardview .zoomout{display:none}
   body.hasstick main > .chatside{align-self:center}
 }
 @media (max-width:820px){.steps{grid-template-columns:1fr}}
-@media (max-width:820px){main{grid-template-columns:1fr;grid-template-rows:none}.xtransport{grid-template-columns:1fr 1fr}.xfader{grid-column:1/-1;grid-row:2}.xtdeck{flex-wrap:wrap;row-gap:8px}.screenpane{container-type:inline-size}.xdj.big{width:100%}.chatside .panel.chat{min-height:60vh}#backupPanel{max-height:none}}
+@media (max-width:820px){main{grid-template-columns:1fr;grid-template-rows:none;flex:none}main > .screenpane{min-height:auto}.xtransport{grid-template-columns:1fr 1fr}.xfader{grid-column:1/-1;grid-row:2}.xtdeck{flex-wrap:wrap;row-gap:8px}.screenpane{container-type:inline-size}.xdj.big{width:100%}.chatside .panel.chat{min-height:60vh}#backupPanel{max-height:none}}
 /* The corner button (under TRACK FILTER) and the full board it opens. */
 .xdj.inboard .xtransport{display:none}
 .board{position:fixed;inset:0;top:var(--hdr,0px);right:var(--chatw,0px);z-index:50;background:var(--boardbg,#0e0e10);color:#d9d9de;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.32fr) minmax(0,1fr);
@@ -723,8 +724,8 @@ async function openStick(handle, analyze = false) {
   await idbPut("stick", handle);
   $("stickChip").classList.add("on");
   $("stickChip").hidden = false; $("connect").hidden = true; $("workspace").hidden = false;
-  document.body.classList.add("hasstick"); document.querySelector(".stickhead").append($("zoomOut"));   // About stays in the hidden top bar
-  (boardOpen() ? $("bgSlot") : document.querySelector(".stickhead")).append(document.querySelector(".bgpick"));
+  document.body.classList.add("hasstick"); (boardOpen() ? $("bgSlot") : document.querySelector(".stickhead")).append(document.querySelector(".bgpick"));   // About stays in the hidden top bar
+  document.querySelector(".stickhead").append($("zoomOut"));
   $("stickLabel").textContent = stick.label; $("renameBtn").hidden = false;
   $("pickBtn").textContent = "Eject"; $("pickBtn").title = "Close this stick here; then eject it on your computer";
   renderPlaylists();
@@ -1020,7 +1021,7 @@ function mainMenu() {
   const L = here(), items = [], onOff = v => v ? "On" : "Off";
   if (!deckView && hasTracks(L)) items.push([`Sort: ${(SORTS.find(s => s[0] === L.sort) || SORTS[0])[1]}`, () => openMenu("Sort by", SORTS.map(([k, label]) => [label + (k === L.sort ? "  ✓" : ""), () => { L.sort = k; refresh(L); drawScreen(); }]))]);
   items.push([auto.on ? "Stop auto play" : "Auto play this list", () => $("autoBtn").click()]);
-  items.push([boardOpen() ? "Zoom in on the screen" : "Zoom out", () => boardOpen() ? closeBoard() : openBoard()]);
+  if (!NARROW.matches) items.push([boardOpen() ? "Zoom in on the screen" : "Zoom out", () => boardOpen() ? closeBoard() : openBoard()]);
   items.push(["Player settings ▸", playerMenu], ["Mixer ▸", mixerMenu]);
   items.push([`Waveform colour: ${waveMode === "blue" ? "Blue" : "RGB"}`, () => { waveMode = waveMode === "blue" ? "rgb" : "blue"; localStorage.setItem("dj4eva-wave", waveMode); drawOverview(1); drawOverview(2); drawWaves(); }]);
   if (L?.tags && tags.length) items.push(["Save tag list as a playlist", saveTagList], ["Clear the tag list", () => { tags = []; saveTags(); refresh(L); drawScreen(); }]);
@@ -1896,7 +1897,16 @@ function renderRsPanel() {
       <div class="bs-prompt"><code id="rsPrompt">${esc(SETUP_PROMPT)}</code><button type="button" data-rs="copy">Copy</button></div></section>`;
   if (a) $("rsModel").append($("model"));
 }
+// Below 900px the board's three columns don't fit, so narrow windows stay on the screen and chat.
+const NARROW = matchMedia("(max-width:899px)");
+let boardWanted = false;      // open when the window got narrow: comes back when it widens again
+NARROW.addEventListener("change", () => {
+  if (NARROW.matches) { boardWanted = boardOpen(); if (boardWanted) closeBoard(); }
+  else if (boardWanted && stick) { boardWanted = false; openBoard(); }
+  renderWelcome?.();
+});
 function openBoard() {
+  if (NARROW.matches) return;
   board ||= buildBoard();
   scrollTo(0, 0); document.body.classList.add("boardview");
   board.hidden = false; $("bscreen").append($("xdj")); $("xdj").classList.add("inboard");
@@ -2653,7 +2663,7 @@ function renderWelcome() {
   $("welcome")?.remove();
   const w = document.createElement("div"); w.className = "welcome"; w.id = "welcome";
   w.innerHTML = `<h1>What are you playing tonight?</h1>` +
-    `<div class="prompts">${[...STICK_ASKS, boardOpen() ? "Zoom in on the screen" : "Zoom out", ...DECK_ASKS].map(a => `<button type="button" data-ask="${esc(a)}">${esc(a)}</button>`).join("")}</div>`;
+    `<div class="prompts">${[...STICK_ASKS, ...(NARROW.matches ? [] : [boardOpen() ? "Zoom in on the screen" : "Zoom out"]), ...DECK_ASKS].map(a => `<button type="button" data-ask="${esc(a)}">${esc(a)}</button>`).join("")}</div>`;
   w.onclick = e => { const b = e.target.closest("button[data-ask]"); if (b) ask(b.dataset.ask); };
   $("log").prepend(w);
 }
@@ -2938,7 +2948,10 @@ async function deckTool(name, args) {
       return await startAutoplay(tracks, Number(args.mix_seconds) || 16, label);
     }
     if (name === "stop_autoplay") { const was = auto.on; stopAutoplay("Autoplay stopped."); return { stopped: was }; }
-    if (name === "open_board") { args.open === false ? closeBoard() : openBoard(); return { board_open: boardOpen() }; }
+    if (name === "open_board") {
+      if (args.open !== false && NARROW.matches) return { board_open: false, error: "The window is too narrow for the full board (under 900px). Ask them to widen the window." };
+      args.open === false ? closeBoard() : openBoard(); return { board_open: boardOpen() };
+    }
   } catch (e) { return { error: e.message }; }
   return null;
 }
