@@ -439,11 +439,10 @@ body:not(.hasstick):not(.boardhome) .zoomout,body.boardview .zoomout{display:non
 #xconnect{position:absolute;inset:0;z-index:6;background:#000;color:#f1f1f3;--ink:#f1f1f3;overflow:auto;display:flex;flex-direction:column}
 #xconnect[hidden]{display:none}
 #xconnect .xnomedia{color:#9da0a8;font-weight:700;letter-spacing:.04em}
-#xconnect .xcbody{flex:1;display:flex;align-items:center;justify-content:center;padding:3cqw 6cqw;text-align:center}
+#xconnect .xcbody{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3cqw;padding:3cqw 6cqw;text-align:center}
+#xconnect .xcnote{margin:0;font:400 2.3cqw/1.5 "Roboto Condensed","Arial Narrow",system-ui,sans-serif;color:#8a8d95;letter-spacing:.02em}
 #xconnect .half-stick{padding:0;width:100%}
-#xconnect .half h1{font:700 5cqw/1.1 "Roboto Condensed","Arial Narrow",system-ui,sans-serif;font-stretch:condensed;letter-spacing:.04em;text-transform:uppercase;margin:0 0 .5em;color:#f1f1f3}
-#xconnect .lede{font:400 2.5cqw/1.4 "Roboto Condensed","Arial Narrow",system-ui,sans-serif;margin:0 auto 1.4em;max-width:44em;color:#9da0a8}
-#xconnect .lede em,#xconnect .lede i{color:#f1f1f3;font-style:normal}
+#xconnect .half h1,#xconnect .lede{display:none}
 #xconnect .connect-cta{gap:1.5cqw;display:grid;grid-auto-flow:row;width:72%;margin:0 auto}
 body #xconnect button.huge{width:100%;justify-content:space-between;font-size:4.2cqw;min-height:0;padding:2.2cqw 3cqw;border-radius:2px;
   background:#d8d8da;color:#000;border:0;box-shadow:none;text-shadow:none}
@@ -762,7 +761,7 @@ body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{dis
           <button type="button" class="xcolbtn" id="colBtn" title="Change the right-hand column">BPM</button>
         </div>
         <div class="xlist" id="xlist" role="listbox"></div>
-        <div class="xconnect" id="xconnect" hidden><div class="xhead"><span class="xcrumb">SOURCE</span><span class="xnomedia">NO MEDIA</span></div><div class="xcbody"></div></div>
+        <div class="xconnect" id="xconnect" hidden><div class="xhead"><span class="xcrumb">SOURCE</span><span class="xnomedia">NO MEDIA</span></div><div class="xcbody"><p class="xcnote">Browse, play and check your rekordbox stick right here.<br>Nothing is uploaded: your music stays on your computer.</p></div></div>
         <input class="xq" id="xq" type="search" placeholder="Type to search title, artist, album" autocomplete="off" spellcheck="false" hidden>
         <div class="xwaves" id="xwaves" hidden>
           <div class="wv"><div class="wl"><b>DECK 1</b><span class="wk" id="wk1"></span><span class="wb" id="wb1"></span></div><canvas id="wave1"></canvas></div>
@@ -2151,7 +2150,7 @@ function syncHome() {
   const home = !stick && canBoardHome(), hs = document.querySelector(".half-stick");
   document.body.classList.toggle("boardhome", home);
   const slot = $("xconnect").querySelector(".xcbody");
-  if (home && hs.parentNode !== slot) slot.append(hs);
+  if (home && hs.parentNode !== slot) slot.prepend(hs);
   if (!home && hs.parentNode !== document.querySelector(".split")) document.querySelector(".split").prepend(hs);
   $("xconnect").hidden = !home;
   if (!stick) { $("connect").hidden = home; $("workspace").hidden = !home || boardOpen(); }
