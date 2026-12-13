@@ -144,6 +144,12 @@ def check_written(path: str) -> str:
     return json.dumps({"ok": True, "tracks": tracks})
 
 
+def briefs(ids_json: str) -> str:
+    """Title, artist, BPM, key and so on for these track ids, for results the browser works out itself."""
+    tracks = lib().tracks
+    return json.dumps([lib().brief(tracks[int(i)]) for i in json.loads(ids_json) if int(i) in tracks], ensure_ascii=False)
+
+
 def track_files() -> str:
     """Every track's audio and analysis path, for the browser's file check."""
     return json.dumps([{"id": t.id, "title": t.title, "artist": t.artist, "file": t.file_path, "anlz": t.analyze_path}

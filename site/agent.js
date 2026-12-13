@@ -42,7 +42,7 @@ export const TOOLS = [
   ["order_for_mixing", "Order tracks into a mixable sequence: small tempo steps and compatible Camelot keys. Shows each transition.",
     S({ ids, start: { type: "string", enum: ["lowest_bpm", "highest_bpm"] } }, ["ids"])],
   ["get_track_cues", "Hot cues, memory cues, loops and beat grid for these tracks (at most 50), from their analysis files.", S({ ids }, ["ids"])],
-  ["find_tracks_without_cues", "Which of these tracks (e.g. a playlist's, at most 300) have no hot or memory cues yet.", S({ ids, limit: { type: "integer" } }, ["ids"])],
+  ["find_tracks_without_cues", "Which tracks have no hot or memory cues yet. Pass ids to check some (e.g. a playlist's), or none for the whole stick. limit caps how many are listed (default 100); the counts cover everything checked.", S({ ids, limit: { type: "integer" } })],
   ["find_duplicates", "The same song stored more than once, with which copy to keep and why. Read-only.", S({ ids, limit: { type: "integer" } })],
   ["list_stick_playlists", "The stick's playlists and folders as the player shows them, with ids and track counts.", S({})],
   ["check_stick", "Check that every track's audio and analysis file is on the stick. Takes 10-30 s.", S({ limit: { type: "integer" } })],

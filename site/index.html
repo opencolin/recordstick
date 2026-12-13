@@ -1057,6 +1057,48 @@ async function checkStick(limit = 20) {
   return out;
 }
 
+/* Which tracks have no cues: read each track's small .DAT analysis file straight from the stick (and its .EXT only
+   when the .DAT has none), a batch at a time, so the whole stick can be checked without holding it all in memory. */
+async function findWithoutCues(ids, limit = 100) {
+  const pool = ids?.length ? ids.map(i => stick.files.get(Number(i))).filter(Boolean) : [...stick.files.values()];
+  const cache = new Map();
+  const dirOf = parts => { const k = parts.join("/"); if (!cache.has(k)) cache.set(k, dirAt(stick.handle, parts).catch(() => null)); return cache.get(k); };
+  const fileOf = async rel => {
+    const parts = rel.replace(/^\//, "").split("/"), name = parts.pop(), d = await dirOf(parts);
+    if (!d) return null;
+    try { return await (await d.getFileHandle(name)).getFile(); } catch { return null; }
+  };
+  // The .EXT is mostly waveforms (about 175 KB). Step through its section headers and read only the cue sections (PCO2).
+  const extHasCues = async f => {
+    const rd = async (o, n) => new DataView(await f.slice(o, o + n).arrayBuffer());
+    let off = (await rd(4, 4)).getUint32(0);
+    while (off + 12 <= f.size) {
+      const h = await rd(off, 12), len = h.getUint32(8), tag = String.fromCharCode(h.getUint8(0), h.getUint8(1), h.getUint8(2), h.getUint8(3));
+      if (len < 12) return false;
+      if (tag === "PCO2" && has(new Uint8Array(await f.slice(off, off + len).arrayBuffer()), "PCP2")) return true;
+      off += len;
+    }
+    return false;
+  };
+  const has = (b, tag) => { const t = [...tag].map(c => c.charCodeAt(0));
+    for (let i = 0; i <= b.length - 4; i++) if (b[i] === t[0] && b[i + 1] === t[1] && b[i + 2] === t[2] && b[i + 3] === t[3]) return true;
+    return false; };
+  const missing = []; let noFile = 0;
+  for (let i = 0; i < pool.length; i += 100) {
+    await Promise.all(pool.slice(i, i + 100).map(async t => {
+      const datFile = t.anlz ? await fileOf(t.anlz) : null;
+      if (!datFile) { noFile++; return; }
+      if (has(new Uint8Array(await datFile.arrayBuffer()), "PCPT")) return;   // cues in the small .DAT (about 9 KB)
+      const ext = await fileOf(t.anlz.replace(/\.DAT$/i, ".EXT"));
+      if (!ext || !(await extHasCues(ext).catch(() => false))) missing.push(t.id);
+    }));
+    const wait = document.querySelector("#log .thinking");
+    if (wait) wait.textContent = `Checking cues… ${Math.min(i + 100, pool.length).toLocaleString()} of ${pool.length.toLocaleString()} tracks`;
+  }
+  return { checked: pool.length, without_cues: missing.length, no_analysis_file: noFile,
+           with_cues: pool.length - missing.length - noFile, tracks: JSON.parse(web.briefs(JSON.stringify(missing.slice(0, limit)))) };
+}
+
 /* Copy analysis files into the in-memory stick so the cue tools can read them. */
 async function copyAnalysis(ids) {
   for (const id of ids) {
@@ -1575,8 +1617,9 @@ async function runTool(name, args) {
   if (!stick) return { error: "No stick is open. Ask the DJ to open their USB stick (button at the top)." };
   if (name === "check_stick") return checkStick(args.limit || 20);
   if (name === "change_stick_playlists") return changePlaylists(args.changes || []);
-  if (name === "get_track_cues" || name === "find_tracks_without_cues") {
-    const max = name === "get_track_cues" ? 50 : 300;
+  if (name === "find_tracks_without_cues") return findWithoutCues(args.ids, args.limit || 100);
+  if (name === "get_track_cues") {
+    const max = 50;
     if (!args.ids?.length) return { error: "pass ids (for example a playlist's tracks)" };
     if (args.ids.length > max) return { error: `at most ${max} ids at a time: the browser copies each analysis file from the stick` };
     await copyAnalysis(args.ids);
