@@ -224,7 +224,8 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px)
 .xkeys button.lit{color:#fff;background:#3d3d44;box-shadow:inset 0 -2px 0 #ffffffcc}
 /* The full screen: the display at the unit's 5:3 proportions, as large as the space allows, buttons around it. */
 .xdj.big{width:min(100cqw,calc((100cqh - 212px) * 1.447 + 112px));background:#18181b;padding:10px;border-radius:14px;margin:0}
-.xdj.big:fullscreen{width:min(100vw,calc((100vh - 212px) * 1.447 + 112px));margin:auto;align-content:center}
+/* Full screen forces the player to fill the window, so pad the sides to keep the screen short enough for the transport row. */
+.xdj.big:fullscreen,.xdj.big.fs-test{padding:10px max(10px, calc((100vw - (100vh - 212px) * 1.447 - 112px) / 2));align-content:center;border-radius:0}
 .xdj.big::backdrop{background:#000}
 .xdj.big .xscreen{--rows:10;aspect-ratio:100/69.1;container-type:inline-size;--hh:4.4cqw;--fs:2.25cqw;--rh:4.55cqw;border-width:3px}
 .xdj.big .xdecks{grid-template-columns:1fr 1fr;border-top-width:.4cqw}
