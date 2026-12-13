@@ -446,6 +446,7 @@ main[hidden],.chip[hidden]{display:none}
         <button type="button" data-k="tags" title="Tag list (Shift+L)">TAG LIST</button>
         <button type="button" data-k="info" title="Track details (Shift+I)">INFO</button>
         <button type="button" data-k="menu" title="Sort and settings (Shift+M)">MENU</button>
+        <button type="button" data-k="board" title="Full board: both decks, jog wheels, pads and the mixer (Shift+O)">BOARD</button>
       </div>
       <div class="xscreen">
         <div class="xhead">
@@ -902,13 +903,46 @@ function trackMenu(r) {
     [tags.includes(r.id) ? "Remove from tag list" : "Add to tag list", () => toggleTag(r)], ["Cancel", () => {}]]);
 }
 function mainMenu() {
-  const L = here(), items = [];
+  const L = here(), items = [], onOff = v => v ? "On" : "Off";
   if (!deckView && hasTracks(L)) items.push([`Sort: ${(SORTS.find(s => s[0] === L.sort) || SORTS[0])[1]}`, () => openMenu("Sort by", SORTS.map(([k, label]) => [label + (k === L.sort ? "  ✓" : ""), () => { L.sort = k; refresh(L); drawScreen(); }]))]);
+  items.push([auto.on ? "Stop auto play" : "Auto play this list", () => $("autoBtn").click()]);
+  items.push([boardOpen() ? "Close the full board" : "Full board", () => boardOpen() ? closeBoard() : openBoard()]);
+  items.push(["Player settings ▸", playerMenu], ["Mixer ▸", mixerMenu]);
   items.push([`Waveform colour: ${waveMode === "blue" ? "Blue" : "RGB"}`, () => { waveMode = waveMode === "blue" ? "rgb" : "blue"; localStorage.setItem("dj4eva-wave", waveMode); drawOverview(1); drawOverview(2); drawWaves(); }]);
   if (L?.tags && tags.length) items.push(["Save tag list as a playlist", saveTagList], ["Clear the tag list", () => { tags = []; saveTags(); refresh(L); drawScreen(); }]);
-  items.push(["Cancel", () => {}]);
+  items.push([document.fullscreenElement ? "Leave full screen" : "Full screen", () => $("bigBtn").click()], ["Keyboard shortcuts ▸", keysMenu], ["Cancel", () => {}]);
   openMenu("MENU", items);
 }
+let autoMix = Number(localStorage.getItem("dj4eva-automix")) || 16;
+function playerMenu() {
+  const onOff = v => v ? "On" : "Off", range = tempo[1].range === tempo[2].range ? (tempo[1].range === 100 ? "WIDE" : "±" + tempo[1].range + "%") : "mixed";
+  openMenu("PLAYER SETTINGS", [
+    [`Quantize: ${onOff(quantize)}`, () => { quantize = !quantize; playerMenu(); }],
+    [`Tempo range: ${range}`, () => { const i = TEMPO_RANGES.indexOf(tempo[1].range); const r = TEMPO_RANGES[(i + 1) % TEMPO_RANGES.length];
+      for (const n of [1, 2]) { tempo[n].range = r; if (Math.abs(tempo[n].pct) > r) setTempo(n, tempo[n].pct); } playerMenu(); }],
+    [`Master tempo (keep the key): ${onOff(tempo[1].mt && tempo[2].mt)}`, () => { const v = !(tempo[1].mt && tempo[2].mt); for (const n of [1, 2]) { tempo[n].mt = v; audioOf(n).preservesPitch = v; } playerMenu(); }],
+    ["Reset tempo on both decks", () => { for (const n of [1, 2]) if (!sync[n]) setTempo(n, 0); }],
+    [`Auto play crossfade: ${autoMix} s`, () => { const o = [8, 16, 32]; autoMix = o[(o.indexOf(autoMix) + 1) % o.length]; localStorage.setItem("dj4eva-automix", autoMix); if (auto.on) auto.mix = autoMix; playerMenu(); }],
+    ["◀ Back", mainMenu]]);
+}
+function mixerMenu() {
+  const onOff = v => v ? "On" : "Off";
+  openMenu("MIXER", [
+    [`Echo: ${onOff(fx.on)} (${FX_BEATS[fx.beat][1]} beat, ${fx.ch === "M" ? "master" : "channel " + fx.ch})`, () => { ensureAudio(); fx.on = !fx.on; updateFx(); mixerMenu(); }],
+    [`Echo length: ${FX_BEATS[fx.beat][1]} beat`, () => { fx.beat = (fx.beat + 1) % FX_BEATS.length; updateFx(); mixerMenu(); }],
+    ["Reset EQ, trim and filters", () => { for (const k in PARAMS) if (k !== "master" && k !== "fxlevel") setParam(k, PARAMS[k].def); }],
+    ["Centre the crossfader", () => { $("xfader").value = 0; $("xfader").oninput(); }],
+    ["Channel faders up", () => { chFader[1] = chFader[2] = 1; applyChFaders(); }],
+    ["◀ Back", mainMenu]]);
+}
+function keysMenu() {
+  const none = () => keysMenu();
+  openMenu("KEYBOARD SHORTCUTS", [
+    ["↑ ↓  move   ⏎ / →  open   ← / Esc  back", none], ["1 / 2  load to deck 1 / 2", none],
+    ["Shift+B browse   Shift+L tag list   Shift+I info", none], ["Shift+M menu   Shift+F track filter   Shift+T tag", none],
+    ["Shift+O full board   Esc closes it", none], ["Space  play / pause the last deck used", none], ["A–Z, 0–9  jump through the list", none], ["◀ Back", mainMenu]]);
+}
+
 function filterMenu() {
   const opt = n => { const t = decks[n].track; return t ? `Match deck ${n}: ${t.bpm ? t.bpm.toFixed(1) + " BPM ±6%" : "no BPM"}, keys that mix with ${t.key || "?"}` : `Match deck ${n} (no track loaded)`; };
   openMenu("TRACK FILTER", [
@@ -977,6 +1011,7 @@ function press(k, shift = false) {
   else if (k === "tags") { if (info) closeInfo(); deckView = false; nav = [nav[0]]; go({ cat: "tags" }); }
   else if (k === "info") info ? closeInfo() : openInfo();
   else if (k === "menu") mainMenu();
+  else if (k === "board") boardOpen() ? closeBoard() : openBoard();
   else if (k === "back") back(shift);
   else if (k === "tag") currentTrack() ? toggleTag(currentTrack()) : say("Highlight a track to tag it.");
   else if (k === "filter") filterMenu();
@@ -1008,7 +1043,7 @@ const wide = matchMedia("(min-width: 821px)");
 const fitChat = () => { $("chatSide").style.height = wide.matches ? $("xdj").offsetHeight + "px" : ""; };
 new ResizeObserver(fitChat).observe($("xdj")); wide.addEventListener("change", fitChat);
 $("xq").oninput = () => { const L = here(); L.query = L.req.query = $("xq").value; refresh(L); drawScreen(); };
-const SHIFT_KEYS = { B: "browse", L: "tags", I: "info", M: "menu", T: "tag", F: "filter" };
+const SHIFT_KEYS = { B: "browse", L: "tags", I: "info", M: "menu", T: "tag", F: "filter", O: "board" };
 function onKey(e) {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   const k = e.key, inSearch = e.target === $("xq");
@@ -2729,7 +2764,7 @@ $("autoBtn").onclick = async () => {
   const L = here(), rows = (L?.rows || []).filter(r => r.path), at = L?.rows?.[L.cur];
   if (!rows.length) return say("Open a playlist or a list of tracks, then press AUTO PLAY.");
   const from = at?.path ? rows.indexOf(at) : 0;
-  const err = await startAutoplay(rows.slice(Math.max(0, from)), 16, L.title || "");
+  const err = await startAutoplay(rows.slice(Math.max(0, from)), autoMix, L.title || "");
   if (err?.error) say(err.error);
   $("xdj").focus();
 };
