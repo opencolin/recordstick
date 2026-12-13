@@ -322,18 +322,13 @@ def list_playlists(root: str | Path) -> dict:
 OPS = ("create", "create_folder", "rename", "delete", "set_tracks", "add_tracks", "remove_tracks", "move")
 
 
-def change_playlists(root: str | Path, ops: list[dict], note: str = "") -> dict:
-    """Apply several playlist changes as one write: one backup, one proof, one swap.
+def plan_playlist_change(old: bytes, ops: list[dict]) -> dict:
+    """Work out a playlist change without touching any file: the old export.pdb bytes in, the new bytes out.
 
-    Each op is a dict with "op" (one of OPS). Playlists and folders are named by id, by name, or by a
-    path like "Gigs/Friday". Tracks are given as paths on the stick ("tracks").
-    Keys: create(name, tracks, folder?, position?), create_folder(name, folder?), rename(target, name),
-    delete(target, recursive?), set_tracks(target, tracks), add_tracks(target, tracks, position?),
-    remove_tracks(target, tracks), move(target, folder, position?). folder "" or None = top level.
+    Raises StickError or PdbWriteError on anything wrong. Returns {"new": bytes or None when nothing changes,
+    "changes": [...], "mirror": [...] (the same steps for exportLibrary.db), "touched": pages changed}.
+    Used by change_playlists and by the web app (in the browser, through Pyodide).
     """
-    root = Path(root)
-    target = pdb_path(root)
-    old = target.read_bytes()
     by_path = {t.file_path: t.id for t in Pdb(old).tracks()}
     tree, lists, order = playlist_state(old)  # the expected result, kept apart from the writer
     w = PdbWriter(old)
@@ -458,12 +453,31 @@ def change_playlists(root: str | Path, ops: list[dict], note: str = "") -> dict:
             done.append(f"moved {tree[pid][0]!r}")
     new = w.to_bytes()
     if new == old:
-        return {"stick": str(root), "changes": done, "note": "nothing to change"}
+        return {"new": None, "changes": done, "mirror": mirror, "touched": set()}
     verify_playlist_change(old, new, w.touched, tree, lists, order)
+    return {"new": new, "changes": done, "mirror": mirror, "touched": w.touched}
+
+
+def change_playlists(root: str | Path, ops: list[dict], note: str = "") -> dict:
+    """Apply several playlist changes as one write: one backup, one proof, one swap.
+
+    Each op is a dict with "op" (one of OPS). Playlists and folders are named by id, by name, or by a
+    path like "Gigs/Friday". Tracks are given as paths on the stick ("tracks").
+    Keys: create(name, tracks, folder?, position?), create_folder(name, folder?), rename(target, name),
+    delete(target, recursive?), set_tracks(target, tracks), add_tracks(target, tracks, position?),
+    remove_tracks(target, tracks), move(target, folder, position?). folder "" or None = top level.
+    """
+    root = Path(root)
+    target = pdb_path(root)
+    old = target.read_bytes()
+    plan = plan_playlist_change(old, ops)
+    new, done, mirror, touched = plan["new"], plan["changes"], plan["mirror"], plan["touched"]
+    if new is None:
+        return {"stick": str(root), "changes": done, "note": "nothing to change"}
     with onelibrary.workdir() as tmp:
         one = onelibrary.apply(root / DB, mirror, Path(tmp))
         out = _commit(root, new, note or "; ".join(done)[:200], onelib=one[0] if one else None)
-    result = {"stick": str(root), "changes": done, **out, "pages_changed": sorted(w.touched)}
+    result = {"stick": str(root), "changes": done, **out, "pages_changed": sorted(touched)}
     if one:
         result["exportLibrary_db"] = {"updated": True, "skipped": one[2]}
     else:
