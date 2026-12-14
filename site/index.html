@@ -589,7 +589,12 @@ body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{dis
 .bmp-lvl{display:flex;align-items:center;gap:.6em;font-size:.8em;color:#8a8a92;font-weight:700}
 .bmp-lvl span{flex:none}
 /* The master level fader, lying down: a black cap with a white line on a black slot. */
-.bvs.bhs{writing-mode:horizontal-tb;direction:ltr;flex:1;min-width:0;width:auto;height:2em;cursor:ew-resize}
+.bhsw{flex:1;min-width:0;position:relative;display:flex;align-items:center}
+.bhsw::before{content:"";position:absolute;inset:0 .6em;pointer-events:none;
+  background:linear-gradient(90deg,#c8c8ce,#c8c8ce) center/2px 100% no-repeat,
+    repeating-linear-gradient(to right,#6a6a72 0 1px,transparent 1px 10%) 0 0/calc(100% + 1px) 100% no-repeat}
+body:is(.finish-white,.finish-gold) .board .bhsw::before{background:linear-gradient(90deg,var(--ink),var(--ink)) center/2px 100% no-repeat,repeating-linear-gradient(to right,#0000004d 0 1px,transparent 1px 10%) 0 0/calc(100% + 1px) 100% no-repeat}
+.bvs.bhs{writing-mode:horizontal-tb;direction:ltr;position:relative;width:100%;min-width:0;height:2em;cursor:ew-resize}
 .bhs::-webkit-slider-runnable-track{width:auto;height:.35em}
 .bhs::-webkit-slider-thumb{width:1.2em;height:1.9em;margin-left:0;margin-top:-.78em;background:linear-gradient(#fff,#fff) 50% 50%/2px 100% no-repeat,linear-gradient(#3a3a40,#1b1b1e)}
 .bhs::-moz-range-track{height:.35em;width:auto}
@@ -2326,7 +2331,7 @@ function buildBoard() {
   </section>
   <section class="bright" id="bright" data-tab="chat">
     <div class="bmpanel" aria-label="Master and USB">
-      <div class="bmp-master"><b class="bmp-title">MASTER</b><div class="bmp-row"><label class="bmp-lvl"><span>LEVEL</span><input type="range" class="bvs bhs" data-p="master" min="-1" max="1" step="0.005" value="${toSlider(PARAMS.master, P.master)}" aria-label="Master level"></label><div class="bmp-meters"><span>L</span><div class="bmeter bmh" data-meter="M">${"<i></i>".repeat(15)}</div><span>R</span><div class="bmeter bmh" data-meter="M">${"<i></i>".repeat(15)}</div></div></div></div>
+      <div class="bmp-master"><b class="bmp-title">MASTER</b><div class="bmp-row"><label class="bmp-lvl"><span>LEVEL</span><span class="bhsw"><input type="range" class="bvs bhs" data-p="master" min="-1" max="1" step="0.005" value="${toSlider(PARAMS.master, P.master)}" aria-label="Master level"></span></label><div class="bmp-meters"><span>L</span><div class="bmeter bmh" data-meter="M">${"<i></i>".repeat(15)}</div><span>R</span><div class="bmeter bmh" data-meter="M">${"<i></i>".repeat(15)}</div></div></div></div>
       <div class="bmp-usb">
         <div class="bmp-port bmp-u1"><b>USB 1</b><div class="bmp-slot"></div><i class="bmp-led"></i><button type="button" class="bmp-stop" id="usbStop" title="USB STOP: close the stick so you can unplug it"></button><b>USB STOP</b></div>
         <div class="bmp-port bmp-u2" title="Nothing in USB 2"><b>USB 2</b><div class="bmp-slot"></div><i class="bmp-led"></i><button type="button" class="bmp-stop" disabled aria-label="USB 2 stop"></button><b>USB STOP</b></div>
