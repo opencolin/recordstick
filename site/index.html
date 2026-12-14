@@ -45,6 +45,10 @@ body.darkbg #connect{--ink:#f7f2ee;color:var(--ink)}
 body.darkbg #connect button,body.darkbg #connect .addbtn:hover{color:#120a08}
 body.darkbg #connect .steps li{--ink:#120a08;color:var(--ink)}
 .bgpal .sw{width:30px;height:30px;padding:0;border-radius:50%;border:2px solid #ffffff30}
+/* RGB on: the colour buttons show the same spinning rainbow as its swatch. */
+body.rgbbg .bgpick > button,body.rgbbg .bs-view .bgpick > button::after{background:conic-gradient(#ff3b30,#ffcc00,#34c759,#00c7be,#007aff,#af52de,#ff2d55,#ff3b30)}
+body.rgbbg .bs-view .bgpick > button{background:linear-gradient(#2c2c31,#1d1d21)}
+body.rgbbg .bs-view .bgpick > button::after{animation:rgbspin 3s linear infinite}
 .bgpal .sw.rgb{background:conic-gradient(#ff3b30,#ffcc00,#34c759,#00c7be,#007aff,#af52de,#ff2d55,#ff3b30);animation:rgbspin 3s linear infinite}
 @keyframes rgbspin{to{filter:hue-rotate(360deg)}}
 .bgpal .sw.cur{border-color:#fff;box-shadow:0 0 0 2px #2ecc40}
@@ -1062,10 +1066,11 @@ function setBg(c, save = true) {
     if (save) localStorage.setItem("dj4eva-bg", "rgb");
     $("bgPal").querySelectorAll(".sw").forEach(s => s.classList.toggle("cur", s.dataset.c === "rgb"));
     document.querySelector(".bs-hint") && (document.querySelector(".bs-hint").textContent = "RGB: slowly changing");
+    document.body.classList.add("rgbbg");
     if (!rgbOn) { rgbOn = true; requestAnimationFrame(rgbFrame); }
     return;
   }
-  rgbOn = false;
+  rgbOn = false; document.body.classList.remove("rgbbg");
   const n = parseInt(c.slice(1), 16), [r, g, b] = [n >> 16, n >> 8 & 255, n & 255].map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; });
   const dark = .2126 * r + .7152 * g + .0722 * b < .25;
   document.body.style.setProperty("--bg", c);
