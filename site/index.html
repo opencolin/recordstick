@@ -531,7 +531,9 @@ body:not(.hasstick) .bright[data-tab="chat"] > .bconnect{display:flex}
   font:800 18px/1 "Roboto Condensed","Arial Narrow",system-ui,sans-serif;letter-spacing:.06em;text-align:left;display:flex;justify-content:space-between}
 .board .bconnect .bcpick::after{content:"▶"}.board .bconnect .bcpick:hover{background:#fff}
 .bconnect .bchint .pickhint{margin:0;max-width:none;color:#d0d0d6}
-.bconnect .pickhint figcaption span{display:block;margin-top:.4em}
+.bconnect .pickhint figcaption{flex-direction:column;align-items:flex-start;gap:.4em}
+.bconnect .pickhint figcaption span{display:block}
+.board .bconnect .bcfaq{align-self:flex-start;background:none;border:0;padding:0;color:#f2f2f5;font:700 15px system-ui,sans-serif;text-decoration:underline;cursor:pointer}
 .bconnect .bcnote{margin:0;font-size:13px;color:#8a8d95}
 .board .chatside{position:static;height:auto!important;align-self:stretch;border-radius:1em;background:#18181b;border:0;overflow:hidden;font-size:15px;letter-spacing:normal;font-weight:400;user-select:text}
 .board .bb{background:#26262b;color:#d9d9de;border:1px solid #3a3a40;border-radius:.35em;font:inherit;font-size:.9em;padding:.45em .55em;min-width:3em;cursor:pointer;line-height:1.05}
@@ -2044,7 +2046,8 @@ function buildBoard() {
       <ol><li>Plug your rekordbox USB stick into this computer.</li><li>Click <b>Select your USB</b>.</li><li>In the window that opens, pick your USB under <b>Locations</b>, then click <b>Select</b>.</li></ol>
       <button type="button" class="bcpick" id="bcPick">SELECT YOUR USB</button>
       <div class="bchint"></div>
-      <p class="bcnote">Your music stays on your drive.</p></div>
+      <p class="bcnote">Your music stays on your drive.</p>
+      <button type="button" class="bcfaq" id="bcFaq">Questions?</button></div>
     ${boardDeck(2)}
   </section>`;
   document.querySelector("header").after(el);
@@ -2063,6 +2066,7 @@ function buildBoard() {
   el.addEventListener("dblclick", e => { const s = e.target.closest("input.bvs[data-p]"); if (s) setParam(s.dataset.p, PARAMS[s.dataset.p].def); });
   { const h = document.querySelector(".pickhint").cloneNode(true); h.removeAttribute("aria-label"); h.setAttribute("aria-hidden", "true"); el.querySelector(".bchint").append(h); }
   el.querySelector("#bcPick").onclick = () => $("connectBtn").click();
+  el.querySelector("#bcFaq").onclick = () => { setLeftTab("rs"); el.querySelector("#bstick .w-faq")?.scrollIntoView({ block: "start", behavior: "smooth" }); };
   el.querySelector("#bright .btabs").onclick = e => { const t = e.target.closest("[data-tab]"); if (t) setRightTab(t.dataset.tab, true); };
   el.addEventListener("click", e => {
     const b = e.target.closest("[data-b]"); if (!b || b.classList.contains("na")) return;
