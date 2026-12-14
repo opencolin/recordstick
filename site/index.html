@@ -887,6 +887,32 @@ body:is(.finish-white,.finish-gold) .board .bxfw::before{background:linear-gradi
 .bjog-lcd{--p:0;border:0;background:radial-gradient(circle closest-side,#05070a 0 88%,transparent 89%),
     conic-gradient(#36c6ff calc(var(--p) * 1turn),#123a4d 0);box-shadow:0 0 0 .2em #0a0a0b,0 0 1em #36c6ff33,inset 0 0 0 .55em transparent}
 .bjog-lcd b{color:#eaf8ff;text-shadow:0 0 .4em #36c6ff88}
+/* The display in the middle of the jog, like the hardware's: artwork while stopped; playing, the BPM, key, pitch, range, a zoomed
+   waveform with the hot cue letters and the time. A white line turns once every 1.8 s with the playback position, a red one marks the cue point.
+   Around the edge: SLIP and VINYL (jog mode) above, SYNC, BEAT SYNC and MASTER below, lit when on. */
+.bjog-lcd{inset:25%;container-type:size;display:block;padding:0;
+  background:radial-gradient(circle closest-side,#05070a 0 95%,transparent 96%),conic-gradient(#36c6ff calc(var(--p) * 1turn),#123a4d 0)}
+.jd-face{position:absolute;inset:4.5%;border-radius:50%;overflow:hidden;background:#030405}
+.bjog-lcd.playing .jd-face{background:radial-gradient(circle,#d42a1c66 0,#7a100a40 46%,#030405 74%)}
+.jd-ring{position:absolute;inset:0;width:100%;height:100%;z-index:2}
+.jd-ring text{font:700 11px "Roboto Condensed","Arial Narrow",system-ui,sans-serif;fill:#6c6f78;letter-spacing:.07em}
+.jd-ring .jt-mode,.jd-ring .jt-beat{fill:#d2d5db}
+.jd-ring .jt-sync.on{fill:#fff}.jd-ring .jt-vinyl.on{fill:#4aa3ff}.jd-ring .jt-slip.on{fill:#ff4b3a}.jd-ring .jt-master.on{fill:#ff9f1a}
+.jd-art{position:absolute;inset:15%;border-radius:50%;background:var(--art,
+    radial-gradient(circle at 0 0,#b98a52 0 38%,transparent 39%) 0 0/25% 25%,radial-gradient(circle at 100% 100%,#6e5130 0 38%,transparent 39%) 0 0/25% 25%,
+    radial-gradient(circle at 100% 0,#e8d3ae 0 22%,transparent 23%) 0 0/25% 25%,#0c0b0a);background-size:cover;background-position:center;box-shadow:0 0 0 1px #000}
+.bjog-lcd.playing .jd-art{opacity:0}
+.jd-info{position:absolute;inset:0;display:none;z-index:1}.bjog-lcd.playing .jd-info{display:block}
+.jd-info > *{position:absolute;font-family:"Roboto Condensed","Arial Narrow",system-ui,sans-serif;text-shadow:none}
+.jd-info .jd-key{left:25%;top:31%;font-size:7cqw;font-weight:700;color:#fff}
+.jd-info .jd-bpm{left:0;right:0;top:20%;text-align:center;font-size:13cqw;font-weight:700;color:#fff;line-height:1}
+.jd-info .jd-rng{right:23%;top:31%;font-size:4.5cqw;font-weight:800;color:#000;background:#fff;border-radius:1cqw;padding:0 1.2cqw}
+.jd-info .jd-pct{right:23%;top:38%;font-size:5cqw;font-weight:700;color:#8a8d95;font-variant-numeric:tabular-nums}
+.jd-info .jd-wave{left:8%;top:46%;width:84%;height:18%}
+.jd-info .jd-time{left:0;right:0;top:64%;text-align:center;font-size:11cqw;font-weight:700;color:#fff;line-height:1;font-variant-numeric:tabular-nums}
+.jd-tm{display:none}
+.jd-hand{position:absolute;left:50%;top:50%;width:34%;height:3.4cqw;margin-top:-1.7cqw;border-radius:2cqw;background:#fff;transform-origin:0 50%;transform:rotate(var(--r,-90deg));box-shadow:0 0 .5em #0009;z-index:3}
+.jd-cue{position:absolute;left:50%;top:50%;width:36%;height:1.1cqw;margin-top:-.55cqw;border-radius:1cqw;background:#e5392c;transform-origin:0 50%;transform:rotate(var(--rc,-90deg));z-index:3}
 /* Pad mode buttons glow in their mode's colour; the pads are softer rubber with small labels. */
 .bd-modes .bb[data-m="hot"].on{--g:#ff3b5c}.bd-modes .bb[data-m="loop"].on{--g:#ff9500}.bd-modes .bb[data-m="jump"].on{--g:#b45cff}
 .bd-modes .bb.on{background:linear-gradient(#141416,#0a0a0b);border:1.5px solid var(--g);color:#fff;
@@ -2055,9 +2081,66 @@ async function fileOnStick(path) {
   const dir = await dirAt(stick.handle, parts);
   return (await dir.getFileHandle(name)).getFile();
 }
+// Cover art from the file's own tags: ID3 (mp3), MP4 (m4a), FLAC. Null when there is none.
+function sniffMime(b) { return b[0] === 0x89 ? "image/png" : b[0] === 0xff ? "image/jpeg" : "image/" + (b[0] === 0x47 ? "gif" : "jpeg"); }
+function id3Cover(b) {
+  const ver = b[3], sync = o => (b[o] << 21) | (b[o + 1] << 14) | (b[o + 2] << 7) | b[o + 3], end = Math.min(b.length, 10 + sync(6));
+  let pos = 10;
+  if (b[5] & 0x40) pos += ver === 4 ? sync(10) : 4 + ((b[10] << 24) | (b[11] << 16) | (b[12] << 8) | b[13]);
+  while (pos + 10 <= end && b[pos]) {
+    const id = String.fromCharCode(b[pos], b[pos + 1], b[pos + 2], b[pos + 3]);
+    const sz = ver === 4 ? sync(pos + 4) : ((b[pos + 4] << 24) | (b[pos + 5] << 16) | (b[pos + 6] << 8) | b[pos + 7]) >>> 0;
+    if (id === "APIC" && pos + 10 + sz <= b.length) {
+      const f = b.subarray(pos + 10, pos + 10 + sz), enc = f[0];
+      let i = 1; while (i < f.length && f[i]) i++;
+      const mime = String.fromCharCode(...f.subarray(1, i)); i += 2;                     // the mime type's end, then the picture type
+      if (enc === 0 || enc === 3) { while (i < f.length && f[i]) i++; i++; } else { while (i + 1 < f.length && (f[i] || f[i + 1])) i += 2; i += 2; }
+      const data = f.subarray(i); return data.length > 100 ? { data, mime: mime.startsWith("image/") ? mime : sniffMime(data) } : null;
+    }
+    pos += 10 + sz;
+  }
+  return null;
+}
+function mp4Cover(b) {
+  for (let i = 4; i + 24 < b.length; i++) {
+    if (b[i] === 0x63 && b[i + 1] === 0x6f && b[i + 2] === 0x76 && b[i + 3] === 0x72) {         // "covr"
+      const o = i + 4, size = ((b[o] << 24) | (b[o + 1] << 16) | (b[o + 2] << 8) | b[o + 3]) >>> 0;
+      if (b[o + 4] !== 0x64 || size < 24 || o + size > b.length) continue;                          // "data"
+      const data = b.subarray(o + 16, o + size); return { data, mime: sniffMime(data) };
+    }
+  }
+  return null;
+}
+function flacCover(b) {
+  let pos = 4;
+  while (pos + 4 < b.length) {
+    const last = b[pos] & 0x80, type = b[pos] & 0x7f, len = (b[pos + 1] << 16) | (b[pos + 2] << 8) | b[pos + 3];
+    if (type === 6 && pos + 4 + len <= b.length) {
+      const u32 = o => ((b[o] << 24) | (b[o + 1] << 16) | (b[o + 2] << 8) | b[o + 3]) >>> 0;
+      let o = pos + 4 + 4; const ml = u32(o); o += 4 + ml; const dl = u32(o); o += 4 + dl + 16; const n = u32(o);
+      const data = b.subarray(o + 4, o + 4 + n); return { data, mime: sniffMime(data) };
+    }
+    if (last) break; pos += 4 + len;
+  }
+  return null;
+}
+async function coverOf(file) {
+  try {
+    const head = new Uint8Array(await file.slice(0, 1 << 21).arrayBuffer());
+    let img = null;
+    if (head[0] === 0x49 && head[1] === 0x44 && head[2] === 0x33) img = id3Cover(head);
+    else if (head[0] === 0x66 && head[1] === 0x4c && head[2] === 0x61 && head[3] === 0x43) img = flacCover(head);
+    else if (head[4] === 0x66 && head[5] === 0x74 && head[6] === 0x79 && head[7] === 0x70) {
+      img = mp4Cover(head);
+      if (!img && file.size > head.length) img = mp4Cover(new Uint8Array(await file.slice(Math.max(0, file.size - (1 << 22))).arrayBuffer()));
+    }
+    return img ? URL.createObjectURL(new Blob([img.data], { type: img.mime })) : null;
+  } catch { return null; }
+}
 async function load(n, t) {
   const d = decks[n], a = audioOf(n);
   activeDeck = n; d.track = t; d.data = null; d.cue = null; say("");
+  if (d.art) URL.revokeObjectURL(d.art); d.art = null;
   if (!sync[n]) setRate(n, deckRate(n));
   loops[n] = null; userHot[n] = {};
   a.pause(); a.removeAttribute("src"); a.load();
@@ -2073,6 +2156,7 @@ async function load(n, t) {
   try { file = await fileOnStick(t.path); }
   catch { say(`Deck ${n}: the browser can't open this file on the stick (hidden characters in its name, or it's missing).`); return; }
   if (d.track !== t) return;
+  coverOf(file).then(u => { if (d.track === t) { d.art = u; drawDeck(n); } else if (u) URL.revokeObjectURL(u); });
   let blob = file;
   // Chrome can't play AIFF: rewrap its audio as WAV in memory (same samples, different wrapper).
   const head = new Uint8Array(await file.slice(0, 12).arrayBuffer());
@@ -2299,7 +2383,28 @@ function boardDeck(n) {
     <div class="bd-jogcol">
       <div class="bjog" data-b="jog" title="Jog: paused, turn to find a spot; playing, turn to nudge the tempo">
         <div class="bjog-plate"><i></i></div>
-        <div class="bjog-lcd"><small data-v="tmlabel"></small><b data-v="time"></b><small data-v="bpm"></small><small data-v="key"></small></div>
+        <div class="bjog-lcd">
+          <div class="jd-face">
+            <div class="jd-art"></div>
+            <div class="jd-info">
+              <span class="jd-key" data-v="key"></span><b class="jd-bpm" data-v="bpm"></b><span class="jd-rng" data-v="jrange"></span>
+              <span class="jd-pct" data-v="jpct"></span>
+              <canvas class="jd-wave" width="260" height="70"></canvas>
+              <b class="jd-time" data-v="time"></b>
+            </div>
+            <i class="jd-cue"></i><i class="jd-hand"></i>
+            <svg class="jd-ring" viewBox="0 0 200 200" aria-hidden="true">
+              <defs><path id="jdt${n}" d="M 20 100 A 80 80 0 0 1 180 100"/><path id="jdb${n}" d="M 10 100 A 90 90 0 0 0 190 100"/></defs>
+              <text class="jt-slip"><textPath href="#jdt${n}" startOffset="15%" text-anchor="middle">SLIP</textPath></text>
+              <text class="jt-mode"><textPath href="#jdt${n}" startOffset="50%" text-anchor="middle">MODE</textPath></text>
+              <text class="jt-vinyl"><textPath href="#jdt${n}" startOffset="85%" text-anchor="middle">VINYL</textPath></text>
+              <text class="jt-sync"><textPath href="#jdb${n}" startOffset="15%" text-anchor="middle">SYNC</textPath></text>
+              <text class="jt-beat"><textPath href="#jdb${n}" startOffset="50%" text-anchor="middle">BEAT SYNC</textPath></text>
+              <text class="jt-master"><textPath href="#jdb${n}" startOffset="85%" text-anchor="middle">MASTER</textPath></text>
+            </svg>
+          </div>
+          <small data-v="tmlabel" class="jd-tm"></small>
+        </div>
       </div>
     </div>
     <div class="bd-side">
@@ -2543,6 +2648,28 @@ function meterLevel(an) {
   return pk <= 0 ? 0 : Math.max(0, Math.min(15, Math.round((20 * Math.log10(pk) + 30) / 2.2)));   // -30 dB .. +3 dB in 15 steps
 }
 const setText = (el, t) => { if (el && el.textContent !== t) el.textContent = t; };
+// The zoomed waveform in the jog display: six seconds across, the playhead in yellow, hot cue letters above and below.
+function paintJogWave(n, c) {
+  const ctx = c.getContext("2d"), W = c.width, H = c.height, dd = decks[n].data, a = audioOf(n), y0 = H * .22, bh = H * .56;
+  ctx.clearRect(0, 0, W, H); ctx.fillStyle = "#000"; ctx.fillRect(0, y0, W, bh);
+  if (dd?.available && (dd.blue || dd.color)) {
+    const rgb = waveMode === "rgb" && dd.color, count = rgb ? dd.color.length / 2 : dd.blue.length, per = 150 * 6 / W, centre = a.currentTime * 150, mid = y0 + bh / 2;
+    for (let x = 0; x < W; x++) {
+      const i = Math.floor(centre + (x - W / 2) * per); if (i < 0 || i >= count) continue;
+      let h, st;
+      if (rgb) { const val = (dd.color[i * 2] << 8) | dd.color[i * 2 + 1], [r, g, b, hh] = colorAt(val); h = hh; st = `rgb(${r},${g},${b})`; } else { const val = dd.blue[i]; h = val & 31; st = BLUE(val >> 5); }
+      const hh = h / 31 * bh / 2; ctx.fillStyle = st; ctx.fillRect(x, mid - hh, 1, hh * 2);
+    }
+    ctx.font = `700 ${H * .2}px system-ui`; ctx.textAlign = "center";
+    for (const slot of HOT_SLOTS) {
+      const q = hotCueOf(n, slot); if (!q) continue;
+      const x = W / 2 + (q.ms / 1000 * 150 - centre) / per; if (x < 8 || x > W - 8) continue;
+      ctx.fillStyle = q.color || HOTCUE[slot] || "#2ecc40"; ctx.fillRect(x - 8, 0, 16, H * .21); ctx.fillRect(x - 8, H * .79, 16, H * .21);
+      ctx.fillStyle = "#000"; ctx.fillText(slot, x, H * .185); ctx.fillText(slot, x, H * .985);
+    }
+  }
+  ctx.fillStyle = "#f5c542"; ctx.fillRect(W / 2 - 1, y0, 2, bh);
+}
 function drawBoard() {
   if (!boardOpen()) return;
   for (const n of [1, 2]) {
@@ -2551,7 +2678,7 @@ function drawBoard() {
     const len = duration(n), secs = timeMode[n] === "remain" ? Math.max(0, len - a.currentTime) : a.currentTime;
     setText(v("tmlabel"), t ? (timeMode[n] === "remain" ? "REMAIN" : "TIME") : "");
     setText(v("time"), t ? `${timeMode[n] === "remain" ? "-" : ""}${Math.floor(secs / 60)}:${String(Math.floor(secs % 60)).padStart(2, "0")}` : "--:--");
-    setText(v("bpm"), t?.bpm ? liveBpm(n).toFixed(1) + " BPM" : "");
+    setText(v("bpm"), t?.bpm ? liveBpm(n).toFixed(1) : "");
     setText(v("key"), t?.key || "");
     const pct = sync[n] ? (baseRate[n] - 1) * 100 : tempo[n].pct;
     setText(v("pct"), `${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%`);
@@ -2564,7 +2691,18 @@ function drawBoard() {
     const L = loops[n]; b("reloop").classList.toggle("on", !!L?.active); b("loopin").classList.toggle("on", !!L && !L.out);
     b("auto").classList.toggle("on", !!L?.active && loopBeats(n) === 4);
     const rd = ready(n);
-    d.querySelector(".bjog-lcd").style.setProperty("--p", rd && a.duration ? (a.currentTime / a.duration).toFixed(4) : 0);
+    const lcd = d.querySelector(".bjog-lcd"), playing = rd && !a.paused;
+    lcd.style.setProperty("--p", rd && a.duration ? (a.currentTime / a.duration).toFixed(4) : 0);
+    lcd.classList.toggle("playing", playing);
+    lcd.style.setProperty("--r", ((a.currentTime / 1.8 * 360) % 360 - 90).toFixed(1) + "deg");
+    lcd.style.setProperty("--rc", rd ? ((cuePoint(n) % 1.8) / 1.8 * 360 - 90).toFixed(1) + "deg" : "-90deg");
+    lcd.querySelector(".jd-cue").style.opacity = rd ? 1 : 0;
+    const art = decks[n].art || ""; if (lcd.dataset.art !== art) { lcd.dataset.art = art; art ? lcd.style.setProperty("--art", `url("${art}") center/cover`) : lcd.style.removeProperty("--art"); }
+    lcd.querySelector(".jt-vinyl").classList.toggle("on", rd); lcd.querySelector(".jt-sync").classList.toggle("on", sync[n]);
+    lcd.querySelector(".jt-master").classList.toggle("on", rd && masterDeck() === n && (sync[3 - n] || !a.paused));
+    setText(v("jrange"), t ? "±" + (tempo[n].range === 100 ? "WIDE" : tempo[n].range) : "");
+    setText(v("jpct"), t ? `${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%` : "");
+    if (playing) paintJogWave(n, lcd.querySelector(".jd-wave"));
     b("play").classList.toggle("lit", rd && !a.paused);
     b("cue").classList.toggle("lit", rd && (a.paused ? atCue(n) : !!decks[n].previewing));
     d.querySelectorAll('[data-b="mode"]').forEach(m => m.classList.toggle("on", m.dataset.m === padMode[n]));
