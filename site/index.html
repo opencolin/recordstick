@@ -655,6 +655,11 @@ body:not(.hasstick) .bright[data-tab="chat"] > .bconnect{display:flex}
 .board:not(.ch2) .bchans{grid-template-columns:.55fr 1fr 1fr .55fr}
 .bfade .bmeter{width:.5em}
 .bxf{padding:0 .3em}.bxfader{flex:1;width:auto}
+/* Scale lines behind the crossfader, a brighter one at the centre, like the vertical faders. */
+.bxfw{flex:1;position:relative;display:flex;align-items:center}.bxfw > .bxfader{width:100%;position:relative}
+.bxfw::before{content:"";position:absolute;inset:0 10px;pointer-events:none;
+  background:linear-gradient(90deg,#c8c8ce,#c8c8ce) center/2px 100% no-repeat,
+    repeating-linear-gradient(to right,#55555d 0 1px,transparent 1px 10%) 0 0/calc(100% + 1px) 100% no-repeat}
 .bmaster{width:17%;display:flex;gap:.5em;min-width:0}
 .bmleft{flex:1;display:flex;flex-direction:column;gap:.5em;min-width:0}
 /* Border colour: bottom right of the mixer, its palette opening upward. */
@@ -2091,7 +2096,7 @@ function buildBoard() {
     <div class="bmixer">
       <div class="bchans">${boardChannel(1)}${boardChannel(2)}
         <div class="bch bmch"><b>MASTER</b><div class="bknobs">${knob("master", "MASTER")}</div><div class="bsliders">${vslider("master")}</div><div class="bfade">${meterHtml("M")}</div></div>
-        <div class="bxf"><span>1</span><input type="range" class="bxfader" data-b="xfader" min="-1" max="1" step="0.01" aria-label="Crossfader" title="Crossfader; double-click centres"><span>2</span></div></div>
+        <div class="bxf"><span>1</span><span class="bxfw"><input type="range" class="bxfader" data-b="xfader" min="-1" max="1" step="0.01" aria-label="Crossfader" title="Crossfader; double-click centres"></span><span>2</span></div></div>
       <div class="bmaster"><div class="bmleft">
         <div class="bfx">
           <div class="bfx-lcd"><b>ECHO</b><span data-v="fxbeat"></span><small data-v="fxbpm"></small></div>
