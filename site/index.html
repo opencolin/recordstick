@@ -241,24 +241,21 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,420px)
 .xdeck .dbpm.synced b{color:#7fb3ff}
 .xtransport .xplay.lit{border-color:#2ecc40;color:#8dff9f;box-shadow:inset 0 0 0 2px #0b0b0d,0 0 14px #2ecc4088}
 /* Right of the screen, like the hardware: BACK and TAG TRACK, the rotary selector, TRACK FILTER and AUTO PLAY, LOAD 1 and 2. */
-.xside{width:112px;justify-content:space-between;align-items:center;gap:4px;align-self:stretch;contain:size}   /* its height follows the screen, so the LOAD buttons end where the screen ends */
-.xdj .xside .xpair{display:flex;gap:6px;width:100%}
+.xside{width:64px;justify-content:space-between;align-items:center;gap:4px;align-self:stretch;contain:size}   /* its height follows the screen, so the LOAD buttons end where the screen ends */
+.xdj .xside .xpair{display:flex;flex-direction:column;align-items:center;gap:5px;width:100%}
 .xdj .xside .xlab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px}
 .xdj .xside .xlab b{min-height:2.1em;display:flex;align-items:flex-end;justify-content:center}
 .xdj .xside b{font-size:9px;line-height:1.05;color:#c9cbd1;letter-spacing:.04em;white-space:nowrap;text-align:center}
-.xdj .xside .xlab button{width:100%;height:26px;min-width:0;padding:0;flex:none}
+.xdj .xside .xlab button{width:100%;height:22px;min-width:0;padding:0;flex:none}
 .xdj .xside .xload{width:100%;display:flex;flex-direction:column;align-items:center;gap:3px}
 .xdj .xside .xload .xpair{justify-content:center}
-.xdj .xside .xload button{flex:none;width:38px;height:38px;aspect-ratio:1;min-width:0;padding:0;font-size:15px;font-weight:800;
+.xdj .xside .xlab{width:100%}
+.xdj .xside .xload button{flex:none;width:34px;height:34px;aspect-ratio:1;min-width:0;padding:0;font-size:15px;font-weight:800;
   background:linear-gradient(#18181b,#050506);color:#fff;text-shadow:0 0 6px #fff,0 0 12px #fff8;border:2px solid #000;border-radius:4px;
   box-shadow:inset 0 1px 0 #ffffff55,inset 0 -2px 0 #ffffff1f,0 0 0 1px #8d9098,0 3px 0 #3a3a40,0 5px 7px #000c}
 .xdj .xside .xload button:active{transform:translateY(2px);box-shadow:inset 0 1px 0 #ffffff33,0 0 0 1px #8d9098,0 1px 0 #3a3a40}
 body:is(.finish-white,.finish-gold) .board .xdj.big .xside .xload button{background:linear-gradient(#18181b,#050506);color:#fff;border-color:#000}
-.xenc{width:70px;aspect-ratio:1;border-radius:50%;position:relative;cursor:grab;touch-action:none;flex:none;
-  background:radial-gradient(circle,#000 0 56%,transparent 57%),repeating-conic-gradient(#2a2a2e 0 5deg,#111113 5deg 10deg);box-shadow:0 0 0 3px #050506,0 0 0 5px #2b2b30,0 4px 10px #000c}
-.xenc i{position:absolute;inset:22%;border-radius:50%;transform:rotate(var(--a,0deg));
-  background:linear-gradient(#fff,#fff) 50% 4%/3px 22% no-repeat,radial-gradient(circle at 45% 35%,#f4f4f6,#a9abb1 70%,#7d7f85);box-shadow:inset 0 -3px 6px #0006,0 2px 4px #000c}
-.xenc:active{cursor:grabbing}
+
 .xdj .xside .xlab #autoBtn{min-width:0;padding:0}
 /* The screen behind a thick black bezel, with a glass sheen. */
 .xdj.big .xscreen{border:0;box-shadow:0 0 0 6px #060607,0 0 0 8px #3a3a40,0 6px 16px #000}
@@ -267,9 +264,9 @@ body:is(.finish-white,.finish-gold) .board .xdj.big .xside .xload button{backgro
 .xkeys button:active{transform:translateY(1px);border-bottom-width:2px}
 .xkeys button.lit{color:#fff;background:#3d3d44;box-shadow:inset 0 -2px 0 #ffffffcc}
 /* The full screen: the display at the unit's 5:3 proportions, as large as the space allows, buttons around it. */
-.xdj.big{width:min(100cqw,calc((100cqh - 162px) * 1.447 + 124px));background:#18181b;padding:10px;border-radius:14px;margin:0}
+.xdj.big{width:min(100cqw,calc((100cqh - 162px) * 1.447 + 76px));background:#18181b;padding:10px;border-radius:14px;margin:0}
 /* Full screen forces the player to fill the window, so pad the sides to keep the screen short enough for the transport row. */
-.xdj.big:fullscreen,.xdj.big.fs-test{padding:10px max(10px, calc((100vw - (100vh - 162px) * 1.447 - 124px) / 2));align-content:center;border-radius:0}
+.xdj.big:fullscreen,.xdj.big.fs-test{padding:10px max(10px, calc((100vw - (100vh - 162px) * 1.447 - 76px) / 2));align-content:center;border-radius:0}
 .xdj.big::backdrop{background:#000}
 /* Zoomed in and full screen: the player and the chat beside it fill the screen. */
 #workspace:fullscreen,#workspace.fs-test{background:#0e0e10;padding:14px;height:100vh;box-sizing:border-box;grid-template-rows:minmax(0,1fr)}
@@ -715,7 +712,7 @@ body:not(.hasstick) .bright[data-tab="chat"] > .bconnect{display:flex}
 .bscreen{flex:0 0 min(calc((100cqw - 112px) / 1.447 + 132px), 68%);container-type:size;display:flex;justify-content:center;min-height:0}
 .board .xdj.big{align-content:start}
 .board .xdj.big .xscreen{aspect-ratio:auto}   /* its height is set by fitScreen so it runs down to the LOAD buttons */
-.board .xdj.big{width:min(100cqw,calc((100cqh - 82px) * 1.447 + 124px));margin:0;border-radius:14px}
+.board .xdj.big{width:min(100cqw,calc((100cqh - 82px) * 1.447 + 76px));margin:0;border-radius:14px}
 .bmixer{flex:1;display:flex;gap:.6em;background:#18181b;border-radius:1em;padding:.6em;min-height:0}
 /* The strips need about 31em of height (knobs, fader, crossfader): on a short window they shrink to fit instead of running under the crossfader. */
 .bmixer{container-type:size}.bmixer > *{font-size:min(1em, calc(100cqh / 31))}
@@ -1027,7 +1024,6 @@ body:is(.finish-white,.finish-gold) .board .bxfw::before{background:linear-gradi
       </div>
       <div class="xkeys xside">
         <div class="xpair"><div class="xlab"><b>BACK</b><button type="button" data-k="back" title="Back (Backspace); top (Shift+Backspace)" aria-label="Back"></button></div><div class="xlab"><b>TAG<br>TRACK</b><button type="button" data-k="tag" title="Tag or untag the track (Shift+T)" aria-label="Tag track"></button></div></div>
-        <div class="xenc" id="xenc" role="slider" aria-label="Rotary selector: turn to move, press to open" title="Turn (scroll or drag) to move; click to open"><i></i></div>
         <div class="xpair"><div class="xlab"><b>TRACK<br>FILTER</b><button type="button" data-k="filter" title="Track filter (Shift+F)" aria-label="Track filter"></button></div><div class="xlab"><b>AUTO<br>PLAY</b><button type="button" id="autoBtn" title="AUTO PLAY: play the list on screen from the highlighted track, crossfading from deck to deck with beat sync. Press again to stop" aria-label="Auto play"></button></div></div>
         <div class="xload"><b>LOAD</b><div class="xpair"><button type="button" data-k="load1" title="Load to deck 1 (1)">1</button><button type="button" data-k="load2" title="Load to deck 2 (2)">2</button></div></div>
       </div>
@@ -1640,16 +1636,6 @@ function press(k, shift = false) {
   else if (k === "tag") currentTrack() ? toggleTag(currentTrack()) : say("Highlight a track to tag it.");
   else if (k === "filter") filterMenu();
   else if (k === "load1" || k === "load2") { const r = currentTrack() || (info && info.r); r ? load(k === "load1" ? 1 : 2, r) : say("Highlight a track to load it."); }
-}
-{ // Rotary selector: each 15° of turn (or wheel notch) moves the cursor one row; a click without turning opens.
-  const enc = $("xenc"); let ang = 0, acc = 0, turned = false;
-  const key = k => onKey({ key: k, target: $("xdj"), shiftKey: false, metaKey: false, ctrlKey: false, altKey: false, preventDefault() {} });
-  const turn = d => { ang += d; enc.style.setProperty("--a", ang + "deg"); acc += d; while (Math.abs(acc) >= 15) { key(acc > 0 ? "ArrowDown" : "ArrowUp"); acc -= Math.sign(acc) * 15; turned = true; } };
-  const at = e => { const r = enc.getBoundingClientRect(); return Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2) * 180 / Math.PI; };
-  enc.addEventListener("wheel", e => { e.preventDefault(); turn(Math.sign(e.deltaY) * 15); }, { passive: false });
-  enc.onpointerdown = e => { enc.setPointerCapture(e.pointerId); let last = at(e); turned = false;
-    enc.onpointermove = m => { const a = at(m); let d = a - last; if (d > 180) d -= 360; if (d < -180) d += 360; last = a; turn(d); };
-    enc.onpointerup = () => { enc.onpointermove = null; if (!turned) key("Enter"); $("xdj").focus(); }; };
 }
 document.querySelectorAll("#xdj .xkeys").forEach(k => k.onclick = e => { const b = e.target.closest("button[data-k]"); if (b) { press(b.dataset.k, e.shiftKey); if (!here()?.search) $("xdj").focus(); } });
 $("xlist").onclick = e => {
