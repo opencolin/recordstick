@@ -169,6 +169,7 @@ TOOLS = {
     "list_stick_playlists": lambda: stick.list_playlists(_root),
     # The browser copies the tracks' analysis files into the in-memory stick before calling this.
     "get_track_cues": lambda ids: lib().cues([int(i) for i in ids]),
+    "plan_transition": lambda from_id, to_id, bars=None, type=None: lib().transition(from_id, to_id, bars, type),
     "find_tracks_without_cues": lambda ids=None, limit=100: lib().without_cues([int(i) for i in ids] if ids else None, limit),
     # File sizes are unknown in the browser, so "largest file" plays no part in which copy to keep.
     "find_duplicates": lambda ids=None, limit=50: lib().duplicates([int(i) for i in ids] if ids else None, limit),

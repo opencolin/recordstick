@@ -155,6 +155,8 @@ don't claim a track sounds a certain way.
 - `ready_for_set`, for the whole stick or just tonight's playlists: what would fail at the venue (missing
   audio, formats the player can't read) and what's worth a look (no analysis, no BPM, free space, filesystem).
 - `find_tracks_without_cues` and `get_track_cues`: hot cues, memory cues, loops and beat grids.
+- `plan_transition`: how to mix one track into the next (where to start on a phrase line, bass swap, EQ blend
+  or echo out, the moves bar by bar, and why). It explains a mix; it doesn't play one.
 - `find_duplicates`: the same song stored twice, with which copy to keep and why.
 - `check_stick`: a read-only health check.
 

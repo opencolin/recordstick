@@ -132,6 +132,19 @@ def get_track_cues(ids: list[int]) -> list[dict]:
 
 
 @mcp.tool()
+def plan_transition(
+    from_id: Annotated[int, Field(description="The track playing now (outgoing)")],
+    to_id: Annotated[int, Field(description="The next track (incoming)")],
+    bars: Annotated[int | None, Field(description="Blend length in bars; default chosen from tempo and key")] = None,
+    type: Annotated[str | None, Field(description="bass_swap, eq_blend, echo_out or crossfade; default chosen automatically")] = None,
+) -> dict:
+    """Plan a DJ transition between two tracks from their rekordbox beat grids, cues, tempos and keys: where the
+    blend starts (on a phrase line), where the next track comes in, how many bars, which EQ and crossfader moves
+    on which bar, and why. Read-only: it explains a mix, it doesn't play one."""
+    return lib().transition(from_id, to_id, bars, type)
+
+
+@mcp.tool()
 def find_tracks_without_cues(
     ids: Annotated[list[int] | None, Field(description="Only check these tracks (e.g. a playlist); default: whole library")] = None,
     limit: int = 100,

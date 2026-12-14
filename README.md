@@ -36,6 +36,7 @@ It only sees text metadata. It does not listen to the audio.
 | `order_for_mixing` | A mixable order, with each transition explained |
 | `save_playlist` | Writes the playlist files (only after you approve) |
 | `get_track_cues` | Hot cues A–H (with comments and colours), memory cues, loops and the beat grid |
+| `plan_transition` | Plans the mix between two tracks from their beat grids and cues: a phrase-aligned bass swap, EQ blend or echo out, with every EQ and crossfader move by bar, and why. The web app's autoplay performs these live |
 | `find_tracks_without_cues` | Tracks with no cues yet, for gig prep |
 | `find_duplicates` | The same song stored twice, with which copy to keep and why |
 | `reload_library` | Re-reads export.pdb after a new export |

@@ -3367,6 +3367,7 @@ async function runTool(name, args) {
   if (name === "check_stick") return checkStick(args.limit || 20);
   if (name === "change_stick_playlists") return changePlaylists(args.changes || []);
   if (name === "find_tracks_without_cues") return findWithoutCues(args.ids, args.limit || 100);
+  if (name === "plan_transition") await copyAnalysis([args.from_id, args.to_id]);
   if (name === "get_track_cues") {
     const max = 50;
     if (!args.ids?.length) return { error: "pass ids (for example a playlist's tracks)" };
@@ -3624,12 +3625,78 @@ function mixerStatus() {
 }
 const setXfader = v => { $("xfader").value = Math.max(-1, Math.min(1, v)); $("xfader").oninput(); };
 
-// Autoplay: plays a list of tracks one after another, alternating decks, beat-synced, with a crossfade at the end of each.
+// Autoplay: plays a list of tracks one after another, alternating decks. Each change follows a planned transition
+// (transitions.py: phrase-aligned bass swap, EQ blend or echo out, from the stick's beat grids); tracks without a beat
+// grid get a timed crossfade at the end instead.
 let auto = { on: false };
 function stopAutoplay(why) {
   if (!auto.on) return;
+  if (auto.trans) endTransition(auto.trans, false);
   clearInterval(auto.timer); auto = { on: false }; $("autoBtn").classList.remove("on");
   if (why) say(why);
+}
+
+/* Performing a planned transition. The outgoing deck's own track time drives every move, so the moves stay on the bar
+   whatever tempo it plays at. Moves ramp from the value before them to their target between bar "at" and at + over. */
+const EQ_BAND = { low: "low", mid: "mid", high: "hi" };
+async function planTransition(outT, inT) {
+  try {
+    await copyAnalysis([outT.id, inT.id]);
+    return JSON.parse(web.call("plan_transition", JSON.stringify({ from_id: outT.id, to_id: inT.id })));
+  } catch { return null; }
+}
+function transValue(moves, start, bar) {
+  let v = start;
+  for (const m of moves) {
+    if (bar >= m.at + m.over) { v = m.to; continue; }
+    if (bar >= m.at && m.over > 0 && typeof m.to === "number") v += (m.to - v) * (bar - m.at) / m.over;
+    break;
+  }
+  return v;
+}
+function transLanes(plan) {
+  const lanes = {};
+  for (const m of [...plan.moves].sort((a, b) => a.at - b.at)) (lanes[(m.deck || "") + ":" + m.control] ||= []).push(m);
+  return lanes;
+}
+function startTransition(plan, out, inn) {
+  const len = Math.max(plan.bars, ...plan.moves.map(m => m.at + m.over));
+  const t = { plan, out, in: inn, lanes: transLanes(plan), len, last: {}, started: false };
+  for (const b of ["low", "mid", "high"]) setParam(`eq${inn}${EQ_BAND[b]}`, 0);
+  if (plan.beat_sync && !sync[inn] && decks[out].track?.bpm && decks[inn].track?.bpm) toggleSync(inn);
+  if (!plan.beat_sync && sync[inn]) toggleSync(inn);
+  say(`MIX: ${plan.summary}. ${plan.reasons?.[0] || ""}`, true);
+  return t;
+}
+// Called every tick while autoplay mixes. Returns true when the transition is done.
+function stepTransition(t) {
+  const a = audioOf(t.out), b = audioOf(t.in), p = t.plan;
+  const bar = (a.currentTime * 1000 - p.out_start_ms) / p.bar_ms;
+  if (!t.started && bar >= p.in_starts_at_bar) {
+    t.started = true;
+    // Start the incoming track where it would be now had it started exactly on its bar.
+    const late = (bar - p.in_starts_at_bar) * p.bar_ms;
+    b.currentTime = Math.max(0, (p.in_start_ms + late * (p.beat_sync ? p.in_rate || 1 : 1)) / 1000);
+    if (b.paused) { ensureAudio(); if (p.beat_sync) alignBeats(t.in); b.play().catch(() => cantPlay(t.in)); }
+  }
+  const side = k => k === 1 ? -1 : 1;
+  for (const [key, moves] of Object.entries(t.lanes)) {
+    const [who, control] = key.split(":"), n = who === "in" ? t.in : t.out;
+    const start = control === "echo" ? false : 0;
+    const v = control === "echo" ? transValue(moves, start, bar) : +transValue(moves, start, bar).toFixed(control === "crossfader" ? 3 : 1);
+    if (t.last[key] === v) continue;
+    t.last[key] = v;
+    if (control === "crossfader") setXfader(side(t.out) + (side(t.in) - side(t.out)) * v);
+    else if (control === "echo") { ensureAudio(); fx.ch = n; routeFx(); fx.on = !!v; updateFx(); }
+    else setParam(`eq${n}${EQ_BAND[control]}`, v);
+  }
+  return bar >= t.len || a.ended;
+}
+// Leave the mixer flat: the deck that stopped gets its EQ back, and echo goes off.
+function endTransition(t, finished) {
+  for (const n of [t.out, t.in]) if (!finished || n === t.out) for (const b of ["low", "mid", "high"]) setParam(`eq${n}${EQ_BAND[b]}`, 0);
+  if (t.lanes["out:echo"]) { fx.on = false; updateFx(); }
+  if (finished) setXfader(t.in === 1 ? -1 : 1);
 }
 async function startAutoplay(tracks, mixS = 16, name = "") {
   stopAutoplay();
@@ -3646,7 +3713,7 @@ async function startAutoplay(tracks, mixS = 16, name = "") {
     if (err) { stopAutoplay(); return err; }
   }
   await preloadNext();
-  auto.timer = setInterval(autoTick, 200); $("autoBtn").classList.add("on");
+  auto.timer = setInterval(autoTick, 40);   // fine-grained so EQ swaps land on the bar $("autoBtn").classList.add("on");
   say(`AUTOPLAY${name ? " · " + name : ""}: ${tracks.length} tracks, ${auto.mix} s crossfades. Pause the playing deck to stop.`, true);
   return { playing: deckStatus(auto.deck), queue: tracks.length, mix_seconds: auto.mix, skipped: auto.skipped };
 }
@@ -3657,7 +3724,12 @@ async function preloadNext() {
   for (let j = auto.i + 1; j < auto.queue.length; j++) {
     const err = await loadOnDeck(n, auto.queue[j], false);
     if (!auto.on) return;
-    if (!err) { auto.nextAt = j; return; }
+    if (!err) {
+      auto.nextAt = j;
+      const p = decks[auto.deck].track && await planTransition(decks[auto.deck].track, auto.queue[j]);
+      auto.plan = p && p.type !== "crossfade" ? p : null;
+      return;
+    }
     auto.skipped.push(auto.queue[j].title);
   }
   auto.nextAt = null;
@@ -3666,6 +3738,18 @@ function autoTick() {
   if (!auto.on || auto.busy) return;
   const cur = auto.deck, nxt = 3 - cur, a = audioOf(cur), b = audioOf(nxt);
   const left = (duration(cur) - a.currentTime) / (a.playbackRate || 1);
+  if (auto.trans) {                                                  // a planned transition is running
+    if (a.paused && !a.ended) return stopAutoplay("Autoplay stopped.");
+    if (!stepTransition(auto.trans)) return;
+    endTransition(auto.trans, true); auto.trans = null;
+    return finishChange(cur, nxt);
+  }
+  if (!auto.fading && auto.plan && auto.nextAt != null && decks[nxt].track === auto.queue[auto.nextAt] && b.src) {
+    const p = auto.plan, ms = a.currentTime * 1000;
+    if (ms > p.out_start_ms + p.bar_ms) auto.plan = null;            // too late for the planned bar: fall back to the timed crossfade
+    else if (ms >= p.out_start_ms - 30) { auto.trans = startTransition(p, cur, nxt); auto.plan = null; stepTransition(auto.trans); return; }
+    else return;
+  }
   if (!auto.fading) {
     if (a.paused && !a.ended) return stopAutoplay("Autoplay stopped.");
     if (auto.nextAt == null) { if (a.ended || left < 0.3) stopAutoplay("Autoplay finished the list."); return; }
@@ -3678,6 +3762,10 @@ function autoTick() {
   const p = Math.min(1, (performance.now() - auto.fadeFrom) / auto.fadeLen), s = k => k === 1 ? -1 : 1;
   setXfader(s(cur) + (s(nxt) - s(cur)) * p);
   if (p < 1 && !a.ended) return;
+  finishChange(cur, nxt);
+}
+function finishChange(cur, nxt) {
+  const a = audioOf(cur);
   a.pause();
   if (sync[nxt]) {                                                   // hand the synced tempo to the slider so nothing jumps
     const pct = (baseRate[nxt] - 1) * 100;

@@ -108,6 +108,23 @@ class Library:
             out.append(self.brief(t, **info))
         return out
 
+    def transition(self, from_id: int, to_id: int, bars: int | None = None, kind: str | None = None) -> dict:
+        """A planned transition between two tracks, from their beat grids, cues, tempos and keys."""
+        from . import anlz, transitions
+
+        def info(i):
+            t = self.tracks.get(int(i))
+            if not t:
+                raise ValueError(f"no track with id {i}")
+            f = self.anlz_file(t)
+            d = {"id": t.id, "title": t.title, "artist": t.artist, "bpm": t.bpm, "key": t.key,
+                 "duration_ms": t.duration_s * 1000, "beats": [], "memory_cues": [], "hot_cues": []}
+            if f is not None:
+                a = anlz.read(f)
+                d.update(memory_cues=a["memory_cues"], hot_cues=a["hot_cues"], beats=anlz.waveforms(f)["beats"])
+            return d
+        return transitions.plan(info(from_id), info(to_id), bars, kind)
+
     def without_cues(self, ids: list[int] | None = None, limit: int = 100) -> dict:
         from . import anlz
         pool = [self.tracks[i] for i in ids if i in self.tracks] if ids else list(self.tracks.values())
