@@ -779,6 +779,12 @@ body:not(.hasstick) .bright[data-tab="chat"] > .bconnect{display:flex}
   background:linear-gradient(#fff,#fff) 50% 50%/2px 100% no-repeat,linear-gradient(#3a3a40,#1b1b1e);box-shadow:0 .2em .4em #000c}
 .bxfader::-moz-range-track{height:.35em;background:#000;border-radius:.2em}
 .bxfader::-moz-range-thumb{width:2.3em;height:1.9em;border-radius:.2em;border:1px solid #000;background:linear-gradient(#fff,#fff) 50% 50%/2px 100% no-repeat,linear-gradient(#3a3a40,#1b1b1e)}
+/* The crossfader is short, with a narrow tall cap, as on the hardware. */
+.board .bxf{gap:1.2em}
+.board .bxfw{flex:none;width:30%}
+.board .bxfader{height:2.6em}
+.board .bxfader::-webkit-slider-thumb{width:1.1em;height:2.4em;margin-top:-1em}
+.board .bxfader::-moz-range-thumb{width:1.1em;height:2.4em}
 .bxfw{flex:1;position:relative;display:flex;align-items:center}.board .bxfw > .bxfader{height:2.2em}.bxfw > .bxfader{width:100%;position:relative}
 .bxfw::before{content:"";position:absolute;inset:0 10px;pointer-events:none;
   background:linear-gradient(90deg,#c8c8ce,#c8c8ce) center/2px 100% no-repeat,
