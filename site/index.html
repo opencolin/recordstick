@@ -518,6 +518,20 @@ body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{dis
 .bs-row button,.bs-btn{background:#f2f2f5;color:#111;border:1px solid #f2f2f5;border-radius:999px;padding:.4em .9em;font:650 .9em/1.2 system-ui,sans-serif;text-decoration:none;cursor:pointer}
 .bs-row .ghost{background:transparent;color:#f2f2f5;border-color:#ffffff40}
 .bright[data-tab="chat"] > .bdeck,.bright[data-tab="deck"] > .chatside{display:none}
+/* No stick: the chat tab is CONNECT USB and shows how to connect instead of the chat. */
+.btabs .tl-stick{text-transform:none}body.hasstick .btabs .tl-nostick,body:not(.hasstick) .btabs .tl-stick{display:none}
+.bconnect{display:none}
+body:not(.hasstick) .bright[data-tab="chat"] > .chatside{display:none}
+body:not(.hasstick) .bright[data-tab="chat"] > .bconnect{display:flex}
+.bconnect{flex:1;min-height:0;overflow:auto;flex-direction:column;gap:1em;background:#18181b;border-radius:0 0 1em 1em;margin:0 -.6em;padding:1.4em;
+  font:400 15px/1.45 system-ui,sans-serif;letter-spacing:normal;color:#d0d0d6;user-select:text}
+.bconnect h3{margin:0;font:800 22px/1.1 "Roboto Condensed","Arial Narrow",system-ui,sans-serif;color:#fff}
+.bconnect ol{margin:0;padding-left:1.3em;display:grid;gap:.5em}.bconnect b{color:#fff}
+.board .bconnect .bcpick{align-self:stretch;background:#d8d8da;color:#000;border:0;border-radius:3px;padding:.8em 1em;cursor:pointer;
+  font:800 18px/1 "Roboto Condensed","Arial Narrow",system-ui,sans-serif;letter-spacing:.06em;text-align:left;display:flex;justify-content:space-between}
+.board .bconnect .bcpick::after{content:"▶"}.board .bconnect .bcpick:hover{background:#fff}
+.bconnect .bchint .pickhint{margin:0;max-width:none;color:#d0d0d6}
+.bconnect .bcnote{margin:0;font-size:13px;color:#8a8d95}
 .board .chatside{position:static;height:auto!important;align-self:stretch;border-radius:1em;background:#18181b;border:0;overflow:hidden;font-size:15px;letter-spacing:normal;font-weight:400;user-select:text}
 .board .bb{background:#26262b;color:#d9d9de;border:1px solid #3a3a40;border-radius:.35em;font:inherit;font-size:.9em;padding:.45em .55em;min-width:3em;cursor:pointer;line-height:1.05}
 .board .bb:hover{background:#303036}
@@ -2024,7 +2038,12 @@ function buildBoard() {
     </div>
   </section>
   <section class="bright" id="bright" data-tab="chat">
-    <div class="btabs" role="tablist" aria-label="Right-hand column"><button type="button" role="tab" data-tab="deck"><i class="bdot" id="deck2dot"></i>DECK 2</button><button type="button" role="tab" data-tab="chat">CHAT</button></div>
+    <div class="btabs" role="tablist" aria-label="Right-hand column"><button type="button" role="tab" data-tab="deck"><i class="bdot" id="deck2dot"></i>DECK 2</button><button type="button" role="tab" data-tab="chat"><span class="tl-stick">ChatUSB</span><span class="tl-nostick">CONNECT USB</span></button></div>
+    <div class="bconnect" id="bconnect"><h3>Connect your USB stick</h3>
+      <ol><li>Plug your rekordbox USB stick into this computer.</li><li>Click <b>Select your USB</b>.</li><li>In the window that opens, pick your USB under <b>Locations</b>, then click <b>Select</b>.</li></ol>
+      <button type="button" class="bcpick" id="bcPick">SELECT YOUR USB</button>
+      <div class="bchint"></div>
+      <p class="bcnote">Your music stays on your drive. Chrome, Edge, Brave, Arc or Opera on a computer.</p></div>
     ${boardDeck(2)}
   </section>`;
   document.querySelector("header").after(el);
@@ -2041,6 +2060,8 @@ function buildBoard() {
   el.classList.add("ch2");   // two channels: the decks the browser plays
   el.addEventListener("input", e => { const s = e.target.closest("input.bvs[data-p]"); if (s) setParam(s.dataset.p, fromSlider(PARAMS[s.dataset.p], Number(s.value))); });
   el.addEventListener("dblclick", e => { const s = e.target.closest("input.bvs[data-p]"); if (s) setParam(s.dataset.p, PARAMS[s.dataset.p].def); });
+  { const h = document.querySelector(".pickhint").cloneNode(true); h.removeAttribute("aria-label"); h.setAttribute("aria-hidden", "true"); el.querySelector(".bchint").append(h); }
+  el.querySelector("#bcPick").onclick = () => $("connectBtn").click();
   el.querySelector("#bright .btabs").onclick = e => { const t = e.target.closest("[data-tab]"); if (t) setRightTab(t.dataset.tab, true); };
   el.addEventListener("click", e => {
     const b = e.target.closest("[data-b]"); if (!b || b.classList.contains("na")) return;
