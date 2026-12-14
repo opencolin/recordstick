@@ -626,7 +626,7 @@ button.bmp-slot:hover{box-shadow:0 0 0 1px #c4c7ce,0 0 .6em #ffffff40}
 .blpanel .bfinish{margin-top:0;font-size:1em;flex:1}
 .blpanel .bmcolour{font-size:1em;flex:1}
 .blpanel .bmcolour .bgpal{top:calc(100% + 6px);bottom:auto;z-index:60}
-.bmcol{margin-top:auto;font-size:.85em}.bmcol .blp-row{flex-direction:column;align-items:stretch}.bmcol .bmcolour .bgpal{top:auto;bottom:calc(100% + 6px);right:0;left:auto}
+.bmcol{margin-top:auto;font-size:1em}.bmcol .blp-row{flex-direction:column;align-items:stretch}.bmcol .bmcolour .bgpal{top:auto;bottom:calc(100% + 6px);right:0;left:auto}
 .bmp-view button{display:inline-flex;align-items:center;justify-content:center;width:2.8em;height:2.4em;padding:0;cursor:pointer;background:linear-gradient(#141416,#0a0a0b);border:1.5px solid #8d9098;border-radius:3px;color:#eef0f4;box-shadow:0 0 4px #ffffff26}
 .bmp-view button:hover{border-color:#c4c7ce}
 .bmp-view button > span{display:none}.bmp-view button svg{width:1.5em;height:1.5em;filter:drop-shadow(0 0 3px #ffffff8c)}
@@ -803,7 +803,7 @@ body:not(.hasstick) .bright[data-tab="chat"] > .bconnect{display:flex}
 .bxfw::before{content:"";position:absolute;inset:0 10px;pointer-events:none;
   background:linear-gradient(90deg,#c8c8ce,#c8c8ce) center/2px 100% no-repeat,
     repeating-linear-gradient(to right,#55555d 0 1px,transparent 1px 10%) 0 0/calc(100% + 1px) 100% no-repeat}
-.bmaster{width:17%;display:flex;gap:.5em;min-width:0}
+.bmaster{width:25%;display:flex;gap:.5em;min-width:0}
 .bmleft{flex:1;display:flex;flex-direction:column;gap:.5em;min-width:0}
 /* Border colour: bottom right of the mixer, its palette opening upward. */
 .bmcolour{font-size:.8em}
@@ -924,6 +924,28 @@ body:is(.finish-white,.finish-gold) .board .bxfw::before{background:linear-gradi
 .bpad.set,.bpad.on{color:#fff}
 /* CUE and PLAY at twice their old size, like the big buttons on the real deck. */
 .bd-transport .bround{font-size:1.35em}
+/* FX and colour column: bigger, easier to read */
+.board .bfx{font-size:1.05em;gap:.5em;padding:.6em}
+.board .bfx-lcd{font-size:1.15em;padding:.5em .6em}
+.board .bfx-row{gap:.4em}
+.board .bfx-row > .bb{padding:.7em .2em;font-size:1em;font-weight:800}
+.board .bfx-row > b{font-size:.95em}
+.bmcol .bfinish{font-size:1.1em;padding:.7em .5em;gap:.7em}
+.bmcol .bfinish b{font-size:.95em}
+.bmcol .bfinish button{width:1.9em;height:1.9em}
+.bmcol .bmcolour{font-size:1.05em}
+.bmcol .bmcolour .bgpick > button{padding:.8em .6em;font-size:1em}
+.bmcol .bmcolour .bgpick > button::before{font-size:.95em}
+.bmcol .bmcolour .bgpick > button::after{width:2em;height:2em}
+/* White and gold: no black showing between the sections */
+body:is(.finish-white,.finish-gold) .board .xdj.big .xtop{background:transparent;box-shadow:none}
+body:is(.finish-white,.finish-gold) .board :is(#bstick,#chatSide){background:var(--fin);color:#2a2a2f}
+body:is(.finish-white,.finish-gold) .board #chatSide .panel.chat{background:var(--fin);color:#2a2a2f}
+body:is(.finish-white,.finish-gold) .board #chatSide :is(#stickChip,.panel.chat .pill,.panel.chat .sugg,.panel.chat button.small){background:var(--btn);color:#2a2a2f;border-color:var(--edge)}
+body:is(.finish-white,.finish-gold) .board #chatSide .panel.chat :is(h1,h2,h3,p,span,li,b,small,div,button,a,label,i){color:#2a2a2f}
+body:is(.finish-white,.finish-gold) .board #chatSide #stickChip :is(button,span,b,small){color:#2a2a2f;background:transparent}
+body:is(.finish-white,.finish-gold) .board #chatSide #stickChip button{background:var(--btn);border-color:var(--edge)}
+body:is(.finish-white,.finish-gold) .board #chatSide textarea,body:is(.finish-white,.finish-gold) .board #chatSide input{background:#fff;color:#2a2a2f;border-color:var(--edge)}
 </style>
 </head>
 <body>
@@ -3026,11 +3048,6 @@ main{max-width:760px;margin:0 auto;padding:20px}
 .ai p{margin:.4em 0}.ai hr{border:0;border-top:1px solid #0002;margin:14px 0}code{background:#0001;padding:0 4px;border-radius:4px}
 details{margin:6px 0;font-size:13px;color:#6b5a50}pre{white-space:pre-wrap;word-break:break-word;background:#fff;padding:10px;border-radius:8px;max-height:24em;overflow:auto}
 footer{color:#6b5a50;font-size:13px;text-align:center;padding:24px}
-/* White and gold: no black showing between the sections */
-body:is(.finish-white,.finish-gold) .board .xdj.big .xtop{background:transparent}
-body:is(.finish-white,.finish-gold) .board :is(#bstick,#chatSide){background:var(--fin);color:var(--ink)}
-body:is(.finish-white,.finish-gold) .board #chatSide :is(.msg,.bubble,.sugg,.chip,button:not(.on)){color:var(--ink)}
-body:is(.finish-white,.finish-gold) .board #chatSide textarea,body:is(.finish-white,.finish-gold) .board #chatSide input{background:#fff;color:var(--ink);border-color:var(--edge)}
 </style></head>
 <body><header><h1>${BRAND} conversation</h1><a class="open" href="${APP_URL}">Open ${BRAND}</a>
 <p>Saved ${esc(when)} from the stick “${esc(saved.stick || "")}”. To keep going, open ${BRAND} in Chrome, Edge, Brave, Arc or Opera, connect this stick and choose <b>Continue where you left off</b>.</p></header>
