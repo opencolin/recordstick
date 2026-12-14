@@ -479,7 +479,7 @@ body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{dis
 #bstick .ai-cta{display:flex;flex-wrap:nowrap}#bstick .ai-cta .gptbtn{flex:1;min-width:0;padding:0 10px}
 #bstick .half-ai > h1,#bstick .half-ai > .lede,#bstick #homeCopy,#bstick .why > :not(.w-faq){display:none}
 .bs-view .bgpick > button{display:flex;align-items:center;justify-content:center;gap:.7em;padding:.6em 1em}
-.bs-view .bgpick > button::before{content:"Background colour";font:800 1em/1 "Roboto Condensed","Arial Narrow",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#f2f2f5}
+.bs-view .bgpick > button::before{content:"Border colour";font:800 1em/1 "Roboto Condensed","Arial Narrow",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#f2f2f5}
 #bstick{container-type:inline-size}
 #bstick .half-ai{padding:1.2em;border-radius:.8em;background:#222226;box-shadow:none}
 #bstick .half h1{font-size:clamp(26px,9cqw,44px);margin:0 0 .3em}
@@ -503,6 +503,7 @@ body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{dis
 .bs-view .bgpick > button{width:100%;height:100%;min-height:2.6em;border-radius:.6em;border:1px solid #070708;display:grid;place-items:center;
   background:linear-gradient(#3b3b41,#26262b 55%,#202024);box-shadow:inset 0 1px 0 #ffffff2e,inset 0 -2px 2px #0000008c,0 2px 0 #050506,0 3px 6px #000a}
 .bs-view .bgpick > button::after{content:"";width:1.7em;height:1.7em;border-radius:50%;background:var(--bg,var(--red));border:2px solid #f2f2f5;box-shadow:0 0 0 2px #0008}
+.bs-view .bgpick > button{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:.8em}
 .bs-view .bgpick > button:active{transform:translateY(2px);box-shadow:inset 0 1px 3px #000c}
 .bs-view button{background:linear-gradient(#3b3b41,#26262b 55%,#202024);color:#f2f2f5;border:1px solid #070708;border-radius:.6em;padding:.7em;
   font:800 1em/1 "Roboto Condensed","Arial Narrow",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;
@@ -681,8 +682,8 @@ body:not(.hasstick) .bright[data-tab="chat"] > .bconnect{display:flex}
     <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="currentColor"/><circle cx="16" cy="16" r="9" fill="none" stroke="#ee3b24" stroke-width="2"/><circle cx="16" cy="16" r="3" fill="#ee3b24"/></svg>
     recordstick
   </a>
-  <div class="bgpick"><button type="button" id="bgBtn" title="Background colour" aria-label="Background colour" aria-haspopup="true" aria-expanded="false"></button>
-    <div class="bgpal" id="bgPal" hidden role="dialog" aria-label="Background colour"></div></div>
+  <div class="bgpick"><button type="button" id="bgBtn" title="Border colour" aria-label="Border colour" aria-haspopup="true" aria-expanded="false"></button>
+    <div class="bgpal" id="bgPal" hidden role="dialog" aria-label="Border colour"></div></div>
 </header>
 
 <section id="connect" aria-labelledby="connectTitle">
