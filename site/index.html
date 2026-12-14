@@ -2994,9 +2994,9 @@ function showError(text) { add("err", esc(text)); }
 // Out of free messages (or the free AI is off): one card with the way to keep going.
 function offerAisa(off) {
   document.querySelectorAll("#log .aisacard").forEach(c => c.remove());
-  const c = add("aisacard", `<b>${off ? "The free AI is off today." : "That's all of today's free messages."}</b>
-    <p>Add credits to keep going: no daily limit and your choice of model. Credits are through AISA; new to AISA? You can sign up on the same page.</p>
-    <button type="button">Add Credits</button><span class="muted">Or come back tomorrow for more free messages.</span>`);
+  const c = add("aisacard", `<b>${off ? "The free AI is off today." : "You've used today's 50 free messages."}</b>
+    <p>Sign up for AISA to get more credits and keep going: no daily limit, and you pick the model. Already have AISA? The same button signs you in.</p>
+    <button type="button">Sign up for AISA</button><span class="muted">Or come back tomorrow for 50 more free messages.</span>`);
   c.querySelector("button").onclick = payWithAisa;
 }
 function addTool(name, args, result) {
