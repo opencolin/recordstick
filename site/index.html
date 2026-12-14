@@ -251,6 +251,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,420px)
 .xdj .xside .xload .xpair{justify-content:center}
 .xdj .xside .xk{flex:1 1 0;width:100%;min-height:0;padding:0 2px;font-size:10px;font-weight:800;line-height:1.1;letter-spacing:.03em;color:#eef0f4;text-shadow:0 0 5px #ffffff80;
   background:linear-gradient(#1b1b1e,#08080a);border:1.5px solid #000;border-radius:5px;box-shadow:inset 0 1px 0 #ffffff33,0 0 0 1px #3a3a40,0 2px 4px #000c}
+.xdj .xside .xk,.xdj .xside #autoBtn.xk,.xdj.big .xkeys.xside button.xk{box-sizing:border-box;padding:0 2px;border-width:1.5px;min-width:0}
 .xdj .xside .xk:active{transform:translateY(1px)}
 .xdj .xside .xk.on{color:#e4efff;background:linear-gradient(#2d5aa0,#1d3f74);text-shadow:0 0 6px #7fb3ff}
 .xdj .xside .xload button{flex:none;width:34px;height:34px;aspect-ratio:1;min-width:0;padding:0;font-size:15px;font-weight:800;
@@ -1032,7 +1033,6 @@ body:is(.finish-white,.finish-gold) .board .bxfw::before{background:linear-gradi
         <button type="button" class="xk" data-k="tag" title="Tag or untag the track (Shift+T)">TAG<br>TRACK</button>
         <button type="button" class="xk" data-k="filter" title="Track filter (Shift+F)">TRACK<br>FILTER</button>
         <button type="button" class="xk" id="autoBtn" title="AUTO PLAY: play the list on screen from the highlighted track, crossfading from deck to deck with beat sync. Press again to stop">AUTO<br>PLAY</button>
-        <div class="xload"><b>LOAD</b><div class="xpair"><button type="button" data-k="load1" title="Load to deck 1 (1)">1</button><button type="button" data-k="load2" title="Load to deck 2 (2)">2</button></div></div>
       </div>
       <div class="xtransport" aria-label="Deck transport">
         <div class="xtdeck">
