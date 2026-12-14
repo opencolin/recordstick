@@ -536,7 +536,7 @@ body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{dis
 .bleft[data-tab="rs"] > .bdeck,.bleft[data-tab="deck"] > .bstick{display:none}
 .bstick{background:#18181b;border-radius:1em;padding:1.3em;overflow:auto;font:400 15px/1.4 system-ui,sans-serif;letter-spacing:normal;color:#e6e6ea;user-select:text;display:flex;flex-direction:column;gap:.8em}
 #rsCards{display:flex;flex-direction:column;gap:.8em}
-/* The RECORDSTICK tab: the colour button, the ChatGPT and Claude buttons, and the FAQ. */
+/* The questions panel (from the Questions? link): the FAQ, over deck 1. */
 .ai-kicker{display:none}
 #bstick .ai-kicker{display:block;margin:0 0 .7em;font-weight:700;color:#d0d0d6}
 #bstick .ai-cta{display:flex;flex-wrap:nowrap}#bstick .ai-cta .gptbtn{flex:1;min-width:0;padding:0 10px}
@@ -574,7 +574,6 @@ body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{dis
 .bs-view button:active{transform:translateY(2px);box-shadow:inset 0 1px 3px #000c}
 .bs-model{display:grid;gap:.3em;font-size:.85em;color:#a3a3ad}
 .bs-model select{width:100%;background:#111;color:#f2f2f5;border:1px solid #ffffff30;border-radius:.6em;padding:.45em .6em;font:500 1.05em system-ui,sans-serif}
-.btabs .rs-tab{font:900 1.3em/1 "Roboto Condensed","Arial Narrow",system-ui,sans-serif;letter-spacing:0;text-transform:none;padding:.5em}
 .bs-row .bgpick > button{background:var(--bg,var(--red));border:2px solid #f2f2f5;padding:0}
 .bs-mark{width:1em;height:1em;flex:none;border-radius:50%;border:.2em solid #ee3b24;box-shadow:inset 0 0 0 .17em #202024,inset 0 0 0 1em #ee3b24}
 .bs-card{background:#222226;border-radius:.8em;padding:.9em 1em;display:grid;gap:.5em}
@@ -948,10 +947,18 @@ body:is(.finish-white,.finish-gold) .board .bxfw::before{background:linear-gradi
 .bmcol .bmcolour .bgpick > button::before{font-size:.95em}
 .bmcol .bmcolour .bgpick > button::after{width:2em;height:2em}
 #bright > .btabs{display:none}
-#bleft > .btabs{display:none}
 .bmp-view{justify-content:flex-start;align-items:center}
-.bmp-view button.bs-logo{width:auto;height:auto;background:none;border:0;box-shadow:none;padding:0 .5em}
-.bs-logo{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:.5em;background:none;border:0;padding:0 .4em;cursor:pointer;color:#f2f2f5;font:800 1.15em system-ui,sans-serif;letter-spacing:-.02em}
+.bs-logo{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:.5em;padding:0 .4em;color:#f2f2f5;font:800 1.15em system-ui,sans-serif;letter-spacing:-.02em}
+/* To the right of the logo: the ChatGPT and Claude buttons that add recordstick to your AI, as small keys. */
+.bs-ai{display:flex;gap:.45em;margin-left:auto;min-width:0}
+.bs-aibtn{display:inline-flex;align-items:center;justify-content:center;gap:.45em;height:2.4em;padding:0 .75em;min-width:0;border-radius:6px;white-space:nowrap;cursor:pointer;
+  font:800 .95em/1 "Roboto Condensed","Arial Narrow",system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;text-decoration:none;color:#eeeef2;text-shadow:0 -1px 0 #000;
+  background:linear-gradient(#3b3b41,#26262b 55%,#202024);border:1px solid #070708;box-shadow:inset 0 1px 0 #ffffff2e,inset 0 -2px 2px #0000008c,0 2px 0 #050506,0 3px 6px #000a}
+.bs-aibtn:hover{background:linear-gradient(#45454c,#2c2c32 55%,#232328);color:#fff}
+.bs-aibtn:active{transform:translateY(2px);box-shadow:inset 0 1px 3px #000c}
+.bs-aibtn .bi{width:1.3em;height:1.3em;flex:none}
+body:is(.finish-white,.finish-gold) .board .bs-aibtn{background:var(--btn);color:var(--ink);border-color:var(--edge);box-shadow:0 1px 0 #fff8 inset,0 2px 3px #0003;text-shadow:none}
+.bs-back{align-self:flex-start}
 body:is(.finish-white,.finish-gold) .board .bs-logo{color:var(--ink)}
 /* PLAY/PAUSE as on the unit: a big green play and pause mark and a clear label */
 .bround.bplay svg{width:74%;filter:drop-shadow(0 0 .25em #2ecc4088)}
@@ -2492,12 +2499,12 @@ function buildBoard() {
   const el = document.createElement("div");
   el.className = "board"; el.id = "board"; el.hidden = true; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Full board");
   el.innerHTML = `<section class="bleft" id="bleft" data-tab="deck">
-    <div class="bmpanel blpanel" aria-label="View and colour">
-      <div class="blp-sec"><b class="bmp-title">VIEW</b><div class="bmp-view" id="viewSlot"><button type="button" class="bs-logo" id="logoBtn" title="recordstick: show or hide the stick panel" aria-label="recordstick logo"><span class="bs-mark" aria-hidden="true"></span>recordstick</button></div></div>
+    <div class="bmpanel blpanel" aria-label="recordstick and AI apps">
+      <div class="blp-sec blp-col"><div class="bmp-view" id="viewSlot"><span class="bs-logo"><span class="bs-mark" aria-hidden="true"></span>recordstick</span><span class="bs-ai" id="aiSlot" role="group" aria-label="Add recordstick to your AI"></span></div></div>
     </div>
-    <div class="btabs" role="tablist" aria-label="Left-hand column"><button type="button" role="tab" data-tab="rs" class="rs-tab" aria-label="recordstick"><span class="bs-mark" aria-hidden="true"></span>recordstick</button><button type="button" role="tab" data-tab="deck"><i class="bdot" id="deck1dot"></i>DECK 1</button></div>
     ${boardDeck(1)}
     <div class="bstick" id="bstick">
+      <button type="button" class="bs-btn bs-back" data-rs="deck">Back to Deck 1</button>
       <div id="rsCards"></div></div>
   </section>
   <section class="bcenter">
@@ -2537,10 +2544,15 @@ function buildBoard() {
   </section>`;
   document.querySelector("header").after(el);
   for (const k in PARAMS) drawKnobs(k);
-  el.querySelector("#bleft .btabs").onclick = e => { const t = e.target.closest("[data-tab]"); if (t) setLeftTab(t.dataset.tab, true); };
+  // The ChatGPT and Claude buttons sit beside the logo: copies of the front page's, with the setup prompt in their links.
+  for (const [id, name] of [["gptBtn", "ChatGPT"], ["claudeBtn", "Claude"]]) {
+    const a = $(id).cloneNode(true); a.removeAttribute("id"); a.className = "bs-aibtn"; a.title = `Add recordstick to ${name}`;
+    el.querySelector("#aiSlot").append(a);
+  }
   el.querySelector("#bstick").onclick = e => {
     const b = e.target.closest("button[data-rs]"); if (!b) return;
-    if (b.dataset.rs === "zoom") $("viewBtn").click();
+    if (b.dataset.rs === "deck") setLeftTab("deck");
+    else if (b.dataset.rs === "zoom") $("viewBtn").click();
     else if (b.dataset.rs === "full") $("bigBtn").click();
     else if (b.dataset.rs === "copy") navigator.clipboard.writeText(SETUP_PROMPT).then(() => { b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500); }, () => getSelection().selectAllChildren($("rsPrompt")));
     else if (b.dataset.rs === "signin") payWithAisa();
@@ -2603,7 +2615,6 @@ function buildBoard() {
   el.querySelectorAll("[data-port]").forEach(b => b.onclick = () => portClick(Number(b.dataset.port)));
   el.querySelectorAll("[data-stop]").forEach(b => b.onclick = () => portStop(Number(b.dataset.stop)));
   paintPorts();
-  el.querySelector("#logoBtn").onclick = () => setLeftTab($("bleft").dataset.tab === "rs" ? "deck" : "rs", true);
   el.querySelector("#chatPort").onclick = () => setRightTab($("bright").dataset.tab === "chat" ? "deck" : "chat", true);   // toggles the chat on and off
   el.querySelector("#aiCfgBtn").onclick = () => openAiConfig();
   return el;
@@ -2631,10 +2642,9 @@ function setRightTab(t, save) {
   if (save) localStorage.setItem("dj4eva-righttab", t);
   if (t === "chat") $("log").scrollTop = $("log").scrollHeight;
 }
-function setLeftTab(t, save) {
+// The left column is deck 1. "rs" swaps it for the questions panel, opened only from the Questions? link.
+function setLeftTab(t) {
   $("bleft").dataset.tab = t;
-  $("bleft").querySelectorAll(".btabs [data-tab]").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === t));
-  if (save) localStorage.setItem("dj4eva-lefttab", t);
   if (t === "rs") renderRsPanel(); else homeModel();
 }
 const SETUP_PROMPT = $("homePrompt").content.textContent;   // one copy of the prompt: the front page's
@@ -2643,11 +2653,11 @@ $("gptBtn").href = "https://chatgpt.com/?q=" + encodeURIComponent(SETUP_PROMPT);
 $("homeCopy").onclick = e => navigator.clipboard.writeText(SETUP_PROMPT).then(() => { const b = e.currentTarget; b.classList.add("copied"); b.title = "Copied"; setTimeout(() => { b.classList.remove("copied"); b.title = "Copy the setup prompt, to paste into any AI app"; }, 1500); }, () => window.prompt("Copy this prompt:", SETUP_PROMPT));
 // The model picker lives in the chat's AI panel, and moves into the RECORDSTICK tab while that's showing.
 const homeModel = () => $("aiChip").insertBefore($("model"), $("signBtn"));
-// The RECORDSTICK tab: the background colour, the AI (sign-in and model), and recordstick for Claude and other AI apps.
+// The questions panel: the front page's FAQ, shown over deck 1 until Back to Deck 1.
 function renderRsPanel() {
   const el = $("rsCards"); if (!el) return;
   homeModel();
-  el.append(document.querySelector(".half-ai"), document.querySelector(".why"));
+  el.append(document.querySelector(".why"));
 }
 // The homepage content goes back to the page when the board closes (phones and narrow windows use the page).
 function homeContentBack() {
@@ -2669,7 +2679,7 @@ function openBoard() {
   scrollTo(0, 0); document.body.classList.add("boardview");
   board.hidden = false; $("bscreen").append($("xdj")); $("xdj").classList.add("inboard");
   $("bright").append($("chatSide")); setRightTab(stick ? localStorage.getItem("dj4eva-righttab") || "chat" : "deck");   // no stick yet: DECK 2
-  setLeftTab(localStorage.getItem("dj4eva-lefttab") || "deck");
+  setLeftTab("deck");   // deck 1 always shows
   $("bgSlot").prepend(document.querySelector(".bgpick")); $("viewSlot").prepend($("bigBtn")); 
   setBg(myBg(), false);
   $("viewBtn").title = $("viewBtn").ariaLabel = "Zoom in on the screen";
@@ -2784,7 +2794,7 @@ function drawBoard() {
   }
   const ml = mix && (!audioOf(1).paused || !audioOf(2).paused) ? meterLevel(mix.meter) : 0;
   board.querySelectorAll('[data-meter="M"]').forEach(m => m.querySelectorAll("i").forEach((s, i) => s.classList.toggle("on", 14 - i < ml)));
-  $("deck2dot").classList.toggle("on", !audioOf(2).paused); $("deck1dot").classList.toggle("on", !audioOf(1).paused);
+  $("deck2dot").classList.toggle("on", !audioOf(2).paused); 
   const xf = board.querySelector(".bxfader"); if (document.activeElement !== xf) xf.value = $("xfader").value;
   setText(board.querySelector('[data-v="fxbeat"]'), FX_BEATS[fx.beat][1] + " BEAT");
   setText(board.querySelector('[data-v="fxbpm"]'), fxBpm().toFixed(1) + " BPM");
