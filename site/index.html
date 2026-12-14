@@ -2306,6 +2306,21 @@ const setStickStatus = (text, cls = "") => { const el = stick ? $("checkStatus")
   };
 })();
 
+/* Run fn over items with up to n at once. A new read starts as soon as one finishes (no waiting for a whole batch
+   behind its slowest file); the progress line updates a few times a second. */
+async function eachLimit(items, n, fn, label) {
+  let next = 0, done = 0, shown = 0;
+  const show = () => { const w = document.querySelector("#log .thinking"); if (w) w.textContent = `${label}… ${done.toLocaleString()} of ${items.length.toLocaleString()} tracks`; };
+  await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => {
+    while (next < items.length) {
+      const t = items[next++];
+      await fn(t); done++;
+      if (performance.now() - shown > 200) { shown = performance.now(); show(); }
+    }
+  }));
+  show();
+}
+
 /* File check: every track's audio and analysis file. */
 const HIDDEN_CHARS = /[\u0080-\u009F­​-‏‪-‮⁠-⁤﻿]/;
 async function checkStick(limit = 20) {
@@ -2316,14 +2331,12 @@ async function checkStick(limit = 20) {
     const d = await dirOf(parts); return d ? d.getFileHandle(name).then(() => true, () => false) : false; };
   const tracks = [...stick.files.values()];
   const missingAudio = [], cantCheck = [], missingAnalysis = [];
-  for (let i = 0; i < tracks.length; i += 200) {
-    const batch = tracks.slice(i, i + 200);
-    for (const [t, a, z] of await Promise.all(batch.map(async t => [t, await exists(t.file), await exists(t.anlz)]))) {
-      if (a === false) (HIDDEN_CHARS.test(t.file) ? cantCheck : missingAudio).push(t);
-      if (z === false && !HIDDEN_CHARS.test(t.anlz)) missingAnalysis.push(t);
-    }
-    const wait = document.querySelector("#log .thinking");
-    if (wait) wait.textContent = `Checking files… ${Math.min(i + 200, tracks.length).toLocaleString()} of ${tracks.length.toLocaleString()} tracks`;
+  const found = new Map();
+  await eachLimit(tracks, 64, async t => found.set(t, await Promise.all([exists(t.file), exists(t.anlz)])), "Checking files");
+  for (const t of tracks) {   // in stick order, so the lists read the same every time
+    const [a, z] = found.get(t);
+    if (a === false) (HIDDEN_CHARS.test(t.file) ? cantCheck : missingAudio).push(t);
+    if (z === false && !HIDDEN_CHARS.test(t.anlz)) missingAnalysis.push(t);
   }
   const brief = t => ({ id: t.id, artist: t.artist, title: t.title, path: t.file });
   const out = { tracks: tracks.length, seconds: +((performance.now() - t0) / 1000).toFixed(1),
@@ -2363,18 +2376,17 @@ async function findWithoutCues(ids, limit = 100) {
   const has = (b, tag) => { const t = [...tag].map(c => c.charCodeAt(0));
     for (let i = 0; i <= b.length - 4; i++) if (b[i] === t[0] && b[i + 1] === t[1] && b[i + 2] === t[2] && b[i + 3] === t[3]) return true;
     return false; };
-  const missing = []; let noFile = 0;
-  for (let i = 0; i < pool.length; i += 100) {
-    await Promise.all(pool.slice(i, i + 100).map(async t => {
-      const datFile = t.anlz ? await fileOf(t.anlz) : null;
-      if (!datFile) { noFile++; return; }
-      if (has(new Uint8Array(await datFile.arrayBuffer()), "PCPT")) return;   // cues in the small .DAT (about 9 KB)
-      const ext = await fileOf(t.anlz.replace(/\.DAT$/i, ".EXT"));
-      if (!ext || !(await extHasCues(ext).catch(() => false))) missing.push(t.id);
-    }));
-    const wait = document.querySelector("#log .thinking");
-    if (wait) wait.textContent = `Checking cues… ${Math.min(i + 100, pool.length).toLocaleString()} of ${pool.length.toLocaleString()} tracks`;
-  }
+  // Answers are kept for this stick, so asking again (or about a playlist after the whole stick) is instant.
+  const known = stick.cues ||= new Map();
+  const check = async t => {
+    const datFile = t.anlz ? await fileOf(t.anlz) : null;
+    if (!datFile) return "nofile";
+    if (has(new Uint8Array(await datFile.arrayBuffer()), "PCPT")) return "cues";   // cues in the small .DAT (about 9 KB)
+    const ext = await fileOf(t.anlz.replace(/\.DAT$/i, ".EXT"));
+    return ext && await extHasCues(ext).catch(() => false) ? "cues" : "none";
+  };
+  await eachLimit(pool.filter(t => !known.has(t.id)), 64, async t => known.set(t.id, await check(t)), "Checking cues");
+  const missing = pool.filter(t => known.get(t.id) === "none").map(t => t.id), noFile = pool.filter(t => known.get(t.id) === "nofile").length;
   return { checked: pool.length, without_cues: missing.length, no_analysis_file: noFile,
            with_cues: pool.length - missing.length - noFile, tracks: JSON.parse(web.briefs(JSON.stringify(missing.slice(0, limit)))) };
 }
