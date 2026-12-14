@@ -468,7 +468,8 @@ body.hasstick > header{display:none}
 .stickhead #stickChip[hidden]{display:none}
 .zoomout{background:#f2f2f5;color:#111;border:0;border-radius:50%;width:32px;height:32px;padding:0;display:grid;place-items:center;cursor:pointer;flex:none}.zoomout svg{width:18px;height:18px}
 .stickhead > .bgpick > button{width:28px;height:28px}
-body:not(.hasstick):not(.boardhome) .zoomout,body.boardview .zoomout{display:none}
+.zoomout{display:none!important}
+.stickhead #bigBtn{background:#f2f2f5;color:#111;border:0;border-radius:50%;width:32px;height:32px;min-width:0;padding:0;display:grid;place-items:center;cursor:pointer;flex:none;box-shadow:none;text-shadow:none}.stickhead #bigBtn svg{width:18px;height:18px}.stickhead #bigBtn span{display:none}
 @media (max-width:899px){.zoomout,#viewBtn{display:none!important}}
 .chatside .panel{box-shadow:0 20px 40px -20px #0008}
 .chatside .chip select{background:#101012;color:var(--ink);border-color:#ffffff2a}
@@ -1223,7 +1224,7 @@ async function openStick(handle, analyze = false) {
   $("stickChip").classList.add("on");
   $("stickChip").hidden = false; $("connect").hidden = true; $("workspace").hidden = false;
   document.body.classList.add("hasstick"); setBg(myBg(), false); (boardOpen() ? $("bgSlot") : document.querySelector(".stickhead")).append(document.querySelector(".bgpick"));   // About stays in the hidden top bar
-  document.querySelector(".stickhead").append($("zoomOut"));
+  (boardOpen() ? $("viewSlot") : document.querySelector(".stickhead")).append($("bigBtn"));
   $("stickLabel").textContent = stick.label; $("renameBtn").hidden = false;
   $("pickBtn").textContent = "Eject"; $("pickBtn").title = "Close this stick here; then eject it on your computer";
   renderPlaylists();
@@ -2636,8 +2637,8 @@ function closeBoard(keepFull = false) {
   if (!boardOpen()) return;
   if (!keepFull && document.fullscreenElement === board) document.exitFullscreen();
   board.hidden = true; document.querySelector(".screenpane").prepend($("xdj")); $("xdj").classList.remove("inboard");
-  $("workspace").append($("chatSide")); showPal(false); homeModel(); document.querySelector("#xdj .xtop").append($("bigBtn"));
-  document.querySelector(".stickhead #stickChip").after(document.querySelector(".bgpick"), $("zoomOut"));
+  $("workspace").append($("chatSide")); showPal(false); homeModel();
+  document.querySelector(".stickhead #stickChip").after(document.querySelector(".bgpick"), $("bigBtn"));
   document.body.classList.remove("boardview"); document.documentElement.style.removeProperty("--hdr");
   $("viewBtn").title = $("viewBtn").ariaLabel = "Zoom out";
   syncHome(); homeContentBack(); drawScreen(); fitChat(); $("xdj").focus();
