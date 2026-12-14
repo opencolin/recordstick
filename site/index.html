@@ -964,10 +964,12 @@ body:is(.finish-white,.finish-gold) .board .bxfw::before{background:linear-gradi
 <div class="moved" id="moved" hidden>This app has moved to <a href="https://recordstick.com/">recordstick.com</a>. Backups you made at this address stay here: use <b>Save</b> next to each one to keep a copy.</div>
 <main id="workspace" hidden>
   <section class="screenpane" aria-label="Playlists on the stick">
-    <section class="xdj big" id="xdj" tabindex="0" aria-label="Stick screen. Arrows move, Enter opens, Backspace goes back, 1 or 2 loads, letters jump; Shift with B, L, I, M, T or F presses that button">
+    <section class="xdj big" id="xdj" tabindex="0" aria-label="Stick screen. Arrows move, Enter opens, Backspace goes back, 1 or 2 loads, letters jump; Shift with B, L, P, S, I, M, T or F presses that button">
       <div class="xkeys xtop">
         <button type="button" data-k="browse" class="lit" title="Browse or the deck screen (Shift+B)">BROWSE</button>
         <button type="button" data-k="tags" title="Tag list (Shift+L)">TAG LIST</button>
+        <button type="button" data-k="playlist" title="Playlists (Shift+P)">PLAYLIST</button>
+        <button type="button" data-k="search" title="Search (Shift+S)">SEARCH</button>
         <button type="button" data-k="info" title="Track details (Shift+I)">INFO</button>
         <button type="button" data-k="menu" title="Sort and settings (Shift+M)">MENU</button>
         <button type="button" class="xicon xview" id="viewBtn" title="Zoom out" aria-label="Zoom out"><svg viewBox="0 0 24 24"><g class="max"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M7.5 10.5h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g><g class="min"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M7.5 10.5h6M10.5 7.5v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g></svg><span>ZOOM</span></button>
@@ -1412,7 +1414,10 @@ function rightCol(r) {
 function drawScreen() {
   const L = here();
   if (!L) return;
-  document.querySelector('#xdj [data-k="browse"]').classList.toggle("lit", !deckView && !L.tags);
+  const inPl = nav.length > 1 && nav[1].title === "PLAYLIST";
+  document.querySelector('#xdj [data-k="browse"]').classList.toggle("lit", !deckView && !L.tags && !L.search && !inPl);
+  document.querySelector('#xdj [data-k="playlist"]').classList.toggle("lit", !deckView && inPl);
+  document.querySelector('#xdj [data-k="search"]').classList.toggle("lit", !deckView && !!L.search);
   document.querySelector('#xdj [data-k="tags"]').classList.toggle("lit", !deckView && !!L.tags);
   litMenu();
   document.querySelector('#xdj [data-k="filter"]').classList.toggle("lit", !!filter);
@@ -1601,6 +1606,8 @@ function press(k, shift = false) {
   if (menu) { const was = menu.title; closeMenu(); if (k === "menu" && was === "MENU" || k === "filter" && was === "TRACK FILTER" || k === "back") return; }
   if (k === "browse") { if (info) closeInfo(); deckView = !deckView; drawScreen(); }
   else if (k === "tags") { if (info) closeInfo(); deckView = false; nav = [nav[0]]; go({ cat: "tags" }); }
+  else if (k === "search") { if (info) closeInfo(); deckView = false; nav = [nav[0]]; go({ cat: "search" }); }
+  else if (k === "playlist") { const p = nav[0].base?.find(r => r.label === "PLAYLIST"); if (info) closeInfo(); deckView = false; nav = [nav[0]]; p ? go(p.go) : drawScreen(); }
   else if (k === "info") info ? closeInfo() : openInfo();
   else if (k === "menu") mainMenu();
   else if (k === "back") back(shift);
@@ -1654,7 +1661,7 @@ const fitChat = () => {
 addEventListener("resize", fitChat);
 new ResizeObserver(fitChat).observe($("xdj")); wide.addEventListener("change", fitChat);
 $("xq").oninput = () => { const L = here(); L.query = L.req.query = $("xq").value; refresh(L); drawScreen(); };
-const SHIFT_KEYS = { B: "browse", L: "tags", I: "info", M: "menu", T: "tag", F: "filter" };
+const SHIFT_KEYS = { B: "browse", L: "tags", P: "playlist", S: "search", I: "info", M: "menu", T: "tag", F: "filter" };
 function onKey(e) {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   const k = e.key, inSearch = e.target === $("xq");
