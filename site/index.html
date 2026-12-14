@@ -249,11 +249,16 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,420px)
 .xdj .xside .xlab button{width:100%;height:22px;min-width:0;padding:0;flex:none}
 .xdj .xside .xload{width:100%;display:flex;flex-direction:column;align-items:center;gap:3px}
 .xdj .xside .xload .xpair{justify-content:center}
-.xdj .xside .xlab{width:100%}
+.xdj .xside .xk{flex:1 1 0;width:100%;min-height:0;padding:0 2px;font-size:10px;font-weight:800;line-height:1.1;letter-spacing:.03em;color:#eef0f4;text-shadow:0 0 5px #ffffff80;
+  background:linear-gradient(#1b1b1e,#08080a);border:1.5px solid #000;border-radius:5px;box-shadow:inset 0 1px 0 #ffffff33,0 0 0 1px #3a3a40,0 2px 4px #000c}
+.xdj .xside .xk:active{transform:translateY(1px)}
+.xdj .xside .xk.on{color:#e4efff;background:linear-gradient(#2d5aa0,#1d3f74);text-shadow:0 0 6px #7fb3ff}
 .xdj .xside .xload button{flex:none;width:34px;height:34px;aspect-ratio:1;min-width:0;padding:0;font-size:15px;font-weight:800;
   background:linear-gradient(#18181b,#050506);color:#fff;text-shadow:0 0 6px #fff,0 0 12px #fff8;border:2px solid #000;border-radius:4px;
   box-shadow:inset 0 1px 0 #ffffff55,inset 0 -2px 0 #ffffff1f,0 0 0 1px #8d9098,0 3px 0 #3a3a40,0 5px 7px #000c}
 .xdj .xside .xload button:active{transform:translateY(2px);box-shadow:inset 0 1px 0 #ffffff33,0 0 0 1px #8d9098,0 1px 0 #3a3a40}
+body:is(.finish-white,.finish-gold) .board .xdj.big .xside .xk{background:linear-gradient(#1b1b1e,#08080a);color:#eef0f4;border-color:#000}
+body:is(.finish-white,.finish-gold) .board .xdj.big .xside .xk.on{background:linear-gradient(#2d5aa0,#1d3f74);color:#e4efff}
 body:is(.finish-white,.finish-gold) .board .xdj.big .xside .xload button{background:linear-gradient(#18181b,#050506);color:#fff;border-color:#000}
 
 .xdj .xside .xlab #autoBtn{min-width:0;padding:0}
@@ -1023,8 +1028,10 @@ body:is(.finish-white,.finish-gold) .board .bxfw::before{background:linear-gradi
         <div class="xnote" id="xnote" role="status"></div>
       </div>
       <div class="xkeys xside">
-        <div class="xpair"><div class="xlab"><b>BACK</b><button type="button" data-k="back" title="Back (Backspace); top (Shift+Backspace)" aria-label="Back"></button></div><div class="xlab"><b>TAG<br>TRACK</b><button type="button" data-k="tag" title="Tag or untag the track (Shift+T)" aria-label="Tag track"></button></div></div>
-        <div class="xpair"><div class="xlab"><b>TRACK<br>FILTER</b><button type="button" data-k="filter" title="Track filter (Shift+F)" aria-label="Track filter"></button></div><div class="xlab"><b>AUTO<br>PLAY</b><button type="button" id="autoBtn" title="AUTO PLAY: play the list on screen from the highlighted track, crossfading from deck to deck with beat sync. Press again to stop" aria-label="Auto play"></button></div></div>
+        <button type="button" class="xk" data-k="back" title="Back (Backspace); top (Shift+Backspace)">BACK</button>
+        <button type="button" class="xk" data-k="tag" title="Tag or untag the track (Shift+T)">TAG<br>TRACK</button>
+        <button type="button" class="xk" data-k="filter" title="Track filter (Shift+F)">TRACK<br>FILTER</button>
+        <button type="button" class="xk" id="autoBtn" title="AUTO PLAY: play the list on screen from the highlighted track, crossfading from deck to deck with beat sync. Press again to stop">AUTO<br>PLAY</button>
         <div class="xload"><b>LOAD</b><div class="xpair"><button type="button" data-k="load1" title="Load to deck 1 (1)">1</button><button type="button" data-k="load2" title="Load to deck 2 (2)">2</button></div></div>
       </div>
       <div class="xtransport" aria-label="Deck transport">
