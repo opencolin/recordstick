@@ -947,6 +947,7 @@ body:is(.finish-white,.finish-gold) .board .bxfw::before{background:linear-gradi
 .bmcol .bmcolour .bgpick > button{padding:.8em .6em;font-size:1em}
 .bmcol .bmcolour .bgpick > button::before{font-size:.95em}
 .bmcol .bmcolour .bgpick > button::after{width:2em;height:2em}
+#bright > .btabs{display:none}
 /* White and gold: no black showing between the sections */
 body:is(.finish-white,.finish-gold) .board #chatSide :is(.prompts button,.chips button,.welcome button,.msg.aisacard,.msg.user,.msg.you,.offer button,button.small){background:var(--btn);color:#2a2a2f;border:1px solid var(--edge);box-shadow:0 1px 0 #fff8 inset,0 2px 3px #0003}
 body:is(.finish-white,.finish-gold) .board #chatSide :is(.msg.aisacard p,.welcome h1){color:#2a2a2f}
@@ -2180,6 +2181,7 @@ async function coverOf(file) {
 async function load(n, t) {
   const d = decks[n], a = audioOf(n);
   activeDeck = n; d.track = t; d.data = null; d.cue = null; say("");
+  if (n === 2 && boardOpen() && $("bright")) setRightTab("deck");   // deck 2 takes the right-hand column; the ChatXDJ button on the board brings the chat back
   if (d.art) URL.revokeObjectURL(d.art); d.art = null;
   if (!sync[n]) setRate(n, deckRate(n));
   loops[n] = null; userHot[n] = {};
