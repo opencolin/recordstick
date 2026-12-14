@@ -252,6 +252,15 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,420px)
 .xdj .xtop button{flex:1 1 auto;min-width:0;white-space:nowrap;padding-left:min(8px,1.2cqw);padding-right:min(8px,1.2cqw)}
 .xdj .xtop .xicon{gap:min(6px,.8cqw)}
 .board .xdj.big .xtop button{font-size:min(14px,2.6cqw)}
+/* Top row as on the hardware: a black bar of buttons with lit edges and glowing lettering, green when that mode is on. */
+.xdj .xtop{background:#000;border-radius:6px;padding:5px;gap:5px;box-shadow:inset 0 1px 3px #000,0 1px 0 #ffffff12}
+.xdj .xtop button,.xdj .xtop button:hover{background:linear-gradient(#141416,#0a0a0b);border:1.5px solid #8d9098;border-radius:3px;color:#eef0f4;
+  text-shadow:0 0 6px #ffffff8c;box-shadow:0 0 5px #ffffff26,inset 0 0 6px #ffffff14;transform:none}
+.xdj .xtop button:hover{border-color:#c4c7ce}
+.xdj .xtop button:active{transform:translateY(1px);box-shadow:0 0 3px #ffffff1f,inset 0 0 6px #ffffff14}
+.xdj .xtop button.lit{color:#b6ffbf;border-color:#3cff5a;background:linear-gradient(#0d1a0f,#060c07);
+  text-shadow:0 0 6px #3cff5acc,0 0 14px #3cff5a66;box-shadow:0 0 10px #3cff5a8c,inset 0 0 8px #3cff5a40}
+.xdj .xtop button svg{filter:drop-shadow(0 0 3px #ffffff8c)}.xdj .xtop button.lit svg{filter:drop-shadow(0 0 3px #3cff5a)}
 ul.tree{list-style:none;margin:4px 0;padding-left:0;font-size:14px}
 ul.tree ul{list-style:none;padding-left:16px;margin:0}
 ul.tree li{padding:1px 0;overflow-wrap:anywhere}
@@ -1249,7 +1258,9 @@ function rightCol(r) {
 function drawScreen() {
   const L = here();
   if (!L) return;
-  document.querySelector('#xdj [data-k="browse"]').classList.toggle("lit", !deckView);
+  document.querySelector('#xdj [data-k="browse"]').classList.toggle("lit", !deckView && !L.tags);
+  document.querySelector('#xdj [data-k="tags"]').classList.toggle("lit", !deckView && !!L.tags);
+  litMenu();
   document.querySelector('#xdj [data-k="filter"]').classList.toggle("lit", !!filter);
   document.querySelector('#xdj [data-k="info"]').classList.toggle("lit", !!info);
   $("xflag").textContent = filter ? `FILTER · DECK ${filter.deck}` : "";
@@ -1316,12 +1327,13 @@ function letterJump(ch) {
 const currentTrack = () => { const L = here(), r = L?.rows[L.cur]; return !deckView && !summaryOpen && r?.t === "track" ? r : null; };
 
 /* ---- Menus: the track menu (selector pressed on a track), MENU, and TRACK FILTER ---- */
-function openMenu(title, items) { menu = { title, items, cur: 0 }; drawMenu(); }
+const litMenu = () => document.querySelector('#xdj [data-k="menu"]')?.classList.toggle("lit", menu?.title === "MENU");
+function openMenu(title, items) { menu = { title, items, cur: 0 }; drawMenu(); litMenu(); }
 function drawMenu() {
   $("xmenu").innerHTML = `<div class="mt">${esc(menu.title)}</div>` + menu.items.map((m, i) => `<div class="mi${i === menu.cur ? " cur" : ""}" data-m="${i}">${esc(m[0])}</div>`).join("");
   $("xmenu").hidden = false;
 }
-function closeMenu() { menu = null; $("xmenu").hidden = true; $("xdj").focus(); }
+function closeMenu() { menu = null; $("xmenu").hidden = true; litMenu(); $("xdj").focus(); }
 function pickMenu(i) { const m = menu.items[i]; closeMenu(); m[1](); }
 function trackMenu(r) {
   openMenu(`♪ ${r.title || "(untitled)"}${r.artist ? " · " + r.artist : ""}`, [
