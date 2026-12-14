@@ -241,15 +241,20 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,420px)
 .xdeck .dbpm.synced b{color:#7fb3ff}
 .xtransport .xplay.lit{border-color:#2ecc40;color:#8dff9f;box-shadow:inset 0 0 0 2px #0b0b0d,0 0 14px #2ecc4088}
 /* Right of the screen, like the hardware: BACK and TAG TRACK, the rotary selector, TRACK FILTER and AUTO PLAY, LOAD 1 and 2. */
-.xside{width:112px;justify-content:space-between;align-items:center;gap:4px}
+.xside{width:112px;justify-content:space-between;align-items:center;gap:4px;align-self:stretch;contain:size}   /* its height follows the screen, so the LOAD buttons end where the screen ends */
 .xdj .xside .xpair{display:flex;gap:6px;width:100%}
 .xdj .xside .xlab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px}
 .xdj .xside .xlab b{min-height:2.1em;display:flex;align-items:flex-end;justify-content:center}
 .xdj .xside b{font-size:9px;line-height:1.05;color:#c9cbd1;letter-spacing:.04em;white-space:nowrap;text-align:center}
 .xdj .xside .xlab button{width:100%;height:26px;min-width:0;padding:0;flex:none}
 .xdj .xside .xload{width:100%;display:flex;flex-direction:column;align-items:center;gap:3px}
-.xdj .xside .xload button{flex:1;min-width:0;height:28px;padding:0;font-size:14px;background:linear-gradient(#f4f4f6,#cfd0d4);color:#111;border:2px solid #000;box-shadow:0 0 0 1px #6b6b72}
-.xenc{width:96px;aspect-ratio:1;border-radius:50%;position:relative;cursor:grab;touch-action:none;flex:none;
+.xdj .xside .xload .xpair{justify-content:center}
+.xdj .xside .xload button{flex:none;width:38px;height:38px;aspect-ratio:1;min-width:0;padding:0;font-size:15px;font-weight:800;
+  background:linear-gradient(#18181b,#050506);color:#fff;text-shadow:0 0 6px #fff,0 0 12px #fff8;border:2px solid #000;border-radius:4px;
+  box-shadow:inset 0 1px 0 #ffffff55,inset 0 -2px 0 #ffffff1f,0 0 0 1px #8d9098,0 3px 0 #3a3a40,0 5px 7px #000c}
+.xdj .xside .xload button:active{transform:translateY(2px);box-shadow:inset 0 1px 0 #ffffff33,0 0 0 1px #8d9098,0 1px 0 #3a3a40}
+body:is(.finish-white,.finish-gold) .board .xdj.big .xside .xload button{background:linear-gradient(#18181b,#050506);color:#fff;border-color:#000}
+.xenc{width:70px;aspect-ratio:1;border-radius:50%;position:relative;cursor:grab;touch-action:none;flex:none;
   background:radial-gradient(circle,#000 0 56%,transparent 57%),repeating-conic-gradient(#2a2a2e 0 5deg,#111113 5deg 10deg);box-shadow:0 0 0 3px #050506,0 0 0 5px #2b2b30,0 4px 10px #000c}
 .xenc i{position:absolute;inset:22%;border-radius:50%;transform:rotate(var(--a,0deg));
   background:linear-gradient(#fff,#fff) 50% 4%/3px 22% no-repeat,radial-gradient(circle at 45% 35%,#f4f4f6,#a9abb1 70%,#7d7f85);box-shadow:inset 0 -3px 6px #0006,0 2px 4px #000c}
@@ -277,7 +282,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,420px)
 .xdj.big .xdeck .dtime{font-size:min(2.3em,8cqw)}
 .xdj.big .xkeys button{font-size:14px;padding:10px 8px}
 /* The top row shares the screen's width: buttons shrink (and their padding) rather than running past the edge. */
-.xdj .xtop button{flex:1 1 auto;min-width:0;white-space:nowrap;padding-left:min(8px,1.2cqw);padding-right:min(8px,1.2cqw)}
+.xdj .xtop button{flex:1 1 0;min-width:0;white-space:nowrap;padding-left:min(8px,1.2cqw);padding-right:min(8px,1.2cqw)}
 .xdj .xtop .xicon{gap:min(6px,.8cqw)}
 .board .xdj.big .xtop button{font-size:min(14px,2.6cqw)}
 /* Top row as on the hardware: a black bar of buttons with lit edges and glowing lettering, green when that mode is on. */
@@ -695,6 +700,8 @@ body:not(.hasstick) .bright[data-tab="chat"] > .bconnect{display:flex}
 .bdeck .bb[data-b="master"].on{background:#5c3d0a;border-color:#ff9500;color:#ffd38a}
 .bcenter{display:flex;flex-direction:column;gap:.8em;min-width:0;min-height:0;container-type:inline-size}
 .bscreen{flex:0 0 min(calc((100cqw - 112px) / 1.447 + 132px), 68%);container-type:size;display:flex;justify-content:center;min-height:0}
+.board .xdj.big{align-content:start}
+.board .xdj.big .xscreen{aspect-ratio:auto}   /* its height is set by fitScreen so it runs down to the LOAD buttons */
 .board .xdj.big{width:min(100cqw,calc((100cqh - 82px) * 1.447 + 124px));margin:0;border-radius:14px}
 .bmixer{flex:1;display:flex;gap:.6em;background:#18181b;border-radius:1em;padding:.6em;min-height:0}
 /* The strips need about 31em of height (knobs, fader, crossfader): on a short window they shrink to fit instead of running under the crossfader. */
@@ -2391,6 +2398,17 @@ function buildBoard() {
 }
 let board = null;
 const boardOpen = () => !!board && !board.hidden;
+// On the board the screen takes all the height the unit has: the rows grow until the screen ends level with the LOAD buttons.
+function fitScreen() {
+  if (!boardOpen()) return;
+  const x = $("xdj"), sc = x.querySelector(".xscreen");
+  sc.style.removeProperty("--rh");
+  const cs = getComputedStyle(x), px = v => parseFloat(v) || 0;
+  const free = x.clientHeight - px(cs.paddingTop) - px(cs.paddingBottom) - px(cs.rowGap) * 2 - x.querySelector(".xtop").offsetHeight - x.querySelector(".xtransport").offsetHeight;
+  const extra = free - sc.offsetHeight;
+  if (extra > 0) sc.style.setProperty("--rh", `calc(4.55cqw + ${(extra / 10).toFixed(2)}px)`);
+}
+let fitObs = null;
 function placeBoard() {
   if (!boardOpen()) return;
   document.documentElement.style.setProperty("--hdr", Math.max(0, document.querySelector("header").getBoundingClientRect().bottom) + "px");
@@ -2443,7 +2461,8 @@ function openBoard() {
   $("bgSlot").prepend(document.querySelector(".bgpick")); $("viewSlot").append($("viewBtn"), $("bigBtn"));
   setBg(myBg(), false);
   $("viewBtn").title = $("viewBtn").ariaLabel = "Zoom in on the screen";
-  placeBoard(); drawScreen(); drawBoard(); syncHome(); $("xdj").focus();
+  fitObs ||= new ResizeObserver(() => fitScreen()); fitObs.observe($("bscreen"));
+  placeBoard(); fitScreen(); drawScreen(); drawBoard(); syncHome(); $("xdj").focus();
   if ($("welcome") && stick) renderWelcome();
 }
 // No stick on a computer: the stick half of the hero moves into the player's screen.
