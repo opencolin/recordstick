@@ -558,7 +558,11 @@ body #xconnect #connectBtn,.board .bconnect .bcpick{animation:bcpulse 1.8s ease-
 body:not(.hasstick) .bright[data-tab="chat"] > .chatside{display:none}
 /* On the recordstick and chat tabs the deck's bottom row (play, cue, sync) stays in view under the panel. */
 .bleft[data-tab="rs"] > .bdeck,.bright[data-tab="chat"] > .bdeck{display:flex;flex:none;order:3;padding:.7em .8em .8em;border-top:2px solid #0b0b0d}
-.bleft[data-tab="rs"] > .bdeck > :not(.bd-bottom),.bright[data-tab="chat"] > .bdeck > :not(.bd-bottom){display:none}
+.bleft[data-tab="rs"] > .bdeck > :not(.bd-body),.bright[data-tab="chat"] > .bdeck > :not(.bd-body){display:none}
+.bleft[data-tab="rs"] > .bdeck :is(.bd-jogcol,.bd-side,.bd-pads),.bright[data-tab="chat"] > .bdeck :is(.bd-jogcol,.bd-side,.bd-pads){display:none}
+.bleft[data-tab="rs"] > .bdeck .bd-body,.bright[data-tab="chat"] > .bdeck .bd-body{display:flex;justify-content:center;flex:none}
+.bleft[data-tab="rs"] > .bdeck .bd-transport,.bright[data-tab="chat"] > .bdeck .bd-transport{flex-direction:row;justify-content:center}
+.bleft[data-tab="rs"] > .bdeck .bd-transport > b,.bright[data-tab="chat"] > .bdeck .bd-transport > b{display:none}
 .bleft[data-tab="rs"] > .bstick,.bright[data-tab="chat"] > .chatside,.bright[data-tab="chat"] > .bconnect{border-radius:0}
 body:not(.hasstick) .bright[data-tab="chat"] > .bconnect{display:flex}
 .bconnect{flex:1;min-height:0;overflow:auto;flex-direction:column;gap:1em;background:#18181b;border-radius:0 0 1em 1em;margin:0 -.6em;padding:1.4em;
@@ -586,10 +590,23 @@ body:not(.hasstick) .bright[data-tab="chat"] > .bconnect{display:flex}
 .bgrp > b{font-size:.75em;color:#8a8a92}
 .bgrp > div{display:flex;gap:.3em}
 .bd-mid{flex:1;display:flex;gap:.8em;min-height:0}
-.bdeck[data-n="2"] .bd-mid{flex-direction:row-reverse}
-.bd-tempo{display:flex;flex-direction:column;align-items:center;gap:.4em;width:4.6em;flex:none}
-.bd-tempo .bb{width:100%}
-.btempo{writing-mode:vertical-lr;flex:1;min-height:6em;width:2.4em;margin:0;accent-color:#d9d9de;cursor:ns-resize}
+/* Laid out like the hardware deck: jog with BEAT SYNC and tempo buttons to its right; below it CUE and PLAY on the
+   left, the pad mode buttons and 8 pads in the middle, and the TEMPO slider on the right. Both decks are the same. */
+.bd-side{display:flex;flex-direction:column;justify-content:flex-end;gap:.5em;width:4.6em;flex:none}
+.bd-side .bb{width:100%}
+.bd-sync > b,.bd-low b{display:block;font-size:.72em;color:#8a8a92;text-align:center;letter-spacing:.06em;margin-bottom:.25em}
+.bd-sync > div{display:grid;gap:.35em}
+.bd-body{flex:1;min-height:0;display:grid;grid-template-columns:auto minmax(0,1fr) 4.6em;grid-template-rows:minmax(0,1fr) auto;gap:.8em}
+.bd-mid,.bd-low{display:contents}
+.bd-jogcol{grid-column:1/3;grid-row:1}
+.bd-side{grid-column:3;grid-row:1/3;justify-content:flex-start}
+.bd-transport{grid-column:1;grid-row:2}.bd-pads{grid-column:2;grid-row:2}
+.bd-side .bd-tempo{flex:1;min-height:0;margin-top:.3em}
+.bd-transport{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:.3em}
+.bd-transport > b{margin:0}
+.bd-tempo{display:flex;flex-direction:column;align-items:center;gap:.3em;min-height:0}
+.bd-tempo > b{margin:0}
+.btempo{writing-mode:vertical-lr;flex:1;min-height:4em;width:2.4em;margin:0;accent-color:#d9d9de;cursor:ns-resize}
 .btempo:disabled{opacity:.4}
 .bd-pct{font-variant-numeric:tabular-nums;font-size:.95em;color:#f2f2f5}
 .bd-jogcol{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6em;min-width:0;min-height:0;container-type:size}
@@ -608,9 +625,7 @@ body:not(.hasstick) .bright[data-tab="chat"] > .bconnect{display:flex}
 .bpad.set{border-color:var(--c);background:color-mix(in srgb,var(--c) 35%,#1f1f23);color:#fff}
 .bpad.on{background:var(--c);color:#000}
 .bpad:active{filter:brightness(1.4)}
-.bd-bottom{display:flex;align-items:center;gap:1em}
-.bdeck[data-n="2"] .bd-bottom{flex-direction:row-reverse}
-.bd-sync{display:grid;gap:.35em}
+
 .bround{width:5.2em;aspect-ratio:1;flex:none;border-radius:50%;background:radial-gradient(circle,#26262b 0 55%,#17171a 100%);border:.25em solid #3a3a40;
   box-shadow:inset 0 0 0 2px #0b0b0d;font:inherit;font-size:1.05em;display:grid;place-items:center;cursor:pointer;padding:0}
 .bround svg{width:58%}
@@ -712,7 +727,7 @@ body.finish-white .board{--fin:linear-gradient(#f4f4f6,#e2e3e6);--fin2:#ececef;-
 body.finish-gold .board{--fin:repeating-linear-gradient(90deg,#ffffff0d 0 1px,transparent 1px 3px),linear-gradient(#e3cf9c,#c9ad6c);--fin2:#d9c28a;--ink:#3a2c10;--ink2:#6b5629;--btn:linear-gradient(#efe0b8,#cfb57a);--edge:#a88d52}
 body:is(.finish-white,.finish-gold) .board :is(.bleft,.bright,.bdeck,.bmixer,.xdj.big){background:var(--fin);color:var(--ink)}
 body:is(.finish-white,.finish-gold) .board .bch{background:var(--fin2);box-shadow:inset 0 0 0 1px #0000001a}
-body:is(.finish-white,.finish-gold) .board :is(.bgrp > b,.bch > b,.xknob,.bd-pct,.bd-head,.bd-num,.bxf > span,.bfx-row > b){color:var(--ink2)}
+body:is(.finish-white,.finish-gold) .board :is(.bgrp > b,.bch > b,.xknob,.bd-pct,.bd-head,.bd-num,.bxf > span,.bfx-row > b,.bd-low b,.bd-sync > b){color:var(--ink2)}
 body:is(.finish-white,.finish-gold) .board :is(.bch[data-ch] > b,.bd-head .bd-title){color:var(--ink)}
 body:is(.finish-white,.finish-gold) .board :is(.bdeck .bb,.btabs button,.bfx .bb,.bmcolour .bgpick > button,.bfinish){background:var(--btn);color:var(--ink);border-color:var(--edge);box-shadow:0 1px 0 #fff8 inset,0 2px 3px #0003}
 body:is(.finish-white,.finish-gold) .board .bfinish b,body:is(.finish-white,.finish-gold) .board .bmcolour .bgpick > button::before{color:var(--ink)}
@@ -786,7 +801,7 @@ body:is(.finish-white,.finish-gold) .board .bxfw::before{background:linear-gradi
 .bpad{border-radius:.6em;font-size:.8em;color:#77777f}
 .bpad.set,.bpad.on{color:#fff}
 /* CUE and PLAY at twice their old size, like the big buttons on the real deck. */
-.bd-bottom .bround{font-size:2em}
+.bd-transport .bround{font-size:1.35em}
 </style>
 </head>
 <body>
@@ -2147,28 +2162,28 @@ function boardDeck(n) {
       <button class="bb" data-b="callprev" title="Previous memory cue">◀</button><button class="bb" data-b="callnext" title="Next memory cue">▶</button></div></div>
     <div class="bgrp"><b>&nbsp;</b><div><button class="bb" data-b="quant" title="QUANTIZE: loops, hot cues and jumps land on the beat">QUANTIZE</button></div><div><button class="bb" data-b="timemode" title="TIME MODE: remaining or elapsed time on the jog">TIME<br>MODE</button></div></div>
   </div>
+  <div class="bd-body">
   <div class="bd-mid">
-    <div class="bd-tempo">
-      <button class="bb" data-b="range" title="TEMPO range: ±6, ±10, ±16% or WIDE">±<span data-v="range"></span></button>
-      <button class="bb" data-b="mt" title="MASTER TEMPO: keep the pitch when the tempo changes">MASTER<br>TEMPO</button>
-      <input type="range" class="btempo" data-b="tempo" min="-10" max="10" step="0.02" value="0" aria-label="Deck ${n} tempo" title="TEMPO: up slower, down faster; double-click resets">
-      <span class="bd-pct" data-v="pct"></span>
-    </div>
     <div class="bd-jogcol">
       <div class="bjog" data-b="jog" title="Jog: paused, turn to find a spot; playing, turn to nudge the tempo">
         <div class="bjog-plate"><i></i></div>
         <div class="bjog-lcd"><small data-v="tmlabel"></small><b data-v="time"></b><small data-v="bpm"></small><small data-v="key"></small></div>
       </div>
     </div>
+    <div class="bd-side">
+      <div class="bd-sync"><b>BEAT SYNC</b><div><button class="bb" data-b="sync" title="BEAT SYNC: match the other deck's tempo and beats">BEAT<br>SYNC</button><button class="bb" data-b="master" title="MASTER: the deck the other one follows (lit automatically)">MASTER</button></div></div>
+      <button class="bb" data-b="range" title="TEMPO range: ±6, ±10, ±16% or WIDE">±<span data-v="range"></span></button>
+      <button class="bb" data-b="mt" title="MASTER TEMPO: keep the pitch when the tempo changes">MASTER<br>TEMPO</button>
+    <div class="bd-tempo"><input type="range" class="btempo" data-b="tempo" min="-10" max="10" step="0.02" value="0" aria-label="Deck ${n} tempo" title="TEMPO: up slower, down faster; double-click resets"><b>TEMPO</b><span class="bd-pct" data-v="pct"></span></div>
+    </div>
   </div>
-  <div class="bd-pads">
-    <div class="bd-modes"><button class="bb" data-b="mode" data-m="hot">HOT CUE</button><button class="bb" data-b="mode" data-m="loop">BEAT LOOP</button><button class="bb" data-b="mode" data-m="jump">BEAT JUMP</button></div>
-    <div class="bd-grid">${[...Array(8)].map((_, i) => `<button class="bpad" data-b="pad" data-i="${i}"></button>`).join("")}</div>
+  <div class="bd-low">
+    <div class="bd-transport"><button class="bround bcue" data-b="cue" title="CUE: playing, back to the cue point; paused, set the cue here; hold at the cue to preview">CUE</button><b>PLAY/PAUSE</b><button class="bround bplay" data-b="play" aria-label="Play or pause deck ${n}" title="PLAY/PAUSE"><svg viewBox="0 0 48 24" aria-hidden="true"><path d="M4 4l12 8-12 8z" fill="currentColor"/><path d="M28 4h4v16h-4zm8 0h4v16h-4z" fill="currentColor"/></svg></button></div>
+    <div class="bd-pads"><b>PAD MODE</b>
+      <div class="bd-modes"><button class="bb" data-b="mode" data-m="hot">HOT CUE</button><button class="bb" data-b="mode" data-m="loop">BEAT LOOP</button><button class="bb" data-b="mode" data-m="jump">BEAT JUMP</button></div>
+      <div class="bd-grid">${[...Array(8)].map((_, i) => `<button class="bpad" data-b="pad" data-i="${i}"></button>`).join("")}</div>
+    </div>
   </div>
-  <div class="bd-bottom">
-    <div class="bd-sync"><button class="bb" data-b="sync" title="BEAT SYNC: match the other deck's tempo and beats">BEAT<br>SYNC</button><button class="bb" data-b="master" title="MASTER: the deck the other one follows (lit automatically)">MASTER</button></div>
-    <button class="bround bcue" data-b="cue" title="CUE: playing, back to the cue point; paused, set the cue here; hold at the cue to preview">CUE</button>
-    <button class="bround bplay" data-b="play" aria-label="Play or pause deck ${n}" title="PLAY/PAUSE"><svg viewBox="0 0 48 24" aria-hidden="true"><path d="M4 4l12 8-12 8z" fill="currentColor"/><path d="M28 4h4v16h-4zm8 0h4v16h-4z" fill="currentColor"/></svg></button>
   </div>
 </section>`;
 }
