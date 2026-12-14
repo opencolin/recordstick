@@ -147,7 +147,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,420px)
 .xdeck .dkey{color:#d8dbe2;font-weight:700;min-width:2.2em;text-align:center}
 /* The time keeps its full width (it was being squeezed under the key); the key sits after it. */
 .xdeck .drem,.xdeck .dkey,.xdeck .dno,.xdeck .dbpm,.xdeck .dplay{flex:none;white-space:nowrap}
-.xdeck .dt{min-width:0}
+.xdeck .dt{min-width:0;height:max(calc(var(--rh) * .85), 1.3em);line-height:1.2}
 .xdeck{container-type:inline-size}.xdeck .db{gap:min(8px,2cqw)}
 .xdeck .dtime{font-size:min(1.45em,8cqw)}
 .xdeck .dplay{background:#2a2a30;color:#fff;border:1px solid #4a4a52;border-radius:50%;width:calc(var(--rh) * 1.05);height:calc(var(--rh) * 1.05);display:grid;place-items:center;padding:0}
