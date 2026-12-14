@@ -1032,7 +1032,6 @@ body:is(.finish-white,.finish-gold) .board .bxfw::before{background:linear-gradi
         <button type="button" data-k="search" title="Search (Shift+S)">SEARCH</button>
         <button type="button" data-k="info" title="Track details (Shift+I)">INFO</button>
         <button type="button" data-k="menu" title="Sort and settings (Shift+M)">MENU</button>
-        <button type="button" class="xicon xview" id="viewBtn" title="Zoom out" aria-label="Zoom out"><svg viewBox="0 0 24 24"><g class="max"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M7.5 10.5h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g><g class="min"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M7.5 10.5h6M10.5 7.5v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g></svg><span>ZOOM</span></button>
         <button type="button" class="xicon" id="bigBtn" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 4h6v2H6v4H4zm10 0h6v6h-2V6h-4zM4 14h2v4h4v2H4zm14 0h2v6h-6v-2h4z" fill="currentColor"/></svg><span>FULL</span></button>
       </div>
       <div class="xscreen">
@@ -1064,6 +1063,7 @@ body:is(.finish-white,.finish-gold) .board .bxfw::before{background:linear-gradi
         <button type="button" class="xk" data-k="tag" title="Tag or untag the track (Shift+T)">TAG<br>TRACK</button>
         <button type="button" class="xk" data-k="filter" title="Track filter (Shift+F)">TRACK<br>FILTER</button>
         <button type="button" class="xk" id="autoBtn" title="AUTO PLAY: play the list on screen from the highlighted track, crossfading from deck to deck with beat sync. Press again to stop">AUTO<br>PLAY</button>
+        <button type="button" class="xicon xview xk" id="viewBtn" title="Zoom out" aria-label="Zoom out"><svg viewBox="0 0 24 24"><g class="max"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M7.5 10.5h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g><g class="min"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M7.5 10.5h6M10.5 7.5v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g></svg><span>ZOOM</span></button>
       </div>
       <div class="xtransport" aria-label="Deck transport">
         <div class="xtdeck">
@@ -2612,7 +2612,7 @@ function openBoard() {
   board.hidden = false; $("bscreen").append($("xdj")); $("xdj").classList.add("inboard");
   $("bright").append($("chatSide")); setRightTab(stick ? localStorage.getItem("dj4eva-righttab") || "chat" : "deck");   // no stick yet: DECK 2
   setLeftTab(localStorage.getItem("dj4eva-lefttab") || "deck");
-  $("bgSlot").prepend(document.querySelector(".bgpick")); $("viewSlot").append($("bigBtn")); $("viewBtn").classList.add("xk"); document.querySelector("#xdj .xside").append($("viewBtn"));
+  $("bgSlot").prepend(document.querySelector(".bgpick")); $("viewSlot").append($("bigBtn")); 
   setBg(myBg(), false);
   $("viewBtn").title = $("viewBtn").ariaLabel = "Zoom in on the screen";
   fitObs ||= new ResizeObserver(() => fitScreen()); fitObs.observe($("bscreen"));
@@ -2636,7 +2636,7 @@ function closeBoard(keepFull = false) {
   if (!boardOpen()) return;
   if (!keepFull && document.fullscreenElement === board) document.exitFullscreen();
   board.hidden = true; document.querySelector(".screenpane").prepend($("xdj")); $("xdj").classList.remove("inboard");
-  $("workspace").append($("chatSide")); showPal(false); homeModel(); $("viewBtn").classList.remove("xk"); document.querySelector("#xdj .xtop").append($("viewBtn"), $("bigBtn"));
+  $("workspace").append($("chatSide")); showPal(false); homeModel(); document.querySelector("#xdj .xtop").append($("bigBtn"));
   document.querySelector(".stickhead #stickChip").after(document.querySelector(".bgpick"), $("zoomOut"));
   document.body.classList.remove("boardview"); document.documentElement.style.removeProperty("--hdr");
   $("viewBtn").title = $("viewBtn").ariaLabel = "Zoom out";
