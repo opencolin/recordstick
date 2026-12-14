@@ -3026,6 +3026,11 @@ main{max-width:760px;margin:0 auto;padding:20px}
 .ai p{margin:.4em 0}.ai hr{border:0;border-top:1px solid #0002;margin:14px 0}code{background:#0001;padding:0 4px;border-radius:4px}
 details{margin:6px 0;font-size:13px;color:#6b5a50}pre{white-space:pre-wrap;word-break:break-word;background:#fff;padding:10px;border-radius:8px;max-height:24em;overflow:auto}
 footer{color:#6b5a50;font-size:13px;text-align:center;padding:24px}
+/* White and gold: no black showing between the sections */
+body:is(.finish-white,.finish-gold) .board .xdj.big .xtop{background:transparent}
+body:is(.finish-white,.finish-gold) .board :is(#bstick,#chatSide){background:var(--fin);color:var(--ink)}
+body:is(.finish-white,.finish-gold) .board #chatSide :is(.msg,.bubble,.sugg,.chip,button:not(.on)){color:var(--ink)}
+body:is(.finish-white,.finish-gold) .board #chatSide textarea,body:is(.finish-white,.finish-gold) .board #chatSide input{background:#fff;color:var(--ink);border-color:var(--edge)}
 </style></head>
 <body><header><h1>${BRAND} conversation</h1><a class="open" href="${APP_URL}">Open ${BRAND}</a>
 <p>Saved ${esc(when)} from the stick “${esc(saved.stick || "")}”. To keep going, open ${BRAND} in Chrome, Edge, Brave, Arc or Opera, connect this stick and choose <b>Continue where you left off</b>.</p></header>
