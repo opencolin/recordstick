@@ -172,7 +172,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,420px)
 .xnote.ok{background:#0f2e1a;color:#c9f5d6;border-color:#1f7a3f}
 .xnote:empty{display:none}
 /* The unit's buttons, under the display. */
-.xdj{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"top top" "screen side" "bottom corner" "transport transport";gap:6px}
+.xdj{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"top top" "screen side" "transport transport";gap:6px}
 .xdj > .xscreen{grid-area:screen}.xtop{grid-area:top}.xside{grid-area:side;flex-direction:column}.xbottom{grid-area:bottom}
 .xkeys{display:flex;gap:6px}
 .xcorner{grid-area:corner}
@@ -229,14 +229,31 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,420px)
 .xtransport .xsync.lit{border-color:#3d8bff;color:#cfe2ff;box-shadow:inset 0 0 0 2px #0b0b0d,0 0 14px #3d8bff99}
 .xdeck .dbpm.synced b{color:#7fb3ff}
 .xtransport .xplay.lit{border-color:#2ecc40;color:#8dff9f;box-shadow:inset 0 0 0 2px #0b0b0d,0 0 14px #2ecc4088}
-.xside button{flex:1 1 0;min-width:4.6em;line-height:1.15}
+/* Right of the screen, like the hardware: BACK and TAG TRACK, the rotary selector, TRACK FILTER and AUTO PLAY, LOAD 1 and 2. */
+.xside{width:112px;justify-content:space-between;align-items:center;gap:4px}
+.xdj .xside .xpair{display:flex;gap:6px;width:100%}
+.xdj .xside .xlab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px}
+.xdj .xside .xlab b{min-height:2.1em;display:flex;align-items:flex-end;justify-content:center}
+.xdj .xside b{font-size:9px;line-height:1.05;color:#c9cbd1;letter-spacing:.04em;white-space:nowrap;text-align:center}
+.xdj .xside .xlab button{width:100%;height:26px;min-width:0;padding:0;flex:none}
+.xdj .xside .xload{width:100%;display:flex;flex-direction:column;align-items:center;gap:3px}
+.xdj .xside .xload button{flex:1;min-width:0;height:28px;padding:0;font-size:14px;background:linear-gradient(#f4f4f6,#cfd0d4);color:#111;border:2px solid #000;box-shadow:0 0 0 1px #6b6b72}
+.xenc{width:96px;aspect-ratio:1;border-radius:50%;position:relative;cursor:grab;touch-action:none;flex:none;
+  background:radial-gradient(circle,#000 0 56%,transparent 57%),repeating-conic-gradient(#2a2a2e 0 5deg,#111113 5deg 10deg);box-shadow:0 0 0 3px #050506,0 0 0 5px #2b2b30,0 4px 10px #000c}
+.xenc i{position:absolute;inset:22%;border-radius:50%;transform:rotate(var(--a,0deg));
+  background:linear-gradient(#fff,#fff) 50% 4%/3px 22% no-repeat,radial-gradient(circle at 45% 35%,#f4f4f6,#a9abb1 70%,#7d7f85);box-shadow:inset 0 -3px 6px #0006,0 2px 4px #000c}
+.xenc:active{cursor:grabbing}
+.xdj .xside .xlab #autoBtn{min-width:0;padding:0}
+/* The screen behind a thick black bezel, with a glass sheen. */
+.xdj.big .xscreen{border:0;box-shadow:0 0 0 6px #060607,0 0 0 8px #3a3a40,0 6px 16px #000}
+.xdj.big .xscreen::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:50;background:linear-gradient(118deg,#ffffff14 0 22%,transparent 22.2% 100%)}
 .xkeys button{flex:1 0 auto;background:#2b2b30;color:#e6e6ea;border:1px solid #111;border-bottom-width:3px;border-radius:5px;padding:9px 8px;font:inherit;font-size:13px;font-weight:800;letter-spacing:.04em;cursor:pointer}
 .xkeys button:active{transform:translateY(1px);border-bottom-width:2px}
 .xkeys button.lit{color:#fff;background:#3d3d44;box-shadow:inset 0 -2px 0 #ffffffcc}
 /* The full screen: the display at the unit's 5:3 proportions, as large as the space allows, buttons around it. */
-.xdj.big{width:min(100cqw,calc((100cqh - 212px) * 1.447 + 112px));background:#18181b;padding:10px;border-radius:14px;margin:0}
+.xdj.big{width:min(100cqw,calc((100cqh - 162px) * 1.447 + 124px));background:#18181b;padding:10px;border-radius:14px;margin:0}
 /* Full screen forces the player to fill the window, so pad the sides to keep the screen short enough for the transport row. */
-.xdj.big:fullscreen,.xdj.big.fs-test{padding:10px max(10px, calc((100vw - (100vh - 212px) * 1.447 - 112px) / 2));align-content:center;border-radius:0}
+.xdj.big:fullscreen,.xdj.big.fs-test{padding:10px max(10px, calc((100vw - (100vh - 162px) * 1.447 - 124px) / 2));align-content:center;border-radius:0}
 .xdj.big::backdrop{background:#000}
 /* Zoomed in and full screen: the player and the chat beside it fill the screen. */
 #workspace:fullscreen,#workspace.fs-test{background:#0e0e10;padding:14px;height:100vh;box-sizing:border-box;grid-template-rows:minmax(0,1fr)}
@@ -546,6 +563,37 @@ body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{dis
 .bs-row button,.bs-btn{background:#f2f2f5;color:#111;border:1px solid #f2f2f5;border-radius:999px;padding:.4em .9em;font:650 .9em/1.2 system-ui,sans-serif;text-decoration:none;cursor:pointer}
 .bs-row .ghost{background:transparent;color:#f2f2f5;border-color:#ffffff40}
 .bright[data-tab="chat"] > .bdeck,.bright[data-tab="deck"] > .chatside{display:none}
+/* Top right, like the hardware's master section: MASTER level and L/R meters, the USB ports with USB STOP, and the zoom and full screen buttons. */
+.bmpanel{flex:none;order:-1;display:flex;gap:.8em;align-items:stretch;padding:.2em .2em .7em;margin-bottom:.6em;border-bottom:2px solid #0b0b0d;font-size:1em}
+.bmp-master{flex:1;min-width:0;display:flex;flex-direction:column;gap:.3em}
+.bmp-title{font-size:.85em;letter-spacing:.1em;color:#f2f2f5;text-align:center;display:flex;align-items:center;gap:.6em}
+.bmp-title::before,.bmp-title::after{content:"";flex:1;height:1px;background:#8a8a92}
+.bmp-row{display:flex;align-items:center;gap:.8em;min-width:0}
+.bmp-meters{flex:1;min-width:0;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:.35em .4em;font-size:.8em;color:#8a8a92}
+.bmeter.bmh{flex-direction:row-reverse;width:auto;height:.55em;gap:2px}
+.bmp-usb{display:flex;gap:.7em;align-items:stretch;padding-left:.8em;border-left:1px solid #3a3a40}
+.bmp-port{display:flex;flex-direction:column;align-items:center;gap:.25em;width:4.2em}
+.bmp-port b{font-size:.8em;color:#f2f2f5;white-space:nowrap}
+.bmp-slot{width:3.2em;height:2.2em;border-radius:.3em;background:linear-gradient(#0a0a0b,#1c1c20);border:2px solid #050506;box-shadow:0 0 0 1px #4a4a52,inset 0 -.5em .4em #2a2a30}
+body.hasstick .bmp-u1 .bmp-slot{background:linear-gradient(#0a0a0b 0 30%,#c9cbd1 30% 70%,#0a0a0b 70%)}
+.bmp-led{width:2em;height:.25em;border-radius:.2em;background:#3a1414}
+body.hasstick .bmp-u1 .bmp-led{background:#ff3b30;box-shadow:0 0 .5em #ff3b30}
+.bmp-stop{width:1.7em;height:1.7em;border-radius:50%;padding:0;cursor:pointer;background:radial-gradient(circle at 45% 35%,#4a4a52,#141416 70%);border:2px solid #050506;box-shadow:0 0 0 1px #5a5a62}
+.bmp-stop:disabled{cursor:default;opacity:.6}
+.bmp-view{display:flex;justify-content:center;gap:.5em}
+.blpanel{align-items:flex-end}
+.blp-sec{display:flex;flex-direction:column;gap:.45em}
+.blp-col{flex:1;min-width:0}
+.blp-row{display:flex;gap:.5em;align-items:center}
+.blpanel .bfinish{margin-top:0;font-size:1em;flex:1}
+.blpanel .bmcolour{font-size:1em;flex:1}
+.blpanel .bmcolour .bgpal{top:calc(100% + 6px);bottom:auto;z-index:60}
+.bmp-view button{display:inline-flex;align-items:center;justify-content:center;width:2.8em;height:2.4em;padding:0;cursor:pointer;background:linear-gradient(#141416,#0a0a0b);border:1.5px solid #8d9098;border-radius:3px;color:#eef0f4;box-shadow:0 0 4px #ffffff26}
+.bmp-view button:hover{border-color:#c4c7ce}
+.bmp-view button > span{display:none}.bmp-view button svg{width:1.5em;height:1.5em;filter:drop-shadow(0 0 3px #ffffff8c)}
+body:is(.finish-white,.finish-gold) .board .bmpanel{border-bottom-color:#0000001f}
+body:is(.finish-white,.finish-gold) .board :is(.bmp-title,.bmp-port b){color:var(--ink)}
+body:is(.finish-white,.finish-gold) .board .bmp-usb{border-left-color:#0000002e}
 /* No stick: the chat tab is CONNECT USB and shows how to connect instead of the chat. */
 .btabs .tl-stick{text-transform:none}body.hasstick .btabs .tl-nostick,body:not(.hasstick) .btabs .tl-stick{display:none}
 /* No stick: CONNECT USB glows softly so it's the first thing to press. */
@@ -635,7 +683,7 @@ body:not(.hasstick) .bright[data-tab="chat"] > .bconnect{display:flex}
 .bdeck .bb[data-b="master"].on{background:#5c3d0a;border-color:#ff9500;color:#ffd38a}
 .bcenter{display:flex;flex-direction:column;gap:.8em;min-width:0;min-height:0;container-type:inline-size}
 .bscreen{flex:0 0 min(calc((100cqw - 112px) / 1.447 + 132px), 68%);container-type:size;display:flex;justify-content:center;min-height:0}
-.board .xdj.big{width:min(100cqw,calc((100cqh - 132px) * 1.447 + 112px));margin:0;border-radius:14px}
+.board .xdj.big{width:min(100cqw,calc((100cqh - 82px) * 1.447 + 124px));margin:0;border-radius:14px}
 .bmixer{flex:1;display:flex;gap:.6em;background:#18181b;border-radius:1em;padding:.6em;min-height:0}
 /* The strips need about 31em of height (knobs, fader, crossfader): on a short window they shrink to fit instead of running under the crossfader. */
 .bmixer{container-type:size}.bmixer > *{font-size:min(1em, calc(100cqh / 31))}
@@ -736,8 +784,9 @@ body:is(.finish-white,.finish-gold) .board .bdeck .bb.on{background:linear-gradi
 body:is(.finish-white,.finish-gold) .board .bd-modes .bb.on{background:linear-gradient(#141416,#0a0a0b);color:#fff;border-color:var(--g)}
 body:is(.finish-white,.finish-gold) .board .bjog{box-shadow:0 0 0 .25em var(--edge),0 0 0 .4em #0000001f,0 1em 2em #0005}
 body:is(.finish-white,.finish-gold) .board .bfx{background:#0000001a}
-body:is(.finish-white,.finish-gold) .board .xdj.big :is(.xside,.xbottom,.xcorner) button{background:var(--btn);color:var(--ink);border-color:var(--edge);box-shadow:0 1px 0 #fff8 inset,0 2px 3px #0003}
-body:is(.finish-white,.finish-gold) .board .xdj.big :is(.xside,.xbottom,.xcorner) button.lit,body:is(.finish-white,.finish-gold) .board .xdj.big #autoBtn.on{background:linear-gradient(#2d5aa0,#1d3f74);color:#e4efff}
+body:is(.finish-white,.finish-gold) .board .xdj.big .xside b{color:var(--ink)}
+body:is(.finish-white,.finish-gold) .board .xdj.big .xside button{background:var(--btn);color:var(--ink);border-color:var(--edge);box-shadow:0 1px 0 #fff8 inset,0 2px 3px #0003}
+body:is(.finish-white,.finish-gold) .board .xdj.big .xside button.lit,body:is(.finish-white,.finish-gold) .board .xdj.big #autoBtn.on{background:linear-gradient(#2d5aa0,#1d3f74);color:#e4efff}
 body:is(.finish-white,.finish-gold) .board .bjog-plate{background:radial-gradient(circle,#0000 0 60%,#0000001a 100%),conic-gradient(from 30deg,#f4f4f6,#b8b9be 15%,#fafafb 30%,#c4c5ca 48%,#f2f2f4 62%,#aeafb4 80%,#f4f4f6);box-shadow:inset 0 0 0 1px #0000002e,inset 0 0 1.2em #0003}
 body.finish-gold .board .bjog-plate{background:radial-gradient(circle,#0000 0 60%,#0000001f 100%),conic-gradient(from 30deg,#f3e3b6,#b8975a 15%,#f8ecc9 30%,#c6a86a 48%,#f1dfae 62%,#ad8c4f 80%,#f3e3b6)}
 body.finish-gold .board .bjog{background:radial-gradient(circle,#0b0b0d 0 63%,transparent 63.5%),conic-gradient(from 20deg,#f1deaa,#a8884c 12%,#f7e9c2 25%,#b29355 38%,#ecd8a2 50%,#9c7d43 62%,#f4e4b8 75%,#ab8b4e 88%,#f1deaa)}
@@ -936,16 +985,10 @@ body:is(.finish-white,.finish-gold) .board .bxfw::before{background:linear-gradi
         <div class="xnote" id="xnote" role="status"></div>
       </div>
       <div class="xkeys xside">
-        <button type="button" data-k="back" title="Back (Backspace); top (Shift+Backspace)">BACK</button>
-        <button type="button" data-k="tag" title="Tag or untag the track (Shift+T)">TAG<br>TRACK</button>
-        <button type="button" data-k="filter" title="Track filter (Shift+F)">TRACK<br>FILTER</button>
-      </div>
-      <div class="xkeys xbottom">
-        <button type="button" data-k="load1" title="Load to deck 1 (1)">LOAD 1</button>
-        <button type="button" data-k="load2" title="Load to deck 2 (2)">LOAD 2</button>
-      </div>
-      <div class="xkeys xcorner">
-        <button type="button" id="autoBtn" title="AUTO PLAY: play the list on screen from the highlighted track, crossfading from deck to deck with beat sync. Press again to stop">AUTO<br>PLAY</button>
+        <div class="xpair"><div class="xlab"><b>BACK</b><button type="button" data-k="back" title="Back (Backspace); top (Shift+Backspace)" aria-label="Back"></button></div><div class="xlab"><b>TAG<br>TRACK</b><button type="button" data-k="tag" title="Tag or untag the track (Shift+T)" aria-label="Tag track"></button></div></div>
+        <div class="xenc" id="xenc" role="slider" aria-label="Rotary selector: turn to move, press to open" title="Turn (scroll or drag) to move; click to open"><i></i></div>
+        <div class="xpair"><div class="xlab"><b>TRACK<br>FILTER</b><button type="button" data-k="filter" title="Track filter (Shift+F)" aria-label="Track filter"></button></div><div class="xlab"><b>AUTO<br>PLAY</b><button type="button" id="autoBtn" title="AUTO PLAY: play the list on screen from the highlighted track, crossfading from deck to deck with beat sync. Press again to stop" aria-label="Auto play"></button></div></div>
+        <div class="xload"><b>LOAD</b><div class="xpair"><button type="button" data-k="load1" title="Load to deck 1 (1)">1</button><button type="button" data-k="load2" title="Load to deck 2 (2)">2</button></div></div>
       </div>
       <div class="xtransport" aria-label="Deck transport">
         <div class="xtdeck">
@@ -1551,6 +1594,16 @@ function press(k, shift = false) {
   else if (k === "tag") currentTrack() ? toggleTag(currentTrack()) : say("Highlight a track to tag it.");
   else if (k === "filter") filterMenu();
   else if (k === "load1" || k === "load2") { const r = currentTrack() || (info && info.r); r ? load(k === "load1" ? 1 : 2, r) : say("Highlight a track to load it."); }
+}
+{ // Rotary selector: each 15° of turn (or wheel notch) moves the cursor one row; a click without turning opens.
+  const enc = $("xenc"); let ang = 0, acc = 0, turned = false;
+  const key = k => onKey({ key: k, target: $("xdj"), shiftKey: false, metaKey: false, ctrlKey: false, altKey: false, preventDefault() {} });
+  const turn = d => { ang += d; enc.style.setProperty("--a", ang + "deg"); acc += d; while (Math.abs(acc) >= 15) { key(acc > 0 ? "ArrowDown" : "ArrowUp"); acc -= Math.sign(acc) * 15; turned = true; } };
+  const at = e => { const r = enc.getBoundingClientRect(); return Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2) * 180 / Math.PI; };
+  enc.addEventListener("wheel", e => { e.preventDefault(); turn(Math.sign(e.deltaY) * 15); }, { passive: false });
+  enc.onpointerdown = e => { enc.setPointerCapture(e.pointerId); let last = at(e); turned = false;
+    enc.onpointermove = m => { const a = at(m); let d = a - last; if (d > 180) d -= 360; if (d < -180) d += 360; last = a; turn(d); };
+    enc.onpointerup = () => { enc.onpointermove = null; if (!turned) key("Enter"); $("xdj").focus(); }; };
 }
 document.querySelectorAll("#xdj .xkeys").forEach(k => k.onclick = e => { const b = e.target.closest("button[data-k]"); if (b) { press(b.dataset.k, e.shiftKey); if (!here()?.search) $("xdj").focus(); } });
 $("xlist").onclick = e => {
@@ -2198,6 +2251,11 @@ function buildBoard() {
   const el = document.createElement("div");
   el.className = "board"; el.id = "board"; el.hidden = true; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Full board");
   el.innerHTML = `<section class="bleft" id="bleft" data-tab="deck">
+    <div class="bmpanel blpanel" aria-label="View and colour">
+      <div class="blp-sec"><b class="bmp-title">VIEW</b><div class="bmp-view" id="viewSlot"></div></div>
+      <div class="blp-sec blp-col"><b class="bmp-title">COLOUR</b><div class="blp-row"><div class="bfinish" role="radiogroup" aria-label="Deck colour"><b>DECK</b><button type="button" role="radio" data-finish="black" title="Black deck" aria-label="Black"></button><button type="button" role="radio" data-finish="white" title="White deck" aria-label="White"></button><button type="button" role="radio" data-finish="gold" title="Gold deck" aria-label="Gold"></button></div>
+        <div class="bs-view bmcolour"><div class="bs-colour" id="bgSlot" title="Colour"></div></div></div></div>
+    </div>
     <div class="btabs" role="tablist" aria-label="Left-hand column"><button type="button" role="tab" data-tab="rs" class="rs-tab" aria-label="recordstick"><span class="bs-mark" aria-hidden="true"></span>recordstick</button><button type="button" role="tab" data-tab="deck"><i class="bdot" id="deck1dot"></i>DECK 1</button></div>
     ${boardDeck(1)}
     <div class="bstick" id="bstick">
@@ -2216,12 +2274,18 @@ function buildBoard() {
           <div class="bfx-row"><b>CH</b><button class="bb" data-b="fxch" data-c="1">1</button><button class="bb" data-b="fxch" data-c="2">2</button><button class="bb" data-b="fxch" data-c="M">MST</button></div>
           <div class="bfx-row">${knob("fxlevel", "LEVEL/DEPTH")}<button class="bb bfxon" data-b="fxon" title="Echo on or off (the tail rings out)">ON/OFF</button></div>
         </div>
-        <div class="bfinish" role="radiogroup" aria-label="Deck colour"><b>DECK</b><button type="button" role="radio" data-finish="black" title="Black deck" aria-label="Black"></button><button type="button" role="radio" data-finish="white" title="White deck" aria-label="White"></button><button type="button" role="radio" data-finish="gold" title="Gold deck" aria-label="Gold"></button></div>
-        <div class="bs-view bmcolour"><div class="bs-colour" id="bgSlot" title="Colour"></div></div></div>
+</div>
       </div>
     </div>
   </section>
   <section class="bright" id="bright" data-tab="chat">
+    <div class="bmpanel" aria-label="Master and USB">
+      <div class="bmp-master"><b class="bmp-title">MASTER</b><div class="bmp-row">${knob("master", "LEVEL")}<div class="bmp-meters"><span>L</span><div class="bmeter bmh" data-meter="M">${"<i></i>".repeat(15)}</div><span>R</span><div class="bmeter bmh" data-meter="M">${"<i></i>".repeat(15)}</div></div></div></div>
+      <div class="bmp-usb">
+        <div class="bmp-port bmp-u1"><b>USB 1</b><div class="bmp-slot"></div><i class="bmp-led"></i><button type="button" class="bmp-stop" id="usbStop" title="USB STOP: close the stick so you can unplug it"></button><b>USB STOP</b></div>
+        <div class="bmp-port bmp-u2" title="Nothing in USB 2"><b>USB 2</b><div class="bmp-slot"></div><i class="bmp-led"></i><button type="button" class="bmp-stop" disabled aria-label="USB 2 stop"></button><b>USB STOP</b></div>
+      </div>
+    </div>
     <div class="btabs" role="tablist" aria-label="Right-hand column"><button type="button" role="tab" data-tab="deck"><i class="bdot" id="deck2dot"></i>DECK 2</button><button type="button" role="tab" data-tab="chat"><span class="tl-stick">ChatXDJ</span><span class="tl-nostick">CONNECT USB</span></button></div>
     <div class="bconnect" id="bconnect"><h3>Connect your USB stick</h3>
       <ol><li>Plug your rekordbox USB stick into this computer.</li><li>Click <b>Select your USB</b>.</li><li>In the window that opens, pick your USB under <b>Locations</b>, then click <b>Select</b>.</li></ol>
@@ -2296,6 +2360,7 @@ function buildBoard() {
     jog.addEventListener("wheel", e => { e.preventDefault(); jogTurn(n, -e.deltaY / 4); }, { passive: false });
   }
   queueMicrotask(() => setFinish(localStorage.getItem("dj4eva-finish")));
+  el.querySelector("#usbStop").onclick = () => ejectStick();
   return el;
 }
 let board = null;
@@ -2349,7 +2414,7 @@ function openBoard() {
   board.hidden = false; $("bscreen").append($("xdj")); $("xdj").classList.add("inboard");
   $("bright").append($("chatSide")); setRightTab(stick ? localStorage.getItem("dj4eva-righttab") || "chat" : "deck");   // no stick yet: DECK 2
   setLeftTab(localStorage.getItem("dj4eva-lefttab") || "deck");
-  $("bgSlot").prepend(document.querySelector(".bgpick"));
+  $("bgSlot").prepend(document.querySelector(".bgpick")); $("viewSlot").append($("viewBtn"), $("bigBtn"));
   setBg(myBg(), false);
   $("viewBtn").title = $("viewBtn").ariaLabel = "Zoom in on the screen";
   placeBoard(); drawScreen(); drawBoard(); syncHome(); $("xdj").focus();
@@ -2372,7 +2437,7 @@ function closeBoard(keepFull = false) {
   if (!boardOpen()) return;
   if (!keepFull && document.fullscreenElement === board) document.exitFullscreen();
   board.hidden = true; document.querySelector(".screenpane").prepend($("xdj")); $("xdj").classList.remove("inboard");
-  $("workspace").append($("chatSide")); showPal(false); homeModel();
+  $("workspace").append($("chatSide")); showPal(false); homeModel(); document.querySelector("#xdj .xtop").append($("viewBtn"), $("bigBtn"));
   document.querySelector(".stickhead #stickChip").after(document.querySelector(".bgpick"), $("zoomOut"));
   document.body.classList.remove("boardview"); document.documentElement.style.removeProperty("--hdr");
   $("viewBtn").title = $("viewBtn").ariaLabel = "Zoom out";
@@ -2428,7 +2493,7 @@ function drawBoard() {
     board.querySelectorAll(`[data-meter="${n}"] i`).forEach((s, i) => s.classList.toggle("on", 14 - i < lv));
   }
   const ml = mix && (!audioOf(1).paused || !audioOf(2).paused) ? meterLevel(mix.meter) : 0;
-  board.querySelectorAll('[data-meter="M"] i').forEach((s, i) => s.classList.toggle("on", 14 - i < ml));
+  board.querySelectorAll('[data-meter="M"]').forEach(m => m.querySelectorAll("i").forEach((s, i) => s.classList.toggle("on", 14 - i < ml)));
   $("deck2dot").classList.toggle("on", !audioOf(2).paused); $("deck1dot").classList.toggle("on", !audioOf(1).paused);
   const xf = board.querySelector(".bxfader"); if (document.activeElement !== xf) xf.value = $("xfader").value;
   setText(board.querySelector('[data-v="fxbeat"]'), FX_BEATS[fx.beat][1] + " BEAT");
