@@ -110,7 +110,18 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,420px)
 .xsum{padding:10px 12px;line-height:1.7}
 .xsum b{font-size:1.25em}
 /* The deck display: two scrolling waveforms, deck 1 above deck 2. */
-.xwaves{height:calc(var(--rh) * var(--rows));display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);background:#000}
+.xwaves{height:calc(var(--rh) * var(--rows));display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);grid-template-columns:minmax(0,1fr) 7.2em;background:#000}
+.xwaves .wv{grid-column:1}
+/* Right of the waveforms, like the hardware's effect panel: the echo, its channel, tempo and beat length. */
+.wfx{grid-column:2;grid-row:1/3;display:flex;flex-direction:column;align-items:stretch;gap:.25em;padding:.35em .4em;border-left:1px solid #333;font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums}
+.wfx .wfh{background:#2a3550;color:#fff;text-align:center;font-size:.72em;padding:.2em 0;border-radius:2px}
+.wfx .wfn{color:#4fb3ff;text-align:center;font-size:.85em}
+.wfx .wfn.off{color:#6b6b72}
+.wfx .wfl{color:#6b6b72;font-size:.6em;text-align:center;border-top:1px solid #333;padding-top:.3em}
+.wfx .wfv{color:#fff;font-size:1.05em;text-align:right}.wfx .wfv small{font-size:.55em;color:#9da0a8;margin-left:.2em}
+.wfx .wfa{margin-top:auto;text-align:center;font-size:.65em;color:#6b6b72;border:1px solid #444;border-radius:2px;padding:.15em 0}
+.wfx .wfa.on{color:#fff;border-color:#3d8bff;background:#1d3f74}
+.wv .wl .wsrc{color:#fff;font-size:.85em}.wv .wl .wsrc::before{content:"⇢ ";color:#9da0a8}
 .wv{position:relative;border-bottom:1px solid #222;overflow:hidden;min-height:0}
 .wv canvas{position:absolute;left:7.5em;right:0;top:0;width:calc(100% - 7.5em);height:100%}
 .wv .wl{position:absolute;left:0;top:0;bottom:0;width:7.5em;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;padding:4px 6px;border-right:1px solid #333;font-weight:700;line-height:1.1;overflow:hidden}
@@ -278,6 +289,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,420px)
 .xdj .xtop button.lit{color:#b6ffbf;border-color:#3cff5a;background:linear-gradient(#0d1a0f,#060c07);
   text-shadow:0 0 6px #3cff5acc,0 0 14px #3cff5a66;box-shadow:0 0 10px #3cff5a8c,inset 0 0 8px #3cff5a40}
 /* ZOOM and FULL are icons only (their names stay as tooltips and for screen readers). */
+.xdj.big .xtop button{padding-top:5px;padding-bottom:5px;line-height:1.1}
 .xdj .xtop .xicon > span{display:none}.xdj .xtop .xicon{flex:0 0 auto;min-width:2.8em;padding-left:.6em;padding-right:.6em}.xdj .xtop .xicon svg{width:1.5em;height:1.5em}
 .xdj .xtop button svg{filter:drop-shadow(0 0 3px #ffffff8c)}.xdj .xtop button.lit svg{filter:drop-shadow(0 0 3px #3cff5a)}
 ul.tree{list-style:none;margin:4px 0;padding-left:0;font-size:14px}
@@ -972,8 +984,9 @@ body:is(.finish-white,.finish-gold) .board .bxfw::before{background:linear-gradi
         <div class="xconnect" id="xconnect" hidden><div class="xhead"><span class="xcrumb">SOURCE</span><span class="xnomedia">NO MEDIA</span></div><div class="xcbody"><p class="xcnote">Your music stays on your drive.</p></div></div>
         <input class="xq" id="xq" type="search" placeholder="Type to search title, artist, album" autocomplete="off" spellcheck="false" hidden>
         <div class="xwaves" id="xwaves" hidden>
-          <div class="wv"><div class="wl"><b>DECK 1</b><span class="wk" id="wk1"></span><span class="wb" id="wb1"></span></div><canvas id="wave1"></canvas></div>
-          <div class="wv"><div class="wl"><b>DECK 2</b><span class="wk" id="wk2"></span><span class="wb" id="wb2"></span></div><canvas id="wave2"></canvas></div>
+          <div class="wv"><div class="wl"><b>DECK 1</b><span class="wsrc">USB 1</span><span class="wk" id="wk1"></span><span class="wb" id="wb1"></span></div><canvas id="wave1"></canvas></div>
+          <div class="wv"><div class="wl"><b>DECK 2</b><span class="wsrc">USB 1</span><span class="wk" id="wk2"></span><span class="wb" id="wb2"></span></div><canvas id="wave2"></canvas></div>
+          <div class="wfx" id="wfx"></div>
         </div>
         <div class="xinfo" id="xinfo" hidden></div>
         <div class="xdecks">
@@ -1959,7 +1972,7 @@ function drawWaves() {               // the deck display: a zoomed waveform that
         const x = W / 2 + (ms / 1000 * 150 - centre) / per;
         if (x < 0 || x > W) continue;
         const tw = Math.max(2, Math.round(W / 500));
-        ctx.fillStyle = num === 1 ? "#ff3b30" : "#ffffffaa"; ctx.fillRect(Math.round(x - tw / 2), 0, num === 1 ? tw * 1.5 : tw, H * (num === 1 ? .16 : .09));
+        ctx.fillStyle = num === 1 ? "#ff3b30" : "#ffffffaa"; const th = H * (num === 1 ? .16 : .09); ctx.fillRect(Math.round(x - tw / 2), 0, num === 1 ? tw * 1.5 : tw, th); ctx.fillRect(Math.round(x - tw / 2), H - th, num === 1 ? tw * 1.5 : tw, th);
       }
       for (const q of d.hot_cues || []) {
         const x = W / 2 + (q.ms / 1000 * 150 - centre) / per;
@@ -1971,6 +1984,11 @@ function drawWaves() {               // the deck display: a zoomed waveform that
     }
     ctx.fillStyle = "#fff"; ctx.fillRect(Math.round(W / 2) - 1, 0, 2, H);
   }
+  const bpm = fxBpm(), beats = FX_BEATS[fx.beat];
+  const fxHtml = `<span class="wfh">BEAT FX</span><span class="wfn${fx.on ? "" : " off"}">ECHO</span><span class="wfl">CH SELECT</span><span class="wfn">${fx.ch === "M" ? "MST" : fx.ch}</span>`
+    + `<span class="wfl">PARAMETER</span><span class="wfv">${bpm.toFixed(1)}<small>BPM</small></span><span class="wfv">${Math.round(60000 / bpm * beats[0])}<small>ms</small></span>`
+    + `<span class="wfv">${beats[1]}<small>BEAT</small></span><span class="wfa${auto.on ? " on" : ""}">AUTO PLAY</span>`;
+  if ($("wfx").innerHTML !== fxHtml) $("wfx").innerHTML = fxHtml;
 }
 async function fileOnStick(path) {
   const parts = path.replace(/^\//, "").split("/"), name = parts.pop();
@@ -1983,6 +2001,7 @@ async function load(n, t) {
   if (!sync[n]) setRate(n, deckRate(n));
   loops[n] = null; userHot[n] = {};
   a.pause(); a.removeAttribute("src"); a.load();
+  if (!auto.on && !menu && !info) deckView = true;   // like the hardware: loading a track returns to the waveform screen
   drawDeck(1); drawDeck(2); drawOverview(n); drawScreen();
   deckData(t).then(data => {
     if (d.track !== t) return;
