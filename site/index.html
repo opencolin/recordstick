@@ -2592,7 +2592,7 @@ function conversationPage(saved) {
     if (m.role === "assistant") { const shown = splitSuggestions(m.content || "")[0]; return shown ? `<div class="ai">${md(shown)}</div>` : ""; }
     const t = names.get(m.tool_call_id) || { name: "tool" }; let pretty = m.content || "";
     try { pretty = JSON.stringify(JSON.parse(pretty), null, 1); } catch {}
-    return `<details><summary>${esc(LABELS[t.name] || t.name)}</summary><pre>${esc(pretty.slice(0, 20000))}</pre></details>`;
+    return `<details><summary>${esc(toolLabel(t.name, t.args))}</summary><pre>${esc(pretty.slice(0, 20000))}</pre></details>`;
   }).join("\n");
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -3054,10 +3054,46 @@ function offerAisa(off) {
     <button type="button">Sign up for AISA</button><span class="muted">Or come back tomorrow for 50 more free messages.</span>`);
   c.querySelector("button").onclick = payWithAisa;
 }
+/* What a tool call is doing, in words: "Searching for “Back to Life”", "Loading Back to Life onto deck 2". */
+function toolLabel(name, a = {}) {
+  const q = x => `“${String(x).slice(0, 60)}”`;
+  const track = id => { const t = stick?.files.get(Number(id)); return t ? (t.title || "a track") + (t.artist ? ` by ${t.artist}` : "") : "a track"; };
+  const n = (k, one, many) => `${k} ${k === 1 ? one : many}`;
+  const ids = a.ids?.length;
+  switch (name) {
+    case "search_tracks": {
+      const what = [a.query && q(a.query), a.artist && `tracks by ${a.artist}`, a.genres?.length && a.genres.join(", "), a.keys?.length && `key ${a.keys.join("/")}`,
+        (a.bpm_min || a.bpm_max) && `${a.bpm_min || "?"}–${a.bpm_max || "?"} BPM`].filter(Boolean);
+      return what.length ? `Searching for ${what.join(", ")}` : "Searching the library";
+    }
+    case "find_theme_tracks": return a.theme ? `Finding ${String(a.theme).replace(/(^|[\s-])\w/g, c => c.toUpperCase())} tracks` : "Finding theme tracks";
+    case "get_tracks": return ids === 1 ? `Reading details for ${track(a.ids[0])}` : ids ? `Reading details for ${n(ids, "track", "tracks")}` : "Reading track details";
+    case "get_track_cues": return ids === 1 ? `Reading cues for ${track(a.ids[0])}` : ids ? `Reading cues for ${n(ids, "track", "tracks")}` : "Reading cues";
+    case "order_for_mixing": return ids ? `Putting ${n(ids, "track", "tracks")} in mixing order` : "Ordering for mixing";
+    case "find_tracks_without_cues": return ids ? `Checking cues on ${n(ids, "track", "tracks")}` : "Checking every track for cues";
+    case "change_stick_playlists": { const c = a.changes?.length; return c ? `Making ${n(c, "playlist change", "playlist changes")} on the stick` : LABELS[name]; }
+    case "backup_stick": return a.note ? `Backing up the stick (${String(a.note).slice(0, 40)})` : LABELS[name];
+    case "restore_stick_backup": return a.backup ? `Restoring backup ${a.backup}` : LABELS[name];
+    case "load_track": return a.id != null ? `${a.play ? "Playing" : "Loading"} ${track(a.id)} on deck ${a.deck || 1}` : LABELS[name];
+    case "deck_control": {
+      const d = `deck ${a.deck || 1}`, act = a.action;
+      const say = { play: `Playing ${d}`, pause: `Pausing ${d}`, cue: `Back to the cue on ${d}`, sync_on: `Syncing ${d}`, sync_off: `Unsyncing ${d}`,
+        tempo: `Setting ${d} tempo to ${a.tempo_percent > 0 ? "+" : ""}${a.tempo_percent ?? 0}%`, loop: `Looping ${a.beats || 4} beats on ${d}`, exit_loop: `Leaving the loop on ${d}`,
+        jump: `Jumping ${a.beats ?? ""} beats on ${d}`, hot_cue: `Hot cue ${a.slot || ""} on ${d}`, seek: `Moving ${d} to ${a.seconds ?? 0} s` }[act];
+      return say || `Working ${d}`;
+    }
+    case "set_mixer": {
+      const parts = [a.crossfader != null && "crossfader", (a.channel_1 || a.channel_2) && "channels", a.master_db != null && "master", a.echo && "echo"].filter(Boolean);
+      return parts.length ? `Setting the ${parts.length > 1 ? parts.slice(0, -1).join(", ") + " and " + parts.at(-1) : parts[0]}` : LABELS[name];
+    }
+    case "autoplay": return a.playlist || a.name ? `Autoplaying ${q(a.playlist || a.name)}` : ids ? `Autoplaying ${n(ids, "track", "tracks")}` : LABELS[name];
+    default: return LABELS[name] || name;
+  }
+}
 function addTool(name, args, result) {
   const d = document.createElement("details"); d.className = "tool";
   const brief = result?.error ? ` · ${result.error}` : result?.cancelled ? " · not approved" : result?.written ? " · written" : result?.summary ? ` · ${result.summary}` : "";
-  d.innerHTML = `<summary>${esc(LABELS[name] || name)}${esc(brief)}</summary><pre>${esc(name + " " + JSON.stringify(args))}\n\n${esc(JSON.stringify(result, null, 1).slice(0, 4000))}</pre>`;
+  d.innerHTML = `<summary>${esc(toolLabel(name, args))}${esc(brief)}</summary><pre>${esc(name + " " + JSON.stringify(args))}\n\n${esc(JSON.stringify(result, null, 1).slice(0, 4000))}</pre>`;
   $("log").append(d); $("log").scrollTop = $("log").scrollHeight;
 }
 
@@ -3083,7 +3119,7 @@ async function ask(text) {
       if (!m.tool_calls?.length) break;
       for (const c of m.tool_calls) {
         let args = {}; try { args = JSON.parse(c.function.arguments || "{}"); } catch {}
-        wait.textContent = (LABELS[c.function.name] || c.function.name) + "…";
+        wait.textContent = toolLabel(c.function.name, args) + "…";
         const result = await runTool(c.function.name, args);
         addTool(c.function.name, args, result);
         $("log").append(wait);
@@ -3376,7 +3412,7 @@ $("autoBtn").onclick = async () => {
 };
 $("ejectOk").onclick = () => $("ejectDlg").close();
 
-if (location.hostname === "localhost" || location.hostname === "127.0.0.1") window.dj4eva = { get auto() { return auto; }, runDeck: deckTool, engine, openStick, runTool, load, decks, get mix() { return mix; }, get stick() { return stick; }, get web() { return web; }, get py() { return py; } };
+if (location.hostname === "localhost" || location.hostname === "127.0.0.1") window.dj4eva = { toolLabel, get auto() { return auto; }, runDeck: deckTool, engine, openStick, runTool, load, decks, get mix() { return mix; }, get stick() { return stick; }, get web() { return web; }, get py() { return py; } };
 if (!stick && canBoardHome()) openBoard();   // the homepage is the board; a remembered stick opens into it
 </script>
 </body>
