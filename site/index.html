@@ -644,6 +644,11 @@ body:not(.hasstick) .bright[data-tab="chat"] > .bconnect{display:flex}
 .bxf{padding:0 .3em}.bxfader{flex:1;width:auto}
 .bmaster{width:17%;display:flex;gap:.5em;min-width:0}
 .bmleft{flex:1;display:flex;flex-direction:column;gap:.5em;min-width:0}
+/* Border colour: bottom right of the mixer, its palette opening upward. */
+.bmcolour{margin-top:auto;font-size:.8em}
+.bmcolour .bgpick{position:relative}
+.bmcolour .bgpick > button{padding:.5em .4em;gap:.4em}.bmcolour .bgpick > button::before{white-space:nowrap;font-size:.85em}.bmcolour .bgpick > button::after{width:1.4em;height:1.4em;flex:none}
+.bmcolour .bgpal{top:auto;bottom:calc(100% + 6px);right:0}
 /* MASTER runs the full height of the mixer, like the channel strips. */
 
 .bfx{font-size:.85em}
@@ -2066,7 +2071,6 @@ function buildBoard() {
     <div class="btabs" role="tablist" aria-label="Left-hand column"><button type="button" role="tab" data-tab="rs" class="rs-tab" aria-label="recordstick"><span class="bs-mark" aria-hidden="true"></span>recordstick</button><button type="button" role="tab" data-tab="deck"><i class="bdot" id="deck1dot"></i>DECK 1</button></div>
     ${boardDeck(1)}
     <div class="bstick" id="bstick">
-      <div class="bs-view"><div class="bs-colour" id="bgSlot" title="Colour"></div></div>
       <div id="rsCards"></div></div>
   </section>
   <section class="bcenter">
@@ -2081,7 +2085,8 @@ function buildBoard() {
           <div class="bfx-row"><button class="bb" data-b="fxbeat" data-d="-1" title="Shorter echo">◀ BEAT</button><button class="bb" data-b="fxbeat" data-d="1" title="Longer echo">BEAT ▶</button></div>
           <div class="bfx-row"><b>CH</b><button class="bb" data-b="fxch" data-c="1">1</button><button class="bb" data-b="fxch" data-c="2">2</button><button class="bb" data-b="fxch" data-c="M">MST</button></div>
           <div class="bfx-row">${knob("fxlevel", "LEVEL/DEPTH")}<button class="bb bfxon" data-b="fxon" title="Echo on or off (the tail rings out)">ON/OFF</button></div>
-        </div></div>
+        </div>
+        <div class="bs-view bmcolour"><div class="bs-colour" id="bgSlot" title="Colour"></div></div></div>
       </div>
     </div>
   </section>
