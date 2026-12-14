@@ -248,6 +248,10 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,420px)
 .xdj.big .xdeck + .xdeck{border-left:2px solid #2a2a2e}
 .xdj.big .xdeck .dtime{font-size:min(2.3em,8cqw)}
 .xdj.big .xkeys button{font-size:14px;padding:10px 8px}
+/* The top row shares the screen's width: buttons shrink (and their padding) rather than running past the edge. */
+.xdj .xtop button{flex:1 1 auto;min-width:0;white-space:nowrap;padding-left:min(8px,1.2cqw);padding-right:min(8px,1.2cqw)}
+.xdj .xtop .xicon{gap:min(6px,.8cqw)}
+.board .xdj.big .xtop button{font-size:min(14px,2.6cqw)}
 ul.tree{list-style:none;margin:4px 0;padding-left:0;font-size:14px}
 ul.tree ul{list-style:none;padding-left:16px;margin:0}
 ul.tree li{padding:1px 0;overflow-wrap:anywhere}
