@@ -903,7 +903,7 @@ body:is(.finish-white,.finish-gold) .board .bxfw::before{background:linear-gradi
 /* The display in the middle of the jog, like the hardware's: artwork while stopped; playing, the BPM, key, pitch, range, a zoomed
    waveform with the hot cue letters and the time. A white line turns once every 1.8 s with the playback position, a red one marks the cue point.
    Around the edge: SLIP and VINYL (jog mode) above, SYNC, BEAT SYNC and MASTER below, lit when on. */
-.bjog-lcd{inset:25%;container-type:size;display:block;padding:0;
+.bjog-lcd{inset:9%;container-type:size;display:block;padding:0;
   background:radial-gradient(circle closest-side,#05070a 0 95%,transparent 96%),conic-gradient(#36c6ff calc(var(--p) * 1turn),#123a4d 0)}
 .jd-face{position:absolute;inset:4.5%;border-radius:50%;overflow:hidden;background:#030405}
 .bjog-lcd.playing .jd-face{background:radial-gradient(circle,#d42a1c66 0,#7a100a40 46%,#030405 74%)}
