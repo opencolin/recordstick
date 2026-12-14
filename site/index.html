@@ -520,6 +520,10 @@ body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{dis
 .bright[data-tab="chat"] > .bdeck,.bright[data-tab="deck"] > .chatside{display:none}
 /* No stick: the chat tab is CONNECT USB and shows how to connect instead of the chat. */
 .btabs .tl-stick{text-transform:none}body.hasstick .btabs .tl-nostick,body:not(.hasstick) .btabs .tl-stick{display:none}
+/* No stick: CONNECT USB glows softly so it's the first thing to press. */
+body:not(.hasstick) .btabs [data-tab="chat"]{border-color:#6fb6ff;color:#fff;animation:bcglow 1.8s ease-in-out infinite}
+@keyframes bcglow{0%,100%{box-shadow:inset 0 1px 0 #ffffff2e,0 0 .4em #3d8bff66,0 0 0 1px #3d8bff55}50%{box-shadow:inset 0 1px 0 #ffffff2e,0 0 1.6em #3d8bff,0 0 0 1px #9fd0ff}}
+@media (prefers-reduced-motion:reduce){body:not(.hasstick) .btabs [data-tab="chat"]{animation:none;box-shadow:0 0 1em #3d8bffaa,0 0 0 1px #6fb6ff}}
 .bconnect{display:none}
 body:not(.hasstick) .bright[data-tab="chat"] > .chatside{display:none}
 body:not(.hasstick) .bright[data-tab="chat"] > .bconnect{display:flex}
