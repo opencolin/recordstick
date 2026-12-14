@@ -253,6 +253,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,420px)
   background:linear-gradient(#1b1b1e,#08080a);border:1.5px solid #000;border-radius:5px;box-shadow:inset 0 1px 0 #ffffff33,0 0 0 1px #3a3a40,0 2px 4px #000c}
 .xdj .xside .xk,.xdj .xside #autoBtn.xk,.xdj.big .xkeys.xside button.xk{box-sizing:border-box;padding:0 2px;border-width:1.5px;min-width:0}
 .xdj .xside .xk:active{transform:translateY(1px)}
+.xdj .xside .xicon > span{display:none}.xdj .xside .xicon svg{width:1.6em;height:1.6em}
 .xdj .xside .xk.on{color:#e4efff;background:linear-gradient(#2d5aa0,#1d3f74);text-shadow:0 0 6px #7fb3ff}
 .xdj .xside .xload button{flex:none;width:34px;height:34px;aspect-ratio:1;min-width:0;padding:0;font-size:15px;font-weight:800;
   background:linear-gradient(#18181b,#050506);color:#fff;text-shadow:0 0 6px #fff,0 0 12px #fff8;border:2px solid #000;border-radius:4px;
@@ -2610,7 +2611,7 @@ function openBoard() {
   board.hidden = false; $("bscreen").append($("xdj")); $("xdj").classList.add("inboard");
   $("bright").append($("chatSide")); setRightTab(stick ? localStorage.getItem("dj4eva-righttab") || "chat" : "deck");   // no stick yet: DECK 2
   setLeftTab(localStorage.getItem("dj4eva-lefttab") || "deck");
-  $("bgSlot").prepend(document.querySelector(".bgpick")); $("viewSlot").append($("viewBtn"), $("bigBtn"));
+  $("bgSlot").prepend(document.querySelector(".bgpick")); $("viewSlot").append($("bigBtn")); $("viewBtn").classList.add("xk"); document.querySelector("#xdj .xside").append($("viewBtn"));
   setBg(myBg(), false);
   $("viewBtn").title = $("viewBtn").ariaLabel = "Zoom in on the screen";
   fitObs ||= new ResizeObserver(() => fitScreen()); fitObs.observe($("bscreen"));
@@ -2634,7 +2635,7 @@ function closeBoard(keepFull = false) {
   if (!boardOpen()) return;
   if (!keepFull && document.fullscreenElement === board) document.exitFullscreen();
   board.hidden = true; document.querySelector(".screenpane").prepend($("xdj")); $("xdj").classList.remove("inboard");
-  $("workspace").append($("chatSide")); showPal(false); homeModel(); document.querySelector("#xdj .xtop").append($("viewBtn"), $("bigBtn"));
+  $("workspace").append($("chatSide")); showPal(false); homeModel(); $("viewBtn").classList.remove("xk"); document.querySelector("#xdj .xtop").append($("viewBtn"), $("bigBtn"));
   document.querySelector(".stickhead #stickChip").after(document.querySelector(".bgpick"), $("zoomOut"));
   document.body.classList.remove("boardview"); document.documentElement.style.removeProperty("--hdr");
   $("viewBtn").title = $("viewBtn").ariaLabel = "Zoom out";
