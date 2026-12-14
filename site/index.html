@@ -836,7 +836,7 @@ body:not(.hasstick) .bright[data-tab="chat"] > .bconnect{display:flex}
     </section>
   </section>
   <aside class="chatside" id="chatSide" aria-label="USB stick and chat">
-  <div class="stickhead"><div class="bkmenu" id="backups" hidden role="menu" aria-label="Saved copies on this computer"></div><button type="button" class="zoomout" id="zoomOut" title="Zoom out to the full board" aria-label="Zoom out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button><div class="chip" id="stickChip" hidden><span class="dot"></span><span id="stickLabel">No stick open</span><input id="stickName" hidden maxlength="24" spellcheck="false" aria-label="Stick name"><button type="button" class="pencil" id="renameBtn" hidden title="Rename the stick" aria-label="Rename the stick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M13.5 6.5l4 4" stroke="currentColor" stroke-width="2"/></svg></button><button type="button" class="small ghost bk" id="backupBtn" title="Save a copy of the stick's rekordbox database on this computer">Save</button><button type="button" class="small ghost bk" id="restoreBtn" hidden aria-haspopup="true" aria-expanded="false" title="Put the stick back as it was in a saved copy">Restore</button><button class="small" id="pickBtn">Eject</button></div></div>
+  <div class="stickhead"><div class="bkmenu" id="backups" hidden role="menu" aria-label="Saved copies on this computer"></div><button type="button" class="zoomout" id="zoomOut" title="Zoom out to the full board" aria-label="Zoom out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button><div class="chip" id="stickChip" hidden><span class="dot"></span><span id="stickLabel">No stick open</span><input id="stickName" hidden maxlength="24" spellcheck="false" aria-label="Stick name"><button type="button" class="pencil" id="renameBtn" hidden title="Rename the stick" aria-label="Rename the stick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M13.5 6.5l4 4" stroke="currentColor" stroke-width="2"/></svg></button><button type="button" class="small ghost bk" id="backupBtn" title="Save a copy of the stick's rekordbox database on this computer">Backup</button><button type="button" class="small ghost bk" id="restoreBtn" hidden aria-haspopup="true" aria-expanded="false" title="Put the stick back as it was in a saved copy">Restore</button><button class="small" id="pickBtn">Eject</button></div></div>
   <div class="status" id="checkStatus"></div>
 
   <section class="panel chat" aria-label="Chat">
@@ -2495,10 +2495,10 @@ const showBackups = open => { $("backups").hidden = !open; $("restoreBtn").setAt
 $("restoreBtn").onclick = e => { e.stopPropagation(); showBackups($("backups").hidden); };
 document.addEventListener("pointerdown", e => { if (!$("backups").hidden && !e.target.closest("#backups, #restoreBtn")) showBackups(false); });
 $("backupBtn").onclick = async () => {
-  const b = $("backupBtn"); b.disabled = true; b.textContent = "Saving…";
-  try { await backupStick("backed up by hand"); await renderBackups(); b.textContent = "Saved"; }
-  catch (e) { showError("Save failed: " + e.message); b.textContent = "Save"; }
-  setTimeout(() => { b.textContent = "Save"; b.disabled = false; }, 1500);
+  const b = $("backupBtn"); b.disabled = true; b.textContent = "Backing up…";
+  try { await backupStick("backed up by hand"); await renderBackups(); b.textContent = "Backed up"; }
+  catch (e) { showError("Backup failed: " + e.message); b.textContent = "Backup"; }
+  setTimeout(() => { b.textContent = "Backup"; b.disabled = false; }, 1500);
 };
 
 /* ---------------- Save the conversation on the stick, and pick it up again later ---------------- */
