@@ -2508,7 +2508,7 @@ function buildBoard() {
       <div class="bmp-master"><b class="bmp-title">MASTER</b><div class="bmp-row"><label class="bmp-lvl"><span>LEVEL</span><span class="bhsw"><input type="range" class="bvs bhs" data-p="master" min="-1" max="1" step="0.005" value="${toSlider(PARAMS.master, P.master)}" aria-label="Master level"></span></label><div class="bmp-meters"><span>L</span><div class="bmeter bmh" data-meter="M">${"<i></i>".repeat(15)}</div><span>R</span><div class="bmeter bmh" data-meter="M">${"<i></i>".repeat(15)}</div></div></div></div>
       <div class="bmp-usb">
         <div class="bmp-port bmp-u1"><b>USB 1</b><button type="button" class="bmp-slot" data-port="1" aria-label="USB 1: open a drive or folder"></button><i class="bmp-led"></i><button type="button" class="bmp-stop" data-stop="1" aria-label="USB 1 stop"></button><b>USB STOP</b></div>
-        <div class="bmp-port bmp-chat"><b>ChatXDJ</b><button type="button" class="bmp-slot bmp-chatbtn" id="chatPort" title="Open the chat" aria-label="Open ChatXDJ"><span>AI</span></button><i class="bmp-led"></i><button type="button" class="bmp-stop" id="aiCfgBtn" title="AI settings: AISA sign-in, credits and model" aria-label="AI settings"></button><b>AISA</b></div>
+        <div class="bmp-port bmp-chat"><b>ChatXDJ</b><button type="button" class="bmp-slot bmp-chatbtn" id="chatPort" title="Show or hide the chat" aria-label="Show or hide ChatXDJ"><span>AI</span></button><i class="bmp-led"></i><button type="button" class="bmp-stop" id="aiCfgBtn" title="AI settings: AISA sign-in, credits and model" aria-label="AI settings"></button><b>AISA</b></div>
       </div>
     </div>
     <div class="btabs" role="tablist" aria-label="Right-hand column"><button type="button" role="tab" data-tab="deck"><i class="bdot" id="deck2dot"></i>DECK 2</button><button type="button" role="tab" data-tab="chat"><span class="tl-stick">ChatXDJ</span><span class="tl-nostick">CONNECT USB</span></button></div>
@@ -2588,7 +2588,7 @@ function buildBoard() {
   el.querySelectorAll("[data-port]").forEach(b => b.onclick = () => portClick(Number(b.dataset.port)));
   el.querySelectorAll("[data-stop]").forEach(b => b.onclick = () => portStop(Number(b.dataset.stop)));
   paintPorts();
-  el.querySelector("#chatPort").onclick = () => setRightTab("chat", true);
+  el.querySelector("#chatPort").onclick = () => setRightTab($("bright").dataset.tab === "chat" ? "deck" : "chat", true);   // toggles the chat on and off
   el.querySelector("#aiCfgBtn").onclick = () => openAiConfig();
   return el;
 }
