@@ -611,6 +611,12 @@ body:is(.finish-white,.finish-gold) .board .bhsw::before{background:linear-gradi
 .bmp-port b{font-size:.8em;color:#f2f2f5;white-space:nowrap}
 button.bmp-slot{cursor:pointer;padding:0}
 button.bmp-slot:hover{box-shadow:0 0 0 1px #c4c7ce,0 0 .6em #ffffff40}
+.bmp-chatbtn{display:grid;place-items:center;color:#7fdcff;font:800 .8em system-ui,sans-serif;letter-spacing:.08em;text-shadow:0 0 .6em #36c6ff}
+.bmp-chat .bmp-led{background:#14384a}.bmp-chat.live .bmp-led{background:#36c6ff;box-shadow:0 0 .5em #36c6ff}
+#aiCfg{border:1px solid #ffffff30;border-radius:14px;background:#1b1b1f;color:#f2f2f5;padding:18px 20px;width:min(380px,92vw)}
+#aiCfg::backdrop{background:#0009}#aiCfg h3{margin:0 0 .4em;font-size:18px}#aiCfg p{margin:.3em 0 .9em;color:#c4c4cc;font-size:14px;line-height:1.4}
+#aiCfg .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:.6em}#aiCfg select{width:100%;background:#111113;color:#f2f2f5;border:1px solid #ffffff30;border-radius:8px;padding:10px}
+#aiCfg button{background:#2ecc40;color:#06210b;border:0;border-radius:999px;padding:10px 18px;font-weight:750;cursor:pointer}#aiCfg button.ghost{background:#2c2c32;color:#f2f2f5}
 .bmp-slot{width:3.2em;height:2.2em;border-radius:.3em;background:linear-gradient(#0a0a0b,#1c1c20);border:2px solid #050506;box-shadow:0 0 0 1px #4a4a52,inset 0 -.5em .4em #2a2a30}
 .bmp-port[data-on] .bmp-slot{background:linear-gradient(#0a0a0b 0 30%,#c9cbd1 30% 70%,#0a0a0b 70%)}
 .bmp-led{width:2em;height:.25em;border-radius:.2em;background:#3a1414}
@@ -2495,7 +2501,7 @@ function buildBoard() {
       <div class="bmp-master"><b class="bmp-title">MASTER</b><div class="bmp-row"><label class="bmp-lvl"><span>LEVEL</span><span class="bhsw"><input type="range" class="bvs bhs" data-p="master" min="-1" max="1" step="0.005" value="${toSlider(PARAMS.master, P.master)}" aria-label="Master level"></span></label><div class="bmp-meters"><span>L</span><div class="bmeter bmh" data-meter="M">${"<i></i>".repeat(15)}</div><span>R</span><div class="bmeter bmh" data-meter="M">${"<i></i>".repeat(15)}</div></div></div></div>
       <div class="bmp-usb">
         <div class="bmp-port bmp-u1"><b>USB 1</b><button type="button" class="bmp-slot" data-port="1" aria-label="USB 1: open a drive or folder"></button><i class="bmp-led"></i><button type="button" class="bmp-stop" data-stop="1" aria-label="USB 1 stop"></button><b>USB STOP</b></div>
-        <div class="bmp-port bmp-u2"><b>USB 2</b><button type="button" class="bmp-slot" data-port="2" aria-label="USB 2: open a drive or folder"></button><i class="bmp-led"></i><button type="button" class="bmp-stop" data-stop="2" aria-label="USB 2 stop"></button><b>USB STOP</b></div>
+        <div class="bmp-port bmp-chat"><b>ChatXDJ</b><button type="button" class="bmp-slot bmp-chatbtn" id="chatPort" title="Open the chat" aria-label="Open ChatXDJ"><span>AI</span></button><i class="bmp-led"></i><button type="button" class="bmp-stop" id="aiCfgBtn" title="AI settings: AISA sign-in, credits and model" aria-label="AI settings"></button><b>AISA</b></div>
       </div>
     </div>
     <div class="btabs" role="tablist" aria-label="Right-hand column"><button type="button" role="tab" data-tab="deck"><i class="bdot" id="deck2dot"></i>DECK 2</button><button type="button" role="tab" data-tab="chat"><span class="tl-stick">ChatXDJ</span><span class="tl-nostick">CONNECT USB</span></button></div>
@@ -2575,6 +2581,8 @@ function buildBoard() {
   el.querySelectorAll("[data-port]").forEach(b => b.onclick = () => portClick(Number(b.dataset.port)));
   el.querySelectorAll("[data-stop]").forEach(b => b.onclick = () => portStop(Number(b.dataset.stop)));
   paintPorts();
+  el.querySelector("#chatPort").onclick = () => setRightTab("chat", true);
+  el.querySelector("#aiCfgBtn").onclick = () => openAiConfig();
   return el;
 }
 let board = null;
@@ -3362,6 +3370,7 @@ function renderAuth() {
     : !house.on ? "Free AI is off today"
     : `Free AI${house.remaining !== null ? ` · ${house.remaining} of ${house.daily} left today` : ""}`;
   $("aiChip").classList.toggle("on", !!a || (house.on && house.remaining !== 0));
+  document.querySelector(".bmp-chat")?.classList.toggle("live", !!a || (house.on && house.remaining !== 0));
   $("signBtn").hidden = true;          // no Add Credits in the chat bar; it's offered when the free messages run out
   $("signBtn").textContent = "Add Credits";
   $("signBtn").title = "Sign in to AISA: no daily limit, pick the model, pay AISA for what you use";
@@ -3371,6 +3380,26 @@ function renderAuth() {
 }
 fetch("/api/chat").then(r => r.ok ? r.json() : null).then(h => { if (h) { house = h; renderAuth(); } }).catch(() => {});
 function payWithAisa() { startSignin().catch(e => showError(e.message)); }
+// The AISA settings behind the board's AI button: sign in for no daily limit, pick the model, sign out.
+function openAiConfig() {
+  let d = $("aiCfg");
+  if (!d) { d = document.createElement("dialog"); d.id = "aiCfg"; document.body.append(d); d.addEventListener("click", e => { if (e.target === d) d.close(); }); }
+  const a = auth();
+  if (!a) {
+    d.innerHTML = `<h3>ChatXDJ AI</h3><p>${house.on ? `You're on the free AI${house.remaining !== null ? `: ${house.remaining} of ${house.daily} messages left today` : ""}.` : "The free AI is off today."} Sign in to AISA for no daily limit, your choice of model, and pay AISA only for what you use.</p>
+      <div class="row"><button type="button" id="aiSign">Sign in to AISA</button><button type="button" class="ghost" id="aiClose">Close</button></div>`;
+    d.querySelector("#aiSign").onclick = () => { d.close(); payWithAisa(); };
+  } else {
+    const opts = [...$("model").options].filter(o => o.value !== "__signout" && o.value !== "__other").map(o => `<option${o.value === $("model").value ? " selected" : ""}>${esc(o.value)}</option>`).join("");
+    d.innerHTML = `<h3>ChatXDJ AI</h3><p>Signed in to ${esc(providerOf(a).name)}. Pick the model the chat uses.</p>
+      ${opts ? `<select id="aiModel" aria-label="Model">${opts}</select>` : `<p>Loading models…</p>`}
+      <div class="row"><button type="button" class="ghost" id="aiOut">Sign out</button><button type="button" id="aiClose">Done</button></div>`;
+    const m = d.querySelector("#aiModel"); if (m) m.onchange = () => { $("model").value = m.value; $("model").onchange(); };
+    d.querySelector("#aiOut").onclick = () => { d.close(); $("model").value = "__signout"; $("model").onchange(); };
+  }
+  d.querySelector("#aiClose").onclick = () => d.close();
+  d.showModal();
+}
 $("signBtn").onclick = () => payWithAisa();
 // Sign-ins to the providers this page used to offer (OpenRouter, API keys and others) no longer apply.
 if (auth() && auth().provider !== "aisa") setAuth(null);
