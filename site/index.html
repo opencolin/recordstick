@@ -607,10 +607,13 @@ body:is(.finish-white,.finish-gold) .board .bhsw::before{background:linear-gradi
 .bmp-usb{display:flex;gap:.7em;align-items:stretch;padding-left:.8em;border-left:1px solid #3a3a40}
 .bmp-port{display:flex;flex-direction:column;align-items:center;gap:.25em;width:4.2em}
 .bmp-port b{font-size:.8em;color:#f2f2f5;white-space:nowrap}
+button.bmp-slot{cursor:pointer;padding:0}
+button.bmp-slot:hover{box-shadow:0 0 0 1px #c4c7ce,0 0 .6em #ffffff40}
 .bmp-slot{width:3.2em;height:2.2em;border-radius:.3em;background:linear-gradient(#0a0a0b,#1c1c20);border:2px solid #050506;box-shadow:0 0 0 1px #4a4a52,inset 0 -.5em .4em #2a2a30}
-body.hasstick .bmp-u1 .bmp-slot{background:linear-gradient(#0a0a0b 0 30%,#c9cbd1 30% 70%,#0a0a0b 70%)}
+.bmp-port[data-on] .bmp-slot{background:linear-gradient(#0a0a0b 0 30%,#c9cbd1 30% 70%,#0a0a0b 70%)}
 .bmp-led{width:2em;height:.25em;border-radius:.2em;background:#3a1414}
-body.hasstick .bmp-u1 .bmp-led{background:#ff3b30;box-shadow:0 0 .5em #ff3b30}
+.bmp-port[data-on] .bmp-led{background:#7a3a14}
+.bmp-port[data-active] .bmp-led{background:#ff3b30;box-shadow:0 0 .5em #ff3b30}
 .bmp-stop{width:1.7em;height:1.7em;border-radius:50%;padding:0;cursor:pointer;background:radial-gradient(circle at 45% 35%,#4a4a52,#141416 70%);border:2px solid #050506;box-shadow:0 0 0 1px #5a5a62}
 .bmp-stop:disabled{cursor:default;opacity:.6}
 .bmp-view{display:flex;justify-content:center;gap:.5em}
@@ -1152,6 +1155,8 @@ const engine = (async () => {
 })().catch(e => { $("checkStatus").textContent = "The app couldn't start: " + e + ". Reload the page to try again."; $("checkStatus").className = "status bad"; throw e; });
 
 /* ---------------- The stick ---------------- */
+const ports = { 1: null, 2: null };   // what is in each USB port: { handle, name }. The one in use is the music source on the screen
+let activePort = 1, wantPort = null;
 let stick = null;   // { handle, name, root (in-memory path), sha, files: Map(id -> {file, anlz}), hasOneLibrary }
 let loads = 0;
 const idb = () => new Promise((res, rej) => { const r = indexedDB.open("dj4eva-app", 1);
@@ -1185,7 +1190,8 @@ async function openStick(handle, analyze = false) {
   let hasOneLibrary = false;
   try { await rb.getFileHandle("exportLibrary.db"); hasOneLibrary = true; } catch {}
   stick = { handle, name: handle.name, label: localStorage.getItem("dj4eva-label:" + handle.name) || handle.name, root, sha: await sha256(bytes), files, hasOneLibrary, overview };
-  await idbPut("stick", handle);
+  const pn = wantPort || activePort; wantPort = null; ports[pn] = { handle, name: handle.name }; activePort = pn;
+  await idbPut(pn === 2 ? "stick2" : "stick", handle); paintPorts();
   $("stickChip").classList.add("on");
   $("stickChip").hidden = false; $("connect").hidden = true; $("workspace").hidden = false;
   document.body.classList.add("hasstick"); setBg(myBg(), false); (boardOpen() ? $("bgSlot") : document.querySelector(".stickhead")).append(document.querySelector(".bgpick"));   // About stays in the hidden top bar
@@ -1239,11 +1245,38 @@ function offerFixes(files, cues) {
   box.onclick = e => { const go = e.target.closest("[data-go]")?.dataset.go; if (!go || busy) return; box.remove(); if (go === "fix") ask(ask_); };
   $("log").append(box); $("log").scrollTop = $("log").scrollHeight;
 }
-const pickStick = async () => {
-  try { await openStick(await showDirectoryPicker({ id: "dj4eva-stick", mode: "read" }), true); }
+const pickStick = async (port = 0) => {
+  wantPort = port || null;
+  try { await openStick(await showDirectoryPicker({ id: "dj4eva-stick" + (port === 2 ? "2" : ""), mode: "read" }), true); }
   catch (e) { if (e.name !== "AbortError") setStickStatus(`${e.name}: ${e.message}`, "bad"); }
+  wantPort = null;
 };
-$("connectBtn").onclick = pickStick;
+$("connectBtn").onclick = () => pickStick();
+// The two USB ports on the board. Click an empty one to open a drive or folder in it; click one with a stick to make it the music source.
+function paintPorts() {
+  for (const n of [1, 2]) {
+    const el = document.querySelector(`.bmp-u${n}`); if (!el) continue;
+    const p = ports[n], on = !!p, act = on && !!stick && activePort === n;
+    el.toggleAttribute("data-on", on); el.toggleAttribute("data-active", act);
+    el.querySelector(".bmp-slot").title = !on ? "Click to open a drive or folder here" : act ? `${p.name}: the music source now` : `${p.name}: click to use it as the music source`;
+    el.querySelector(".bmp-stop").title = !on ? "Nothing in this port" : act ? "USB STOP: close this stick so you can unplug it" : "USB STOP: let go of this stick";
+  }
+}
+async function portClick(n) {
+  const p = ports[n];
+  if (!p) return pickStick(n);
+  if (stick && activePort === n) return say(`${p.name} is the music source already.`);
+  try {
+    if ((await p.handle.queryPermission({ mode: "read" })) !== "granted" && (await p.handle.requestPermission({ mode: "read" })) !== "granted") return say(`Chrome needs your OK to read ${p.name} again.`);
+    wantPort = n; await openStick(p.handle, true);
+  } catch (e) { say(`Couldn't open ${p.name}: ${e.message}`); }
+  wantPort = null;
+}
+async function portStop(n) {
+  const p = ports[n]; if (!p) return;
+  if (stick && activePort === n) return ejectStick();
+  ports[n] = null; await idbPut(n === 2 ? "stick2" : "stick", null).catch(() => {}); paintPorts(); say(`${p.name} is let go. Eject it on your computer before unplugging it.`);
+}
 
 /* ---------------- Rename the stick ----------------
    A web page can't rename a drive, so this names the stick in recordstick (kept in this browser). The name the XDJ
@@ -1889,14 +1922,15 @@ for (const k in PARAMS) drawKnobs(k);
 const b64 = s => s ? Uint8Array.from(atob(s), c => c.charCodeAt(0)) : null;
 const dataCache = new Map();
 async function deckData(t) {        // cues, beat grid and waveforms from the stick's analysis files
-  if (dataCache.has(t.id)) return dataCache.get(t.id);
+  const key = (stick?.name || "") + "|" + t.id;   // track numbers repeat from one stick to the next
+  if (dataCache.has(key)) return dataCache.get(key);
   let d = { available: false };
   try {
     await copyAnalysis([t.id]);
     d = JSON.parse(web.deck_data(t.id));
     if (d.available) { d.preview = b64(d.preview); d.blue = b64(d.blue); d.color = b64(d.color); }
   } catch {}
-  dataCache.set(t.id, d);
+  dataCache.set(key, d);
   return d;
 }
 function buildDeck(n) {
@@ -2326,8 +2360,8 @@ function buildBoard() {
     <div class="bmpanel" aria-label="Master and USB">
       <div class="bmp-master"><b class="bmp-title">MASTER</b><div class="bmp-row"><label class="bmp-lvl"><span>LEVEL</span><span class="bhsw"><input type="range" class="bvs bhs" data-p="master" min="-1" max="1" step="0.005" value="${toSlider(PARAMS.master, P.master)}" aria-label="Master level"></span></label><div class="bmp-meters"><span>L</span><div class="bmeter bmh" data-meter="M">${"<i></i>".repeat(15)}</div><span>R</span><div class="bmeter bmh" data-meter="M">${"<i></i>".repeat(15)}</div></div></div></div>
       <div class="bmp-usb">
-        <div class="bmp-port bmp-u1"><b>USB 1</b><div class="bmp-slot"></div><i class="bmp-led"></i><button type="button" class="bmp-stop" id="usbStop" title="USB STOP: close the stick so you can unplug it"></button><b>USB STOP</b></div>
-        <div class="bmp-port bmp-u2" title="Nothing in USB 2"><b>USB 2</b><div class="bmp-slot"></div><i class="bmp-led"></i><button type="button" class="bmp-stop" disabled aria-label="USB 2 stop"></button><b>USB STOP</b></div>
+        <div class="bmp-port bmp-u1"><b>USB 1</b><button type="button" class="bmp-slot" data-port="1" aria-label="USB 1: open a drive or folder"></button><i class="bmp-led"></i><button type="button" class="bmp-stop" data-stop="1" aria-label="USB 1 stop"></button><b>USB STOP</b></div>
+        <div class="bmp-port bmp-u2"><b>USB 2</b><button type="button" class="bmp-slot" data-port="2" aria-label="USB 2: open a drive or folder"></button><i class="bmp-led"></i><button type="button" class="bmp-stop" data-stop="2" aria-label="USB 2 stop"></button><b>USB STOP</b></div>
       </div>
     </div>
     <div class="btabs" role="tablist" aria-label="Right-hand column"><button type="button" role="tab" data-tab="deck"><i class="bdot" id="deck2dot"></i>DECK 2</button><button type="button" role="tab" data-tab="chat"><span class="tl-stick">ChatXDJ</span><span class="tl-nostick">CONNECT USB</span></button></div>
@@ -2404,7 +2438,9 @@ function buildBoard() {
     jog.addEventListener("wheel", e => { e.preventDefault(); jogTurn(n, -e.deltaY / 4); }, { passive: false });
   }
   queueMicrotask(() => setFinish(localStorage.getItem("dj4eva-finish")));
-  el.querySelector("#usbStop").onclick = () => ejectStick();
+  el.querySelectorAll("[data-port]").forEach(b => b.onclick = () => portClick(Number(b.dataset.port)));
+  el.querySelectorAll("[data-stop]").forEach(b => b.onclick = () => portStop(Number(b.dataset.stop)));
+  paintPorts();
   return el;
 }
 let board = null;
@@ -2591,6 +2627,10 @@ requestAnimationFrame(frame);
 const setStickStatus = (text, cls = "") => { const el = stick ? $("checkStatus") : $("connectStatus"); el.textContent = text; el.className = "status " + cls; };
 
 
+(async () => {    // what was in USB 2 last time: shown in its port, ready to click
+  const h2 = await idbGet("stick2").catch(() => null);
+  if (h2 && !ports[2] && (await h2.queryPermission({ mode: "read" }).catch(() => "")) === "granted") { ports[2] = { handle: h2, name: h2.name }; paintPorts(); }
+})();
 // Reopen the stick from last time. Chrome keeps access for sticks you allowed; otherwise one click asks again.
 (async () => {
   const h = await idbGet("stick").catch(() => null);
@@ -3620,8 +3660,8 @@ async function ejectStick() {
   const name = stick.label;
   stopAutoplay(); closeBoard();
   for (const n of [1, 2]) { const a = audioOf(n); a.pause(); a.removeAttribute("src"); a.load(); if (decks[n].url) URL.revokeObjectURL(decks[n].url); Object.assign(decks[n], { track: null, url: null, data: null, cue: null, previewing: false }); }
-  await idbPut("stick", null).catch(() => {});
-  stick = null; allTracks = null;
+  await idbPut(activePort === 2 ? "stick2" : "stick", null).catch(() => {}); ports[activePort] = null;
+  stick = null; allTracks = null; paintPorts();
   showPal(false); document.body.classList.remove("hasstick"); setBg(BG_DEFAULT, false); document.querySelector("header").append(document.querySelector(".bgpick"));
   $("stickChip").hidden = true; $("stickChip").classList.remove("on"); $("workspace").hidden = true; $("connect").hidden = false; $("reopenBtn").hidden = true;
   if (canBoardHome()) openBoard();
