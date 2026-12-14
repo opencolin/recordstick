@@ -987,7 +987,30 @@ async function openStick(handle, analyze = false) {
 // ("which tracks have no cues?", "is it ready for the gig?") answer straight away.
 function warmStick(s) {
   if (s !== stick || s.warm) return;
-  s.warm = (async () => { await checkStick(20, true); if (s === stick) await findWithoutCues(null, 100, true); })().catch(() => {});
+  s.warm = (async () => {
+    const files = await checkStick(20, true);
+    const cues = s === stick ? await findWithoutCues(null, 100, true) : null;
+    if (s === stick) offerFixes(files, cues);
+  })().catch(() => {});
+}
+// What the opening check found, said once in the chat with an offer to fix it. The welcome suggestions stay.
+function offerFixes(files, cues) {
+  const n = (k, one, many) => k ? `<li><b>${k.toLocaleString()}</b> ${k === 1 ? one : many}</li>` : "";
+  const items = n(files.missing_audio, "track is missing its music file", "tracks are missing their music file") +
+    n(files.missing_analysis, "track has no analysis file (no waveform, beat grid or cues on the player)", "tracks have no analysis file (no waveform, beat grid or cues on the player)") +
+    n(cues?.without_cues, "track has no cues yet", "tracks have no cues yet");
+  if (!items) return;
+  document.querySelectorAll("#log .fixoffer").forEach(o => o.remove());
+  const box = document.createElement("div"); box.className = "msg ai offer fixoffer";
+  box.innerHTML = `<p>I checked ${esc(stick.label)} and found a few things worth fixing before the gig:</p><ul>${items}</ul>
+    <p><button type="button" class="small" data-go="fix">Help me fix these</button> <button type="button" class="small ghost" data-go="later">Not now</button></p>`;
+  const ask_ = "I just opened my stick and the check found: " + [
+    files.missing_audio && `${files.missing_audio} tracks missing their music file`,
+    files.missing_analysis && `${files.missing_analysis} tracks with no analysis file`,
+    cues?.without_cues && `${cues.without_cues} tracks with no cues`].filter(Boolean).join(", ") +
+    ". Show me which ones matter (which playlists they're in) and help me fix them.";
+  box.onclick = e => { const go = e.target.closest("[data-go]")?.dataset.go; if (!go || busy) return; box.remove(); if (go === "fix") ask(ask_); };
+  $("log").append(box); $("log").scrollTop = $("log").scrollHeight;
 }
 const pickStick = async () => {
   try { await openStick(await showDirectoryPicker({ id: "dj4eva-stick", mode: "read" }), true); }
