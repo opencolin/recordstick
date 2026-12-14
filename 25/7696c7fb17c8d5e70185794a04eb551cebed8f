@@ -1,0 +1,49 @@
+src/dj4eva/transitions.py
+  s_12b5c3c389ea74::t_2b05e0286735b1 1-177,180-188
+  s_12b5c3c389ea74::t_a782fd73dbb9e3 178-179
+  s_12b5c3c389ea74::t_30832f6373ccf7 189-194
+tests/test_transitions.py
+  s_12b5c3c389ea74::t_a6b7ee0cc56a02 1-72
+README.md
+  s_12b5c3c389ea74::t_9cc1ab48135efe 39
+site/agent.js
+  s_12b5c3c389ea74::t_eabe8d44e3e7cc 57-59,78-79,86
+site/index.html
+  s_b7ac5ce9f7f3d6::t_4407070b36d16f 3370,3628-3630,3634,3638-3700,3716,3727-3732,3741-3752,3765-3768
+site/py-bundle.json
+  s_12b5c3c389ea74::t_b5bfb24eba9fcb 1
+site/skill.md
+  s_12b5c3c389ea74::t_ffbe658f40fb32 158-159
+skills/recordstick/SKILL.md
+  s_12b5c3c389ea74::t_018672f9f638f2 158-159
+src/dj4eva/library.py
+  s_12b5c3c389ea74::t_6e27f231622b22 111-127
+src/dj4eva/server.py
+  s_12b5c3c389ea74::t_44e8ee22ef5db0 134-146
+src/dj4eva/web.py
+  s_12b5c3c389ea74::t_978689d8655cce 172
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "257696c7fb17c8d5e70185794a04eb551cebed8f",
+  "prompts": {},
+  "sessions": {
+    "s_12b5c3c389ea74": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1cfa920e-977e-4b7e-8b8e-8b67335d2795",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    },
+    "s_b7ac5ce9f7f3d6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "41ff84b1-f328-420f-a561-2b4e1b4cdd4e",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}
