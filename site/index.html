@@ -2427,7 +2427,7 @@ function jogTurn(n, deg) {
 }
 
 /* ---------------- The full board ---------------- */
-const padMode = { 1: "hot", 2: "hot" };
+const padMode = { 1: "hot", 2: "hot" }, modePicked = { 1: false, 2: false };   // HOT CUE works from the start but is only outlined once a mode is picked
 const LOOP_SIZES = [[1 / 4, "1/4"], [1 / 2, "1/2"], [1, "1"], [2, "2"], [4, "4"], [8, "8"], [16, "16"], [32, "32"]];
 const JUMPS = [-1, 1, -4, 4, -16, 16, -32, 32];
 const timeMode = { 1: "remain", 2: "remain" };
@@ -2575,7 +2575,7 @@ function buildBoard() {
     else if (act === "quant") quantize = !quantize;
     else if (act === "timemode") timeMode[n] = timeMode[n] === "remain" ? "elapsed" : "remain";
     else if (act === "range") cycleRange(n); else if (act === "mt") toggleMasterTempo(n);
-    else if (act === "mode") padMode[n] = b.dataset.m;
+    else if (act === "mode") { padMode[n] = b.dataset.m; modePicked[n] = true; }
     else if (act === "pad") {
       const i = Number(b.dataset.i);
       if (padMode[n] === "hot") hotCue(n, HOT_SLOTS[i], e.shiftKey);
@@ -2775,7 +2775,7 @@ function drawBoard() {
     if (playing) paintJogWave(n, lcd.querySelector(".jd-wave"));
     b("play").classList.toggle("lit", rd && !a.paused);
     b("cue").classList.toggle("lit", rd && (a.paused ? atCue(n) : !!decks[n].previewing));
-    d.querySelectorAll('[data-b="mode"]').forEach(m => m.classList.toggle("on", m.dataset.m === padMode[n]));
+    d.querySelectorAll('[data-b="mode"]').forEach(m => m.classList.toggle("on", modePicked[n] && m.dataset.m === padMode[n]));
     d.querySelectorAll(".bpad").forEach((p, i) => {
       let label = "", color = "", on = false, title = "";
       if (padMode[n] === "hot") {
