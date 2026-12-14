@@ -948,6 +948,11 @@ body:is(.finish-white,.finish-gold) .board .bxfw::before{background:linear-gradi
 .bmcol .bmcolour .bgpick > button::before{font-size:.95em}
 .bmcol .bmcolour .bgpick > button::after{width:2em;height:2em}
 /* White and gold: no black showing between the sections */
+body:is(.finish-white,.finish-gold) .board #chatSide :is(.prompts button,.chips button,.welcome button,.msg.aisacard,.msg.user,.msg.you,.offer button,button.small){background:var(--btn);color:#2a2a2f;border:1px solid var(--edge);box-shadow:0 1px 0 #fff8 inset,0 2px 3px #0003}
+body:is(.finish-white,.finish-gold) .board #chatSide :is(.msg.aisacard p,.welcome h1){color:#2a2a2f}
+body:is(.finish-white,.finish-gold) .board #chatSide :is(.prompts button,.chips button){text-shadow:none}
+body:is(.finish-white,.finish-gold) .board::before{background:var(--fin2)}
+body:is(.finish-white,.finish-gold) .board :is(.bmpanel,.bleft[data-tab="rs"] > .bdeck,.bright[data-tab="chat"] > .bdeck){border-color:var(--edge)}
 body:is(.finish-white,.finish-gold) .board .xdj.big .xtop{background:transparent;box-shadow:none}
 body:is(.finish-white,.finish-gold) .board :is(#bstick,#chatSide){background:var(--fin);color:#2a2a2f}
 body:is(.finish-white,.finish-gold) .board #chatSide .panel.chat{background:var(--fin);color:#2a2a2f}
