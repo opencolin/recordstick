@@ -665,7 +665,29 @@ body:not(.hasstick) .bright[data-tab="chat"] > .bconnect{display:flex}
 .bfade .bmeter{width:.5em}
 .bxf{padding:0 .3em}.bxfader{flex:1;width:auto}
 /* Scale lines behind the crossfader, a brighter one at the centre, like the vertical faders. */
-.bxfw{flex:1;position:relative;display:flex;align-items:center}.bxfw > .bxfader{width:100%;position:relative}
+/* Mixer styled after the hardware: brushed panel, knurled knobs with a white pointer, black fader caps with a white line. */
+.bmixer{background:repeating-linear-gradient(90deg,#ffffff05 0 1px,transparent 1px 3px),linear-gradient(#202024,#17171a)}
+.bch{background:#0f0f11cc;box-shadow:inset 0 0 0 1px #ffffff0d}
+.bch[data-ch] > b{font-size:1.6em;color:#f2f2f5;letter-spacing:0;line-height:1}
+.board .xknob i{background:radial-gradient(circle,#2b2b30 0 52%,#0c0c0e 54%,transparent 56%),repeating-conic-gradient(#1a1a1d 0 6deg,#0b0b0c 6deg 12deg);
+  border:0;box-shadow:0 0 0 .15em #050506,0 .2em .35em #000c}
+.board .xknob i::before{content:"";position:absolute;inset:24%;border-radius:50%;background:radial-gradient(circle at 45% 35%,#4a4a52,#1e1e22 70%);pointer-events:none}
+.board .xknob i::after{inset:10%;background:linear-gradient(#fff,#fff) 50% 0/.16em 46% no-repeat;filter:drop-shadow(0 0 .1em #fff8)}
+.board .xknob.bcolor i{box-shadow:0 0 0 .15em #050506,0 0 0 .3em #c08a1a88,0 .2em .35em #000c}
+.board .xknob.blevel i{box-shadow:0 0 0 .15em #050506,0 0 0 .3em #ffffff40,0 .2em .35em #000c}
+.bvs{-webkit-appearance:none;appearance:none;background:none}
+.bvs::-webkit-slider-runnable-track{width:.35em;border-radius:.2em;background:#000;box-shadow:inset 0 0 0 1px #2a2a2f}
+.bvs::-webkit-slider-thumb{-webkit-appearance:none;width:1.5em;height:2.3em;margin-left:-.58em;border-radius:.2em;border:1px solid #000;
+  background:linear-gradient(#fff,#fff) 50% 50%/100% 2px no-repeat,linear-gradient(90deg,#1b1b1e,#3a3a40 50%,#1b1b1e);box-shadow:0 .2em .4em #000c}
+.bvs::-moz-range-track{width:.35em;background:#000;border-radius:.2em}
+.bvs::-moz-range-thumb{width:1.5em;height:2.3em;border-radius:.2em;border:1px solid #000;background:linear-gradient(#fff,#fff) 50% 50%/100% 2px no-repeat,linear-gradient(90deg,#1b1b1e,#3a3a40 50%,#1b1b1e)}
+.bxfader{-webkit-appearance:none;appearance:none;background:none;height:2.4em}
+.bxfader::-webkit-slider-runnable-track{height:.35em;border-radius:.2em;background:#000;box-shadow:inset 0 0 0 1px #2a2a2f}
+.bxfader::-webkit-slider-thumb{-webkit-appearance:none;width:2.3em;height:1.9em;margin-top:-.78em;border-radius:.2em;border:1px solid #000;
+  background:linear-gradient(#fff,#fff) 50% 50%/2px 100% no-repeat,linear-gradient(#3a3a40,#1b1b1e);box-shadow:0 .2em .4em #000c}
+.bxfader::-moz-range-track{height:.35em;background:#000;border-radius:.2em}
+.bxfader::-moz-range-thumb{width:2.3em;height:1.9em;border-radius:.2em;border:1px solid #000;background:linear-gradient(#fff,#fff) 50% 50%/2px 100% no-repeat,linear-gradient(#3a3a40,#1b1b1e)}
+.bxfw{flex:1;position:relative;display:flex;align-items:center}.board .bxfw > .bxfader{height:2.2em}.bxfw > .bxfader{width:100%;position:relative}
 .bxfw::before{content:"";position:absolute;inset:0 10px;pointer-events:none;
   background:linear-gradient(90deg,#c8c8ce,#c8c8ce) center/2px 100% no-repeat,
     repeating-linear-gradient(to right,#55555d 0 1px,transparent 1px 10%) 0 0/calc(100% + 1px) 100% no-repeat}
@@ -2108,7 +2130,7 @@ function boardDeck(n) {
 }
 const meterHtml = id => `<div class="bmeter" data-meter="${id}">${"<i></i>".repeat(15)}</div>`;
 function boardChannel(n) {
-  return `<div class="bch" data-ch="${n}"><b>CH ${n}</b>
+  return `<div class="bch" data-ch="${n}"><b>${n}</b>
     <div class="bknobs">${knob(`fader${n}`, "LEVEL", "blevel")}${knob(`trim${n}`, "TRIM")}${knob(`eq${n}hi`, "HI")}${knob(`eq${n}mid`, "MID")}${knob(`eq${n}low`, "LOW")}${knob(`color${n}`, "COLOR", "bcolor")}</div>
     <div class="bsliders">${[`fader${n}`, `trim${n}`, `eq${n}hi`, `eq${n}mid`, `eq${n}low`, `color${n}`].map(vslider).join("")}</div>
     <div class="bfade">${meterHtml(n)}</div></div>`;
