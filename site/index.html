@@ -981,6 +981,13 @@ async function openStick(handle, analyze = false) {
   else if (!messages.length) renderWelcome();                            // no automatic rundown: the questions wait for a tap
   if (innerWidth >= 900 && !boardOpen()) openBoard();                    // the full board is the default view
   else if (boardOpen()) { syncHome(); scrollTo(0, 0); document.body.classList.add("boardview"); setRightTab("chat"); drawScreen(); drawBoard(); }   // a stick just opened: the chat comes up
+  const s = stick; setTimeout(() => warmStick(s), 1500);
+}
+// When a stick opens, check every file and every track's cues in the background, so the questions about them
+// ("which tracks have no cues?", "is it ready for the gig?") answer straight away.
+function warmStick(s) {
+  if (s !== stick || s.warm) return;
+  s.warm = (async () => { await checkStick(20, true); if (s === stick) await findWithoutCues(null, 100, true); })().catch(() => {});
 }
 const pickStick = async () => {
   try { await openStick(await showDirectoryPicker({ id: "dj4eva-stick", mode: "read" }), true); }
@@ -2310,7 +2317,7 @@ const setStickStatus = (text, cls = "") => { const el = stick ? $("checkStatus")
    behind its slowest file); the progress line updates a few times a second. */
 async function eachLimit(items, n, fn, label) {
   let next = 0, done = 0, shown = 0;
-  const show = () => { const w = document.querySelector("#log .thinking"); if (w) w.textContent = `${label}… ${done.toLocaleString()} of ${items.length.toLocaleString()} tracks`; };
+  const show = () => { if (!label) return; const w = document.querySelector("#log .thinking"); if (w) w.textContent = `${label}… ${done.toLocaleString()} of ${items.length.toLocaleString()} tracks`; };
   await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => {
     while (next < items.length) {
       const t = items[next++];
@@ -2323,16 +2330,18 @@ async function eachLimit(items, n, fn, label) {
 
 /* File check: every track's audio and analysis file. */
 const HIDDEN_CHARS = /[\u0080-\u009F­​-‏‪-‮⁠-⁤﻿]/;
-async function checkStick(limit = 20) {
-  if (!stick) return { error: "no stick open" };
+async function checkStick(limit = 20, quiet = false) {
+  const s = stick;
+  if (!s) return { error: "no stick open" };
+  if (!quiet && s.warm) await s.warm;   // the check that started when the stick opened: its answers are kept
   const cache = new Map(), t0 = performance.now();
-  const dirOf = parts => { const k = parts.join("/"); if (!cache.has(k)) cache.set(k, dirAt(stick.handle, parts).catch(() => null)); return cache.get(k); };
+  const dirOf = parts => { const k = parts.join("/"); if (!cache.has(k)) cache.set(k, dirAt(s.handle, parts).catch(() => null)); return cache.get(k); };
   const exists = async rel => { if (!rel) return null; const parts = rel.replace(/^\//, "").split("/"); const name = parts.pop();
     const d = await dirOf(parts); return d ? d.getFileHandle(name).then(() => true, () => false) : false; };
-  const tracks = [...stick.files.values()];
+  const tracks = [...s.files.values()];
   const missingAudio = [], cantCheck = [], missingAnalysis = [];
-  const found = new Map();
-  await eachLimit(tracks, 64, async t => found.set(t, await Promise.all([exists(t.file), exists(t.anlz)])), "Checking files");
+  const found = s.found ||= new Map();
+  await eachLimit(tracks.filter(t => !found.has(t)), 64, async t => found.set(t, await Promise.all([exists(t.file), exists(t.anlz)])), !quiet && "Checking files");
   for (const t of tracks) {   // in stick order, so the lists read the same every time
     const [a, z] = found.get(t);
     if (a === false) (HIDDEN_CHARS.test(t.file) ? cantCheck : missingAudio).push(t);
@@ -2352,10 +2361,12 @@ async function checkStick(limit = 20) {
 
 /* Which tracks have no cues: read each track's small .DAT analysis file straight from the stick (and its .EXT only
    when the .DAT has none), a batch at a time, so the whole stick can be checked without holding it all in memory. */
-async function findWithoutCues(ids, limit = 100) {
-  const pool = ids?.length ? ids.map(i => stick.files.get(Number(i))).filter(Boolean) : [...stick.files.values()];
+async function findWithoutCues(ids, limit = 100, quiet = false) {
+  const s = stick;
+  if (!quiet && s.warm) await s.warm;
+  const pool = ids?.length ? ids.map(i => s.files.get(Number(i))).filter(Boolean) : [...s.files.values()];
   const cache = new Map();
-  const dirOf = parts => { const k = parts.join("/"); if (!cache.has(k)) cache.set(k, dirAt(stick.handle, parts).catch(() => null)); return cache.get(k); };
+  const dirOf = parts => { const k = parts.join("/"); if (!cache.has(k)) cache.set(k, dirAt(s.handle, parts).catch(() => null)); return cache.get(k); };
   const fileOf = async rel => {
     const parts = rel.replace(/^\//, "").split("/"), name = parts.pop(), d = await dirOf(parts);
     if (!d) return null;
@@ -2377,7 +2388,7 @@ async function findWithoutCues(ids, limit = 100) {
     for (let i = 0; i <= b.length - 4; i++) if (b[i] === t[0] && b[i + 1] === t[1] && b[i + 2] === t[2] && b[i + 3] === t[3]) return true;
     return false; };
   // Answers are kept for this stick, so asking again (or about a playlist after the whole stick) is instant.
-  const known = stick.cues ||= new Map();
+  const known = s.cues ||= new Map();
   const check = async t => {
     const datFile = t.anlz ? await fileOf(t.anlz) : null;
     if (!datFile) return "nofile";
@@ -2385,7 +2396,7 @@ async function findWithoutCues(ids, limit = 100) {
     const ext = await fileOf(t.anlz.replace(/\.DAT$/i, ".EXT"));
     return ext && await extHasCues(ext).catch(() => false) ? "cues" : "none";
   };
-  await eachLimit(pool.filter(t => !known.has(t.id)), 64, async t => known.set(t.id, await check(t)), "Checking cues");
+  await eachLimit(pool.filter(t => !known.has(t.id)), 64, async t => known.set(t.id, await check(t)), !quiet && "Checking cues");
   const missing = pool.filter(t => known.get(t.id) === "none").map(t => t.id), noFile = pool.filter(t => known.get(t.id) === "nofile").length;
   return { checked: pool.length, without_cues: missing.length, no_analysis_file: noFile,
            with_cues: pool.length - missing.length - noFile, tracks: JSON.parse(web.briefs(JSON.stringify(missing.slice(0, limit)))) };
@@ -2852,7 +2863,7 @@ function renderAuth() {
     : !house.on ? "Free AI is off today"
     : `Free AI${house.remaining !== null ? ` · ${house.remaining} of ${house.daily} left today` : ""}`;
   $("aiChip").classList.toggle("on", !!a || (house.on && house.remaining !== 0));
-  $("signBtn").hidden = !!a;           // once paying with AISA there's nothing to switch back to here
+  $("signBtn").hidden = true;          // no Add Credits in the chat bar; it's offered when the free messages run out
   $("signBtn").textContent = "Add Credits";
   $("signBtn").title = "Sign in to AISA: no daily limit, pick the model, pay AISA for what you use";
   $("model").hidden = !a;
