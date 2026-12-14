@@ -145,6 +145,11 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,420px)
 .xdeck .dbpm{display:flex;flex-direction:column;align-items:center;line-height:1;border:1px solid #4a4a52;border-radius:3px;padding:2px 5px;margin-left:auto}
 .xdeck .dbpm b{font-variant-numeric:tabular-nums}
 .xdeck .dkey{color:#d8dbe2;font-weight:700;min-width:2.2em;text-align:center}
+/* The time keeps its full width (it was being squeezed under the key); the key sits after it. */
+.xdeck .drem,.xdeck .dkey,.xdeck .dno,.xdeck .dbpm,.xdeck .dplay{flex:none;white-space:nowrap}
+.xdeck .dt{min-width:0}
+.xdeck{container-type:inline-size}.xdeck .db{gap:min(8px,2cqw)}
+.xdeck .dtime{font-size:min(1.45em,8cqw)}
 .xdeck .dplay{background:#2a2a30;color:#fff;border:1px solid #4a4a52;border-radius:50%;width:calc(var(--rh) * 1.05);height:calc(var(--rh) * 1.05);display:grid;place-items:center;padding:0}
 .xdeck .dplay svg{width:55%;height:55%;pointer-events:none}
 /* The overall waveform, with hot cues (lettered, above) and memory cues (triangles, below). */
@@ -241,7 +246,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,420px)
 .xdj.big .xscreen{--rows:10;aspect-ratio:100/69.1;container-type:inline-size;--hh:4.4cqw;--fs:2.25cqw;--rh:4.55cqw;border-width:3px}
 .xdj.big .xdecks{grid-template-columns:1fr 1fr;border-top-width:.4cqw}
 .xdj.big .xdeck + .xdeck{border-left:2px solid #2a2a2e}
-.xdj.big .xdeck .dtime{font-size:2.3em}
+.xdj.big .xdeck .dtime{font-size:min(2.3em,8cqw)}
 .xdj.big .xkeys button{font-size:14px;padding:10px 8px}
 ul.tree{list-style:none;margin:4px 0;padding-left:0;font-size:14px}
 ul.tree ul{list-style:none;padding-left:16px;margin:0}
