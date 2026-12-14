@@ -457,6 +457,9 @@ body #xconnect #reopenBtn{background:#151517;color:#f1f1f3}
 .board{position:fixed;inset:0;top:var(--hdr,0px);right:var(--chatw,0px);z-index:50;background:var(--boardbg,#0e0e10);color:#d9d9de;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.32fr) minmax(0,1fr);
   gap:.8em;padding:.8em;font:800 clamp(9px,.5vw + .32vh,15px)/1.1 "Roboto Condensed","Arial Narrow",system-ui,sans-serif;letter-spacing:.03em;overflow:auto;user-select:none}
 .board[hidden]{display:none}
+/* The background colour shows only as the frame around the board: between the areas it's dark. */
+.board::before{content:"";position:absolute;inset:.8em;background:#0b0b0d;border-radius:1.2em;z-index:-1;pointer-events:none}
+@media (max-width:900px){.board::before{display:none}}
 body.boardview{overflow:hidden}
 body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{display:none}.xview svg .min{display:none}
 .bleft,.bright{display:flex;flex-direction:column;gap:0;min-width:0;min-height:0;background:#18181b;border-radius:1em;padding:.6em .6em 0;overflow:hidden}
