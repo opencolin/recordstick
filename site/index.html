@@ -611,7 +611,7 @@ body:is(.finish-white,.finish-gold) .board .bhsw::before{background:linear-gradi
 .bmp-port b{font-size:.8em;color:#f2f2f5;white-space:nowrap}
 button.bmp-slot{cursor:pointer;padding:0}
 button.bmp-slot:hover{box-shadow:0 0 0 1px #c4c7ce,0 0 .6em #ffffff40}
-.bmp-chatbtn{display:grid;place-items:center;color:#7fdcff;font:800 .8em system-ui,sans-serif;letter-spacing:.08em;text-shadow:0 0 .6em #36c6ff}
+.bmp-chatbtn{display:grid;place-items:center;color:#7fdcff;letter-spacing:.08em;text-shadow:0 0 .6em #36c6ff}.bmp-chatbtn span{font:800 .8em system-ui,sans-serif}
 .bmp-chat .bmp-led{background:#14384a}.bmp-chat.live .bmp-led{background:#36c6ff;box-shadow:0 0 .5em #36c6ff}
 #aiCfg{border:1px solid #ffffff30;border-radius:14px;background:#1b1b1f;color:#f2f2f5;padding:18px 20px;width:min(380px,92vw)}
 #aiCfg::backdrop{background:#0009}#aiCfg h3{margin:0 0 .4em;font-size:18px}#aiCfg p{margin:.3em 0 .9em;color:#c4c4cc;font-size:14px;line-height:1.4}
@@ -948,6 +948,17 @@ body:is(.finish-white,.finish-gold) .board .bxfw::before{background:linear-gradi
 .bmcol .bmcolour .bgpick > button::before{font-size:.95em}
 .bmcol .bmcolour .bgpick > button::after{width:2em;height:2em}
 #bright > .btabs{display:none}
+#bleft > .btabs{display:none}
+.bmp-view{justify-content:flex-start;align-items:center}
+.bmp-view button.bs-logo{width:auto;height:auto;background:none;border:0;box-shadow:none;padding:0 .5em}
+.bs-logo{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:.5em;background:none;border:0;padding:0 .4em;cursor:pointer;color:#f2f2f5;font:800 1.15em system-ui,sans-serif;letter-spacing:-.02em}
+body:is(.finish-white,.finish-gold) .board .bs-logo{color:var(--ink)}
+/* PLAY/PAUSE as on the unit: a big green play and pause mark and a clear label */
+.bround.bplay svg{width:74%;filter:drop-shadow(0 0 .25em #2ecc4088)}
+.bround.bplay{color:#3ddc5a}
+.bd-transport > b{font-size:.95em;font-weight:800;letter-spacing:.1em;color:#f2f2f5}
+body:is(.finish-white,.finish-gold) .board .bd-transport > b{color:var(--ink)}
+body:is(.finish-white,.finish-gold) .board .bround.bplay{color:#0a8a24}
 /* White and gold: no black showing between the sections */
 body:is(.finish-white,.finish-gold) .board #chatSide :is(.prompts button,.chips button,.welcome button,.msg.aisacard,.msg.user,.msg.you,.offer button,button.small){background:var(--btn);color:#2a2a2f;border:1px solid var(--edge);box-shadow:0 1px 0 #fff8 inset,0 2px 3px #0003}
 body:is(.finish-white,.finish-gold) .board #chatSide :is(.msg.aisacard p,.welcome h1){color:#2a2a2f}
@@ -1109,7 +1120,7 @@ body:is(.finish-white,.finish-gold) .board #chatSide textarea,body:is(.finish-wh
           <div class="xeqwrap"><button type="button" class="xeqbtn" data-eq="1" aria-expanded="false" aria-controls="xeq1" title="Show deck 1 EQ (HI, MID, LOW)">EQ</button><div class="xeq" id="xeq1" hidden aria-label="Deck 1 EQ"><div class="xknob" role="slider" tabindex="0" data-p="eq1hi"><i></i><span>HI</span></div><div class="xknob" role="slider" tabindex="0" data-p="eq1mid"><i></i><span>MID</span></div><div class="xknob" role="slider" tabindex="0" data-p="eq1low"><i></i><span>LOW</span></div></div></div>
           <button type="button" class="xsync" data-sync="1" title="Beat sync: match deck 1's tempo to deck 2 and line up the beats">BEAT<br>SYNC</button>
           <button type="button" class="xcue" data-cue="1" title="Cue deck 1: playing, back to the cue point; paused, set the cue here; hold at the cue to preview">CUE</button>
-          <button type="button" class="xplay" data-play="1" title="Play or pause deck 1 (Space plays the active deck)" aria-label="Play or pause deck 1"><svg viewBox="0 0 48 24" aria-hidden="true"><path d="M4 4l12 8-12 8z" fill="currentColor"/><path d="M28 4h4v16h-4zm8 0h4v16h-4z" fill="currentColor"/></svg></button>
+          <button type="button" class="xplay" data-play="1" title="Play or pause deck 1 (Space plays the active deck)" aria-label="Play or pause deck 1"><svg viewBox="2 0 40 24" aria-hidden="true"><path d="M4 4l12 8-12 8z" fill="currentColor"/><path d="M28 4h4v16h-4zm8 0h4v16h-4z" fill="currentColor"/></svg></button>
         </div>
         <label class="xfader" title="Crossfader: slide left for deck 1, right for deck 2; double-click to centre">
           <span class="xflabels"><span>1</span><span>CROSSFADER</span><span>2</span></span>
@@ -1262,7 +1273,7 @@ async function openStick(handle, analyze = false) {
   $("stickChip").classList.add("on");
   $("stickChip").hidden = false; $("connect").hidden = true; $("workspace").hidden = false;
   document.body.classList.add("hasstick"); setBg(myBg(), false); (boardOpen() ? $("bgSlot") : document.querySelector(".stickhead")).append(document.querySelector(".bgpick"));   // About stays in the hidden top bar
-  (boardOpen() ? $("viewSlot") : document.querySelector(".stickhead")).append($("bigBtn"));
+  (boardOpen() ? $("viewSlot") : document.querySelector(".stickhead"))[boardOpen() ? "prepend" : "append"]($("bigBtn"));
   $("stickLabel").textContent = stick.label; $("renameBtn").hidden = false;
   $("pickBtn").textContent = "Eject"; $("pickBtn").title = "Close this stick here; then eject it on your computer";
   renderPlaylists();
@@ -2478,7 +2489,7 @@ function buildBoard() {
   el.className = "board"; el.id = "board"; el.hidden = true; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Full board");
   el.innerHTML = `<section class="bleft" id="bleft" data-tab="deck">
     <div class="bmpanel blpanel" aria-label="View and colour">
-      <div class="blp-sec"><b class="bmp-title">VIEW</b><div class="bmp-view" id="viewSlot"></div></div>
+      <div class="blp-sec"><b class="bmp-title">VIEW</b><div class="bmp-view" id="viewSlot"><button type="button" class="bs-logo" id="logoBtn" title="recordstick: show or hide the stick panel" aria-label="recordstick logo"><span class="bs-mark" aria-hidden="true"></span>recordstick</button></div></div>
     </div>
     <div class="btabs" role="tablist" aria-label="Left-hand column"><button type="button" role="tab" data-tab="rs" class="rs-tab" aria-label="recordstick"><span class="bs-mark" aria-hidden="true"></span>recordstick</button><button type="button" role="tab" data-tab="deck"><i class="bdot" id="deck1dot"></i>DECK 1</button></div>
     ${boardDeck(1)}
@@ -2588,6 +2599,7 @@ function buildBoard() {
   el.querySelectorAll("[data-port]").forEach(b => b.onclick = () => portClick(Number(b.dataset.port)));
   el.querySelectorAll("[data-stop]").forEach(b => b.onclick = () => portStop(Number(b.dataset.stop)));
   paintPorts();
+  el.querySelector("#logoBtn").onclick = () => setLeftTab($("bleft").dataset.tab === "rs" ? "deck" : "rs", true);
   el.querySelector("#chatPort").onclick = () => setRightTab($("bright").dataset.tab === "chat" ? "deck" : "chat", true);   // toggles the chat on and off
   el.querySelector("#aiCfgBtn").onclick = () => openAiConfig();
   return el;
@@ -2654,7 +2666,7 @@ function openBoard() {
   board.hidden = false; $("bscreen").append($("xdj")); $("xdj").classList.add("inboard");
   $("bright").append($("chatSide")); setRightTab(stick ? localStorage.getItem("dj4eva-righttab") || "chat" : "deck");   // no stick yet: DECK 2
   setLeftTab(localStorage.getItem("dj4eva-lefttab") || "deck");
-  $("bgSlot").prepend(document.querySelector(".bgpick")); $("viewSlot").append($("bigBtn")); 
+  $("bgSlot").prepend(document.querySelector(".bgpick")); $("viewSlot").prepend($("bigBtn")); 
   setBg(myBg(), false);
   $("viewBtn").title = $("viewBtn").ariaLabel = "Zoom in on the screen";
   fitObs ||= new ResizeObserver(() => fitScreen()); fitObs.observe($("bscreen"));
