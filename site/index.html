@@ -4,9 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="recordstick">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0e0e10">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/img/icon-192.png">
 <title>recordstick: your USB stick, in the browser</title>
 <meta name="description" content="Open your rekordbox USB stick in the browser, use the free AI or add credits, and ask for themed sets, cue checks and playlist edits.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -176,7 +180,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,420px)
 .xdeck .mc{position:absolute;bottom:0;transform:translateX(-50%);width:0;height:0;border-left:calc(var(--rh) * .14) solid transparent;border-right:calc(var(--rh) * .14) solid transparent;border-bottom:calc(var(--rh) * .2) solid #ff3b30}
 .xdeck.end .dtime{animation:blink .5s steps(1) infinite}
 @keyframes blink{50%{color:#ff5a4a}}
-.xmenu{position:absolute;left:12%;right:12%;top:calc(var(--hh) + var(--rh) * .5);background:#1a1a1e;border:1px solid #5d5d66;border-radius:4px;box-shadow:0 8px 30px #000a;z-index:3}
+.xmenu{position:absolute;left:12%;right:12%;top:calc(var(--hh) + var(--rh) * .5);max-height:calc(100% - var(--hh) - var(--rh) * .7);overflow-y:auto;-webkit-overflow-scrolling:touch;background:#1a1a1e;border:1px solid #5d5d66;border-radius:4px;box-shadow:0 8px 30px #000a;z-index:3}
 .xmenu[hidden],.xjump[hidden]{display:none}
 .xmenu .mt{padding:6px 10px;color:#9da0a8;font-size:.85em;border-bottom:1px solid #333;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .xmenu .mi{height:var(--rh);display:flex;align-items:center;padding:0 10px;cursor:pointer;white-space:nowrap}
@@ -484,7 +488,7 @@ body.hasstick > header{display:none}
 .stickhead #bigBtn{background:#f2f2f5;color:#111;border:0;border-radius:50%;width:32px;height:32px;min-width:0;padding:0;display:grid;place-items:center;cursor:pointer;flex:none;box-shadow:none;text-shadow:none}.stickhead #bigBtn svg{width:18px;height:18px}.stickhead #bigBtn span{display:none}
 @media (max-width:899px){.zoomout{display:none!important}}
 body:not(.mobile-deck) #viewBtn{display:inline-flex}
-@media (max-width:899px){body:not(.mobile-deck) #viewBtn{display:none!important}}
+@media (max-width:899px){body:not(.mobile-deck):not(.mobile-phone) #viewBtn{display:none!important}}
 .chatside .panel{box-shadow:0 20px 40px -20px #0008}
 .chatside .chip select{background:#101012;color:var(--ink);border-color:#ffffff2a}
 .chatside .msg.ai hr{border-top-color:#ffffff22}
@@ -805,11 +809,15 @@ body:not(.hasstick) .bright[data-tab="chat"] > .bconnect{display:flex}
 .board .xknob.bcolor i{box-shadow:0 0 0 .15em #050506,0 0 0 .3em #c08a1a88,0 .2em .35em #000c}
 .board .xknob.blevel i{box-shadow:0 0 0 .15em #050506,0 0 0 .3em #ffffff40,0 .2em .35em #000c}
 .bvs{-webkit-appearance:none;appearance:none;background:none}
-.bvs::-webkit-slider-runnable-track{width:.35em;border-radius:.2em;background:#000;box-shadow:inset 0 0 0 1px #2a2a2f}
-.bvs::-webkit-slider-thumb{-webkit-appearance:none;width:1.5em;height:2.3em;margin-left:-.58em;border-radius:.2em;border:1px solid #000;
+.bvs:not(.bhs)::-webkit-slider-runnable-track{width:.35em;border-radius:.2em;background:#000;box-shadow:inset 0 0 0 1px #2a2a2f}
+.bvs:not(.bhs)::-webkit-slider-thumb{-webkit-appearance:none;width:1.5em;height:2.3em;margin-left:-.58em;border-radius:.2em;border:1px solid #000;
   background:linear-gradient(#fff,#fff) 50% 50%/100% 2px no-repeat,linear-gradient(90deg,#1b1b1e,#3a3a40 50%,#1b1b1e);box-shadow:0 .2em .4em #000c}
-.bvs::-moz-range-track{width:.35em;background:#000;border-radius:.2em}
-.bvs::-moz-range-thumb{width:1.5em;height:2.3em;border-radius:.2em;border:1px solid #000;background:linear-gradient(#fff,#fff) 50% 50%/100% 2px no-repeat,linear-gradient(90deg,#1b1b1e,#3a3a40 50%,#1b1b1e)}
+.bvs:not(.bhs)::-moz-range-track{width:.35em;background:#000;border-radius:.2em}
+.bvs:not(.bhs)::-moz-range-thumb{width:1.5em;height:2.3em;border-radius:.2em;border:1px solid #000;background:linear-gradient(#fff,#fff) 50% 50%/100% 2px no-repeat,linear-gradient(90deg,#1b1b1e,#3a3a40 50%,#1b1b1e)}
+.bhs::-webkit-slider-runnable-track{width:100%;height:.35em;border-radius:.2em;background:#000;box-shadow:inset 0 0 0 1px #2a2a2f}
+.bhs::-webkit-slider-thumb{-webkit-appearance:none;width:1.2em;height:1.9em;margin-left:0;margin-top:-.78em;border-radius:.2em;border:1px solid #000;background:linear-gradient(#fff,#fff) 50% 50%/2px 100% no-repeat,linear-gradient(#3a3a40,#1b1b1e);box-shadow:0 .2em .4em #000c}
+.bhs::-moz-range-track{width:100%;height:.35em;border-radius:.2em;background:#000}
+.bhs::-moz-range-thumb{width:1.2em;height:1.9em;border-radius:.2em;border:1px solid #000;background:linear-gradient(#fff,#fff) 50% 50%/2px 100% no-repeat,linear-gradient(#3a3a40,#1b1b1e)}
 .bxfader{-webkit-appearance:none;appearance:none;background:none;height:2.4em}
 .bxfader::-webkit-slider-runnable-track{height:.35em;border-radius:.2em;background:#000;box-shadow:inset 0 0 0 1px #2a2a2f}
 .bxfader::-webkit-slider-thumb{-webkit-appearance:none;width:2.3em;height:1.9em;margin-top:-.78em;border-radius:.2em;border:1px solid #000;
@@ -1000,10 +1008,15 @@ body:is(.finish-white,.finish-gold) .board #chatSide #stickChip button{backgroun
 body:is(.finish-white,.finish-gold) .board #chatSide textarea,body:is(.finish-white,.finish-gold) .board #chatSide input{background:#fff;color:#2a2a2f;border-color:var(--edge)}
 
 /* Fullscreen forced-landscape mobile deck: fills 100dvw x 100dvh edge-to-edge, rotates 90deg when held in portrait. */
+.binstall{margin-left:auto;display:inline-flex;align-items:center;gap:.35em;padding:.3em .65em;border-radius:.45em;border:1px solid #ffffff38;background:linear-gradient(#2c2c31,#1d1d21);color:#f2f2f5;font:700 .78em/1 "Roboto Condensed","Arial Narrow",system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;white-space:nowrap;flex:none}
+.binstall[hidden]{display:none}
+.binstall:hover{border-color:#ffffff70;background:linear-gradient(#35353c,#232328)}
+.binstall svg{width:1.1em;height:1.1em;flex:none}
+body:is(.finish-white,.finish-gold) .board .binstall{background:var(--btn);color:var(--ink);border-color:var(--edge)}
 body.mobile-deck{overflow:hidden;overscroll-behavior:none;background:#0b0b0d;height:100dvh;width:100dvw}
 body.mobile-deck .banner,body.mobile-deck header{display:none!important}
 body.mobile-deck .board{position:fixed;inset:0;width:100vw;width:100dvw;height:100vh;height:100dvh;overflow:hidden;touch-action:manipulation;
-  grid-template-columns:minmax(0,1fr) minmax(0,1.22fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:4px;
+  grid-template-columns:minmax(0,.92fr) minmax(0,1.38fr) minmax(0,.92fr);grid-template-rows:minmax(0,1fr);gap:4px;
   padding:max(4px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));
   font-size:clamp(7.5px,1.45vmin + 2.2px,11px);line-height:1.05}
 body.mobile-deck .board::before{display:none}
@@ -1016,7 +1029,8 @@ body.mobile-deck .bleft > .bdeck,body.mobile-deck .bright > .bdeck,body.mobile-d
 body.mobile-deck .bmpanel{padding:1px 2px 3px;margin-bottom:2px;gap:4px;border-bottom-width:1px;align-items:center}
 body.mobile-deck .blpanel .bs-ai{display:none}
 body.mobile-deck .bmp-view{gap:4px;width:100%}
-body.mobile-deck .bmp-view button{width:2.3em;height:2em}
+body.mobile-deck .bmp-view button:not(.binstall){width:2.3em;height:2em}
+body.mobile-deck .bmp-view .binstall{width:auto;height:2em;padding:0 .55em}
 body.mobile-deck .bs-logo{font-size:1.15em;gap:.35em;padding:0 .2em}
 body.mobile-deck .bmp-master{gap:1px}
 body.mobile-deck .bmp-title{font-size:.78em;gap:.35em}
@@ -1079,39 +1093,81 @@ body.mobile-deck #xconnect button.huge{font-size:12px;padding:7px 10px}
 body.mobile-deck #xconnect .xcnote{font-size:9px}
 body.mobile-deck .bmixer{flex:1;min-height:0;padding:4px;gap:4px;border-radius:8px}
 body.mobile-deck .bmixer > *{font-size:1em}
-body.mobile-deck .bchans{gap:3px 4px}
-body.mobile-deck .bch{grid-template-columns:auto 2.4em minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:3px;row-gap:2px;padding:3px 4px}
-body.mobile-deck .bch[data-ch] > b{grid-column:1/4;grid-row:1;font-size:1.05em}
-body.mobile-deck .bch > .bfade{grid-column:1;grid-row:2;min-height:0}
-body.mobile-deck .bch > .bsliders{grid-column:2;grid-row:2;grid-template-columns:1fr;min-height:0;align-self:stretch}
-body.mobile-deck .bch > .bsliders > :nth-child(n+2){display:none}
-body.mobile-deck .bch > .bknobs{grid-column:3;grid-row:2;grid-template-columns:repeat(2,minmax(0,1fr));align-content:center;gap:3px 2px}
-body.mobile-deck .bch > .bknobs > :nth-child(1),body.mobile-deck .bch > .bknobs > :nth-child(2){display:none}
-body.mobile-deck .bch .xknob{font-size:.78em;gap:1px}
-body.mobile-deck .bch .xknob i{width:2.55em}
+body.mobile-deck .bchans{gap:3px 3px}
+body.mobile-deck .bch{grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);column-gap:2px;row-gap:1px;padding:2px 3px}
+body.mobile-deck .bch[data-ch] > b{grid-column:2;grid-row:1;font-size:.95em;line-height:1}
+body.mobile-deck .bch > .bfade{grid-column:1;grid-row:1/4;min-height:0}
+body.mobile-deck .bch > .bknobs{grid-column:2;grid-row:2;grid-template-columns:repeat(6,minmax(0,1fr));gap:1px}
+body.mobile-deck .bch > .bsliders{grid-column:2;grid-row:3;grid-template-columns:repeat(6,minmax(0,1fr));gap:1px;min-height:0;align-self:stretch}
+body.mobile-deck .bch .xknob{font-size:clamp(5.2px,.62em,7.5px);gap:1px}
+body.mobile-deck .bch .xknob i{width:2.35em}
 body.mobile-deck .bvsw{min-height:0}
-body.mobile-deck .bvs{width:2.1em}
-body.mobile-deck .bvs::-webkit-slider-thumb{width:1.45em;height:1.9em;margin-left:-.55em}
-body.mobile-deck .bfade .bmeter{width:.38em}
+body.mobile-deck .bvs:not(.bhs){width:1.15em}
+body.mobile-deck .bvs:not(.bhs)::-webkit-slider-thumb{width:.95em;height:1.35em;margin-left:-.35em}
+body.mobile-deck .bvs:not(.bhs)::-moz-range-thumb{width:.95em;height:1.35em}
+body.mobile-deck .bvs.bhs{width:100%;height:1.5em}
+body.mobile-deck .bhs::-webkit-slider-thumb{width:1em;height:1.45em;margin-left:0;margin-top:-.55em}
+body.mobile-deck .bhs::-moz-range-thumb{width:1em;height:1.45em}
+body.mobile-deck .bfade .bmeter{width:.34em}
 body.mobile-deck .bxf{gap:5px;padding:0 2px;font-size:.8em}
-body.mobile-deck .board .bxfader{height:1.9em}
-body.mobile-deck .board .bxfader::-webkit-slider-thumb{width:1.15em;height:1.85em;margin-top:-.75em}
-body.mobile-deck .bmaster{width:27%;gap:3px}
-body.mobile-deck .bmleft{gap:3px}
-body.mobile-deck .bfx{padding:3px 4px;gap:2px;font-size:.82em;flex:1;align-content:space-between}
-body.mobile-deck .bfx-lcd{padding:2px 4px;font-size:.9em}
+body.mobile-deck .board .bxfader{height:1.7em}
+body.mobile-deck .board .bxfader::-webkit-slider-thumb{width:1.05em;height:1.65em;margin-top:-.65em}
+body.mobile-deck .bmaster{width:25%;gap:2px}
+body.mobile-deck .bmleft{gap:2px}
+body.mobile-deck .bfx{padding:2px 3px;gap:2px;font-size:.76em;flex:1;align-content:space-between}
+body.mobile-deck .bfx-lcd{padding:2px 3px;font-size:.86em}
 body.mobile-deck .bfx-row{gap:2px}
-body.mobile-deck .bfx-row .xknob{font-size:.72em;gap:1px}
-body.mobile-deck .bfx-row .xknob i{width:2.2em}
-body.mobile-deck .bmcol{display:none}
+body.mobile-deck .bfx-row .xknob{font-size:.68em;gap:1px}
+body.mobile-deck .bfx-row .xknob i{width:2em}
+body.mobile-deck .bmcol{display:flex;flex-direction:column;gap:2px;padding:2px 3px;border-radius:5px}
+body.mobile-deck .bmcol .bmp-title{font-size:.66em;line-height:1}
+body.mobile-deck .bmcol .blp-row{gap:2px;flex-wrap:nowrap;align-items:center}
+body.mobile-deck .bmcol .bfinish{padding:2px 3px;gap:3px;font-size:.72em;border-radius:4px}
+body.mobile-deck .bmcol .bfinish b{display:none}
+body.mobile-deck .bmcol .bfinish button{width:1.25em;height:1.25em;border-width:1.5px}
+body.mobile-deck .bmcol .bmcolour .bgpick > button{padding:2px 4px;min-height:0;gap:3px;font-size:.7em;border-radius:4px}
+body.mobile-deck .bmcol .bmcolour .bgpick > button::before{content:"BG";font-size:.85em}
+body.mobile-deck .bmcol .bmcolour .bgpick > button::after{width:1.2em;height:1.2em;border-width:1.5px;box-shadow:0 0 0 1px #0008}
+body.mobile-deck .bmcol .bgpal{bottom:calc(100% + 4px);top:auto;right:0;left:auto;z-index:20}
+body.mobile-deck .binstall{padding:.22em .45em;font-size:.72em}
 body.mobile-deck .board .chatside{font-size:12px;min-height:0;height:100%}
-body.mobile-deck .board .chatside .stickhead{padding:4px 6px;gap:4px}
+body.mobile-deck .board .chatside .stickhead{padding:4px 6px;gap:4px;flex-wrap:wrap}
+body.mobile-deck .board .chatside .stickhead .sh-logo{display:none}
+body.mobile-deck .board .chatside .stickhead #stickChip{padding:3px 5px 3px 8px;gap:4px;overflow:hidden}
+body.mobile-deck .board .chatside .stickhead #stickChip button.small{padding:2px 7px;font-size:11px;flex:none;white-space:nowrap}
+body.mobile-deck .board .chatside .stickhead .cloudupl{max-width:100%;font-size:11px;gap:4px}
 body.mobile-deck .board .chatside #log{padding:6px 8px;gap:6px}
 body.mobile-deck .board .chatside form#ask{padding:4px 6px;gap:4px}
 body.mobile-deck .board .chatside form#ask textarea{min-height:30px;padding:5px 8px;font-size:12px}
 body.mobile-deck .board .chatside .welcome h1{font-size:13px;margin:0 0 6px}
 body.mobile-deck .board .chatside .welcome .prompts button{font-size:11px;padding:5px 8px}
 body.mobile-deck #connectBtn:disabled{display:none}
+/* Mobile portrait: seamless zoomed player + chat below, no gaps/lines between them, no desktop banner. */
+body.mobile-portrait #unsupported,body.mobile-deck #unsupported{display:none!important}
+body.mobile-portrait{background:#111114;padding-top:env(safe-area-inset-top,0px)}
+body.mobile-portrait main{padding:0;gap:0;background:#111114}
+body.mobile-portrait .screenpane{padding:0;background:#111114}
+body.mobile-portrait .xdj.big{border-radius:0;box-shadow:none;border:0;padding:6px 6px 4px;background:#111114;gap:5px}
+body.mobile-portrait .xdj .xtop{gap:3px}
+body.mobile-portrait .xdj .xtop button{padding:0 3px;min-width:0;font-size:clamp(9px,2.5vw,11px);letter-spacing:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.mobile-portrait .xdj .xside{gap:4px}
+body.mobile-portrait .xdj .xside button{padding:4px 5px;font-size:clamp(9px,2.5vw,11px);min-width:0}
+body.mobile-portrait .xtransport{grid-template-columns:1fr 1fr;gap:6px 8px;padding:4px 2px 2px}
+body.mobile-portrait .xtdeck{flex-wrap:nowrap;gap:5px}
+body.mobile-portrait .xtransport button{width:clamp(34px,9.4vw,44px);font-size:10px;border-width:2px}
+body.mobile-portrait .xtransport .xplay svg{width:22px;height:12px}
+body.mobile-portrait .xtransport .xsync,body.mobile-portrait .xtransport .xeqbtn{width:clamp(30px,8.2vw,38px);font-size:8px}
+body.mobile-portrait .chatside{gap:0;background:#111114;border:0;border-radius:0;padding-bottom:env(safe-area-inset-bottom,0px)}
+body.mobile-portrait .chatside > *{border-radius:0;box-shadow:none;border:0}
+body.mobile-portrait .chatside > * + *{border-top:0}
+body.mobile-portrait .chatside .panel.chat{background:#111114;border:0;border-radius:0;box-shadow:none;min-height:42dvh}
+body.mobile-portrait .stickhead{background:#111114;padding:6px 8px;gap:6px;flex-wrap:wrap;border:0}
+body.mobile-portrait .stickhead .sh-logo{display:none}
+body.mobile-portrait .stickhead #stickChip{flex:1 1 auto;min-width:0;padding:4px 6px 4px 10px;gap:5px;overflow:hidden}
+body.mobile-portrait .stickhead #stickChip button.small{padding:3px 8px;font-size:12px;flex:none;white-space:nowrap}
+body.mobile-portrait .stickhead > .bgpick,body.mobile-portrait .stickhead #bigBtn{flex:none;margin:0}
+body.mobile-portrait .stickhead .cloudupl{max-width:100%;font-size:11px;gap:5px}
+body.mobile-portrait #connectBtn:disabled{display:none}
 </style>
 </head>
 <body>
@@ -1138,6 +1194,7 @@ body.mobile-deck #connectBtn:disabled{display:none}
       <button class="huge" id="connectBtn">Select your USB</button>
       <button class="huge ghost" id="reopenBtn" hidden></button>
       <button class="huge ghost" id="cloudBtn">Open my cloud library</button>
+      <button class="huge ghost" id="installBtn" title="Install recordstick as an app on iOS or Mac">Install app</button>
       <button class="huge ghost" id="acctBtn" hidden title="Your cloud account"></button>
     </div>
       <p class="status bad" id="connectStatus"></p>
@@ -1350,6 +1407,12 @@ body.mobile-deck #connectBtn:disabled{display:none}
   <div class="status" id="shareStatus"></div>
   <div class="actions"><button class="ghost" id="shareOpen">Open link</button><button id="shareCopy">Copy link</button><button class="ghost" id="shareDone">Done</button></div>
 </dialog>
+<dialog id="installDlg" aria-labelledby="installTitle">
+  <h3 id="installTitle">Install recordstick</h3>
+  <p id="installIntro">Installing recordstick as an app gives you full-screen landscape playback without browser toolbars.</p>
+  <ol id="installSteps"></ol>
+  <div class="actions"><button id="installDone">Done</button></div>
+</dialog>
 
 <script type="module">
 import { SYSTEM as SYSTEM_TEXT, TOOLS, LABELS } from "./agent.js";
@@ -1384,7 +1447,7 @@ const randomString = (n = 32) => b64url(crypto.getRandomValues(new Uint8Array(n)
 const sha256 = async bytes => [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))].map(b => b.toString(16).padStart(2, "0")).join("");
 const pyErr = e => (e && e.message ? e.message : String(e)).trim().split("\n").filter(Boolean).pop();
 
-if (!("showDirectoryPicker" in window)) $("unsupported").hidden = false;
+if (!("showDirectoryPicker" in window) && !(matchMedia("(pointer: coarse)").matches && Math.min(innerWidth, innerHeight) <= 700 && Math.max(innerWidth, innerHeight) <= 1024)) $("unsupported").hidden = false;
 
 /* ---------------- Python engine (Pyodide) ---------------- */
 let py, web;
@@ -1497,8 +1560,12 @@ function offerFixes(files, cues) {
   $("log").append(box); $("log").scrollTop = $("log").scrollHeight;
 }
 const pickStick = async (port = 0) => {
+  if (typeof window.showDirectoryPicker !== "function") {
+    setStickStatus("This browser can't open a USB stick directly — open your cloud library, or use Chrome/Edge on a computer.", "bad");
+    return;
+  }
   wantPort = port || null;
-  try { await openStick(await showDirectoryPicker({ id: "dj4eva-stick" + (port === 2 ? "2" : ""), mode: "read" }), true); }
+  try { await openStick(await window.showDirectoryPicker({ id: "dj4eva-stick" + (port === 2 ? "2" : ""), mode: "read" }), true); }
   catch (e) { if (e.name !== "AbortError") setStickStatus(`${e.name}: ${e.message}`, "bad"); }
   wantPort = null;
 };
@@ -1726,6 +1793,55 @@ async function openSharedPlaylist(shareId) {
 }
 
 $("cloudBtn").onclick = async () => { (await whoami()) ? openCloud() : openAuth("cloud"); };
+
+/* ---------------- Install app (PWA on iOS, Mac, desktop, Android) ---------------- */
+let deferredInstallPrompt = null;
+const isStandalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+function syncInstallBtns() {
+  const hide = isStandalone();
+  if ($("installBtn")) $("installBtn").hidden = hide;
+  if ($("boardInstallBtn")) $("boardInstallBtn").hidden = hide;
+}
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredInstallPrompt = e; syncInstallBtns(); });
+window.addEventListener("appinstalled", () => { deferredInstallPrompt = null; syncInstallBtns(); });
+matchMedia("(display-mode: standalone)").addEventListener?.("change", syncInstallBtns);
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+  navigator.serviceWorker.register("/sw.js").catch(() => {});
+}
+async function openInstall() {
+  if (deferredInstallPrompt) {
+    const p = deferredInstallPrompt; deferredInstallPrompt = null;
+    try { await p.prompt(); await p.userChoice; } catch {}
+    syncInstallBtns();
+    return;
+  }
+  const ua = navigator.userAgent || "";
+  const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const isMac = /Macintosh|Mac OS X/i.test(ua) && !isIOS;
+  const isSafari = /Safari/i.test(ua) && !/Chrome|Chromium|Edg|CriOS|FxiOS/i.test(ua);
+  const steps = $("installSteps");
+  if (isIOS) {
+    $("installTitle").textContent = "Install on iPhone / iPad";
+    steps.innerHTML = isSafari
+      ? `<li>Tap the <b>Share</b> button (square with up arrow) in Safari’s toolbar.</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>, then open <b>${esc(BRAND)}</b> from your Home Screen for full-screen landscape mode.</li>`
+      : `<li>Open <b>${esc(location.origin)}</b> in <b>Safari</b> (or tap the browser’s Share button).</li><li>Tap <b>Share</b> → <b>Add to Home Screen</b> → <b>Add</b>.</li>`;
+  } else if (isMac) {
+    $("installTitle").textContent = "Install on Mac";
+    steps.innerHTML = isSafari
+      ? `<li>In Safari’s menu bar, click <b>File → Add to Dock…</b> (or click the <b>Share</b> button → <b>Add to Dock</b>).</li><li>Click <b>Add</b> to keep <b>${esc(BRAND)}</b> in your Dock as a standalone app.</li>`
+      : `<li>Click the <b>Install</b> icon on the right side of the address bar (or open the browser menu → <b>Save and share → Install page as app…</b>).</li><li>Click <b>Install</b> to launch <b>${esc(BRAND)}</b> in its own Mac app window.</li>`;
+  } else if (/Android/i.test(ua)) {
+    $("installTitle").textContent = "Install on Android";
+    steps.innerHTML = `<li>Open the browser menu (<b>⋮</b>) in Chrome or Edge.</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b>, then confirm <b>Install</b>.</li>`;
+  } else {
+    $("installTitle").textContent = `Install ${BRAND}`;
+    steps.innerHTML = `<li><b>On Windows / Linux (Chrome or Edge):</b> click the <b>Install</b> icon on the right side of the address bar, or open the browser menu → <b>Save and share → Install page as app…</b>.</li><li><b>On iPhone / iPad:</b> tap <b>Share → Add to Home Screen</b> in Safari.</li><li><b>On Mac:</b> choose <b>File → Add to Dock…</b> in Safari, or click the install icon in Chrome/Edge’s address bar.</li>`;
+  }
+  $("installDlg").showModal();
+}
+$("installBtn").onclick = openInstall;
+$("installDone").onclick = () => $("installDlg").close();
+syncInstallBtns();
 
 /* ---------------- Cloud account ---------------- */
 const AUTH_INTRO = "Your cloud copy is private to you — sign in to open it. Sticks you plug in while signed in back themselves up.";
@@ -2182,7 +2298,9 @@ function mainMenu() {
   items.push(["Player settings ▸", playerMenu], ["Mixer ▸", mixerMenu]);
   items.push([`Waveform colour: ${waveMode === "blue" ? "Blue" : "RGB"}`, () => { waveMode = waveMode === "blue" ? "rgb" : "blue"; localStorage.setItem("dj4eva-wave", waveMode); drawOverview(1); drawOverview(2); drawWaves(); }]);
   if (L?.tags && tags.length) items.push(["Save tag list as a playlist", saveTagList], ["Clear the tag list", () => { tags = []; saveTags(); refresh(L); drawScreen(); }]);
-  items.push([document.fullscreenElement ? "Leave full screen" : "Full screen", () => $("bigBtn").click()], ["Keyboard shortcuts ▸", keysMenu], ["Cancel", () => {}]);
+  items.push([document.fullscreenElement ? "Leave full screen" : "Full screen", () => $("bigBtn").click()]);
+  if (!isStandalone()) items.push(["Install app", openInstall]);
+  items.push(["Keyboard shortcuts ▸", keysMenu], ["Cancel", () => {}]);
   openMenu("MENU", items);
 }
 let autoMix = Number(localStorage.getItem("dj4eva-automix")) || 16;
@@ -3049,7 +3167,7 @@ function buildBoard() {
   el.className = "board"; el.id = "board"; el.hidden = true; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Full board");
   el.innerHTML = `<section class="bleft" id="bleft" data-tab="deck">
     <div class="bmpanel blpanel" aria-label="recordstick and AI apps">
-      <div class="blp-sec blp-col"><div class="bmp-view" id="viewSlot"><span class="bs-logo"><span class="bs-mark" aria-hidden="true"></span>recordstick</span><span class="bs-ai" id="aiSlot" role="group" aria-label="Add recordstick to your AI"></span></div></div>
+      <div class="blp-sec blp-col"><div class="bmp-view" id="viewSlot"><span class="bs-logo"><span class="bs-mark" aria-hidden="true"></span>recordstick</span><button type="button" class="binstall" id="boardInstallBtn" title="Install recordstick as an app on iOS or Mac" aria-label="Install app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>Install</button><span class="bs-ai" id="aiSlot" role="group" aria-label="Add recordstick to your AI"></span></div></div>
     </div>
     ${boardDeck(1)}
     <div class="bstick" id="bstick">
@@ -3108,10 +3226,14 @@ function buildBoard() {
     else if (b.dataset.rs === "signout") { if (confirm("Sign out of AISA on this browser? Chat goes back to the free AI.")) signOut(); }
   };
   el.classList.add("ch2");   // two channels: the decks the browser plays
-  el.addEventListener("input", e => { const s = e.target.closest("input.bvs[data-p]"); if (s) setParam(s.dataset.p, fromSlider(PARAMS[s.dataset.p], Number(s.value))); });
+  const onSlider = e => { const s = e.target.closest("input.bvs[data-p]"); if (s) setParam(s.dataset.p, fromSlider(PARAMS[s.dataset.p], Number(s.value))); };
+  el.addEventListener("input", onSlider);
+  el.addEventListener("change", onSlider);
   el.addEventListener("dblclick", e => { const s = e.target.closest("input.bvs[data-p]"); if (s) setParam(s.dataset.p, PARAMS[s.dataset.p].def); });
   { const h = document.querySelector(".pickhint").cloneNode(true); h.removeAttribute("aria-label"); h.setAttribute("aria-hidden", "true"); el.querySelector(".bchint").append(h); }
   el.querySelector("#bcPick").onclick = () => $("connectBtn").click();
+  el.querySelector("#boardInstallBtn").onclick = openInstall;
+  syncInstallBtns();
   el.querySelector(".bfinish").onclick = e => { const b = e.target.closest("[data-finish]"); if (b) setFinish(b.dataset.finish); };
   el.querySelector("#bcFaq").onclick = () => { setLeftTab("rs"); el.querySelector("#bstick .w-faq")?.scrollIntoView({ block: "start", behavior: "smooth" }); };
   el.querySelector("#bright .btabs").onclick = e => { const t = e.target.closest("[data-tab]"); if (t) setRightTab(t.dataset.tab, true); };
@@ -3246,35 +3368,40 @@ function homeContentBack() {
   if (why.parentNode !== $("connect")) $("connect").append(why);
 }
 // Below 900px on desktop the board's three columns don't fit, so narrow desktop windows stay on the screen and chat.
-// Phones get the dedicated fullscreen landscape mobile deck (and force 90deg landscape when held in portrait).
+// Phones get the fullscreen 3-column deck in landscape, and seamless zoomed player + chat in portrait.
 const NARROW = matchMedia("(max-width:899px)");
-const isMobileDeck = () => matchMedia("(pointer: coarse)").matches && Math.min(innerWidth, innerHeight) <= 700 && Math.max(innerWidth, innerHeight) <= 1024;
+const isMobilePhone = () => matchMedia("(pointer: coarse)").matches && Math.min(innerWidth, innerHeight) <= 700 && Math.max(innerWidth, innerHeight) <= 1024;
+const isMobileDeck = () => isMobilePhone() && innerWidth >= innerHeight;
+const isMobilePortrait = () => isMobilePhone() && innerHeight > innerWidth;
 const canUseBoard = () => !NARROW.matches || isMobileDeck();
 function syncMobileDeck() {
-  const active = boardOpen() && isMobileDeck();
+  const phone = isMobilePhone();
+  const active = boardOpen() && phone;
+  const portrait = isMobilePortrait() && !active;
   const rot = active && innerHeight > innerWidth && document.fullscreenElement !== board;
+  document.body.classList.toggle("mobile-phone", phone);
   document.body.classList.toggle("mobile-deck", active);
+  document.body.classList.toggle("mobile-portrait", portrait);
   document.body.classList.toggle("mobile-rot90", rot);
-  if (active) screen.orientation?.lock?.("landscape").catch(() => {});
   if (active) requestAnimationFrame(() => { fitScreen(); drawScreen(); drawBoard(); redrawDecks(); });
 }
 let boardWanted = false;      // open when the window got narrow: comes back when it widens again
 const onViewportChange = () => {
   if (!canUseBoard()) { boardWanted = boardOpen(); if (boardWanted) closeBoard(); else syncHome(); }
-  else if ((boardWanted && stick) || (!stick && canBoardHome() && !boardOpen())) { boardWanted = false; openBoard(); }
-  else syncMobileDeck();
+  else if ((boardWanted && stick) || (!stick && canBoardHome() && !boardOpen()) || (isMobileDeck() && !boardOpen())) { boardWanted = false; openBoard(); }
+  syncMobileDeck();
   renderWelcome?.();
 };
 NARROW.addEventListener("change", onViewportChange);
-addEventListener("resize", () => { placeBoard(); syncMobileDeck(); });
-addEventListener("orientationchange", () => setTimeout(() => { placeBoard(); syncMobileDeck(); }, 80));
+addEventListener("resize", () => { placeBoard(); onViewportChange(); });
+addEventListener("orientationchange", () => setTimeout(() => { placeBoard(); onViewportChange(); }, 80));
 visualViewport?.addEventListener("resize", () => { placeBoard(); syncMobileDeck(); });
-function openBoard() {
-  if (!canUseBoard()) return;
+function openBoard(force = false) {
+  if (!force && !canUseBoard()) return;
   board ||= buildBoard();
   scrollTo(0, 0); document.body.classList.add("boardview");
   board.hidden = false; $("bscreen").append($("xdj")); $("xdj").classList.add("inboard");
-  $("bright").append($("chatSide")); setRightTab(stick && !isMobileDeck() ? localStorage.getItem("dj4eva-righttab") || "chat" : "deck");   // mobile & no-stick: DECK 2
+  $("bright").append($("chatSide")); setRightTab(stick && !isMobilePhone() ? localStorage.getItem("dj4eva-righttab") || "chat" : "deck");   // mobile & no-stick: DECK 2
   setLeftTab("deck");   // deck 1 always shows
   $("bgSlot").prepend(document.querySelector(".bgpick")); $("viewSlot").prepend($("bigBtn")); 
   setBg(myBg(), false);
@@ -3284,7 +3411,7 @@ function openBoard() {
   if ($("welcome") && stick) renderWelcome();
 }
 // No stick on a computer or phone: the stick half of the hero moves into the player's screen.
-const canBoardHome = () => (!NARROW.matches && "showDirectoryPicker" in window) || isMobileDeck();
+const canBoardHome = () => (!NARROW.matches && "showDirectoryPicker" in window) || isMobilePhone();
 // No stick on a computer: the player's screen asks for it, on the board and zoomed in alike.
 function syncHome() {
   const home = !stick && canBoardHome(), hs = document.querySelector(".half-stick");
@@ -3305,7 +3432,7 @@ function closeBoard(keepFull = false) {
   document.body.classList.remove("boardview", "mobile-deck", "mobile-rot90"); document.documentElement.style.removeProperty("--hdr");
   screen.orientation?.unlock?.();
   $("viewBtn").title = $("viewBtn").ariaLabel = "Zoom out";
-  syncHome(); homeContentBack(); drawScreen(); fitChat(); $("xdj").focus();
+  syncHome(); syncMobileDeck(); homeContentBack(); drawScreen(); fitChat(); $("xdj").focus();
   if ($("welcome") && stick) renderWelcome();
 }
 const meterBuf = new Float32Array(1024);
@@ -4592,7 +4719,8 @@ async function ejectStick() {
   stick = null; allTracks = null; paintPorts();
   showPal(false); document.body.classList.remove("hasstick"); setBg(BG_DEFAULT, false); document.querySelector("header").append(document.querySelector(".bgpick"));
   $("stickChip").hidden = true; $("stickChip").classList.remove("on"); $("workspace").hidden = true; $("connect").hidden = false; $("reopenBtn").hidden = true;
-  if (canBoardHome()) openBoard();
+  if (canBoardHome() && canUseBoard()) openBoard();
+  else { syncHome(); syncMobileDeck(); }
   if (isShared) {
     const u = new URL(location.href); u.searchParams.delete("playlist"); u.searchParams.delete("p");
     history.replaceState(null, "", u.pathname + u.search + u.hash);
@@ -4603,12 +4731,12 @@ async function ejectStick() {
   $("ejectName").textContent = name; $("ejectDlg").showModal();
 }
 $("pickBtn").onclick = ejectStick;
-$("zoomOut").onclick = () => openBoard();
+$("zoomOut").onclick = () => openBoard(true);
 // ZOOM only switches between the board and the screen: in full screen, the new view takes over full screen.
 $("viewBtn").onclick = e => {
   e.stopPropagation();
   const full = !!document.fullscreenElement;
-  boardOpen() ? closeBoard(full) : openBoard();
+  boardOpen() ? closeBoard(full) : openBoard(true);
   if (full) (boardOpen() ? board : $("workspace")).requestFullscreen?.().catch(() => {});
 };
 addEventListener("resize", placeBoard);
@@ -4624,7 +4752,8 @@ $("autoBtn").onclick = async () => {
 $("ejectOk").onclick = () => $("ejectDlg").close();
 
 if (location.hostname === "localhost" || location.hostname === "127.0.0.1") window.dj4eva = { toolLabel, get auto() { return auto; }, runDeck: deckTool, engine, openStick, runTool, load, decks, get mix() { return mix; }, get stick() { return stick; }, get web() { return web; }, get py() { return py; } };
-if (!stick && canBoardHome()) openBoard();   // the homepage is the board; a remembered stick opens into it
+if (!stick && canBoardHome()) { if (canUseBoard()) openBoard(); else { syncHome(); syncMobileDeck(); } }
+else syncMobileDeck();
 </script>
 </body>
 </html>
