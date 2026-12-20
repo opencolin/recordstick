@@ -1548,7 +1548,7 @@ async function shareCurrentPlaylist() {
         bpm: r.bpm, key: r.key, time: r.time, rating: r.rating, path: r.path,
         anlz: stick.files?.get(r.id)?.anlz || ""
       })),
-      ...(cloud?.user ? { user: cloud.user } : {})
+      ...(stick.cloud && cloud?.user ? { user: cloud.user } : {})
     };
     const res = await cloudApi("", payload);
     const shareUrl = `${location.origin}${location.pathname}?playlist=${encodeURIComponent(res.id)}`;
