@@ -2513,7 +2513,7 @@ for (const n of [1, 2]) {
 for (const n of [1, 2])
   defParam(`fader${n}`, { min: 0, max: 1, def: 0.5, step: 0.01, coarse: 0.05, label: `Channel ${n} level`,
     fmt: v => v === 0 ? "off" : dbText(+(20 * Math.log10(faderGain(v))).toFixed(1)), apply: v => { chFader[n] = v; applyChFaders(); } });
-defParam("master", { min: -40, max: 6, def: 0, step: 0.5, coarse: 1, label: "MASTER LEVEL", fmt: v => v <= -40 ? "off" : dbText(v), apply: v => mix && ramp(mix.master.gain, v <= -40 ? 0 : 10 ** (v / 20)) });
+defParam("master", { min: -40, max: 6, def: 0, step: 0.5, coarse: 1, label: "MASTER LEVEL", fmt: dbText, apply: v => mix && ramp(mix.master.gain, 10 ** (v / 20)) });
 defParam("fxlevel", { min: 0, max: 1, def: 0.5, step: 0.01, coarse: 0.05, label: "FX LEVEL/DEPTH", fmt: v => Math.round(v * 100) + "%", apply: () => updateFx() });
 function setParam(name, v) {
   const p = PARAMS[name]; v = +(Math.round(Math.max(p.min, Math.min(p.max, v)) / p.step) * p.step).toFixed(3);
