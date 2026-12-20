@@ -593,7 +593,7 @@ body.boardview .xview svg .min{display:inline}body.boardview .xview svg .max{dis
 .bmp-lvl{display:flex;align-items:center;gap:.6em;font-size:.8em;color:#8a8a92;font-weight:700}
 .bmp-lvl span{flex:none}
 /* The master level fader, lying down: a black cap with a white line on a black slot. */
-.bhsw{flex:1;min-width:0;position:relative;display:flex;align-items:center}
+.bmp-lvl .bhsw{flex:1;min-width:0;position:relative;display:flex;align-items:center}
 .bhsw::before{content:"";position:absolute;inset:0 .6em;pointer-events:none;
   background:linear-gradient(90deg,#c8c8ce,#c8c8ce) center/2px 100% no-repeat,
     repeating-linear-gradient(to right,#6a6a72 0 1px,transparent 1px 10%) 0 0/calc(100% + 1px) 100% no-repeat}
@@ -604,7 +604,7 @@ body:is(.finish-white,.finish-gold) .board .bhsw::before{background:linear-gradi
 .bhs::-moz-range-track{height:.35em;width:auto}
 .bhs::-moz-range-thumb{width:1.2em;height:1.9em;background:linear-gradient(#fff,#fff) 50% 50%/2px 100% no-repeat,linear-gradient(#3a3a40,#1b1b1e)}
 .bmp-meters{flex:1;min-width:0;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:.35em .4em;font-size:.8em;color:#8a8a92}
-.bmeter.bmh{flex-direction:row-reverse;width:auto;height:.55em;gap:2px}
+.bmeter.bmh{flex-direction:row-reverse;width:100%;height:.55em;gap:2px}
 .bmp-usb{display:flex;gap:.7em;align-items:stretch;padding-left:.8em;border-left:1px solid #3a3a40}
 .bmp-port{display:flex;flex-direction:column;align-items:center;gap:.25em;width:4.2em}
 .bmp-port b{font-size:.8em;color:#f2f2f5;white-space:nowrap}
