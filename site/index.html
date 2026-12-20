@@ -2869,6 +2869,7 @@ async function synthWaveform(blob, key) {
     const aMid = Math.min(0.95, 1 - Math.exp(-2 * Math.PI * 2500 / effSr));
     let lp = 0, mp = 0, maxPk = 0.001;
     for (let i = 0; i < cols; i++) {
+      if (i && (i % 3000) === 0) await new Promise(r => setTimeout(r, 0));
       const s0 = Math.floor(i * step), s1 = Math.min(len, Math.max(s0 + 1, Math.floor((i + 1) * step)));
       let pk = 0, loS = 0, mdS = 0, hiS = 0;
       for (let s = s0; s < s1; s += stride) {
