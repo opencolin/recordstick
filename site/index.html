@@ -1204,7 +1204,7 @@ body:is(.finish-white,.finish-gold) .board #chatSide textarea,body:is(.finish-wh
 <dialog id="authDlg" aria-labelledby="authTitle">
   <h3 id="authTitle">Cloud library</h3>
   <div id="authForm">
-    <p>Your cloud copy is private to you — sign in to open it. Sticks you plug in while signed in back themselves up.</p>
+    <p id="authIntro">Your cloud copy is private to you — sign in to open it. Sticks you plug in while signed in back themselves up.</p>
     <label for="authUser">Username</label>
     <input id="authUser" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="32">
     <label for="authPass">Password</label>
@@ -1516,10 +1516,14 @@ async function openCloud(user = "") {     // admins can pass another account's i
     if (stick?.cloud) say(`Cloud copy made ${new Date(cloud.made).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })} — the USB stick is still the master copy.`, true);
   } catch (e) { setStickStatus("The cloud library wouldn't open: " + e.message, "bad"); }
 }
-$("cloudBtn").onclick = async () => { (await whoami()) ? openCloud() : openAuth(); };
+$("cloudBtn").onclick = async () => { (await whoami()) ? openCloud() : openAuth("cloud"); };
 
 /* ---------------- Cloud account ---------------- */
-function openAuth() {
+const AUTH_INTRO = "Your cloud copy is private to you — sign in to open it. Sticks you plug in while signed in back themselves up.";
+const AUTH_INTRO_BACKUP = "Create a free account and this stick keeps a private cloud copy of itself — hashing and uploading start in the background as soon as you're in.";
+function openAuth(why = "") {
+  authWhy = why;
+  $("authIntro").textContent = why === "backup" ? AUTH_INTRO_BACKUP : AUTH_INTRO;
   const signed = !!me;
   $("authForm").hidden = signed; $("authAcct").hidden = !signed;
   $("authStatus").textContent = ""; $("acctStatus").textContent = "";
@@ -1535,7 +1539,8 @@ async function signIn(action) {
   try {
     me = (await cloudApi("", { action, username: $("authUser").value.trim(), password: $("authPass").value })).user;
     paintAccount(); $("authDlg").close();
-    openCloud();                    // straight into their library
+    if (stick && !stick.cloud && authWhy !== "cloud") cloudBackup(stick);   // a real stick is open: start its backup
+    else openCloud();                                                      // nothing open (or they asked for the cloud): straight into their library
   } catch (e) { st.textContent = e.message; st.className = "status bad"; }
 }
 $("authSignIn").onclick = () => signIn("login");
@@ -1583,6 +1588,8 @@ async function renderUsers() {
 const CLOUD_SKIP_DIRS = new Set([".Spotlight-V100", ".Trashes", ".fseventsd", ".TemporaryItems", "System Volume Information", "$RECYCLE.BIN", "RECYCLER"]);
 const CLOUD_SKIP_FILES = new Set([".DS_Store", "desktop.ini", "Thumbs.db"]);
 let backup = null;   // { stick, paused, cancelled }
+let authTimer = null;   // the "make an account" nudge, 2 minutes after a stick opens while signed out
+let authWhy = "";       // what raised the dialog: "cloud" = the user asked for the cloud library
 
 async function* cloudWalk(dir, pre) {
   for await (const [name, h] of dir.entries()) {
@@ -1594,7 +1601,14 @@ const cloudExt = rel => { const d = rel.lastIndexOf("."); return d > rel.lastInd
 
 async function cloudBackup(s) {
   if (backup) return;
-  if (!(await whoami())) { setStickStatus("Sign in on the front page (“Open my cloud library”) and this stick will keep a cloud backup."); return; }
+  if (!(await whoami())) {
+    setStickStatus("Sign in to keep a cloud backup of this stick.");
+    clearTimeout(authTimer);
+    authTimer = setTimeout(() => {    // give them two minutes in the library before asking
+      if (stick === s && !me && !$("authDlg").open) openAuth("backup");
+    }, 120e3);
+    return;
+  }
   const B = backup = { stick: s, paused: false, cancelled: false };
   const upl = t => { $("cloudUpl").hidden = false; $("cloudPause").hidden = false; $("cloudUplText").textContent = t; };
   const done = t => { upl(t); $("cloudPause").hidden = true; setTimeout(() => { if (!backup) $("cloudUpl").hidden = true; }, 12000); };
@@ -4275,6 +4289,7 @@ async function ejectStick() {
   if (!stick) return;
   const name = stick.label, isCloud = stick.cloud;
   if (backup) { backup.cancelled = true; $("cloudUpl").hidden = true; }
+  clearTimeout(authTimer);
   stopAutoplay(); closeBoard();
   for (const n of [1, 2]) { const a = audioOf(n); a.pause(); a.removeAttribute("src"); a.load(); if (decks[n].url) URL.revokeObjectURL(decks[n].url); Object.assign(decks[n], { track: null, url: null, data: null, cue: null, previewing: false }); }
   await idbPut(activePort === 2 ? "stick2" : "stick", null).catch(() => {}); ports[activePort] = null;
