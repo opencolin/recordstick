@@ -1629,7 +1629,7 @@ async function signIn(action) {
   try {
     me = (await cloudApi("", { action, username: $("authUser").value.trim(), password: $("authPass").value })).user;
     paintAccount(); $("authDlg").close();
-    if (authWhy === "share") shareCurrentPlaylist();
+    if (authWhy === "share") { if (stick && !stick.cloud) cloudBackup(stick); shareCurrentPlaylist(); }
     else if (stick && !stick.cloud && authWhy !== "cloud") cloudBackup(stick);   // a real stick is open: start its backup
     else openCloud();                                                      // nothing open (or they asked for the cloud): straight into their library
   } catch (e) { st.textContent = e.message; st.className = "status bad"; }
