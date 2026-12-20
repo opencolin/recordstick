@@ -172,7 +172,8 @@ const publicUser = u => ({ id: u.id, username: u.username, role: u.role });
 const validName = s => /^[A-Za-z0-9_.-]{2,32}$/.test(s || "");
 const findUser = (u, name) => u.users.find(x => x.username.toLowerCase() === String(name).toLowerCase());
 
-async function manifest(prefix) {
+async function manifest(prefix, fresh = false) {
+  if (fresh) manifests.delete(prefix);
   if (!manifests.has(prefix)) manifests.set(prefix, (async () => {
     const r = await s3get(prefix + "manifest.json");
     if (!r) throw new Error("no manifest");
@@ -363,7 +364,7 @@ export async function POST(request) {
       if (!target) return json(origin, 404, { error: "no_user" });
       shareOwner = target; sharePrefix = target.prefix ?? `users/${target.id}/`;
     }
-    const m = await manifest(sharePrefix).catch(() => null);
+    const m = await manifest(sharePrefix, true).catch(() => null);
     if (!m?.files)
       return json(origin, 400, { error: "no_cloud", message: "Back up your stick to the cloud library first so shared playlists can stream." });
     const byNfc = new Map();
