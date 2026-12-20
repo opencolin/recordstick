@@ -1,0 +1,37 @@
+api/library.js
+  s_5b1915a3e133aa::t_ac91468af78fdb 1-2,4-8,11-12,14-25,30,33,35-36,38,56,69,72,74-82,88-90,94-118,121-126,128-159,161-172,183-199,203,207,211,214-225,227,229-232,235-236,239-244,246-249,251-282,285-286,291-294,298,300-305,307-313
+  s_5b1915a3e133aa::t_13731905ee7a66 213
+  s_5b1915a3e133aa::t_921b1e8a064f7b 226,228
+  s_5b1915a3e133aa::t_a5a0c43bd2acf0 160
+  s_5b1915a3e133aa::t_f84fb1dc05da6c 245,250
+  s_5b1915a3e133aa::t_441b9a24005a6c 31-32
+  s_5b1915a3e133aa::t_d8eba2030f3002 233-234,237-238
+  s_5b1915a3e133aa::t_51d149677d8fed 283-284,287-290,295-297,299,306
+  s_5b1915a3e133aa::t_af6b75c059b1cb 39,43
+site/index.html
+  s_5b1915a3e133aa::t_00204564689f5a 472-478
+  s_5b1915a3e133aa::t_56a226042c7221 1021
+  s_5b1915a3e133aa::t_88ec9ac18a3db4 1331
+  s_5b1915a3e133aa::t_d491873c55fd47 1509,1512,1514,1519-1659
+  s_5b1915a3e133aa::t_6caed5fc040046 1204-1225
+  s_5b1915a3e133aa::t_c9769705efde64 1161
+  s_5b1915a3e133aa::t_cb4c37f4023352 1490
+  s_5b1915a3e133aa::t_611803282dfd21 4277
+  s_5b1915a3e133aa::t_b186f4c298a2f0 1413-1429
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "0ec81113d90b1c8a541a2dde7501ccf5c8f9d586",
+  "prompts": {},
+  "sessions": {
+    "s_5b1915a3e133aa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "bouncy-mask",
+        "model": "unknown"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}
