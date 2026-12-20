@@ -1170,6 +1170,7 @@ body.mobile-portrait .stickhead .cloudupl{max-width:100%;font-size:11px;gap:5px}
 .ask-logo{display:none}
 body.mobile-portrait .chatside form#ask{grid-template-columns:auto minmax(0,1fr) auto auto auto auto;gap:6px}
 body.mobile-portrait .chatside form#ask .ask-logo{display:inline-flex;grid-column:3;grid-row:2;font-size:13px;padding:0 2px;opacity:.92;white-space:nowrap}
+body.mobile-portrait .chatside form#ask:has(#aiChip > :is(select,button):not([hidden])) .ask-logo{display:none}
 body.mobile-portrait .chatside form#ask #send{grid-column:4;grid-row:2}
 body.mobile-portrait .chatside form#ask #saveChat{grid-column:5;grid-row:2}
 body.mobile-portrait .chatside form#ask #newChat{grid-column:6;grid-row:2}
