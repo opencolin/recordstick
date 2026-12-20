@@ -2510,7 +2510,7 @@ const fitChat = () => {
   }
   $("chatSide").style.height = "";
   // Fit visible tracklist rows cleanly to the vertically stretched zoomed screen.
-  const listEl = $("xlist"), rh = parseFloat(getComputedStyle(sc).getPropertyValue("--rh")) || 32;
+  const listEl = $("xlist"), rh = listEl?.querySelector(".xrow")?.offsetHeight || Math.max(20, sc.clientWidth * 0.0455);
   if (listEl && listEl.clientHeight > 0 && rh > 0) {
     const r = Math.max(10, Math.floor(listEl.clientHeight / rh));
     if (String(r) !== sc.style.getPropertyValue("--rows")) {
