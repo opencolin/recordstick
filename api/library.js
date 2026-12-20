@@ -8,12 +8,27 @@
 // Env (Vercel project settings, never the repo):
 //   R2_ACCOUNT_ID, R2_BUCKET, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY  (the read-only token)
 //
-// GET ?path=/Contents/x.mp3 -> {url} (1 h). GET ?manifest=1 -> {url} for manifest.json.
+// GET ?path=/Contents/x.mp3 -> {url} (15 min). GET ?manifest=1 -> {url} for manifest.json.
+// Signing is rate-capped per IP per hour, so scraping the whole library through it is slow.
+import { getCache } from "@vercel/functions";
 
 const ORIGINS = [/^https:\/\/(www\.)?(recordstick|rekordstick|yourenevergonnabelieveit)\.com$/, /^https:\/\/dj4eva-library(-[a-z0-9]+)?-dablclub\.vercel\.app$/,
   ...(process.env.VERCEL_ENV === "production" ? [] : [/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/])];
-const LINK_SECONDS = 3600;
+const LINK_SECONDS = 900;
+const CAP = { path: 60, manifest: 30 };    // signed links per IP per hour; a DJ plays ~1 track a minute
+const memory = new Map();                  // counter fallback when the runtime cache isn't there (local runs)
 let manifestPromise = null;                // the manifest, fetched once per function instance
+
+// Fixed hourly windows. Returns the IP's count this window (1 = first request).
+async function bump(key) {
+  let cache = null;
+  try { cache = getCache({ namespace: "library" }); } catch {}
+  const name = `${key}:${Math.floor(Date.now() / 3600e3)}`;
+  const n = (Number(cache ? await cache.get(name) : memory.get(name)) || 0) + 1;
+  if (cache) await cache.set(name, n, { ttl: 7200 }); else memory.set(name, n);
+  return n;
+}
+const ipOf = request => (request.headers.get("x-real-ip") || request.headers.get("x-forwarded-for") || "unknown").split(",")[0].trim();
 
 const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
 const sha256 = async (data) => hex(await crypto.subtle.digest("SHA-256", typeof data === "string" ? new TextEncoder().encode(data) : data));
@@ -73,12 +88,18 @@ export async function GET(request) {
     return json(origin, 503, { error: "off", message: "The cloud library isn't set up on this deployment." });
 
   const u = new URL(request.url);
-  if (u.searchParams.get("manifest") === "1")
+  const ip = ipOf(request);
+  if (u.searchParams.get("manifest") === "1") {
+    if (await bump(`m:${ip}`) > CAP.manifest)
+      return json(origin, 429, { error: "rate", message: "Too many requests — try again in an hour." });
     return json(origin, 200, { url: await presign("manifest.json") });
+  }
 
   const path = u.searchParams.get("path");
   if (!path) return json(origin, 200, { ok: true });
   if (!path.startsWith("/") || path.includes("..")) return json(origin, 400, { error: "bad_path" });
+  if (await bump(`p:${ip}`) > CAP.path)
+    return json(origin, 429, { error: "rate", message: "That's a lot of downloads — try again in an hour." });
   const m = await manifest().catch(() => null);
   const entry = m?.files?.[path];
   if (!entry) return json(origin, 404, { error: "not_in_library" });
