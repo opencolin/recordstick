@@ -11,7 +11,7 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/img/icon-192.png">
-<title>recordstick: your USB stick, in the browser</title>
+<title>recordstick</title>
 <meta name="description" content="Open your rekordbox USB stick in the browser, use the free AI or add credits, and ask for themed sets, cue checks and playlist edits.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -467,8 +467,9 @@ main[hidden],.chip[hidden]{display:none}
 .chatside,#stickChip{--ink:#f2f2f5;--paper:#26262b;--card:#18181b;--line:#ffffff1c;--soft:#a3a3ad;--ok:#2ecc40;--bad:#ff6b5e;color:var(--ink)}
 #stickChip{background:#26262b;border-radius:14px;padding:6px 6px 6px 14px}
 #stickLabel{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.stickhead{padding:10px 12px;flex:none;display:flex;align-items:center;gap:10px}
-.stickhead{gap:8px}.stickhead #stickChip{flex:1 1 auto;min-width:0;gap:6px;padding-left:12px}.stickhead #stickChip button.small{padding:3px 10px}
+.stickhead{padding:10px 12px;flex:none;display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px}
+.stickhead #stickChip{flex:1 1 200px;min-width:0;gap:5px;padding:4px 6px 4px 10px}.stickhead #stickChip button.small{padding:3px 9px;flex:none;white-space:nowrap}
+.stickhead #stickChip #pickBtn{flex:none;white-space:nowrap}
 .stickhead a.about{color:#f2f2f5;font-size:14px}
 .bgpal.fixed{position:fixed;z-index:70}
 .bs-hint{color:#a3a3ad;font-size:.9em;align-self:center}
@@ -507,9 +508,16 @@ body:not(.mobile-deck) #viewBtn{display:inline-flex}
   .chatside > *{border-radius:0;box-shadow:none}
   .chatside > * + *{border-top:1px solid #ffffff14}
   .chatside .status:not(:empty){border-radius:0}
-  body.hasstick main{padding:max(3vw,14px)}
-  body.hasstick .screenpane{align-items:center}
-  body.hasstick main > .chatside{align-self:center}
+  body.hasstick main{padding:clamp(14px,2vw,24px)}
+  body.hasstick:not(.boardview) .screenpane{align-items:stretch;justify-content:stretch}
+  body.hasstick:not(.boardview) main > .screenpane > .xdj.big:not(:fullscreen){width:100%;height:100%;box-sizing:border-box;grid-template-rows:auto minmax(0,1fr) auto}
+  body.hasstick:not(.boardview) main > .screenpane > .xdj.big:not(:fullscreen) .xscreen{aspect-ratio:auto;height:100%;display:flex;flex-direction:column}
+  body.hasstick:not(.boardview) main > .screenpane > .xdj.big:not(:fullscreen) .xlist,
+  body.hasstick:not(.boardview) main > .screenpane > .xdj.big:not(:fullscreen) .xwaves,
+  body.hasstick:not(.boardview) main > .screenpane > .xdj.big:not(:fullscreen) .xinfo{flex:1 1 0;height:auto;min-height:0}
+  body.hasstick:not(.boardview) main > .chatside{align-self:stretch;height:100%}
+  body.hasstick.boardview .screenpane{align-items:center}
+  body.hasstick.boardview main > .chatside{align-self:center}
 }
 @media (max-width:820px){.steps{grid-template-columns:1fr}}
 @media (max-width:820px){main{grid-template-columns:1fr;grid-template-rows:none;flex:none;row-gap:0}main > .screenpane{min-height:auto}.xtransport{grid-template-columns:1fr 1fr}.xfader{grid-column:1/-1;grid-row:2}.xtdeck{flex-wrap:wrap;row-gap:8px}.screenpane{container-type:inline-size}.xdj.big{width:100%}.chatside{display:contents}.chatside > :not(.stickhead){margin-top:14px}.chatside .stickhead{order:-1;position:sticky;top:0;z-index:10;background:var(--bg)}.chatside .panel.chat{min-height:60vh}#backupPanel{max-height:none}}
@@ -1008,7 +1016,9 @@ body:is(.finish-white,.finish-gold) .board #chatSide #stickChip button{backgroun
 body:is(.finish-white,.finish-gold) .board #chatSide textarea,body:is(.finish-white,.finish-gold) .board #chatSide input{background:#fff;color:#2a2a2f;border-color:var(--edge)}
 
 /* Fullscreen forced-landscape mobile deck: fills 100dvw x 100dvh edge-to-edge, rotates 90deg when held in portrait. */
-.binstall{margin-left:auto;display:inline-flex;align-items:center;gap:.35em;padding:.3em .65em;border-radius:.45em;border:1px solid #ffffff38;background:linear-gradient(#2c2c31,#1d1d21);color:#f2f2f5;font:700 .78em/1 "Roboto Condensed","Arial Narrow",system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;white-space:nowrap;flex:none}
+.binstall,.bmp-view button.binstall{display:inline-flex;align-items:center;gap:.35em;width:auto;height:2.4em;padding:0 .65em;border-radius:.45em;border:1px solid #ffffff38;background:linear-gradient(#2c2c31,#1d1d21);color:#f2f2f5;font:700 .78em/1 "Roboto Condensed","Arial Narrow",system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;white-space:nowrap;flex:none}
+.bmp-view button.binstall svg{width:1.1em;height:1.1em;filter:none}
+.bmp-view .bs-logo{margin-right:auto}
 .binstall[hidden]{display:none}
 .binstall:hover{border-color:#ffffff70;background:linear-gradient(#35353c,#232328)}
 .binstall svg{width:1.1em;height:1.1em;flex:none}
@@ -1725,14 +1735,38 @@ async function openCloud(user = "") {     // admins can pass another account's i
 function shareableList() {
   if (!stick || stick.shared) return null;
   const L = here();
-  if (!L || !hasTracks(L)) return null;
-  const tracks = (L.rows || []).filter(r => r.t === "track" && r.path);
-  return tracks.length ? { title: L.title || stick.label || "Playlist", tracks } : null;
+  if (L && hasTracks(L)) {
+    const tracks = (L.rows || []).filter(r => r.t === "track" && r.path);
+    if (tracks.length) return { title: L.title || stick.label || "Playlist", tracks };
+  }
+  const row = L?.rows?.[L.cur];
+  if (row && row.t !== "track" && row.go?.cat === "playlist" && row.go.id != null) {
+    try {
+      const tracks = JSON.parse(web.playlist_tracks(row.go.id)).map(x => trackById(x.id)).filter(t => t && t.path);
+      if (tracks.length) return { title: row.label || "Playlist", tracks };
+    } catch {}
+  }
+  for (let i = nav.length - 1; i >= 0; i--) {
+    const nL = nav[i];
+    if (hasTracks(nL)) {
+      const tracks = (nL.rows || []).filter(r => r.t === "track" && r.path);
+      if (tracks.length) return { title: nL.title || stick.label || "Playlist", tracks };
+    }
+  }
+  return null;
 }
-function updateShareBtn() { $("shareBtn").hidden = !shareableList(); }
+function updateShareBtn() {
+  const show = !!stick && !stick.shared;
+  if ($("shareBtn")) $("shareBtn").hidden = !show;
+  if ($("boardShareBtn")) $("boardShareBtn").hidden = !show;
+}
 async function shareCurrentPlaylist() {
   const list = shareableList();
-  if (!list) return say("Open a playlist first, then press Share.");
+  if (!list) {
+    const p = nav[0]?.base?.find(r => r.label === "PLAYLIST");
+    if (p) { if (info) closeInfo(); deckView = false; nav = [nav[0]]; go(p.go); }
+    return say("Pick a playlist and press Share.");
+  }
   if (!me && !(await whoami())) return openAuth("share");
   say(`Creating share link for “${list.title}”…`);
   try {
@@ -1790,7 +1824,7 @@ async function openSharedPlaylist(shareId) {
     (boardOpen() ? $("bgSlot") : document.querySelector(".stickhead")).append(document.querySelector(".bgpick"));
     (boardOpen() ? $("viewSlot") : document.querySelector(".stickhead"))[boardOpen() ? "prepend" : "append"]($("bigBtn"));
     $("stickLabel").textContent = stick.sharedBy ? `${stick.label} · by ${stick.sharedBy}` : stick.label;
-    $("renameBtn").hidden = true; $("backupBtn").hidden = true; $("restoreBtn").hidden = true; $("shareBtn").hidden = true;
+    $("renameBtn").hidden = true; $("backupBtn").hidden = true; $("restoreBtn").hidden = true; updateShareBtn();
     $("pickBtn").textContent = "Close"; $("pickBtn").title = "Close this shared playlist";
     allTracks = null; loadTags(); summaryOpen = false; menu = null; info = null; deckView = false;
     nav = [{ req: {}, title: stick.label, base: tracks, rows: tracks, sorted: false, cur: 0, top: 0, sort: "" }];
@@ -2219,6 +2253,7 @@ function drawScreen() {
   $("xlist").hidden = deckView; $("xwaves").hidden = !deckView;
   $("xq").hidden = deckView || !L.search || summaryOpen;
   $("colBtn").hidden = deckView;
+  updateShareBtn();
   if (deckView) { $("crumb").textContent = "[DECKS]"; $("xpos").textContent = ""; drawWaves(); return; }
   $("crumb").textContent = nav.length === 1 ? `[${stick?.label || "USB"}]` : `[${L.title || ""}]`;
   $("colBtn").textContent = (COLUMNS.find(c => c[0] === col) || COLUMNS[0])[1];
@@ -2466,12 +2501,23 @@ document.addEventListener("fullscreenchange", () => {
 // The chat sidebar runs exactly as tall as the XDJ beside it (side by side only; stacked on narrow windows).
 const wide = matchMedia("(min-width: 821px)");
 const fitChat = () => {
-  $("chatSide").style.height = wide.matches ? $("xdj").offsetHeight + "px" : "";
-  // Centre the player and chat side to side: give the right margin half the room the player leaves spare.
   const main = $("workspace"); main.style.paddingRight = "";
-  if (!wide.matches || boardOpen() || $("workspace").hidden) return;
-  const spare = document.querySelector(".screenpane").clientWidth - $("xdj").offsetWidth;
-  if (spare > 2) main.style.paddingRight = `calc(max(3vw, 14px) + ${Math.round(spare / 2)}px)`;
+  const sc = $("xdj").querySelector(".xscreen");
+  if (!wide.matches || boardOpen() || $("workspace").hidden) {
+    $("chatSide").style.height = "";
+    if (!boardOpen()) sc.style.removeProperty("--rows");
+    return;
+  }
+  $("chatSide").style.height = "";
+  // Fit visible tracklist rows cleanly to the vertically stretched zoomed screen.
+  const listEl = $("xlist"), rh = parseFloat(getComputedStyle(sc).getPropertyValue("--rh")) || 32;
+  if (listEl && listEl.clientHeight > 0 && rh > 0) {
+    const r = Math.max(10, Math.floor(listEl.clientHeight / rh));
+    if (String(r) !== sc.style.getPropertyValue("--rows")) {
+      sc.style.setProperty("--rows", String(r));
+      if (!deckView && nav.length) drawScreen();
+    }
+  }
 };
 addEventListener("resize", fitChat);
 new ResizeObserver(fitChat).observe($("xdj")); wide.addEventListener("change", fitChat);
@@ -3311,7 +3357,7 @@ function buildBoard() {
   el.className = "board"; el.id = "board"; el.hidden = true; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Full board");
   el.innerHTML = `<section class="bleft" id="bleft" data-tab="deck">
     <div class="bmpanel blpanel" aria-label="recordstick and AI apps">
-      <div class="blp-sec blp-col"><div class="bmp-view" id="viewSlot"><span class="bs-logo"><span class="bs-mark" aria-hidden="true"></span>recordstick</span><button type="button" class="binstall" id="boardInstallBtn" title="Install recordstick as an app on iOS or Mac" aria-label="Install app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>Install</button><span class="bs-ai" id="aiSlot" role="group" aria-label="Add recordstick to your AI"></span></div></div>
+      <div class="blp-sec blp-col"><div class="bmp-view" id="viewSlot"><span class="bs-logo"><span class="bs-mark" aria-hidden="true"></span>recordstick</span><button type="button" class="binstall" id="boardShareBtn" hidden title="Create a shareable URL for this playlist (no account needed to play)" aria-label="Share playlist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>Share</button><button type="button" class="binstall" id="boardInstallBtn" title="Install recordstick as an app on iOS or Mac" aria-label="Install app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>Install</button><span class="bs-ai" id="aiSlot" role="group" aria-label="Add recordstick to your AI"></span></div></div>
     </div>
     ${boardDeck(1)}
     <div class="bstick" id="bstick">
@@ -3376,8 +3422,10 @@ function buildBoard() {
   el.addEventListener("dblclick", e => { const s = e.target.closest("input.bvs[data-p]"); if (s) setParam(s.dataset.p, PARAMS[s.dataset.p].def); });
   { const h = document.querySelector(".pickhint").cloneNode(true); h.removeAttribute("aria-label"); h.setAttribute("aria-hidden", "true"); el.querySelector(".bchint").append(h); }
   el.querySelector("#bcPick").onclick = () => $("connectBtn").click();
+  el.querySelector("#boardShareBtn").onclick = shareCurrentPlaylist;
   el.querySelector("#boardInstallBtn").onclick = openInstall;
   syncInstallBtns();
+  updateShareBtn();
   el.querySelector(".bfinish").onclick = e => { const b = e.target.closest("[data-finish]"); if (b) setFinish(b.dataset.finish); };
   el.querySelector("#bcFaq").onclick = () => { setLeftTab("rs"); el.querySelector("#bstick .w-faq")?.scrollIntoView({ block: "start", behavior: "smooth" }); };
   el.querySelector("#bright .btabs").onclick = e => { const t = e.target.closest("[data-tab]"); if (t) setRightTab(t.dataset.tab, true); };
