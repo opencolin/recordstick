@@ -1382,13 +1382,13 @@ function paintPorts() {
     const el = document.querySelector(`.bmp-u${n}`); if (!el) continue;
     const p = ports[n], on = !!p, act = on && !!stick && activePort === n;
     el.toggleAttribute("data-on", on); el.toggleAttribute("data-active", act);
-    el.querySelector(".bmp-slot").title = !on ? "Click to open a drive or folder here" : act ? `${p.name}: the music source now` : `${p.name}: click to use it as the music source`;
+    el.querySelector(".bmp-slot").title = !on ? "Click to open a drive or folder here" : p.handle.cloud ? "Cloud library: click to open a USB stick or folder instead" : act ? `${p.name}: the music source now` : `${p.name}: click to use it as the music source`;
     el.querySelector(".bmp-stop").title = !on ? "Nothing in this port" : p.handle.cloud ? "USB STOP: close the cloud library" : act ? "USB STOP: close this stick so you can unplug it" : "USB STOP: let go of this stick";
   }
 }
 async function portClick(n) {
   const p = ports[n];
-  if (!p) return pickStick(n);
+  if (!p || p.handle.cloud) return pickStick(n);   // the cloud copy gives way to a real stick
   if (stick && activePort === n) return say(`${p.name} is the music source already.`);
   try {
     if ((await p.handle.queryPermission({ mode: "read" })) !== "granted" && (await p.handle.requestPermission({ mode: "read" })) !== "granted") return say(`Chrome needs your OK to read ${p.name} again.`);
