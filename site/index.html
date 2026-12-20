@@ -1788,9 +1788,12 @@ async function openInstall() {
     steps.innerHTML = isSafari
       ? `<li>In Safari’s menu bar, click <b>File → Add to Dock…</b> (or click the <b>Share</b> button → <b>Add to Dock</b>).</li><li>Click <b>Add</b> to keep <b>${esc(BRAND)}</b> in your Dock as a standalone app.</li>`
       : `<li>Click the <b>Install</b> icon on the right side of the address bar (or open the browser menu → <b>Save and share → Install page as app…</b>).</li><li>Click <b>Install</b> to launch <b>${esc(BRAND)}</b> in its own Mac app window.</li>`;
+  } else if (/Android/i.test(ua)) {
+    $("installTitle").textContent = "Install on Android";
+    steps.innerHTML = `<li>Open the browser menu (<b>⋮</b>) in Chrome or Edge.</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b>, then confirm <b>Install</b>.</li>`;
   } else {
     $("installTitle").textContent = `Install ${BRAND}`;
-    steps.innerHTML = `<li><b>On iPhone / iPad:</b> tap <b>Share → Add to Home Screen</b> in Safari.</li><li><b>On Mac:</b> choose <b>File → Add to Dock…</b> in Safari, or click the install icon in Chrome/Edge’s address bar.</li>`;
+    steps.innerHTML = `<li><b>On Windows / Linux (Chrome or Edge):</b> click the <b>Install</b> icon on the right side of the address bar, or open the browser menu → <b>Save and share → Install page as app…</b>.</li><li><b>On iPhone / iPad:</b> tap <b>Share → Add to Home Screen</b> in Safari.</li><li><b>On Mac:</b> choose <b>File → Add to Dock…</b> in Safari, or click the install icon in Chrome/Edge’s address bar.</li>`;
   }
   $("installDlg").showModal();
 }
