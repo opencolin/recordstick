@@ -1011,7 +1011,6 @@ body:is(.finish-white,.finish-gold) .board #chatSide textarea,body:is(.finish-wh
       <button class="huge ghost" id="reopenBtn" hidden></button>
       <button class="huge ghost" id="cloudBtn">Open my cloud library</button>
     </div>
-      <form id="cloudForm" hidden><input id="cloudPass" type="password" autocomplete="current-password" placeholder="Library passphrase" aria-label="Library passphrase"><button class="huge">Sign in</button></form>
       <p class="status bad" id="connectStatus"></p>
       <figure class="pickhint" aria-label="In the window that opens, pick your USB drive under Locations, then click Select">
         <div class="ph-win">
@@ -1381,7 +1380,6 @@ const cloudInflight = new Map();   // path -> Promise<File>, so the same track i
 
 async function cloudApi(q = "") {
   const r = await fetch("/api/library" + q);
-  if (r.status === 401) return { signed_in: false };
   if (!r.ok) throw new Error((await r.json().catch(() => ({}))).message || `the library server said ${r.status}`);
   return r.json();
 }
@@ -1464,10 +1462,6 @@ async function cloudDownload(path) {
 }
 
 async function openCloud() {
-  let me;
-  try { me = await cloudApi(""); }
-  catch (e) { return setStickStatus(e.message, "bad"); }
-  if (me.signed_in === false) { $("cloudForm").hidden = false; $("cloudPass").focus(); setStickStatus("Type your library passphrase."); return; }
   setStickStatus("Reading the cloud copy…");
   try {
     const { url } = await cloudApi("?manifest=1");
@@ -1478,15 +1472,6 @@ async function openCloud() {
   } catch (e) { setStickStatus("The cloud library wouldn't open: " + e.message, "bad"); }
 }
 $("cloudBtn").onclick = () => openCloud();
-$("cloudForm").onsubmit = async e => {
-  e.preventDefault();
-  const r = await fetch("/api/library", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ passphrase: $("cloudPass").value }) });
-  const d = await r.json().catch(() => ({}));
-  $("cloudPass").value = "";
-  if (!r.ok) return setStickStatus(d.message || "Sign-in failed.", "bad");
-  $("cloudForm").hidden = true;
-  openCloud();
-};
 
 /* ---------------- Rename the stick ----------------
    A web page can't rename a drive, so this names the stick in recordstick (kept in this browser). The name the XDJ
@@ -2961,7 +2946,7 @@ const setStickStatus = (text, cls = "") => { const el = stick ? $("checkStatus")
   if (h2 && h2 !== "cloud" && !ports[2] && (await h2.queryPermission({ mode: "read" }).catch(() => "")) === "granted") { ports[2] = { handle: h2, name: h2.name }; paintPorts(); }
 })();
 // Reopen the stick from last time. Chrome keeps access for sticks you allowed; otherwise one click asks again.
-// "cloud" reopens the cloud library — the sign-in cookie decides whether that's silent or asks for the passphrase.
+// "cloud" reopens the cloud library.
 (async () => {
   const h = await idbGet("stick").catch(() => null);
   if (!h) return;
