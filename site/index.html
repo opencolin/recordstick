@@ -179,7 +179,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,420px)
 .xdeck .mc{position:absolute;bottom:0;transform:translateX(-50%);width:0;height:0;border-left:calc(var(--rh) * .14) solid transparent;border-right:calc(var(--rh) * .14) solid transparent;border-bottom:calc(var(--rh) * .2) solid #ff3b30}
 .xdeck.end .dtime{animation:blink .5s steps(1) infinite}
 @keyframes blink{50%{color:#ff5a4a}}
-.xmenu{position:absolute;left:12%;right:12%;top:calc(var(--hh) + var(--rh) * .5);background:#1a1a1e;border:1px solid #5d5d66;border-radius:4px;box-shadow:0 8px 30px #000a;z-index:3}
+.xmenu{position:absolute;left:12%;right:12%;top:calc(var(--hh) + var(--rh) * .5);max-height:calc(100% - var(--hh) - var(--rh) * .7);overflow-y:auto;-webkit-overflow-scrolling:touch;background:#1a1a1e;border:1px solid #5d5d66;border-radius:4px;box-shadow:0 8px 30px #000a;z-index:3}
 .xmenu[hidden],.xjump[hidden]{display:none}
 .xmenu .mt{padding:6px 10px;color:#9da0a8;font-size:.85em;border-bottom:1px solid #333;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .xmenu .mi{height:var(--rh);display:flex;align-items:center;padding:0 10px;cursor:pointer;white-space:nowrap}
