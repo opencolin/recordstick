@@ -469,6 +469,13 @@ body.hasstick > header{display:none}
 .zoomout{background:#f2f2f5;color:#111;border:0;border-radius:50%;width:32px;height:32px;padding:0;display:grid;place-items:center;cursor:pointer;flex:none}.zoomout svg{width:18px;height:18px}
 .stickhead > .bgpick > button{width:28px;height:28px}
 .stickhead .sh-logo{font-size:14px}
+.cloudupl{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--soft);flex:none;max-width:34%}
+.cloudupl #cloudUplText{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cloudupl #cloudPause{background:transparent;color:#f2f2f5;border:1.5px solid #ffffff60;font-size:11px;padding:1px 8px;border-radius:8px;flex:none}
+.urow{display:flex;gap:12px;align-items:center;padding:4px 0}
+.urow .uname{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.urow label{display:inline-flex;gap:4px;align-items:center;font-weight:400;margin:0;font-size:13px}
+.urow input[type=checkbox]{width:auto}
 .zoomout{display:none!important}
 .stickhead #bigBtn{background:#f2f2f5;color:#111;border:0;border-radius:50%;width:32px;height:32px;min-width:0;padding:0;display:grid;place-items:center;cursor:pointer;flex:none;box-shadow:none;text-shadow:none}.stickhead #bigBtn svg{width:18px;height:18px}.stickhead #bigBtn span{display:none}
 @media (max-width:899px){.zoomout,#viewBtn{display:none!important}}
@@ -1011,6 +1018,7 @@ body:is(.finish-white,.finish-gold) .board #chatSide textarea,body:is(.finish-wh
       <button class="huge" id="connectBtn">Select your USB</button>
       <button class="huge ghost" id="reopenBtn" hidden></button>
       <button class="huge ghost" id="cloudBtn">Open my cloud library</button>
+      <button class="huge ghost" id="acctBtn" hidden title="Your cloud account"></button>
     </div>
       <p class="status bad" id="connectStatus"></p>
       <figure class="pickhint" aria-label="In the window that opens, pick your USB drive under Locations, then click Select">
@@ -1150,7 +1158,7 @@ body:is(.finish-white,.finish-gold) .board #chatSide textarea,body:is(.finish-wh
     </section>
   </section>
   <aside class="chatside" id="chatSide" aria-label="USB stick and chat">
-  <div class="stickhead"><div class="bkmenu" id="backups" hidden role="menu" aria-label="Saved copies on this computer"></div><button type="button" class="zoomout" id="zoomOut" title="Zoom out to the full board" aria-label="Zoom out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button><div class="chip" id="stickChip" hidden><span class="dot"></span><span id="stickLabel">No stick open</span><input id="stickName" hidden maxlength="24" spellcheck="false" aria-label="Stick name"><button type="button" class="pencil" id="renameBtn" hidden title="Rename the stick" aria-label="Rename the stick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M13.5 6.5l4 4" stroke="currentColor" stroke-width="2"/></svg></button><button type="button" class="small ghost bk" id="backupBtn" title="Save a copy of the stick's rekordbox database on this computer">Backup</button><button type="button" class="small ghost bk" id="restoreBtn" hidden aria-haspopup="true" aria-expanded="false" title="Put the stick back as it was in a saved copy">Restore</button><button class="small" id="pickBtn">Eject</button></div><span class="bs-logo sh-logo" id="shLogo"><span class="bs-mark" aria-hidden="true"></span>recordstick</span></div>
+  <div class="stickhead"><div class="bkmenu" id="backups" hidden role="menu" aria-label="Saved copies on this computer"></div><button type="button" class="zoomout" id="zoomOut" title="Zoom out to the full board" aria-label="Zoom out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button><div class="chip" id="stickChip" hidden><span class="dot"></span><span id="stickLabel">No stick open</span><input id="stickName" hidden maxlength="24" spellcheck="false" aria-label="Stick name"><button type="button" class="pencil" id="renameBtn" hidden title="Rename the stick" aria-label="Rename the stick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M13.5 6.5l4 4" stroke="currentColor" stroke-width="2"/></svg></button><button type="button" class="small ghost bk" id="backupBtn" title="Save a copy of the stick's rekordbox database on this computer">Backup</button><button type="button" class="small ghost bk" id="restoreBtn" hidden aria-haspopup="true" aria-expanded="false" title="Put the stick back as it was in a saved copy">Restore</button><button class="small" id="pickBtn">Eject</button></div><span class="cloudupl" id="cloudUpl" hidden><span id="cloudUplText"></span><button type="button" id="cloudPause" title="Pause the cloud backup">pause</button></span><span class="bs-logo sh-logo" id="shLogo"><span class="bs-mark" aria-hidden="true"></span>recordstick</span></div>
   <div class="status" id="checkStatus"></div>
 
   <section class="panel chat" aria-label="Chat">
@@ -1192,6 +1200,28 @@ body:is(.finish-white,.finish-gold) .board #chatSide textarea,body:is(.finish-wh
   <div id="confirmBody"></div>
   <div class="status" id="confirmStatus"></div>
   <div class="actions"><button class="ghost" id="confirmNo">No, leave it</button><button id="confirmYes">Yes, change the stick</button></div>
+</dialog>
+<dialog id="authDlg" aria-labelledby="authTitle">
+  <h3 id="authTitle">Cloud library</h3>
+  <div id="authForm">
+    <p>Your cloud copy is private to you — sign in to open it. Sticks you plug in while signed in back themselves up.</p>
+    <label for="authUser">Username</label>
+    <input id="authUser" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="32">
+    <label for="authPass">Password</label>
+    <input id="authPass" type="password" autocomplete="current-password" maxlength="100">
+    <div class="status" id="authStatus"></div>
+    <div class="actions"><button class="ghost" id="authSignUp">Create account</button><button id="authSignIn">Sign in</button></div>
+  </div>
+  <div id="authAcct" hidden>
+    <p>Signed in as <b id="authWho"></b></p>
+    <div id="authAdmin" hidden>
+      <p><b>Accounts</b></p>
+      <div id="authUsers"></div>
+      <div class="row" style="margin-top:8px"><input id="authNewUser" placeholder="username" maxlength="32" style="flex:1;width:auto"><input id="authNewPass" placeholder="password" type="password" maxlength="100" style="flex:1;width:auto"><button class="small" id="authAddUser">Add</button></div>
+    </div>
+    <div class="status" id="acctStatus"></div>
+    <div class="actions"><button class="ghost" id="authSignOut">Sign out</button><button id="authDone">Done</button></div>
+  </div>
 </dialog>
 
 <script type="module">
@@ -1298,6 +1328,7 @@ async function openStick(handle, analyze = false) {
   document.querySelectorAll("#log .offer").forEach(o => o.remove());   // an offer for the previous stick
   if (saved) offerSaved(saved);
   else if (!messages.length) renderWelcome();                            // no automatic rundown: the questions wait for a tap
+  if (!stick.cloud) cloudBackup(stick);
   if (innerWidth >= 900 && !boardOpen()) openBoard();                    // the full board is the default view
   else if (boardOpen()) { syncHome(); scrollTo(0, 0); document.body.classList.add("boardview"); setRightTab("chat"); drawScreen(); drawBoard(); }   // a stick just opened: the chat comes up
   const s = stick; if (!s.cloud) setTimeout(() => warmStick(s), 1500);   // the cloud copy is read-only; the warmup's cue scan would download every analysis file
@@ -1379,10 +1410,23 @@ async function portStop(n) {
 let cloud = null;    // { made, byPath: Map(NFC path -> {key,size,sha256,orig}), dirs: Map(dir -> {dirs,files}) }
 const cloudInflight = new Map();   // path -> Promise<File>, so the same track isn't downloaded twice
 
-async function cloudApi(q = "") {
-  const r = await fetch("/api/library" + q);
-  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).message || `the library server said ${r.status}`);
-  return r.json();
+let me = null;    // the signed-in cloud account {id, username, role}
+
+async function cloudApi(q = "", body) {
+  const r = await fetch("/api/library" + q, body ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) } : undefined);
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401) { me = null; paintAccount(); throw new Error(j.message || "you're signed out — sign in again from the front page"); }
+  if (!r.ok) throw new Error(j.message || j.error || `the library server said ${r.status}`);
+  return j;
+}
+function paintAccount() {
+  $("acctBtn").hidden = !me;
+  if (me) { $("acctBtn").textContent = me.username; $("acctBtn").title = `Cloud account (${me.role}) — sign out and manage`; }
+}
+async function whoami() {
+  try { me = (await cloudApi()).user || null; } catch { me = null; }
+  paintAccount();
+  return me;
 }
 
 // The manifest's paths are the filesystem's; the pdb's may use a different Unicode form. Everything is
@@ -1443,7 +1487,7 @@ async function cloudDownload(path) {
   let dir = null;                                // the download cache (this browser's private storage)
   try { dir = await (await navigator.storage.getDirectory()).getDirectoryHandle("cloud", { create: true }); } catch {}
   if (dir) try { return await (await dir.getFileHandle(entry.sha256)).getFile(); } catch {}
-  const { url, size } = await cloudApi("?path=" + encodeURIComponent(entry.orig));
+  const { url, size } = await cloudApi("?path=" + encodeURIComponent(entry.orig) + (cloud.user ? "&user=" + encodeURIComponent(cloud.user) : ""));
   const r = await fetch(url);
   if (!r.ok) throw new Error(`the cloud copy refused the download (${r.status})`);
   const total = size || entry.size || 0, big = total > 4 << 20;
@@ -1462,17 +1506,157 @@ async function cloudDownload(path) {
   return (await dir.getFileHandle(entry.sha256)).getFile();
 }
 
-async function openCloud() {
+async function openCloud(user = "") {     // admins can pass another account's id
   setStickStatus("Reading the cloud copy…");
   try {
-    const { url } = await cloudApi("?manifest=1");
+    const { url } = await cloudApi("?manifest=1" + (user ? "&user=" + encodeURIComponent(user) : ""));
     const m = await (await fetch(url)).json();
-    cloud = cloudIndex(m);
+    cloud = cloudIndex(m); cloud.user = user;
     await openStick(cloudDir("/"));
     if (stick?.cloud) say(`Cloud copy made ${new Date(cloud.made).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })} — the USB stick is still the master copy.`, true);
   } catch (e) { setStickStatus("The cloud library wouldn't open: " + e.message, "bad"); }
 }
-$("cloudBtn").onclick = () => openCloud();
+$("cloudBtn").onclick = async () => { (await whoami()) ? openCloud() : openAuth(); };
+
+/* ---------------- Cloud account ---------------- */
+function openAuth() {
+  const signed = !!me;
+  $("authForm").hidden = signed; $("authAcct").hidden = !signed;
+  $("authStatus").textContent = ""; $("acctStatus").textContent = "";
+  if (signed) {
+    $("authWho").textContent = me.username + (me.role === "admin" ? " (admin)" : "");
+    $("authAdmin").hidden = me.role !== "admin";
+    if (me.role === "admin") renderUsers();
+  } else $("authUser").focus();
+  $("authDlg").showModal();
+}
+async function signIn(action) {
+  const st = $("authStatus"); st.textContent = ""; st.className = "status";
+  try {
+    me = (await cloudApi("", { action, username: $("authUser").value.trim(), password: $("authPass").value })).user;
+    paintAccount(); $("authDlg").close();
+    openCloud();                    // straight into their library
+  } catch (e) { st.textContent = e.message; st.className = "status bad"; }
+}
+$("authSignIn").onclick = () => signIn("login");
+$("authSignUp").onclick = () => signIn("signup");
+$("authPass").onkeydown = e => { if (e.key === "Enter") signIn("login"); };
+$("authSignOut").onclick = async () => {
+  await cloudApi("", { action: "logout" }).catch(() => {});
+  me = null; paintAccount(); $("authDlg").close();
+};
+$("authDone").onclick = () => $("authDlg").close();
+$("acctBtn").onclick = openAuth;
+$("authAddUser").onclick = async () => {
+  try {
+    await cloudApi("", { action: "user_add", username: $("authNewUser").value.trim(), password: $("authNewPass").value });
+    $("authNewUser").value = $("authNewPass").value = ""; renderUsers();
+  } catch (e) { $("acctStatus").textContent = e.message; $("acctStatus").className = "status bad"; }
+};
+async function renderUsers() {
+  const box = $("authUsers");
+  try {
+    const { users } = await cloudApi("", { action: "users" });
+    box.replaceChildren(...users.map(u => {
+      const row = document.createElement("div"); row.className = "urow";
+      const name = document.createElement("span"); name.className = "uname"; name.textContent = u.username;
+      const adm = document.createElement("label"), admIn = document.createElement("input");
+      admIn.type = "checkbox"; admIn.checked = u.role === "admin"; adm.append(admIn, "admin");
+      const dis = document.createElement("label"), disIn = document.createElement("input");
+      disIn.type = "checkbox"; disIn.checked = u.disabled; dis.append(disIn, "disabled");
+      const open = document.createElement("button"); open.className = "small ghost"; open.textContent = "Library";
+      admIn.onchange = async () => { try { await cloudApi("", { action: "user_set", id: u.id, role: admIn.checked ? "admin" : "user" }); }
+        catch (e) { admIn.checked = !admIn.checked; $("acctStatus").textContent = e.message; } };
+      disIn.onchange = async () => { try { await cloudApi("", { action: "user_set", id: u.id, disabled: disIn.checked }); }
+        catch (e) { disIn.checked = !disIn.checked; $("acctStatus").textContent = e.message; } };
+      open.onclick = () => { $("authDlg").close(); openCloud(u.id); };
+      row.append(name, adm, dis, open);
+      return row;
+    }));
+  } catch (e) { $("acctStatus").textContent = e.message; $("acctStatus").className = "status bad"; }
+}
+
+/* ---------------- Cloud backup ----------------
+   A stick that's opened while signed in walks itself and uploads whatever the bucket is missing:
+   same layout the Python uploader writes (audio/<sha>.<ext>, pioneer/PIONEER/..., manifest last).
+   Hashes are cached in IDB per stick (size + mtime), so re-plugging only reads what changed. */
+const CLOUD_SKIP_DIRS = new Set([".Spotlight-V100", ".Trashes", ".fseventsd", ".TemporaryItems", "System Volume Information", "$RECYCLE.BIN", "RECYCLER"]);
+const CLOUD_SKIP_FILES = new Set([".DS_Store", "desktop.ini", "Thumbs.db"]);
+let backup = null;   // { stick, paused, cancelled }
+
+async function* cloudWalk(dir, pre) {
+  for await (const [name, h] of dir.entries()) {
+    if (h.kind === "directory") { if (!CLOUD_SKIP_DIRS.has(name)) yield* cloudWalk(h, pre + "/" + name); }
+    else if (!CLOUD_SKIP_FILES.has(name)) yield { rel: pre + "/" + name, handle: h };
+  }
+}
+const cloudExt = rel => { const d = rel.lastIndexOf("."); return d > rel.lastIndexOf("/") ? rel.slice(d).toLowerCase() : ""; };
+
+async function cloudBackup(s) {
+  if (backup) return;
+  if (!(await whoami())) { setStickStatus("Sign in on the front page (“Open my cloud library”) and this stick will keep a cloud backup."); return; }
+  const B = backup = { stick: s, paused: false, cancelled: false };
+  const upl = t => { $("cloudUpl").hidden = false; $("cloudPause").hidden = false; $("cloudUplText").textContent = t; };
+  const done = t => { upl(t); $("cloudPause").hidden = true; setTimeout(() => { if (!backup) $("cloudUpl").hidden = true; }, 12000); };
+  const hold = async () => { while (B.paused && !B.cancelled) await sleep(200); };
+  try {
+    upl("Checking the stick against your cloud copy…");
+    const items = [];
+    for await (const it of cloudWalk(s.handle, "")) { if (B.cancelled) return; items.push(it); }
+    const { keys } = await cloudApi("", { action: "ulist" });
+    const cache = (await idbGet("cloudhash:" + s.name)) || {};
+    const manifest = { version: 1, made: new Date().toISOString(), stick: s.name, files: {} };
+    const todo = [];
+    let i = 0;
+    for (const it of items) {
+      if (B.cancelled) return; await hold();
+      it.file = await it.handle.getFile(); it.size = it.file.size;
+      const c = cache[it.rel];
+      it.sha = c && c.s === it.size && c.m === it.file.lastModified ? c.h
+        : await sha256(new Uint8Array(await it.file.arrayBuffer()));
+      cache[it.rel] = { s: it.size, m: it.file.lastModified, h: it.sha };
+      it.key = it.rel.startsWith("/PIONEER/") ? "pioneer" + it.rel : `audio/${it.sha}${cloudExt(it.rel)}`;
+      manifest.files[it.rel] = { key: it.key, size: it.size, sha256: it.sha };
+      if (keys[it.key] !== it.size) todo.push(it);
+      if (++i % 40 === 0) upl(`Reading the stick: ${i.toLocaleString()} / ${items.length.toLocaleString()} files…`);
+    }
+    await idbPut("cloudhash:" + s.name, cache);
+    manifest.bytes = items.reduce((a, it) => a + it.size, 0);
+    const gb = (manifest.bytes / 1e9).toFixed(1);
+    if (!todo.length) {
+      await cloudApi("", { action: "udone", manifest });
+      done(`Cloud copy is up to date — ${items.length.toLocaleString()} files, ${gb} GB.`); return;
+    }
+    const todoGb = (todo.reduce((a, it) => a + it.size, 0) / 1e9).toFixed(1);
+    let sent = 0;
+    for (let i = 0; i < todo.length; i += 50) {
+      if (B.cancelled) return; await hold();
+      const batch = todo.slice(i, i + 50);
+      const { urls } = await cloudApi("", { action: "usign", keys: batch.map(it => it.key) });
+      for (let j = 0; j < batch.length; j += 6) {
+        if (B.cancelled) return; await hold();
+        await Promise.all(batch.slice(j, j + 6).map(async it => {
+          const r = await fetch(urls[it.key], { method: "PUT", body: it.file });
+          if (!r.ok) throw new Error(`the cloud copy refused a file (${r.status})`);
+          sent++;
+        }));
+        upl(`Backing up to your cloud: ${sent.toLocaleString()} / ${todo.length.toLocaleString()} new files (${todoGb} GB)…`);
+      }
+    }
+    await cloudApi("", { action: "udone", manifest });
+    done(`Backed up. Your cloud copy covers ${items.length.toLocaleString()} files (${gb} GB).`);
+  } catch (e) {
+    if (B.cancelled) { $("cloudUpl").hidden = true; return; }
+    upl("Cloud backup stopped: " + e.message); $("cloudPause").hidden = true;
+  } finally { if (backup === B) backup = null; }
+}
+$("cloudPause").onclick = () => {
+  if (!backup) return;
+  backup.paused = !backup.paused;
+  $("cloudPause").textContent = backup.paused ? "resume" : "pause";
+  if (backup.paused) $("cloudUplText").textContent = "Cloud backup paused.";
+};
+whoami();
 
 /* ---------------- Rename the stick ----------------
    A web page can't rename a drive, so this names the stick in recordstick (kept in this browser). The name the XDJ
@@ -4090,6 +4274,7 @@ async function stickTool(name, args) {
 async function ejectStick() {
   if (!stick) return;
   const name = stick.label, isCloud = stick.cloud;
+  if (backup) { backup.cancelled = true; $("cloudUpl").hidden = true; }
   stopAutoplay(); closeBoard();
   for (const n of [1, 2]) { const a = audioOf(n); a.pause(); a.removeAttribute("src"); a.load(); if (decks[n].url) URL.revokeObjectURL(decks[n].url); Object.assign(decks[n], { track: null, url: null, data: null, cue: null, previewing: false }); }
   await idbPut(activePort === 2 ? "stick2" : "stick", null).catch(() => {}); ports[activePort] = null;
