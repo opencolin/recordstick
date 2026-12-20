@@ -1167,6 +1167,12 @@ body.mobile-portrait .stickhead #stickChip{flex:1 1 auto;min-width:0;padding:4px
 body.mobile-portrait .stickhead #stickChip button.small{padding:3px 8px;font-size:12px;flex:none;white-space:nowrap}
 body.mobile-portrait .stickhead > .bgpick,body.mobile-portrait .stickhead #bigBtn{flex:none;margin:0}
 body.mobile-portrait .stickhead .cloudupl{max-width:100%;font-size:11px;gap:5px}
+.ask-logo{display:none}
+body.mobile-portrait .chatside form#ask{grid-template-columns:auto minmax(0,1fr) auto auto auto auto;gap:6px}
+body.mobile-portrait .chatside form#ask .ask-logo{display:inline-flex;grid-column:3;grid-row:2;font-size:13px;padding:0 2px;opacity:.92;white-space:nowrap}
+body.mobile-portrait .chatside form#ask #send{grid-column:4;grid-row:2}
+body.mobile-portrait .chatside form#ask #saveChat{grid-column:5;grid-row:2}
+body.mobile-portrait .chatside form#ask #newChat{grid-column:6;grid-row:2}
 body.mobile-portrait #connectBtn:disabled{display:none}
 </style>
 </head>
@@ -1355,6 +1361,7 @@ body.mobile-portrait #connectBtn:disabled{display:none}
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V22h2v-3.08A7 7 0 0 0 19 12z" fill="currentColor"/></svg>
       </button>
       <span class="aictl on" id="aiChip" title="The AI for the chat"><span class="dot"></span><span id="aiLabel">Free AI</span><select id="model" hidden aria-label="Model"></select><button type="button" id="signBtn">Add Credits</button></span>
+      <span class="bs-logo ask-logo" aria-hidden="true"><span class="bs-mark"></span>recordstick</span>
       <button type="submit" id="send">Send</button>
       <button type="button" class="ghost" id="saveChat" title="Save this conversation on the stick" hidden>Save</button>
       <button type="button" class="ghost" id="newChat" title="Start over">New</button>
