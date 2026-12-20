@@ -1158,7 +1158,7 @@ body:is(.finish-white,.finish-gold) .board #chatSide textarea,body:is(.finish-wh
     </section>
   </section>
   <aside class="chatside" id="chatSide" aria-label="USB stick and chat">
-  <div class="stickhead"><div class="bkmenu" id="backups" hidden role="menu" aria-label="Saved copies on this computer"></div><button type="button" class="zoomout" id="zoomOut" title="Zoom out to the full board" aria-label="Zoom out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button><div class="chip" id="stickChip" hidden><span class="dot"></span><span id="stickLabel">No stick open</span><input id="stickName" hidden maxlength="24" spellcheck="false" aria-label="Stick name"><button type="button" class="pencil" id="renameBtn" hidden title="Rename the stick" aria-label="Rename the stick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M13.5 6.5l4 4" stroke="currentColor" stroke-width="2"/></svg></button><button type="button" class="small ghost bk" id="backupBtn" title="Save a copy of the stick's rekordbox database on this computer">Backup</button><button type="button" class="small ghost bk" id="restoreBtn" hidden aria-haspopup="true" aria-expanded="false" title="Put the stick back as it was in a saved copy">Restore</button><button class="small" id="pickBtn">Eject</button></div><span class="cloudupl" id="cloudUpl" hidden><span id="cloudUplText"></span><button type="button" id="cloudPause" title="Pause the cloud backup">pause</button></span><span class="bs-logo sh-logo" id="shLogo"><span class="bs-mark" aria-hidden="true"></span>recordstick</span></div>
+  <div class="stickhead"><div class="bkmenu" id="backups" hidden role="menu" aria-label="Saved copies on this computer"></div><button type="button" class="zoomout" id="zoomOut" title="Zoom out to the full board" aria-label="Zoom out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button><div class="chip" id="stickChip" hidden><span class="dot"></span><span id="stickLabel">No stick open</span><input id="stickName" hidden maxlength="24" spellcheck="false" aria-label="Stick name"><button type="button" class="pencil" id="renameBtn" hidden title="Rename the stick" aria-label="Rename the stick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M13.5 6.5l4 4" stroke="currentColor" stroke-width="2"/></svg></button><button type="button" class="small ghost bk" id="backupBtn" title="Save a copy of the stick's rekordbox database on this computer">Backup</button><button type="button" class="small ghost bk" id="restoreBtn" hidden aria-haspopup="true" aria-expanded="false" title="Put the stick back as it was in a saved copy">Restore</button><button type="button" class="small ghost bk" id="shareBtn" hidden title="Create a shareable URL for this playlist (no account needed to play)">Share</button><button class="small" id="pickBtn">Eject</button></div><span class="cloudupl" id="cloudUpl" hidden><span id="cloudUplText"></span><button type="button" id="cloudPause" title="Pause the cloud backup">pause</button></span><span class="bs-logo sh-logo" id="shLogo"><span class="bs-mark" aria-hidden="true"></span>recordstick</span></div>
   <div class="status" id="checkStatus"></div>
 
   <section class="panel chat" aria-label="Chat">
@@ -1222,6 +1222,13 @@ body:is(.finish-white,.finish-gold) .board #chatSide textarea,body:is(.finish-wh
     <div class="status" id="acctStatus"></div>
     <div class="actions"><button class="ghost" id="authSignOut">Sign out</button><button id="authDone">Done</button></div>
   </div>
+</dialog>
+<dialog id="shareDlg" aria-labelledby="shareTitle">
+  <h3 id="shareTitle">Share playlist</h3>
+  <p id="shareInfo">Anyone with this link can play this playlist in the browser — no account needed.</p>
+  <input id="shareUrl" readonly spellcheck="false" aria-label="Shareable playlist URL">
+  <div class="status" id="shareStatus"></div>
+  <div class="actions"><button class="ghost" id="shareOpen">Open link</button><button id="shareCopy">Copy link</button><button class="ghost" id="shareDone">Done</button></div>
 </dialog>
 
 <script type="module">
@@ -1487,7 +1494,10 @@ async function cloudDownload(path) {
   let dir = null;                                // the download cache (this browser's private storage)
   try { dir = await (await navigator.storage.getDirectory()).getDirectoryHandle("cloud", { create: true }); } catch {}
   if (dir) try { return await (await dir.getFileHandle(entry.sha256)).getFile(); } catch {}
-  const { url, size } = await cloudApi("?path=" + encodeURIComponent(entry.orig) + (cloud.user ? "&user=" + encodeURIComponent(cloud.user) : ""));
+  const q = cloud.share
+    ? "?share=" + encodeURIComponent(cloud.share) + "&path=" + encodeURIComponent(entry.orig)
+    : "?path=" + encodeURIComponent(entry.orig) + (cloud.user ? "&user=" + encodeURIComponent(cloud.user) : "");
+  const { url, size } = await cloudApi(q);
   const r = await fetch(url);
   if (!r.ok) throw new Error(`the cloud copy refused the download (${r.status})`);
   const total = size || entry.size || 0, big = total > 4 << 20;
@@ -1516,14 +1526,94 @@ async function openCloud(user = "") {     // admins can pass another account's i
     if (stick?.cloud) say(`Cloud copy made ${new Date(cloud.made).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })} — the USB stick is still the master copy.`, true);
   } catch (e) { setStickStatus("The cloud library wouldn't open: " + e.message, "bad"); }
 }
+function shareableList() {
+  if (!stick || stick.shared) return null;
+  const L = here();
+  if (!L || !hasTracks(L)) return null;
+  const tracks = (L.rows || []).filter(r => r.t === "track" && r.path);
+  return tracks.length ? { title: L.title || stick.label || "Playlist", tracks } : null;
+}
+function updateShareBtn() { $("shareBtn").hidden = !shareableList(); }
+async function shareCurrentPlaylist() {
+  const list = shareableList();
+  if (!list) return say("Open a playlist first, then press Share.");
+  if (!me && !(await whoami())) return openAuth("share");
+  say(`Creating share link for “${list.title}”…`);
+  try {
+    const payload = {
+      action: "share_create",
+      title: list.title,
+      tracks: list.tracks.map(r => ({
+        id: r.id, title: r.title, artist: r.artist, album: r.album, genre: r.genre,
+        bpm: r.bpm, key: r.key, time: r.time, rating: r.rating, path: r.path,
+        anlz: stick.files?.get(r.id)?.anlz || ""
+      })),
+      ...(cloud?.user ? { user: cloud.user } : {})
+    };
+    const res = await cloudApi("", payload);
+    const shareUrl = `${location.origin}${location.pathname}?playlist=${encodeURIComponent(res.id)}`;
+    $("shareTitle").textContent = `Share “${res.title}”`;
+    $("shareInfo").textContent = `Anyone with this link can play ${plural(res.count, "track")} in the browser — no account needed.` +
+      (res.skipped ? ` (${plural(res.skipped, "track")} not yet in your cloud backup ${res.skipped === 1 ? "was" : "were"} skipped.)` : "");
+    $("shareUrl").value = shareUrl;
+    $("shareStatus").textContent = ""; $("shareStatus").className = "status";
+    $("shareDlg").showModal();
+    $("shareUrl").select();
+    try { await navigator.clipboard.writeText(shareUrl); $("shareStatus").textContent = "Link copied to clipboard."; $("shareStatus").className = "status ok"; } catch {}
+    say(`Share link ready for “${res.title}”.`, true);
+  } catch (e) { say("Couldn't share playlist: " + e.message); }
+}
+$("shareBtn").onclick = shareCurrentPlaylist;
+$("shareCopy").onclick = async () => {
+  $("shareUrl").select();
+  try { await navigator.clipboard.writeText($("shareUrl").value); $("shareStatus").textContent = "Link copied to clipboard."; $("shareStatus").className = "status ok"; }
+  catch { $("shareStatus").textContent = "Select and copy the URL above."; $("shareStatus").className = "status"; }
+};
+$("shareOpen").onclick = () => { const u = $("shareUrl").value; if (u) window.open(u, "_blank", "noopener"); };
+$("shareDone").onclick = () => $("shareDlg").close();
+
+async function openSharedPlaylist(shareId) {
+  setStickStatus("Opening shared playlist…");
+  try {
+    const r = await fetch("/api/library?share=" + encodeURIComponent(shareId));
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(data.message || data.error || `server returned ${r.status}`);
+    const tracks = (data.tracks || []).map((t, i) => ({ t: "track", ...t, id: t.id ?? i + 1 }));
+    cloud = cloudIndex({ files: data.files || {}, made: data.created }); cloud.share = shareId;
+    const handle = cloudDir("/");
+    const filesMap = new Map(tracks.map(t => [t.id, { id: t.id, title: t.title, artist: t.artist, file: t.path, anlz: "" }]));
+    stick = {
+      handle, name: data.title || "Shared playlist", label: data.title || "Shared playlist",
+      root: "", sha: shareId, files: filesMap, hasOneLibrary: false, overview: null,
+      cloud: true, shared: true, sharedBy: data.ownerName || "", sharedTracks: tracks
+    };
+    const pn = wantPort || activePort; wantPort = null; ports[pn] = { handle, name: stick.label }; activePort = pn; paintPorts();
+    $("stickChip").classList.add("on");
+    $("stickChip").hidden = false; $("connect").hidden = true; $("workspace").hidden = false;
+    document.body.classList.add("hasstick"); setBg(myBg(), false);
+    (boardOpen() ? $("bgSlot") : document.querySelector(".stickhead")).append(document.querySelector(".bgpick"));
+    (boardOpen() ? $("viewSlot") : document.querySelector(".stickhead"))[boardOpen() ? "prepend" : "append"]($("bigBtn"));
+    $("stickLabel").textContent = stick.sharedBy ? `${stick.label} · by ${stick.sharedBy}` : stick.label;
+    $("renameBtn").hidden = true; $("backupBtn").hidden = true; $("restoreBtn").hidden = true; $("shareBtn").hidden = true;
+    $("pickBtn").textContent = "Close"; $("pickBtn").title = "Close this shared playlist";
+    allTracks = null; loadTags(); summaryOpen = false; menu = null; info = null; deckView = false;
+    nav = [{ req: {}, title: stick.label, base: tracks, rows: tracks, sorted: false, cur: 0, top: 0, sort: "" }];
+    refresh(nav[0]); drawScreen();
+    if (innerWidth >= 900 && !boardOpen()) openBoard();
+    else if (boardOpen()) { syncHome(); scrollTo(0, 0); document.body.classList.add("boardview"); setRightTab("deck"); drawScreen(); drawBoard(); }
+    say(`${stick.sharedBy ? `Shared by ${stick.sharedBy} · ` : ""}${plural(tracks.length, "track")} — tap a track to load, or press AUTO PLAY.`, true);
+  } catch (e) { setStickStatus("Couldn't open shared playlist: " + e.message, "bad"); }
+}
+
 $("cloudBtn").onclick = async () => { (await whoami()) ? openCloud() : openAuth("cloud"); };
 
 /* ---------------- Cloud account ---------------- */
 const AUTH_INTRO = "Your cloud copy is private to you — sign in to open it. Sticks you plug in while signed in back themselves up.";
 const AUTH_INTRO_BACKUP = "Create a free account and this stick keeps a private cloud copy of itself — hashing and uploading start in the background as soon as you're in.";
+const AUTH_INTRO_SHARE = "Sign in to your cloud account to create a shareable playlist URL that anyone can play without an account.";
 function openAuth(why = "") {
   authWhy = why;
-  $("authIntro").textContent = why === "backup" ? AUTH_INTRO_BACKUP : AUTH_INTRO;
+  $("authIntro").textContent = why === "backup" ? AUTH_INTRO_BACKUP : why === "share" ? AUTH_INTRO_SHARE : AUTH_INTRO;
   const signed = !!me;
   $("authForm").hidden = signed; $("authAcct").hidden = !signed;
   $("authStatus").textContent = ""; $("acctStatus").textContent = "";
@@ -1539,7 +1629,8 @@ async function signIn(action) {
   try {
     me = (await cloudApi("", { action, username: $("authUser").value.trim(), password: $("authPass").value })).user;
     paintAccount(); $("authDlg").close();
-    if (stick && !stick.cloud && authWhy !== "cloud") cloudBackup(stick);   // a real stick is open: start its backup
+    if (authWhy === "share") shareCurrentPlaylist();
+    else if (stick && !stick.cloud && authWhy !== "cloud") cloudBackup(stick);   // a real stick is open: start its backup
     else openCloud();                                                      // nothing open (or they asked for the cloud): straight into their library
   } catch (e) { st.textContent = e.message; st.className = "status bad"; }
 }
@@ -1792,7 +1883,7 @@ function loadTags() { try { tags = JSON.parse(localStorage.getItem(tagsKey()) ||
 function saveTags() { localStorage.setItem(tagsKey(), JSON.stringify(tags)); }
 function trackIndex() {
   if (!allTracks) {
-    allTracks = JSON.parse(web.browse(JSON.stringify({ cat: "track" }))).rows;
+    allTracks = stick?.shared ? [...stick.sharedTracks] : JSON.parse(web.browse(JSON.stringify({ cat: "track" }))).rows;
     allTracks.byId = new Map(allTracks.map(t => [t.id, t]));
   }
   return allTracks;
@@ -1839,6 +1930,7 @@ function level(req) {
   let L;
   if (req.cat === "search") L = { req, title: "SEARCH", sorted: true, search: true, query: req.query || "" };
   else if (req.cat === "tags") L = { req, title: "TAG LIST", sorted: false, tags: true };
+  else if (stick?.shared) L = { req: {}, title: stick.label, base: stick.sharedTracks || [], sorted: false };
   else {
     const d = JSON.parse(web.browse(JSON.stringify(req)));
     if (!req.cat) d.rows.push({ t: "cat", label: "SEARCH", go: { cat: "search" } }, { t: "cat", label: "TAG LIST", go: { cat: "tags" } });
@@ -1889,10 +1981,16 @@ function drawScreen() {
   $("xlist").classList.toggle("search", !!L.search && !summaryOpen);
   $("xpos").textContent = L.rows.length > rowsShown ? `${L.cur + 1}/${L.rows.length}` : "";
   if (summaryOpen) {
-    const s = JSON.parse(web.summary());
-    $("xlist").innerHTML = `<div class="xsum"><b>${esc(stick.label)}</b><br>${plural(s.tracks, "track")} · ${plural(s.playlists, "playlist")} · ${plural(s.folders, "folder")}<br>${s.hours.toLocaleString()} hours · ${plural(s.artists, "artist")} · ${plural(tags.length, "tagged track")}<br><span style="color:#8a8a93">Press Back or Enter to return.</span></div>`;
+    if (stick?.shared) {
+      const ts = stick.sharedTracks || [], hrs = (ts.reduce((a, t) => a + (t.time || 0), 0) / 3600).toFixed(1);
+      $("xlist").innerHTML = `<div class="xsum"><b>${esc(stick.label)}</b><br>${stick.sharedBy ? `Shared by ${esc(stick.sharedBy)} · ` : ""}${plural(ts.length, "track")} · ${hrs} hours<br><span style="color:#8a8a93">Press Back or Enter to return.</span></div>`;
+    } else {
+      const s = JSON.parse(web.summary());
+      $("xlist").innerHTML = `<div class="xsum"><b>${esc(stick.label)}</b><br>${plural(s.tracks, "track")} · ${plural(s.playlists, "playlist")} · ${plural(s.folders, "folder")}<br>${s.hours.toLocaleString()} hours · ${plural(s.artists, "artist")} · ${plural(tags.length, "tagged track")}<br><span style="color:#8a8a93">Press Back or Enter to return.</span></div>`;
+    }
     return;
   }
+  updateShareBtn();
   if (L.cur < L.top) L.top = L.cur;
   if (L.cur >= L.top + rowsShown) L.top = L.cur - rowsShown + 1;
   const slice = L.rows.slice(L.top, L.top + rowsShown);
@@ -1957,6 +2055,7 @@ function trackMenu(r) {
 }
 function mainMenu() {
   const L = here(), items = [], onOff = v => v ? "On" : "Off";
+  if (shareableList()) items.push(["Share playlist URL", shareCurrentPlaylist]);
   if (!deckView && hasTracks(L)) items.push([`Sort: ${(SORTS.find(s => s[0] === L.sort) || SORTS[0])[1]}`, () => openMenu("Sort by", SORTS.map(([k, label]) => [label + (k === L.sort ? "  ✓" : ""), () => { L.sort = k; refresh(L); drawScreen(); }]))]);
   items.push([auto.on ? "Stop auto play" : "Auto play this list", () => $("autoBtn").click()]);
   if (!NARROW.matches) items.push([boardOpen() ? "Zoom in on the screen" : "Zoom out", () => boardOpen() ? closeBoard() : openBoard()]);
@@ -2316,6 +2415,7 @@ for (const k in PARAMS) drawKnobs(k);
 const b64 = s => s ? Uint8Array.from(atob(s), c => c.charCodeAt(0)) : null;
 const dataCache = new Map();
 async function deckData(t) {        // cues, beat grid and waveforms from the stick's analysis files
+  if (stick?.shared) return { available: false };
   const key = (stick?.name || "") + "|" + t.id;   // track numbers repeat from one stick to the next
   if (dataCache.has(key)) return dataCache.get(key);
   let d = { available: false };
@@ -3144,9 +3244,11 @@ const setStickStatus = (text, cls = "") => { const el = stick ? $("checkStatus")
   const h2 = await idbGet("stick2").catch(() => null);
   if (h2 && h2 !== "cloud" && !ports[2] && (await h2.queryPermission({ mode: "read" }).catch(() => "")) === "granted") { ports[2] = { handle: h2, name: h2.name }; paintPorts(); }
 })();
-// Reopen the stick from last time. Chrome keeps access for sticks you allowed; otherwise one click asks again.
-// "cloud" reopens the cloud library.
+// Reopen the stick from last time, or open a shared playlist URL (no account required).
 (async () => {
+  const sp = new URLSearchParams(location.search);
+  const shared = sp.get("playlist") || sp.get("p");
+  if (shared) return openSharedPlaylist(shared);
   const h = await idbGet("stick").catch(() => null);
   if (!h) return;
   if (h === "cloud") return openCloud().catch(() => {});
@@ -4287,7 +4389,7 @@ async function stickTool(name, args) {
 }
 async function ejectStick() {
   if (!stick) return;
-  const name = stick.label, isCloud = stick.cloud;
+  const name = stick.label, isCloud = stick.cloud, isShared = !!stick.shared;
   if (backup) { backup.cancelled = true; $("cloudUpl").hidden = true; }
   clearTimeout(authTimer);
   stopAutoplay(); closeBoard();
@@ -4297,6 +4399,11 @@ async function ejectStick() {
   showPal(false); document.body.classList.remove("hasstick"); setBg(BG_DEFAULT, false); document.querySelector("header").append(document.querySelector(".bgpick"));
   $("stickChip").hidden = true; $("stickChip").classList.remove("on"); $("workspace").hidden = true; $("connect").hidden = false; $("reopenBtn").hidden = true;
   if (canBoardHome()) openBoard();
+  if (isShared) {
+    const u = new URL(location.href); u.searchParams.delete("playlist"); u.searchParams.delete("p");
+    history.replaceState(null, "", u.pathname + u.search + u.hash);
+    setStickStatus(`Closed shared playlist “${name}”.`, "ok"); return;
+  }
   if (isCloud) { setStickStatus(`${name} closed — it's still in the cloud for next time.`, "ok"); return; }
   setStickStatus(`${name} is closed. Eject it on your computer before unplugging it.`, "ok");
   $("ejectName").textContent = name; $("ejectDlg").showModal();
