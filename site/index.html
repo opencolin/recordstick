@@ -2223,7 +2223,7 @@ $("bigBtn").onclick = () => {
     document.exitFullscreen?.().catch(() => {});
     screen.orientation?.unlock?.();
   } else {
-    const target = boardOpen() ? board : $("workspace");
+    const target = boardOpen() ? (isMobileDeck() ? document.documentElement : board) : $("workspace");
     const req = target.requestFullscreen || target.webkitRequestFullscreen;
     Promise.resolve(req?.call(target)).then(() => { if (isMobileDeck()) screen.orientation?.lock?.("landscape").catch(() => {}); })
       .catch(() => { if (isMobileDeck()) screen.orientation?.lock?.("landscape").catch(() => {}); });
@@ -2234,6 +2234,7 @@ const redrawDecks = () => requestAnimationFrame(() => { drawOverview(1); drawOve
 document.addEventListener("fullscreenchange", () => {
   $("bigBtn").title = document.fullscreenElement ? "Leave full screen" : "Full screen";
   if ($("rsFull")) $("rsFull").textContent = document.fullscreenElement ? "Leave full screen" : "Full screen"; redrawDecks();
+  syncMobileDeck();
   requestAnimationFrame(fitChat);
 });
 // The chat sidebar runs exactly as tall as the XDJ beside it (side by side only; stacked on narrow windows).
@@ -3151,7 +3152,7 @@ const isMobileDeck = () => Math.min(innerWidth, innerHeight) <= 560 || (matchMed
 const canUseBoard = () => !NARROW.matches || isMobileDeck();
 function syncMobileDeck() {
   const active = boardOpen() && isMobileDeck();
-  const rot = active && innerHeight > innerWidth;
+  const rot = active && innerHeight > innerWidth && document.fullscreenElement !== board;
   document.body.classList.toggle("mobile-deck", active);
   document.body.classList.toggle("mobile-rot90", rot);
   if (active) screen.orientation?.lock?.("landscape").catch(() => {});
