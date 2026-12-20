@@ -2805,7 +2805,7 @@ function drawWaves() {               // the deck display: a zoomed waveform that
         ctx.fillStyle = q.color || HOTCUE[q.slot] || "#2ecc40"; ctx.fillRect(Math.round(x), 0, Math.max(2, Math.round(W / 400)), H);
       }
     } else if (decks[n].track) {
-      ctx.fillStyle = "#555"; ctx.font = `${Math.round(H * .14)}px system-ui`; ctx.fillText("No waveform (no analysis file)", 10, H - 10);
+      drawWaveFallback(ctx, W, H, n);
     }
     ctx.fillStyle = "#fff"; ctx.fillRect(Math.round(W / 2) - 1, 0, 2, H);
   }
@@ -2814,6 +2814,106 @@ function drawWaves() {               // the deck display: a zoomed waveform that
     + `<span class="wfl">PARAMETER</span><span class="wfv">${bpm.toFixed(1)}<small>BPM</small></span><span class="wfv">${Math.round(60000 / bpm * beats[0])}<small>ms</small></span>`
     + `<span class="wfv">${beats[1]}<small>BEAT</small></span><span class="wfa${auto.on ? " on" : ""}">AUTO PLAY</span>`;
   if ($("wfx").innerHTML !== fxHtml) $("wfx").innerHTML = fxHtml;
+}
+const waveCache = new Map();
+const MAX_WAVE_DECODE_BYTES = 120 * 1024 * 1024;
+let waveFreqBuf = null;
+function drawWaveFallback(ctx, W, H, n) {
+  const mid = H / 2, a = audioOf(n), state = decks[n].waveState;
+  ctx.fillStyle = "#1b2838"; ctx.fillRect(0, mid - 1, W, 2);
+  if (state === "fallback" && mix?.[n]?.meter && !a.paused) {
+    const m = mix[n].meter;
+    if (!waveFreqBuf || waveFreqBuf.length !== m.frequencyBinCount) waveFreqBuf = new Uint8Array(m.frequencyBinCount);
+    m.getByteFrequencyData(waveFreqBuf);
+    const bars = 64, usable = Math.min(waveFreqBuf.length, 192), step = Math.max(1, Math.floor(usable / bars));
+    const bw = W / bars;
+    for (let i = 0; i < bars; i++) {
+      let sum = 0;
+      for (let j = 0; j < step; j++) sum += waveFreqBuf[i * step + j];
+      const v = sum / (step * 255), bh = v * (H * .44);
+      if (bh < 1) continue;
+      ctx.fillStyle = waveMode === "rgb"
+        ? (i < bars * .25 ? "rgb(252,72,36)" : i < bars * .6 ? "rgb(72,216,108)" : "rgb(72,168,255)")
+        : BLUE(Math.min(7, Math.floor(i / bars * 8)));
+      ctx.fillRect(Math.round(i * bw), mid - bh, Math.max(1, Math.ceil(bw) - 1), bh * 2);
+    }
+    return;
+  }
+  const len = duration(n);
+  if (len > 0) {
+    const pct = Math.min(1, Math.max(0, a.currentTime / len));
+    ctx.fillStyle = "#2d6cdf"; ctx.fillRect(0, mid - 1, Math.round(W * pct), 2);
+  }
+  ctx.fillStyle = "#6c7a8e"; ctx.font = `${Math.max(11, Math.round(H * .13))}px system-ui`;
+  ctx.fillText(state === "loading" ? "Analyzing waveform…" : "Live audio", 10, H - 10);
+}
+async function synthWaveform(blob, key) {
+  if (key && waveCache.has(key)) return waveCache.get(key);
+  if (!blob || blob.size > MAX_WAVE_DECODE_BYTES) return null;
+  const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  if (!OfflineCtx) return null;
+  try {
+    const ab = await blob.arrayBuffer();
+    const ctx = new OfflineCtx(1, 1, 44100);
+    const buf = await new Promise((res, rej) => {
+      const p = ctx.decodeAudioData(ab, res, rej);
+      if (p && typeof p.then === "function") p.then(res, rej);
+    });
+    const sr = buf.sampleRate, len = buf.length, chs = buf.numberOfChannels;
+    if (!len || !buf.duration) return null;
+    const ch0 = buf.getChannelData(0), ch1 = chs > 1 ? buf.getChannelData(1) : null;
+    const cols = Math.max(1, Math.ceil(buf.duration * 150)), step = len / cols;
+    const peaks = new Float32Array(cols), loArr = new Float32Array(cols), midArr = new Float32Array(cols), hiArr = new Float32Array(cols);
+    const stride = Math.max(1, Math.floor(step / 64)), effSr = sr / stride;
+    const aLo = Math.min(0.95, 1 - Math.exp(-2 * Math.PI * 250 / effSr));
+    const aMid = Math.min(0.95, 1 - Math.exp(-2 * Math.PI * 2500 / effSr));
+    let lp = 0, mp = 0, maxPk = 0.001;
+    for (let i = 0; i < cols; i++) {
+      const s0 = Math.floor(i * step), s1 = Math.min(len, Math.max(s0 + 1, Math.floor((i + 1) * step)));
+      let pk = 0, loS = 0, mdS = 0, hiS = 0;
+      for (let s = s0; s < s1; s += stride) {
+        const v = ch1 ? (ch0[s] + ch1[s]) * 0.5 : ch0[s];
+        const av = v < 0 ? -v : v;
+        if (av > pk) pk = av;
+        lp += aLo * (v - lp);
+        const hp = v - lp;
+        mp += aMid * (hp - mp);
+        const hi = hp - mp;
+        loS += lp < 0 ? -lp : lp;
+        mdS += mp < 0 ? -mp : mp;
+        hiS += hi < 0 ? -hi : hi;
+      }
+      peaks[i] = pk; loArr[i] = loS; midArr[i] = mdS; hiArr[i] = hiS;
+      if (pk > maxPk) maxPk = pk;
+    }
+    const blue = new Uint8Array(cols), color = new Uint8Array(cols * 2);
+    const norm = maxPk * 0.96;
+    for (let i = 0; i < cols; i++) {
+      const h = Math.min(31, Math.round(Math.min(1, peaks[i] / norm) * 31));
+      const lo = loArr[i], md = midArr[i], hi = hiArr[i], tot = lo + md + hi + 1e-6;
+      const w = Math.min(7, Math.floor(Math.min(1, (hi * 1.9 + md * 0.55) / tot) * 7.99));
+      blue[i] = (w << 5) | h;
+      const bMax = Math.max(lo, md * 1.15, hi * 1.6, 1e-6);
+      const r3 = Math.min(7, Math.round(Math.min(1, lo / bMax) * 7));
+      const g3 = Math.min(7, Math.round(Math.min(1, (md * 1.15) / bMax) * 7));
+      const b3 = Math.min(7, Math.round(Math.min(1, (hi * 1.6) / bMax) * 7));
+      const v16 = (r3 << 13) | (g3 << 10) | (b3 << 7) | (h << 2);
+      color[i * 2] = v16 >> 8; color[i * 2 + 1] = v16 & 255;
+    }
+    const preview = new Uint8Array(400);
+    for (let x = 0; x < 400; x++) {
+      const i0 = Math.floor(x / 400 * cols), i1 = Math.max(i0 + 1, Math.floor((x + 1) / 400 * cols));
+      let best = 0;
+      for (let i = i0; i < i1; i++) if ((blue[i] & 31) >= (best & 31)) best = blue[i];
+      preview[x] = best;
+    }
+    const out = { blue, color, preview };
+    if (key) {
+      if (waveCache.size >= 32) waveCache.delete(waveCache.keys().next().value);
+      waveCache.set(key, out);
+    }
+    return out;
+  } catch { return null; }
 }
 async function fileOnStick(path) {
   const parts = path.replace(/^\//, "").split("/"), name = parts.pop();
@@ -2878,7 +2978,7 @@ async function coverOf(file) {
 }
 async function load(n, t) {
   const d = decks[n], a = audioOf(n);
-  activeDeck = n; d.track = t; d.data = null; d.cue = null; say("");
+  activeDeck = n; d.track = t; d.data = null; d.cue = null; d.waveState = "loading"; say("");
   if (n === 2 && boardOpen() && $("bright")) setRightTab("deck");   // deck 2 takes the right-hand column; the ChatXDJ button on the board brings the chat back
   if (d.art) URL.revokeObjectURL(d.art); d.art = null;
   if (!sync[n]) setRate(n, deckRate(n));
@@ -2886,15 +2986,20 @@ async function load(n, t) {
   a.pause(); a.removeAttribute("src"); a.load();
   if (!auto.on && !menu && !info) deckView = true;   // like the hardware: loading a track returns to the waveform screen
   drawDeck(1); drawDeck(2); drawOverview(n); drawScreen();
-  deckData(t).then(data => {
+  const dataP = deckData(t).then(data => {
     if (d.track !== t) return;
     d.data = data;
+    if (data?.available && (data.blue || data.color)) d.waveState = "ready";
     if (a.src && a.paused && a.currentTime === 0 && d.cue == null) a.currentTime = cuePoint(n);   // park on the first memory cue
     drawOverview(n); drawWaves(); drawDeck(n);
   });
   let file;
   try { file = await fileOnStick(t.path); }
-  catch { say(`Deck ${n}: ${stick?.cloud ? "couldn't download this file from the cloud copy" : "the browser can't open this file on the stick (hidden characters in its name, or it's missing)"}.`); return; }
+  catch {
+    if (d.track === t) { d.waveState = "fallback"; drawWaves(); }
+    say(`Deck ${n}: ${stick?.cloud ? "couldn't download this file from the cloud copy" : "the browser can't open this file on the stick (hidden characters in its name, or it's missing)"}.`);
+    return;
+  }
   if (d.track !== t) return;
   coverOf(file).then(u => { if (d.track === t) { d.art = u; drawDeck(n); } else if (u) URL.revokeObjectURL(u); });
   let blob = file;
@@ -2902,13 +3007,40 @@ async function load(n, t) {
   const head = new Uint8Array(await file.slice(0, 12).arrayBuffer());
   if (isAiff(head)) {
     try { blob = new Blob([aiffToWav(new Uint8Array(await file.arrayBuffer()))], { type: "audio/wav" }); }
-    catch (e) { say(`Deck ${n}: couldn't read this AIFF file (${e.message}).`); return; }
+    catch (e) {
+      if (d.track === t) { d.waveState = "fallback"; drawWaves(); }
+      say(`Deck ${n}: couldn't read this AIFF file (${e.message}).`);
+      return;
+    }
     if (d.track !== t) return;
   }
   if (d.url) URL.revokeObjectURL(d.url);
   d.url = URL.createObjectURL(blob); a.src = d.url; applySync();
   // Like the player: a loaded track waits at its cue point for PLAY.
   a.addEventListener("loadedmetadata", () => { if (d.track === t && a.paused) { a.currentTime = cuePoint(n); drawDeck(n); drawWaves(); } }, { once: true });
+  dataP.then(async () => {
+    if (d.track !== t) return;
+    if (d.data?.available && (d.data.blue || d.data.color)) return;
+    const key = (stick?.name || "") + "|" + (t.path || t.id);
+    d.waveState = "loading"; drawWaves();
+    const gen = await synthWaveform(blob, key);
+    if (d.track !== t) return;
+    if (gen) {
+      d.data = {
+        ...(d.data || {}),
+        available: true, generated: true,
+        blue: gen.blue, color: gen.color, preview: gen.preview,
+        beats: d.data?.beats || [],
+        hot_cues: d.data?.hot_cues || [],
+        memory_cues: d.data?.memory_cues || [],
+      };
+      d.waveState = "ready";
+      drawOverview(n); drawWaves(); drawDeck(n);
+    } else {
+      d.waveState = "fallback";
+      drawWaves();
+    }
+  });
 }
 /* BEAT SYNC: the synced deck follows the other one. Its tempo is set to the other deck's BPM (playing rate, pitch kept,
    like MASTER TEMPO; half or double time when the BPMs are far apart), and when it starts or syncs while the other deck
