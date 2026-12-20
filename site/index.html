@@ -2505,7 +2505,7 @@ const fitChat = () => {
   const sc = $("xdj").querySelector(".xscreen");
   if (!wide.matches || boardOpen() || $("workspace").hidden) {
     $("chatSide").style.height = "";
-    if (!boardOpen()) sc.style.removeProperty("--rows");
+    sc.style.removeProperty("--rows");
     return;
   }
   $("chatSide").style.height = "";
@@ -3593,6 +3593,7 @@ function openBoard(force = false) {
   board ||= buildBoard();
   scrollTo(0, 0); document.body.classList.add("boardview");
   board.hidden = false; $("bscreen").append($("xdj")); $("xdj").classList.add("inboard");
+  $("xdj").querySelector(".xscreen").style.removeProperty("--rows");
   $("bright").append($("chatSide")); setRightTab(stick && !isMobilePhone() ? localStorage.getItem("dj4eva-righttab") || "chat" : "deck");   // mobile & no-stick: DECK 2
   setLeftTab("deck");   // deck 1 always shows
   $("bgSlot").prepend(document.querySelector(".bgpick")); $("viewSlot").prepend($("bigBtn")); 
