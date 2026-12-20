@@ -502,7 +502,7 @@ body.hasstick > header{display:none}
   body.hasstick main > .chatside{align-self:center}
 }
 @media (max-width:820px){.steps{grid-template-columns:1fr}}
-@media (max-width:820px){main{grid-template-columns:1fr;grid-template-rows:none;flex:none}main > .screenpane{min-height:auto}.xtransport{grid-template-columns:1fr 1fr}.xfader{grid-column:1/-1;grid-row:2}.xtdeck{flex-wrap:wrap;row-gap:8px}.screenpane{container-type:inline-size}.xdj.big{width:100%}.chatside{display:contents}.chatside .stickhead{order:-1;position:sticky;top:0;z-index:10;background:#18181b;border-radius:12px}.chatside .panel.chat{min-height:60vh}#backupPanel{max-height:none}}
+@media (max-width:820px){main{grid-template-columns:1fr;grid-template-rows:none;flex:none;row-gap:0}main > .screenpane{min-height:auto}.xtransport{grid-template-columns:1fr 1fr}.xfader{grid-column:1/-1;grid-row:2}.xtdeck{flex-wrap:wrap;row-gap:8px}.screenpane{container-type:inline-size}.xdj.big{width:100%}.chatside{display:contents}.chatside > :not(.stickhead){margin-top:14px}.chatside .stickhead{order:-1;position:sticky;top:0;z-index:10;background:var(--bg)}.chatside .panel.chat{min-height:60vh}#backupPanel{max-height:none}}
 /* The corner button (under TRACK FILTER) and the full board it opens. */
 .xdj.inboard .xtransport{display:none}
 /* Homepage on a computer: the board, with its player screen asking for the stick. */
