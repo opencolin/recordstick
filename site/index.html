@@ -2873,9 +2873,11 @@ async function synthWaveform(blob, key) {
       const s0 = Math.floor(i * step), s1 = Math.min(len, Math.max(s0 + 1, Math.floor((i + 1) * step)));
       let pk = 0, loS = 0, mdS = 0, hiS = 0;
       for (let s = s0; s < s1; s += stride) {
-        const v = ch1 ? (ch0[s] + ch1[s]) * 0.5 : ch0[s];
-        const av = v < 0 ? -v : v;
+        const l = ch0[s], r = ch1 ? ch1[s] : l;
+        const al = l < 0 ? -l : l, ar = r < 0 ? -r : r;
+        const av = al > ar ? al : ar;
         if (av > pk) pk = av;
+        const sum = (l + r) * 0.5, v = (sum < 0 ? -sum : sum) >= av * 0.25 ? sum : (al >= ar ? l : r);
         lp += aLo * (v - lp);
         const hp = v - lp;
         mp += aMid * (hp - mp);
