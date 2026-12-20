@@ -3148,7 +3148,7 @@ function homeContentBack() {
 // Below 900px on desktop the board's three columns don't fit, so narrow desktop windows stay on the screen and chat.
 // Phones get the dedicated fullscreen landscape mobile deck (and force 90deg landscape when held in portrait).
 const NARROW = matchMedia("(max-width:899px)");
-const isMobileDeck = () => (matchMedia("(pointer: coarse)").matches || matchMedia("(any-pointer: coarse)").matches || navigator.maxTouchPoints > 0) && Math.min(innerWidth, innerHeight) <= 700;
+const isMobileDeck = () => matchMedia("(pointer: coarse)").matches && Math.min(innerWidth, innerHeight) <= 700 && Math.max(innerWidth, innerHeight) <= 1024;
 const canUseBoard = () => !NARROW.matches || isMobileDeck();
 function syncMobileDeck() {
   const active = boardOpen() && isMobileDeck();
