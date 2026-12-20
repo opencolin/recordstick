@@ -987,7 +987,7 @@ body:is(.finish-white,.finish-gold) .board #chatSide textarea,body:is(.finish-wh
 </style>
 </head>
 <body>
-<div class="banner" id="unsupported" hidden>This needs Chrome, Edge, Brave, Arc or Opera on a computer. Safari, Firefox and phones can't open a USB stick from a web page.</div>
+<div class="banner" id="unsupported" hidden>Opening a USB stick needs Chrome, Edge, Brave, Arc or Opera on a computer. Safari, Firefox and phones can't do it — a cloud library plays anywhere.</div>
 <header>
   <a class="logo" href="/" aria-label="recordstick home">
     <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="currentColor"/><circle cx="16" cy="16" r="9" fill="none" stroke="#ee3b24" stroke-width="2"/><circle cx="16" cy="16" r="3" fill="#ee3b24"/></svg>
@@ -1009,7 +1009,9 @@ body:is(.finish-white,.finish-gold) .board #chatSide textarea,body:is(.finish-wh
       <div class="connect-cta">
       <button class="huge" id="connectBtn">Select your USB</button>
       <button class="huge ghost" id="reopenBtn" hidden></button>
+      <button class="huge ghost" id="cloudBtn">Open my cloud library</button>
     </div>
+      <form id="cloudForm" hidden><input id="cloudPass" type="password" autocomplete="current-password" placeholder="Library passphrase" aria-label="Library passphrase"><button class="huge">Sign in</button></form>
       <p class="status bad" id="connectStatus"></p>
       <figure class="pickhint" aria-label="In the window that opens, pick your USB drive under Locations, then click Select">
         <div class="ph-win">
@@ -1031,7 +1033,7 @@ body:is(.finish-white,.finish-gold) .board #chatSide textarea,body:is(.finish-wh
 
   <div class="why">
     <ul class="w-points">
-      <li><b>Right in your browser</b>Nothing to install. Your music never leaves your computer.</li>
+      <li><b>Right in your browser</b>Nothing to install. Your music stays yours: the stick is read on this computer, and a cloud copy — if you make one — is private to you.</li>
       <li><b>Made for CDJs and XDJs</b>Reads any stick you export from rekordbox for Pioneer players.</li>
       <li><b>Asks before it writes</b>Backs up first, checks every change, and puts the backup back if anything is off.</li>
     </ul>
@@ -1278,15 +1280,17 @@ async function openStick(handle, analyze = false) {
   const files = new Map(JSON.parse(web.track_files()).map(t => [t.id, t]));
   let hasOneLibrary = false;
   try { await rb.getFileHandle("exportLibrary.db"); hasOneLibrary = true; } catch {}
-  stick = { handle, name: handle.name, label: localStorage.getItem("dj4eva-label:" + handle.name) || handle.name, root, sha: await sha256(bytes), files, hasOneLibrary, overview };
+  stick = { handle, name: handle.name, label: localStorage.getItem("dj4eva-label:" + handle.name) || handle.name, root, sha: await sha256(bytes), files, hasOneLibrary, overview, cloud: !!handle.cloud };
   const pn = wantPort || activePort; wantPort = null; ports[pn] = { handle, name: handle.name }; activePort = pn;
-  await idbPut(pn === 2 ? "stick2" : "stick", handle); paintPorts();
+  await idbPut(pn === 2 ? "stick2" : "stick", handle.cloud ? "cloud" : handle); paintPorts();   // a virtual handle can't be stored — "cloud" means reopen via sign-in
   $("stickChip").classList.add("on");
   $("stickChip").hidden = false; $("connect").hidden = true; $("workspace").hidden = false;
   document.body.classList.add("hasstick"); setBg(myBg(), false); (boardOpen() ? $("bgSlot") : document.querySelector(".stickhead")).append(document.querySelector(".bgpick"));   // About stays in the hidden top bar
   (boardOpen() ? $("viewSlot") : document.querySelector(".stickhead"))[boardOpen() ? "prepend" : "append"]($("bigBtn"));
-  $("stickLabel").textContent = stick.label; $("renameBtn").hidden = false;
-  $("pickBtn").textContent = "Eject"; $("pickBtn").title = "Close this stick here; then eject it on your computer";
+  $("stickLabel").textContent = stick.label; $("renameBtn").hidden = stick.cloud;
+  $("backupBtn").hidden = stick.cloud;
+  $("pickBtn").textContent = stick.cloud ? "Close" : "Eject";
+  $("pickBtn").title = stick.cloud ? "Close the cloud library" : "Close this stick here; then eject it on your computer";
   renderPlaylists();
   renderBackups();
   updateSave();
@@ -1296,7 +1300,7 @@ async function openStick(handle, analyze = false) {
   else if (!messages.length) renderWelcome();                            // no automatic rundown: the questions wait for a tap
   if (innerWidth >= 900 && !boardOpen()) openBoard();                    // the full board is the default view
   else if (boardOpen()) { syncHome(); scrollTo(0, 0); document.body.classList.add("boardview"); setRightTab("chat"); drawScreen(); drawBoard(); }   // a stick just opened: the chat comes up
-  const s = stick; setTimeout(() => warmStick(s), 1500);
+  const s = stick; if (!s.cloud) setTimeout(() => warmStick(s), 1500);   // the cloud copy is read-only; the warmup's cue scan would download every analysis file
 }
 // Deck finish: black (default), white or gold. Kept on this computer.
 function setFinish(f) {
@@ -1348,7 +1352,7 @@ function paintPorts() {
     const p = ports[n], on = !!p, act = on && !!stick && activePort === n;
     el.toggleAttribute("data-on", on); el.toggleAttribute("data-active", act);
     el.querySelector(".bmp-slot").title = !on ? "Click to open a drive or folder here" : act ? `${p.name}: the music source now` : `${p.name}: click to use it as the music source`;
-    el.querySelector(".bmp-stop").title = !on ? "Nothing in this port" : act ? "USB STOP: close this stick so you can unplug it" : "USB STOP: let go of this stick";
+    el.querySelector(".bmp-stop").title = !on ? "Nothing in this port" : p.handle.cloud ? "USB STOP: close the cloud library" : act ? "USB STOP: close this stick so you can unplug it" : "USB STOP: let go of this stick";
   }
 }
 async function portClick(n) {
@@ -1364,8 +1368,125 @@ async function portClick(n) {
 async function portStop(n) {
   const p = ports[n]; if (!p) return;
   if (stick && activePort === n) return ejectStick();
-  ports[n] = null; await idbPut(n === 2 ? "stick2" : "stick", null).catch(() => {}); paintPorts(); say(`${p.name} is let go. Eject it on your computer before unplugging it.`);
+  ports[n] = null; await idbPut(n === 2 ? "stick2" : "stick", null).catch(() => {}); paintPorts(); say(p.handle.cloud ? `${p.name} is closed.` : `${p.name} is let go. Eject it on your computer before unplugging it.`);
 }
+
+/* ---------------- The cloud library ----------------
+   The stick's copy in R2 (CLOUD-PLAN.md): a read-only "folder handle" built from the manifest, so openStick and
+   every file read works unchanged. getFile() downloads the whole file through a 1-hour signed link and keeps it
+   in the browser's private storage, so playing it again is instant. The handles have no createWritable: anything
+   that misses a cloud check fails instead of writing. */
+let cloud = null;    // { made, byPath: Map(NFC path -> {key,size,sha256,orig}), dirs: Map(dir -> {dirs,files}) }
+const cloudInflight = new Map();   // path -> Promise<File>, so the same track isn't downloaded twice
+
+async function cloudApi(q = "") {
+  const r = await fetch("/api/library" + q);
+  if (r.status === 401) return { signed_in: false };
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).message || `the library server said ${r.status}`);
+  return r.json();
+}
+
+// The manifest's paths are the filesystem's; the pdb's may use a different Unicode form. Everything is
+// looked up in NFC, with the manifest's original path sent back for the signed link.
+function cloudIndex(m) {
+  const byPath = new Map(), dirs = new Map();
+  const at = p => { let d = dirs.get(p); if (!d) dirs.set(p, d = { dirs: new Set(), files: new Set() }); return d; };
+  at("/");
+  for (const [orig, e] of Object.entries(m.files || {})) {
+    const path = orig.normalize("NFC"), parts = path.split("/").slice(1);
+    byPath.set(path, { ...e, orig });
+    for (let i = 0; i < parts.length; i++)
+      (i === parts.length - 1 ? at("/" + parts.slice(0, i).join("/")).files : at("/" + parts.slice(0, i).join("/")).dirs).add(parts[i]);
+  }
+  return { byPath, dirs, made: m.made };
+}
+
+const cloudNotFound = name => { const e = new Error(`"${name}" isn't in the cloud copy`); e.name = "NotFoundError"; return e; };
+function cloudDir(path) {
+  const here = () => cloud.dirs.get(path) || { dirs: new Set(), files: new Set() };
+  const child = n => (path === "/" ? "" : path) + "/" + n.normalize("NFC");
+  const h = {
+    kind: "directory", path, cloud: true,
+    name: path === "/" ? "Cloud library" : path.split("/").pop(),
+    async getDirectoryHandle(n, { create } = {}) {
+      if (!create && here().dirs.has(n.normalize("NFC"))) return cloudDir(child(n));
+      throw cloudNotFound(n);
+    },
+    async getFileHandle(n, { create } = {}) {
+      if (!create && here().files.has(n.normalize("NFC"))) return cloudFileHandle(child(n));
+      throw cloudNotFound(n);
+    },
+    async *entries() { for (const n of here().dirs) yield [n, cloudDir(child(n))]; for (const n of here().files) yield [n, cloudFileHandle(child(n))]; },
+    async *values() { for await (const [, v] of h.entries()) yield v; },
+    async *keys() { for await (const [k] of h.entries()) yield k; },
+    queryPermission: async () => "granted",
+    requestPermission: async () => "granted",
+    isSameEntry: async o => !!o?.cloud && o.kind === "directory" && o.path === path,
+  };
+  return h;
+}
+function cloudFileHandle(path) {
+  return { kind: "file", path, cloud: true, name: path.split("/").pop(),
+    getFile: () => cloudFile(path),
+    isSameEntry: async o => !!o?.cloud && o.kind === "file" && o.path === path };
+}
+
+async function cloudFile(path) {
+  if (!cloudInflight.has(path)) {
+    const p = cloudDownload(path).finally(() => cloudInflight.delete(path));
+    cloudInflight.set(path, p);
+  }
+  return cloudInflight.get(path);
+}
+async function cloudDownload(path) {
+  const entry = cloud.byPath.get(path);
+  if (!entry) throw cloudNotFound(path);
+  let dir = null;                                // the download cache (this browser's private storage)
+  try { dir = await (await navigator.storage.getDirectory()).getDirectoryHandle("cloud", { create: true }); } catch {}
+  if (dir) try { return await (await dir.getFileHandle(entry.sha256)).getFile(); } catch {}
+  const { url, size } = await cloudApi("?path=" + encodeURIComponent(entry.orig));
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`the cloud copy refused the download (${r.status})`);
+  const total = size || entry.size || 0, big = total > 4 << 20;
+  if (!dir) return new File([await r.blob()], entry.orig.split("/").pop());    // no cache: play straight from the network
+  const w = await (await dir.getFileHandle(entry.sha256, { create: true })).createWritable();
+  let got = 0, shown = 0;
+  try {
+    for (const reader = r.body.getReader();;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      await w.write(value); got += value.length;
+      if (big && performance.now() - shown > 250) { shown = performance.now(); say(`Downloading from the cloud: ${Math.round(got / total * 100)}%`); }
+    }
+  } finally { await w.close(); }
+  if (big) say("");
+  return (await dir.getFileHandle(entry.sha256)).getFile();
+}
+
+async function openCloud() {
+  let me;
+  try { me = await cloudApi(""); }
+  catch (e) { return setStickStatus(e.message, "bad"); }
+  if (me.signed_in === false) { $("cloudForm").hidden = false; $("cloudPass").focus(); setStickStatus("Type your library passphrase."); return; }
+  setStickStatus("Reading the cloud copy…");
+  try {
+    const { url } = await cloudApi("?manifest=1");
+    const m = await (await fetch(url)).json();
+    cloud = cloudIndex(m);
+    await openStick(cloudDir("/"));
+    if (stick?.cloud) say(`Cloud copy made ${new Date(cloud.made).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })} — the USB stick is still the master copy.`, true);
+  } catch (e) { setStickStatus("The cloud library wouldn't open: " + e.message, "bad"); }
+}
+$("cloudBtn").onclick = () => openCloud();
+$("cloudForm").onsubmit = async e => {
+  e.preventDefault();
+  const r = await fetch("/api/library", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ passphrase: $("cloudPass").value }) });
+  const d = await r.json().catch(() => ({}));
+  $("cloudPass").value = "";
+  if (!r.ok) return setStickStatus(d.message || "Sign-in failed.", "bad");
+  $("cloudForm").hidden = true;
+  openCloud();
+};
 
 /* ---------------- Rename the stick ----------------
    A web page can't rename a drive, so this names the stick in recordstick (kept in this browser). The name the XDJ
@@ -2218,7 +2339,7 @@ async function load(n, t) {
   });
   let file;
   try { file = await fileOnStick(t.path); }
-  catch { say(`Deck ${n}: the browser can't open this file on the stick (hidden characters in its name, or it's missing).`); return; }
+  catch { say(`Deck ${n}: ${stick?.cloud ? "couldn't download this file from the cloud copy" : "the browser can't open this file on the stick (hidden characters in its name, or it's missing)"}.`); return; }
   if (d.track !== t) return;
   coverOf(file).then(u => { if (d.track === t) { d.art = u; drawDeck(n); } else if (u) URL.revokeObjectURL(u); });
   let blob = file;
@@ -2837,12 +2958,14 @@ const setStickStatus = (text, cls = "") => { const el = stick ? $("checkStatus")
 
 (async () => {    // what was in USB 2 last time: shown in its port, ready to click
   const h2 = await idbGet("stick2").catch(() => null);
-  if (h2 && !ports[2] && (await h2.queryPermission({ mode: "read" }).catch(() => "")) === "granted") { ports[2] = { handle: h2, name: h2.name }; paintPorts(); }
+  if (h2 && h2 !== "cloud" && !ports[2] && (await h2.queryPermission({ mode: "read" }).catch(() => "")) === "granted") { ports[2] = { handle: h2, name: h2.name }; paintPorts(); }
 })();
 // Reopen the stick from last time. Chrome keeps access for sticks you allowed; otherwise one click asks again.
+// "cloud" reopens the cloud library — the sign-in cookie decides whether that's silent or asks for the passphrase.
 (async () => {
   const h = await idbGet("stick").catch(() => null);
   if (!h) return;
+  if (h === "cloud") return openCloud().catch(() => {});
   const p = await h.queryPermission({ mode: "read" });
   if (p === "granted") return openStick(h, true).catch(() => {});
   $("reopenBtn").textContent = `Reopen ${h.name}`; $("reopenBtn").hidden = false;
@@ -2873,6 +2996,7 @@ const HIDDEN_CHARS = /[\u0080-\u009F­​-‏‪-‮⁠-⁤﻿]/;
 async function checkStick(limit = 20, quiet = false) {
   const s = stick;
   if (!s) return { error: "no stick open" };
+  if (s.cloud) return { error: "the cloud copy is a fixed snapshot — connect the USB stick to check its files" };
   if (!quiet && s.warm) await s.warm;   // the check that started when the stick opened: its answers are kept
   const cache = new Map(), t0 = performance.now();
   const dirOf = parts => { const k = parts.join("/"); if (!cache.has(k)) cache.set(k, dirAt(s.handle, parts).catch(() => null)); return cache.get(k); };
@@ -2998,7 +3122,7 @@ async function listBackups() {
 async function renderBackups() {
   if (!stick) return;
   const all = (await listBackups()).filter(b => b.manifest.stick === stick.name);
-  $("restoreBtn").hidden = !all.length;
+  $("restoreBtn").hidden = stick.cloud || !all.length;
   $("backupBtn").title = (all.length ? `Last saved ${new Date(all[0].manifest.made).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}. ` : "") + "Save a copy of the stick's rekordbox database on this computer";
   $("backups").innerHTML = all.slice(0, 12).map((b, i) => `<div class="backup"><span>${esc(new Date(b.manifest.made).toLocaleString())}<br><span class="muted">${esc(b.manifest.note || "")}</span></span>` +
     `<span><button class="small ghost" data-dl="${i}" title="Download this copy's export.pdb">Download</button> <button class="small" data-restore="${i}">Restore</button></span></div>`).join("");
@@ -3024,7 +3148,7 @@ $("backupBtn").onclick = async () => {
 // The .json file is what the app reads when the stick is connected again, on any computer.
 const CONVO_HTML = `${BRAND} conversation.html`, CONVO_JSON = `${BRAND} conversation.json`;
 const OTHER_CONVO_JSON = ["recordstick", "rekordstick", "DJ4EVA"].map(n => `${n} conversation.json`).filter(n => n !== CONVO_JSON);   // saved under the other name
-function updateSave() { $("saveChat").hidden = !stick || !messages.length; }
+function updateSave() { $("saveChat").hidden = !stick || stick.cloud || !messages.length; }
 async function readSaved(handle) {
   try {
     let fh = null;
@@ -3105,6 +3229,7 @@ ${body}
 }
 async function saveConversation() {
   if (!stick || !messages.length || busy) return;
+  if (stick.cloud) return say("Saving the conversation on the stick needs the USB stick connected — the cloud copy is read-only.");
   let exists = false; try { await stick.handle.getFileHandle(CONVO_JSON); exists = true; } catch {}
   const ok = await confirmChange(`Save this conversation on ${stick.name}?`,
     `<p>This puts two files at the top of the stick, next to the <code>PIONEER</code> folder:</p>
@@ -3224,6 +3349,7 @@ async function writeDbFile(name, bytes) {
 }
 
 async function changePlaylists(changes) {
+  if (stick?.cloud) return { written: false, error: "Playlist changes need the USB stick — the cloud copy is read-only. Connect the stick to change it." };
   let plan, one = null;
   try { plan = JSON.parse(web.plan_change(JSON.stringify(changes))); }
   catch (e) { return { error: pyErr(e), written: false }; }
@@ -3816,6 +3942,7 @@ async function preloadNext() {
       auto.nextAt = j;
       const p = decks[auto.deck].track && await planTransition(decks[auto.deck].track, auto.queue[j]);
       auto.plan = p && p.type !== "crossfade" ? p : null;
+      if (stick?.cloud && auto.queue[j + 1]?.path) cloudFile(auto.queue[j + 1].path).catch(() => {});   // and the one after, while there's time
       return;
     }
     auto.skipped.push(auto.queue[j].title);
@@ -3948,6 +4075,8 @@ async function deckTool(name, args) {
 // Stick tools the browser runs itself: backups, the pre-gig check, eject.
 const NEVER_PLAYABLE = [".ogg", ".opus", ".wma", ".ape", ".dsf", ".dff"];
 async function stickTool(name, args) {
+  if (stick?.cloud && ["backup_stick", "list_stick_backups", "restore_stick_backup", "ready_for_set", "eject_stick"].includes(name))
+    return { error: "You're on the cloud copy, which is read-only. Connect the USB stick for that." };
   if (name === "backup_stick") { const b = await backupStick(args.note || "asked in chat"); renderBackups(); return { backup: b.name, files: Object.keys(b.manifest.files), where: "this browser's storage for recordstick" }; }
   if (name === "list_stick_backups") return (await listBackups()).filter(b => b.manifest.stick === stick.name).map(b => ({ backup: b.name, made: b.manifest.made, note: b.manifest.note, files: Object.keys(b.manifest.files) }));
   if (name === "restore_stick_backup") {
@@ -3974,7 +4103,7 @@ async function stickTool(name, args) {
 }
 async function ejectStick() {
   if (!stick) return;
-  const name = stick.label;
+  const name = stick.label, isCloud = stick.cloud;
   stopAutoplay(); closeBoard();
   for (const n of [1, 2]) { const a = audioOf(n); a.pause(); a.removeAttribute("src"); a.load(); if (decks[n].url) URL.revokeObjectURL(decks[n].url); Object.assign(decks[n], { track: null, url: null, data: null, cue: null, previewing: false }); }
   await idbPut(activePort === 2 ? "stick2" : "stick", null).catch(() => {}); ports[activePort] = null;
@@ -3982,6 +4111,7 @@ async function ejectStick() {
   showPal(false); document.body.classList.remove("hasstick"); setBg(BG_DEFAULT, false); document.querySelector("header").append(document.querySelector(".bgpick"));
   $("stickChip").hidden = true; $("stickChip").classList.remove("on"); $("workspace").hidden = true; $("connect").hidden = false; $("reopenBtn").hidden = true;
   if (canBoardHome()) openBoard();
+  if (isCloud) { setStickStatus(`${name} closed — it's still in the cloud for next time.`, "ok"); return; }
   setStickStatus(`${name} is closed. Eject it on your computer before unplugging it.`, "ok");
   $("ejectName").textContent = name; $("ejectDlg").showModal();
 }
