@@ -9,7 +9,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0e0e10">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="apple-touch-icon" href="/img/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/img/icon-192.png">
 <title>recordstick: your USB stick, in the browser</title>
 <meta name="description" content="Open your rekordbox USB stick in the browser, use the free AI or add credits, and ask for themed sets, cue checks and playlist edits.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -808,11 +809,15 @@ body:not(.hasstick) .bright[data-tab="chat"] > .bconnect{display:flex}
 .board .xknob.bcolor i{box-shadow:0 0 0 .15em #050506,0 0 0 .3em #c08a1a88,0 .2em .35em #000c}
 .board .xknob.blevel i{box-shadow:0 0 0 .15em #050506,0 0 0 .3em #ffffff40,0 .2em .35em #000c}
 .bvs{-webkit-appearance:none;appearance:none;background:none}
-.bvs::-webkit-slider-runnable-track{width:.35em;border-radius:.2em;background:#000;box-shadow:inset 0 0 0 1px #2a2a2f}
-.bvs::-webkit-slider-thumb{-webkit-appearance:none;width:1.5em;height:2.3em;margin-left:-.58em;border-radius:.2em;border:1px solid #000;
+.bvs:not(.bhs)::-webkit-slider-runnable-track{width:.35em;border-radius:.2em;background:#000;box-shadow:inset 0 0 0 1px #2a2a2f}
+.bvs:not(.bhs)::-webkit-slider-thumb{-webkit-appearance:none;width:1.5em;height:2.3em;margin-left:-.58em;border-radius:.2em;border:1px solid #000;
   background:linear-gradient(#fff,#fff) 50% 50%/100% 2px no-repeat,linear-gradient(90deg,#1b1b1e,#3a3a40 50%,#1b1b1e);box-shadow:0 .2em .4em #000c}
-.bvs::-moz-range-track{width:.35em;background:#000;border-radius:.2em}
-.bvs::-moz-range-thumb{width:1.5em;height:2.3em;border-radius:.2em;border:1px solid #000;background:linear-gradient(#fff,#fff) 50% 50%/100% 2px no-repeat,linear-gradient(90deg,#1b1b1e,#3a3a40 50%,#1b1b1e)}
+.bvs:not(.bhs)::-moz-range-track{width:.35em;background:#000;border-radius:.2em}
+.bvs:not(.bhs)::-moz-range-thumb{width:1.5em;height:2.3em;border-radius:.2em;border:1px solid #000;background:linear-gradient(#fff,#fff) 50% 50%/100% 2px no-repeat,linear-gradient(90deg,#1b1b1e,#3a3a40 50%,#1b1b1e)}
+.bhs::-webkit-slider-runnable-track{width:100%;height:.35em;border-radius:.2em;background:#000;box-shadow:inset 0 0 0 1px #2a2a2f}
+.bhs::-webkit-slider-thumb{-webkit-appearance:none;width:1.2em;height:1.9em;margin-left:0;margin-top:-.78em;border-radius:.2em;border:1px solid #000;background:linear-gradient(#fff,#fff) 50% 50%/2px 100% no-repeat,linear-gradient(#3a3a40,#1b1b1e);box-shadow:0 .2em .4em #000c}
+.bhs::-moz-range-track{width:100%;height:.35em;border-radius:.2em;background:#000}
+.bhs::-moz-range-thumb{width:1.2em;height:1.9em;border-radius:.2em;border:1px solid #000;background:linear-gradient(#fff,#fff) 50% 50%/2px 100% no-repeat,linear-gradient(#3a3a40,#1b1b1e)}
 .bxfader{-webkit-appearance:none;appearance:none;background:none;height:2.4em}
 .bxfader::-webkit-slider-runnable-track{height:.35em;border-radius:.2em;background:#000;box-shadow:inset 0 0 0 1px #2a2a2f}
 .bxfader::-webkit-slider-thumb{-webkit-appearance:none;width:2.3em;height:1.9em;margin-top:-.78em;border-radius:.2em;border:1px solid #000;
@@ -1097,9 +1102,12 @@ body.mobile-deck .bch > .bsliders{grid-column:2;grid-row:3;grid-template-columns
 body.mobile-deck .bch .xknob{font-size:clamp(5.2px,.62em,7.5px);gap:1px}
 body.mobile-deck .bch .xknob i{width:2.35em}
 body.mobile-deck .bvsw{min-height:0}
-body.mobile-deck .bvs{width:1.15em}
-body.mobile-deck .bvs::-webkit-slider-thumb{width:.95em;height:1.35em;margin-left:-.35em}
-body.mobile-deck .bvs::-moz-range-thumb{width:.95em;height:1.35em}
+body.mobile-deck .bvs:not(.bhs){width:1.15em}
+body.mobile-deck .bvs:not(.bhs)::-webkit-slider-thumb{width:.95em;height:1.35em;margin-left:-.35em}
+body.mobile-deck .bvs:not(.bhs)::-moz-range-thumb{width:.95em;height:1.35em}
+body.mobile-deck .bvs.bhs{width:100%;height:1.5em}
+body.mobile-deck .bhs::-webkit-slider-thumb{width:1em;height:1.45em;margin-left:0;margin-top:-.55em}
+body.mobile-deck .bhs::-moz-range-thumb{width:1em;height:1.45em}
 body.mobile-deck .bfade .bmeter{width:.34em}
 body.mobile-deck .bxf{gap:5px;padding:0 2px;font-size:.8em}
 body.mobile-deck .board .bxfader{height:1.7em}
@@ -1123,7 +1131,11 @@ body.mobile-deck .bmcol .bmcolour .bgpick > button::after{width:1.2em;height:1.2
 body.mobile-deck .bmcol .bgpal{bottom:calc(100% + 4px);top:auto;right:0;left:auto;z-index:20}
 body.mobile-deck .binstall{padding:.22em .45em;font-size:.72em}
 body.mobile-deck .board .chatside{font-size:12px;min-height:0;height:100%}
-body.mobile-deck .board .chatside .stickhead{padding:4px 6px;gap:4px}
+body.mobile-deck .board .chatside .stickhead{padding:4px 6px;gap:4px;flex-wrap:wrap}
+body.mobile-deck .board .chatside .stickhead .sh-logo{display:none}
+body.mobile-deck .board .chatside .stickhead #stickChip{padding:3px 5px 3px 8px;gap:4px;overflow:hidden}
+body.mobile-deck .board .chatside .stickhead #stickChip button.small{padding:2px 7px;font-size:11px;flex:none;white-space:nowrap}
+body.mobile-deck .board .chatside .stickhead .cloudupl{max-width:100%;font-size:11px;gap:4px}
 body.mobile-deck .board .chatside #log{padding:6px 8px;gap:6px}
 body.mobile-deck .board .chatside form#ask{padding:4px 6px;gap:4px}
 body.mobile-deck .board .chatside form#ask textarea{min-height:30px;padding:5px 8px;font-size:12px}
@@ -1522,8 +1534,12 @@ function offerFixes(files, cues) {
   $("log").append(box); $("log").scrollTop = $("log").scrollHeight;
 }
 const pickStick = async (port = 0) => {
+  if (typeof window.showDirectoryPicker !== "function") {
+    setStickStatus("This browser can't open a USB stick directly — open your cloud library, or use Chrome/Edge on a computer.", "bad");
+    return;
+  }
   wantPort = port || null;
-  try { await openStick(await showDirectoryPicker({ id: "dj4eva-stick" + (port === 2 ? "2" : ""), mode: "read" }), true); }
+  try { await openStick(await window.showDirectoryPicker({ id: "dj4eva-stick" + (port === 2 ? "2" : ""), mode: "read" }), true); }
   catch (e) { if (e.name !== "AbortError") setStickStatus(`${e.name}: ${e.message}`, "bad"); }
   wantPort = null;
 };
@@ -2497,7 +2513,7 @@ for (const n of [1, 2]) {
 for (const n of [1, 2])
   defParam(`fader${n}`, { min: 0, max: 1, def: 0.5, step: 0.01, coarse: 0.05, label: `Channel ${n} level`,
     fmt: v => v === 0 ? "off" : dbText(+(20 * Math.log10(faderGain(v))).toFixed(1)), apply: v => { chFader[n] = v; applyChFaders(); } });
-defParam("master", { min: -40, max: 6, def: 0, step: 0.5, coarse: 1, label: "MASTER LEVEL", fmt: dbText, apply: v => mix && ramp(mix.master.gain, 10 ** (v / 20)) });
+defParam("master", { min: -40, max: 6, def: 0, step: 0.5, coarse: 1, label: "MASTER LEVEL", fmt: v => v <= -40 ? "off" : dbText(v), apply: v => mix && ramp(mix.master.gain, v <= -40 ? 0 : 10 ** (v / 20)) });
 defParam("fxlevel", { min: 0, max: 1, def: 0.5, step: 0.01, coarse: 0.05, label: "FX LEVEL/DEPTH", fmt: v => Math.round(v * 100) + "%", apply: () => updateFx() });
 function setParam(name, v) {
   const p = PARAMS[name]; v = +(Math.round(Math.max(p.min, Math.min(p.max, v)) / p.step) * p.step).toFixed(3);
@@ -3184,7 +3200,9 @@ function buildBoard() {
     else if (b.dataset.rs === "signout") { if (confirm("Sign out of AISA on this browser? Chat goes back to the free AI.")) signOut(); }
   };
   el.classList.add("ch2");   // two channels: the decks the browser plays
-  el.addEventListener("input", e => { const s = e.target.closest("input.bvs[data-p]"); if (s) setParam(s.dataset.p, fromSlider(PARAMS[s.dataset.p], Number(s.value))); });
+  const onSlider = e => { const s = e.target.closest("input.bvs[data-p]"); if (s) setParam(s.dataset.p, fromSlider(PARAMS[s.dataset.p], Number(s.value))); };
+  el.addEventListener("input", onSlider);
+  el.addEventListener("change", onSlider);
   el.addEventListener("dblclick", e => { const s = e.target.closest("input.bvs[data-p]"); if (s) setParam(s.dataset.p, PARAMS[s.dataset.p].def); });
   { const h = document.querySelector(".pickhint").cloneNode(true); h.removeAttribute("aria-label"); h.setAttribute("aria-hidden", "true"); el.querySelector(".bchint").append(h); }
   el.querySelector("#bcPick").onclick = () => $("connectBtn").click();
