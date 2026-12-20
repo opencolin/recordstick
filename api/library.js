@@ -38,7 +38,6 @@ const SHARE_RE = /^[0-9a-f]{16,48}$/;
 const USERS_KEY = "auth/users.json", PBKDF2_ITERS = 150000;
 const memory = new Map();                  // counter fallback when the runtime cache isn't there (local runs)
 const manifests = new Map();               // prefix -> Promise<manifest>, fetched once per function instance
-const shares = new Map();                  // share id -> Promise<share|null>
 let usersPromise = null;                   // auth/users.json, cached per instance
 
 // Fixed hourly windows. Returns the key's count this window (1 = first request).
@@ -182,11 +181,8 @@ async function manifest(prefix) {
   try { return await manifests.get(prefix); } catch (e) { manifests.delete(prefix); throw e; }
 }
 async function getShare(id) {
-  if (!shares.has(id)) shares.set(id, (async () => {
-    const r = await s3get(`shares/${id}.json`);
-    return r ? r.json() : null;
-  })());
-  try { return await shares.get(id); } catch (e) { shares.delete(id); throw e; }
+  const r = await s3get(`shares/${id}.json`);
+  return r ? r.json() : null;
 }
 
 export async function GET(request) {
@@ -399,7 +395,6 @@ export async function POST(request) {
     const id = randHex(12);
     const rec = { id, owner: shareOwner.id, ownerName: shareOwner.username, prefix: sharePrefix, title, created: new Date().toISOString(), tracks: included, files };
     await s3put(`shares/${id}.json`, JSON.stringify(rec));
-    shares.set(id, Promise.resolve(rec));
     return json(origin, 200, { id, title, count: included.length, skipped });
   }
   if (body.action === "share_delete") {
@@ -409,7 +404,6 @@ export async function POST(request) {
     if (!sh) return json(origin, 404, { error: "no_share" });
     if (sh.owner !== me.id && me.role !== "admin") return json(origin, 403, { error: "forbidden" });
     await s3delete(`shares/${id}.json`);
-    shares.delete(id);
     return json(origin, 200, { ok: true });
   }
 
