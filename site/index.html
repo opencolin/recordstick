@@ -1740,9 +1740,9 @@ function shareableList() {
     if (tracks.length) return { title: L.title || stick.label || "Playlist", tracks };
   }
   const row = L?.rows?.[L.cur];
-  if (row && row.t !== "track" && row.go?.cat === "playlist" && row.go.id != null) {
+  if (row && row.t === "playlist" && row.go?.cat === "playlist" && row.go.value != null) {
     try {
-      const tracks = JSON.parse(web.playlist_tracks(row.go.id)).map(x => trackById(x.id)).filter(t => t && t.path);
+      const tracks = JSON.parse(web.playlist_tracks(row.go.value)).map(x => trackById(x.id)).filter(t => t && t.path);
       if (tracks.length) return { title: row.label || "Playlist", tracks };
     } catch {}
   }
