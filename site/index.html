@@ -3198,7 +3198,7 @@ function syncHome() {
 }
 function closeBoard(keepFull = false) {
   if (!boardOpen()) return;
-  if (!keepFull && document.fullscreenElement === board) document.exitFullscreen();
+  if (!keepFull && (document.fullscreenElement === board || document.fullscreenElement === document.documentElement)) document.exitFullscreen?.();
   board.hidden = true; document.querySelector(".screenpane").prepend($("xdj")); $("xdj").classList.remove("inboard");
   $("workspace").append($("chatSide")); showPal(false); homeModel();
   $("shLogo").after(document.querySelector(".bgpick"), $("bigBtn"));
