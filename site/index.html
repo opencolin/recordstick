@@ -3021,7 +3021,7 @@ async function load(n, t) {
   dataP.then(async () => {
     if (d.track !== t) return;
     if (d.data?.available && (d.data.blue || d.data.color)) return;
-    const key = (stick?.name || "") + "|" + (t.path || t.id);
+    const key = `${stick?.name || ""}|${t.path || t.id}|${blob.size}|${file.lastModified || 0}`;
     d.waveState = "loading"; drawWaves();
     const gen = await synthWaveform(blob, key);
     if (d.track !== t) return;
