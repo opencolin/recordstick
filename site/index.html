@@ -123,7 +123,8 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,420px)
 .wfx .wfa.on{color:#fff;border-color:#3d8bff;background:#1d3f74}
 .wv .wl .wsrc{color:#fff;font-size:.85em}.wv .wl .wsrc::before{content:"⇢ ";color:#9da0a8}
 .wv{position:relative;border-bottom:1px solid #222;overflow:hidden;min-height:0}
-.wv canvas{position:absolute;left:7.5em;right:0;top:0;width:calc(100% - 7.5em);height:100%}
+.wv canvas{position:absolute;left:7.5em;right:0;top:0;width:calc(100% - 7.5em);height:100%;cursor:grab;touch-action:none}
+.wv canvas:active{cursor:grabbing}
 .wv .wl{position:absolute;left:0;top:0;bottom:0;width:7.5em;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;padding:4px 6px;border-right:1px solid #333;font-weight:700;line-height:1.1;overflow:hidden}
 .wv .wl b{display:block;background:linear-gradient(#3b4a6b,#1e2638);color:#fff;font-size:.8em;padding:2px 6px;border-radius:3px 10px 0 0;width:max-content}
 .wv .wl .wk{color:#fff;font-size:1em}
@@ -164,7 +165,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,420px)
 .xdeck .dplay{background:#2a2a30;color:#fff;border:1px solid #4a4a52;border-radius:50%;width:calc(var(--rh) * 1.05);height:calc(var(--rh) * 1.05);display:grid;place-items:center;padding:0}
 .xdeck .dplay svg{width:55%;height:55%;pointer-events:none}
 /* The overall waveform, with hot cues (lettered, above) and memory cues (triangles, below). */
-.xdeck .dov{position:relative;height:calc(var(--rh) * 1.15);margin:0 8px 5px;padding:calc(var(--rh) * .3) 0 calc(var(--rh) * .2);cursor:pointer}
+.xdeck .dov{position:relative;height:calc(var(--rh) * 1.15);margin:0 8px 5px;padding:calc(var(--rh) * .3) 0 calc(var(--rh) * .2);cursor:pointer;touch-action:none}
 .xdeck .dov canvas{display:block;width:100%;height:100%;background:#111114}
 .xdeck .dpast{position:absolute;left:0;top:calc(var(--rh) * .3);bottom:calc(var(--rh) * .2);background:#000a;pointer-events:none}
 .xdeck .dhead{position:absolute;top:calc(var(--rh) * .25);bottom:calc(var(--rh) * .15);width:2px;margin-left:-1px;background:#fff;pointer-events:none}
@@ -1116,8 +1117,8 @@ body:is(.finish-white,.finish-gold) .board #chatSide textarea,body:is(.finish-wh
         <div class="xconnect" id="xconnect" hidden><div class="xhead"><span class="xcrumb">SOURCE</span><span class="xnomedia">NO MEDIA</span></div><div class="xcbody"><p class="xcnote">Your music stays on your drive.</p></div></div>
         <input class="xq" id="xq" type="search" placeholder="Type to search title, artist, album" autocomplete="off" spellcheck="false" hidden>
         <div class="xwaves" id="xwaves" hidden>
-          <div class="wv"><div class="wl"><b>DECK 1</b><span class="wsrc">USB 1</span><span class="wk" id="wk1"></span><span class="wb" id="wb1"></span></div><canvas id="wave1"></canvas></div>
-          <div class="wv"><div class="wl"><b>DECK 2</b><span class="wsrc">USB 1</span><span class="wk" id="wk2"></span><span class="wb" id="wb2"></span></div><canvas id="wave2"></canvas></div>
+          <div class="wv"><div class="wl"><b>DECK 1</b><span class="wsrc">USB 1</span><span class="wk" id="wk1"></span><span class="wb" id="wb1"></span></div><canvas id="wave1" title="Drag to scrub — left goes forward"></canvas></div>
+          <div class="wv"><div class="wl"><b>DECK 2</b><span class="wsrc">USB 1</span><span class="wk" id="wk2"></span><span class="wb" id="wb2"></span></div><canvas id="wave2" title="Drag to scrub — left goes forward"></canvas></div>
           <div class="wfx" id="wfx"></div>
         </div>
         <div class="xinfo" id="xinfo" hidden></div>
@@ -2356,7 +2357,7 @@ function drawDeck(n) {
   document.querySelector(`#xdj [data-cue="${n}"]`)?.classList.toggle("lit", ready && (a.paused ? atCue(n) : !!decks[n].previewing));
   el.querySelector(".dpast").style.width = pct + "%";
   el.querySelector(".dhead").style.left = pct + "%";
-  el.querySelector(".dov").title = a.paused ? "Click to jump here" : "Pause to jump (needle lock, like the player)";
+  el.querySelector(".dov").title = "Click or drag to jump";
 }
 function remainText(s) {
   s = Math.max(0, s || 0);
@@ -3128,13 +3129,35 @@ for (const n of [1, 2]) {
     if (hc) { if (a.src) { a.currentTime = Number(hc.dataset.ms) / 1000; drawDeck(n); drawWaves(); } return; }
     const act = e.target.closest("[data-act]")?.dataset.act;
     if (act === "play") toggle(n);
-    else if (act === "seek" && a.paused && a.src && duration(n)) {
+    else if (act === "seek" && a.src && duration(n)) {
       const box = e.target.closest(".dov").getBoundingClientRect();
       a.currentTime = Math.max(0, Math.min(1, (e.clientX - box.left) / box.width)) * duration(n); drawDeck(n); drawWaves();
     }
   };
   drawDeck(n);
 }
+// Waveform seeking: drag the deck overview strips to the spot, or drag the big scrolling waves like the players
+// (grab the wave — dragging left moves forward). Hot cues inside the overview still jump on click.
+let wdrag = null;
+document.addEventListener("pointerdown", e => {
+  const dov = e.target.closest?.(".dov"), wave = e.target.closest?.("#wave1, #wave2");
+  if (dov) {
+    if (e.target.closest(".hc")) return;
+    const n = Number(dov.closest(".xdeck").dataset.deck), a = audioOf(n), len = duration(n);
+    if (!a.src || !len) return;
+    const box = dov.getBoundingClientRect();
+    wdrag = { n, go: x => { a.currentTime = Math.max(0, Math.min(1, (x - box.left) / box.width)) * len; } };
+  } else if (wave) {
+    const n = wave.id === "wave1" ? 1 : 2, a = audioOf(n), len = duration(n);
+    if (!a.src || !len) return;
+    const t0 = a.currentTime, x0 = e.clientX, w = wave.getBoundingClientRect().width || 1;
+    wdrag = { n, go: x => { a.currentTime = Math.max(0, Math.min(len - 0.05, t0 - (x - x0) * 8 / w)); } };
+  }
+  if (wdrag) { e.preventDefault(); wdrag.go(e.clientX); }
+});
+addEventListener("pointermove", e => { if (wdrag) { wdrag.go(e.clientX); drawDeck(wdrag.n); drawWaves(); } });
+addEventListener("pointerup", () => { wdrag = null; });
+addEventListener("pointercancel", () => { wdrag = null; });
 addEventListener("resize", () => { drawOverview(1); drawOverview(2); drawWaves(); });
 requestAnimationFrame(frame);
 const setStickStatus = (text, cls = "") => { const el = stick ? $("checkStatus") : $("connectStatus"); el.textContent = text; el.className = "status " + cls; };
