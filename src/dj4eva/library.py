@@ -117,7 +117,8 @@ class Library:
             if not t:
                 raise ValueError(f"no track with id {i}")
             f = self.anlz_file(t)
-            d = {"id": t.id, "title": t.title, "artist": t.artist, "bpm": t.bpm, "key": t.key,
+            d = {"id": t.id, "title": t.title, "artist": t.artist, "bpm": t.bpm, "key": t.key, "genre": t.genre,
+                 "album": t.album, "remixer": t.remixer,
                  "duration_ms": t.duration_s * 1000, "beats": [], "memory_cues": [], "hot_cues": []}
             if f is not None:
                 a = anlz.read(f)

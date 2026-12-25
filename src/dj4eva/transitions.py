@@ -22,6 +22,14 @@ from .library import bpm_gap, camelot, keys_compatible
 PHRASE = 16          # bars in a phrase: EDM, house and techno are built in 8- and 16-bar blocks
 CUT = -26.0          # dB, the deck EQ's minimum
 MAX_SYNC_GAP = 8.0   # percent: past this, beat-matching sounds forced, so echo out instead
+VOCAL_GENRES = ("vocal", "disco", "pop", "r&b", "rnb", "soul", "funk", "gospel", "hip hop",
+                "rap", "reggae", "dancehall", "garage", "afrobeat", "house")
+
+
+def _vocalish(t: dict) -> bool:
+    """The incoming track probably has vocals worth bringing in early over the outgoing groove."""
+    text = " ".join(str(t.get(k) or "") for k in ("genre", "title", "artist", "album", "remixer")).lower()
+    return "feat" in text or " ft." in text or " ft " in text or any(g in text for g in VOCAL_GENRES)
 
 
 def _downbeats(beats: list) -> list[int]:
@@ -119,6 +127,19 @@ def _moves(kind: str, bars: int) -> list[dict]:
             {"at": half, "over": half, "deck": "in", "control": "mid", "to": 0},
             {"at": half, "over": half, "control": "crossfader", "to": 1},
         ]
+    if kind == "vocal_blend":                     # the incoming vocal rides over the groove, then the track takes over
+        half, q3 = bars // 2, bars * 3 // 4
+        return [
+            {"at": 0, "over": 0, "deck": "in", "control": "low", "to": CUT},
+            {"at": 0, "over": 0, "deck": "in", "control": "high", "to": CUT},      # mid band only: the vocal
+            {"at": 0, "over": half, "control": "crossfader", "to": 0.35},
+            {"at": half, "over": 0, "deck": "in", "control": "high", "to": 0},     # open the tops
+            {"at": half, "over": bars - half, "deck": "out", "control": "high", "to": -12},
+            {"at": q3, "over": 0, "deck": "out", "control": "low", "to": CUT},     # bass swap on the third quarter
+            {"at": q3, "over": 0, "deck": "in", "control": "low", "to": 0},
+            {"at": q3, "over": bars - q3, "deck": "out", "control": "mid", "to": CUT},
+            {"at": bars - max(2, bars // 4), "over": max(2, bars // 4), "control": "crossfader", "to": 1},
+        ]
     if kind == "echo_out":                        # tempos too far apart: echo the last bar away, drop the next track in
         return [
             {"at": 0, "over": 0, "deck": "out", "control": "echo", "to": True},
@@ -147,7 +168,7 @@ def plan(out_t: dict, in_t: dict, bars: int | None = None, kind: str | None = No
         elif gap > MAX_SYNC_GAP:
             kind = "echo_out"
         elif keys_ok:
-            kind = "bass_swap"
+            kind = "vocal_blend" if _vocalish(in_t) else "bass_swap"
         else:
             kind = "eq_blend"
     if kind == "crossfade" or not grids:
@@ -157,16 +178,21 @@ def plan(out_t: dict, in_t: dict, bars: int | None = None, kind: str | None = No
                 "summary": "16-second crossfade at the end of the outgoing track", "reasons": why}
 
     if bars is None:
-        bars = {"bass_swap": 32 if gap is not None and gap <= 2 else 16, "eq_blend": 8, "echo_out": 1}[kind]
+        bars = {"bass_swap": 32 if gap is not None and gap <= 2 else 16, "vocal_blend": 16,
+                "eq_blend": 8, "echo_out": 1}[kind]
     bars = max(1, min(64, int(bars)))
     if gap is not None:
         why.append(f"tempo {bo:g} → {bi:g} BPM ({gap:.1f}% apart)" + (
             "; too far to beat-match smoothly, so the outgoing track echoes out and the next drops in on the bar"
             if kind == "echo_out" else "; the incoming deck is beat-synced to the outgoing one"))
     ko, ki = camelot(out_t.get("key", "")) or "?", camelot(in_t.get("key", "")) or "?"
-    why.append(f"keys {ko} → {ki}: " + ("compatible, so a long blend with a bass swap on the middle bar"
-                                        if keys_ok else "they clash, so a short blend that keeps the mids apart"
-                                        if kind == "eq_blend" else "noted"))
+    why.append(f"keys {ko} → {ki}: " + (
+        "compatible, and the incoming track looks vocal, so its mid range — the vocal — rides over the "
+        "outgoing groove first, the tops open half-way and the bass swaps on the third quarter"
+        if kind == "vocal_blend"
+        else "compatible, so a long blend with a bass swap on the middle bar"
+        if keys_ok else "they clash, so a short blend that keeps the mids apart"
+        if kind == "eq_blend" else "noted"))
 
     span = _out_point(out_t, bars, why)
     start_in = _in_point(in_t, why)
@@ -177,7 +203,7 @@ def plan(out_t: dict, in_t: dict, bars: int | None = None, kind: str | None = No
     a_start, a_end, bars = span
     dbs = _downbeats(out_t["beats"])
     rate = _rate(bo, bi) if kind != "echo_out" else 1.0
-    names = {"bass_swap": "bass swap", "eq_blend": "EQ blend", "echo_out": "echo out"}
+    names = {"bass_swap": "bass swap", "vocal_blend": "vocal blend", "eq_blend": "EQ blend", "echo_out": "echo out"}
     return {
         "from": _brief(out_t), "to": _brief(in_t), "type": kind, "bars": bars,
         "out_start_ms": a_start, "out_end_ms": a_end, "bar_ms": round(_bar_ms(dbs, a_start), 1),

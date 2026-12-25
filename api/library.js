@@ -249,6 +249,8 @@ export async function GET(request) {
   const path = u.searchParams.get("path");
   if (!path) return json(origin, 200, { user: publicUser(me) });
   if (!path.startsWith("/") || path.includes("..")) return json(origin, 400, { error: "bad_path" });
+  if (path.startsWith("/extras/"))               // shared site content (e.g. the santa mouse drop): one copy at the root
+    return json(origin, 200, { url: await presign(`extras/${path.slice(8)}`) });
   if (await bump(`p:${ip}`) > CAP.path)
     return json(origin, 429, { error: "rate", message: "That's a lot of downloads — try again in an hour." });
   const m = await manifest(prefix).catch(() => null);
