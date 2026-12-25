@@ -38,7 +38,8 @@ const SHARE_RE = /^[0-9a-f]{16,48}$/;
 const USERS_KEY = "auth/users.json", PBKDF2_ITERS = 150000;
 const memory = new Map();                  // counter fallback when the runtime cache isn't there (local runs)
 const manifests = new Map();               // prefix -> Promise<manifest>, fetched once per function instance
-let usersPromise = null;                   // auth/users.json, cached per instance
+let usersPromise = null, usersAt = 0;      // auth/users.json, cached briefly — a cold instance must not serve stale accounts
+const USERS_TTL = 15000;                   // ms; logins older than this against the file would drop new accounts
 
 // Fixed hourly windows. Returns the key's count this window (1 = first request).
 async function bump(key, by = 1) {
@@ -129,12 +130,12 @@ async function s3list(prefix) {
 
 /* --- Accounts in the bucket: auth/users.json = { users: [{id,username,ph,role,prefix,disabled}] } --- */
 async function users(fresh = false) {
-  if (fresh) usersPromise = null;
+  if (fresh || Date.now() - usersAt > USERS_TTL) usersPromise = null;
   usersPromise ||= (async () => {
     const r = await s3get(USERS_KEY, true);
     return r ? await r.json() : { users: [] };
   })();
-  try { return await usersPromise; } catch (e) { usersPromise = null; throw e; }
+  try { const d = await usersPromise; usersAt = Date.now(); return d; } catch (e) { usersPromise = null; throw e; }
 }
 const saveUsers = async u => { await s3put(USERS_KEY, JSON.stringify(u)); usersPromise = Promise.resolve(u); };
 
@@ -277,7 +278,7 @@ export async function POST(request) {
       return json(origin, 429, { error: "rate", message: "Too many tries — wait an hour." });
     if (!validName(body.username) || typeof body.password !== "string" || !body.password)
       return json(origin, 400, { error: "bad_input", message: "Username 2–32 letters/digits/._- and a password." });
-    const u = await users();
+    const u = await users(body.action === "signup");   // a signup must see the newest list — a stale one overwrites accounts
     if (body.action === "signup") {
       if (body.password.length < 6)
         return json(origin, 400, { error: "bad_input", message: "Password needs at least 6 characters." });
