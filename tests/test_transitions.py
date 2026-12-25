@@ -70,3 +70,20 @@ def test_every_move_is_inside_the_blend():
         for m in p["moves"]:
             assert 0 <= m["at"] and m["at"] + m["over"] <= p["bars"]
             assert m["control"] in ("crossfader", "low", "mid", "high", "echo")
+
+
+def test_vocal_track_rides_in_on_its_mid_range():
+    a, b = track(1, 124, "Am"), track(2, 125, "Em", hot=[9000])
+    b.update(genre="Vocal House", title="Sunrise feat. M", album="", remixer="")
+    p = tr.plan(a, b)
+    assert p["type"] == "vocal_blend" and p["bars"] == 16
+    ins = [m for m in p["moves"] if m.get("deck") == "in"]
+    assert {m["control"]: m["to"] for m in ins if m["at"] == 0} == {"low": tr.CUT, "high": tr.CUT}   # the vocal band only
+    assert any(m["control"] == "high" and m["to"] == 0 and m["at"] == 8 for m in ins)               # tops open half-way
+    lows = {m["at"]: m["to"] for m in ins if m["control"] == "low"}
+    assert lows[0] == tr.CUT and lows[12] == 0                                                      # bass swaps on the third quarter
+
+
+def test_instrumental_keeps_the_bass_swap():
+    p = tr.plan(track(1, 124, "Am"), track(2, 125, "Em", hot=[9000]))
+    assert p["type"] == "bass_swap"

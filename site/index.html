@@ -1135,6 +1135,7 @@ body:is(.finish-white,.finish-gold) .board #chatSide textarea,body:is(.finish-wh
         <button type="button" class="xk" data-k="tag" title="Tag or untag the track (Shift+T)">TAG<br>TRACK</button>
         <button type="button" class="xk" data-k="filter" title="Track filter (Shift+F)">TRACK<br>FILTER</button>
         <button type="button" class="xk" id="autoBtn" title="AUTO PLAY: play the list on screen from the highlighted track, crossfading from deck to deck with beat sync. Press again to stop">AUTO<br>PLAY</button>
+        <button type="button" class="xk" id="mouseBtn" title="Santa Mouse: drop the meme over whatever's playing">🎅🐭</button>
         <button type="button" class="xicon xview xk" id="viewBtn" title="Zoom out" aria-label="Zoom out"><svg viewBox="0 0 24 24"><g class="max"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M7.5 10.5h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g><g class="min"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M7.5 10.5h6M10.5 7.5v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g></svg><span>ZOOM</span></button>
       </div>
       <div class="xtransport" aria-label="Deck transport">
@@ -2297,6 +2298,32 @@ function routeFx() {
   if (fx.src) try { fx.src.disconnect(fx.in); } catch {}
   fx.src = fx.ch === "M" ? mix.bus : mix[fx.ch].xf; fx.src.connect(fx.in); updateFx();
 }
+// SANTA MOUSE: the meme rides its own channel straight into the bus — press to drop it over whatever's playing.
+const mouse = { a: new Audio(), g: null, on: false };
+mouse.a.preload = "none";
+mouse.a.onended = () => { mouse.on = false; $("mouseBtn").classList.remove("on"); };
+async function mouseToggle() {
+  if (mouse.on) return mouseOff();
+  if (!me) { openAuth(); return say("Sign in first — Santa Mouse lives in the cloud library.", true); }
+  ensureAudio();
+  if (!mouse.g) { mouse.g = mix.ctx.createGain(); mouse.g.gain.value = 0; mix.ctx.createMediaElementSource(mouse.a).connect(mouse.g); mouse.g.connect(mix.bus); }
+  if (!mouse.a.src) {
+    try { mouse.a.src = (await cloudApi("path=" + encodeURIComponent("/extras/santamouse.mp3"))).url; }
+    catch (e) { return say(e.message, true); }
+  }
+  mouse.on = true; $("mouseBtn").classList.add("on");
+  if (mouse.a.ended) mouse.a.currentTime = 0;
+  ramp(mouse.g.gain, .9); mouse.a.play().catch(() => mouseOff("Santa Mouse wouldn't play."));
+  say("SANTA MOUSE in the mix.", true);
+}
+function mouseOff(msg) {
+  if (!mouse.on) return;
+  mouse.on = false; $("mouseBtn").classList.remove("on");
+  if (mouse.g) ramp(mouse.g.gain, 0);
+  setTimeout(() => mouse.a.pause(), 400);
+  if (msg) say(msg, true);
+}
+$("mouseBtn").onclick = mouseToggle;
 function masterDeck() {
   for (const n of [1, 2]) if (sync[3 - n]) return n;
   const playing = [1, 2].filter(n => !audioOf(n).paused && decks[n].track?.bpm);
