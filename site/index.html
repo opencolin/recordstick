@@ -1417,6 +1417,7 @@ body.mobile-portrait #connectBtn:disabled{display:none}
       <div id="authUsers"></div>
       <div class="row" style="margin-top:8px"><input id="authNewUser" placeholder="username" maxlength="32" style="flex:1;width:auto"><input id="authNewPass" placeholder="password" type="password" maxlength="100" style="flex:1;width:auto"><button class="small" id="authAddUser">Add</button></div>
     </div>
+    <div id="authShares"><p><b>Shared playlists</b></p><div id="authShareList"></div></div>
     <div class="status" id="acctStatus"></div>
     <div class="actions"><button class="ghost" id="authSignOut">Sign out</button><button id="authDone">Done</button></div>
   </div>
@@ -1426,7 +1427,7 @@ body.mobile-portrait #connectBtn:disabled{display:none}
   <p id="shareInfo">Anyone with this link can play this playlist in the browser — no account needed.</p>
   <input id="shareUrl" readonly spellcheck="false" aria-label="Shareable playlist URL">
   <div class="status" id="shareStatus"></div>
-  <div class="actions"><button class="ghost" id="shareOpen">Open link</button><button id="shareCopy">Copy link</button><button class="ghost" id="shareDone">Done</button></div>
+  <div class="actions"><button class="ghost" id="shareRevoke">Unshare</button><button class="ghost" id="shareOpen">Open link</button><button id="shareCopy">Copy link</button><button class="ghost" id="shareDone">Done</button></div>
 </dialog>
 <dialog id="installDlg" aria-labelledby="installTitle">
   <h3 id="installTitle">Install recordstick</h3>
@@ -1762,6 +1763,7 @@ function updateShareBtn() {
   if ($("shareBtn")) $("shareBtn").hidden = !show;
   if ($("boardShareBtn")) $("boardShareBtn").hidden = !show;
 }
+let lastShareId = null;
 async function shareCurrentPlaylist() {
   const list = shareableList();
   if (!list) {
@@ -1783,6 +1785,7 @@ async function shareCurrentPlaylist() {
       ...(stick.cloud && cloud?.user ? { user: cloud.user } : {})
     };
     const res = await cloudApi("", payload);
+    lastShareId = res.id;
     const shareUrl = `${location.origin}${location.pathname}?playlist=${encodeURIComponent(res.id)}`;
     $("shareTitle").textContent = `Share “${res.title}”`;
     $("shareInfo").textContent = `Anyone with this link can play ${plural(res.count, "track")} in the browser — no account needed.` +
@@ -1796,6 +1799,14 @@ async function shareCurrentPlaylist() {
   } catch (e) { say("Couldn't share playlist: " + e.message); }
 }
 $("shareBtn").onclick = shareCurrentPlaylist;
+$("shareRevoke").onclick = async () => {
+  if (!lastShareId) return;
+  const st = $("shareStatus"); st.textContent = ""; st.className = "status";
+  try {
+    await cloudApi("", { action: "share_delete", id: lastShareId });
+    lastShareId = null; $("shareDlg").close(); say("Link unshared — it won't play anymore.", true);
+  } catch (e) { st.textContent = e.message; st.className = "status bad"; }
+};
 $("shareCopy").onclick = async () => {
   $("shareUrl").select();
   try { await navigator.clipboard.writeText($("shareUrl").value); $("shareStatus").textContent = "Link copied to clipboard."; $("shareStatus").className = "status ok"; }
@@ -1902,6 +1913,7 @@ function openAuth(why = "") {
     $("authWho").textContent = me.username + (me.role === "admin" ? " (admin)" : "");
     $("authAdmin").hidden = me.role !== "admin";
     if (me.role === "admin") renderUsers();
+    renderShares();
   } else $("authUser").focus();
   $("authDlg").showModal();
 }
@@ -1930,6 +1942,24 @@ $("authAddUser").onclick = async () => {
     $("authNewUser").value = $("authNewPass").value = ""; renderUsers();
   } catch (e) { $("acctStatus").textContent = e.message; $("acctStatus").className = "status bad"; }
 };
+async function renderShares() {
+  const box = $("authShareList");
+  try {
+    const { shares } = await cloudApi("", { action: "share_list" });
+    box.replaceChildren(...(shares.length ? shares : [{ none: true }]).map(s => {
+      const row = document.createElement("div"); row.className = "urow";
+      if (s.none) { row.innerHTML = "<i>No shared playlists.</i>"; return row; }
+      const name = document.createElement("span"); name.className = "uname";
+      name.textContent = `${s.title || "playlist"} · ${s.count} tracks${me.role === "admin" && s.owner !== me.username ? ` · ${s.owner}` : ""}`;
+      const copy = document.createElement("button"); copy.className = "small ghost"; copy.textContent = "Link";
+      copy.onclick = async () => { try { await navigator.clipboard.writeText(`${location.origin}${location.pathname}?playlist=${s.id}`); copy.textContent = "Copied"; } catch {} };
+      const off = document.createElement("button"); off.className = "small ghost"; off.textContent = "Unshare"; off.title = "Revoke this link — it stops playing for everyone who has it";
+      off.onclick = async () => { try { await cloudApi("", { action: "share_delete", id: s.id }); row.remove(); if (!box.children.length) renderShares(); } catch (e) { $("acctStatus").textContent = e.message; $("acctStatus").className = "status bad"; } };
+      row.append(name, copy, off); return row;
+    }));
+  } catch (e) { box.textContent = e.message; }
+}
+
 async function renderUsers() {
   const box = $("authUsers");
   try {

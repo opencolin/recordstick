@@ -401,6 +401,15 @@ export async function POST(request) {
     await s3put(`shares/${id}.json`, JSON.stringify(rec));
     return json(origin, 200, { id, title, count: included.length, skipped });
   }
+  if (body.action === "share_list") {
+    const rows = await Promise.all(Object.keys(await s3list("shares/")).map(async k => {
+      const sh = await getShare(k.slice(7, -5)).catch(() => null);   // "shares/<id>.json"
+      return sh && (me.role === "admin" || sh.owner === me.id)
+        ? { id: sh.id, title: sh.title, owner: sh.ownerName, created: sh.created, count: sh.tracks?.length || 0 } : null;
+    }));
+    const shares = rows.filter(Boolean).sort((a, b) => (b.created || "").localeCompare(a.created || ""));
+    return json(origin, 200, { shares: shares.slice(0, 100) });
+  }
   if (body.action === "share_delete") {
     const id = String(body.id || "");
     if (!SHARE_RE.test(id)) return json(origin, 400, { error: "bad_share" });
