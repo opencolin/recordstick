@@ -181,6 +181,8 @@ def plan(out_t: dict, in_t: dict, bars: int | None = None, kind: str | None = No
         bars = {"bass_swap": 32 if gap is not None and gap <= 2 else 16, "vocal_blend": 16,
                 "eq_blend": 8, "echo_out": 1}[kind]
     bars = max(1, min(64, int(bars)))
+    if kind == "echo_out":
+        bars = 1                             # a drop, not a blend: always one bar
     if gap is not None:
         why.append(f"tempo {bo:g} → {bi:g} BPM ({gap:.1f}% apart)" + (
             "; too far to beat-match smoothly, so the outgoing track echoes out and the next drops in on the bar"
