@@ -1,0 +1,35 @@
+src/dj4eva/transitions.py
+  s_5b1915a3e133aa::t_3988cab3caeaf5 206
+  s_5b1915a3e133aa::t_8b5d75aa9e7dcb 130-142
+  s_5b1915a3e133aa::t_080a2893599ce2 171
+  s_5b1915a3e133aa::t_6fcd379029aef0 181-182
+  s_5b1915a3e133aa::t_eb0c10678a113b 25-32
+  s_5b1915a3e133aa::t_a3a82cfac13896 189-195
+api/library.js
+  s_5b1915a3e133aa::t_eb1df4573a1aa8 209-210
+src/dj4eva/library.py
+  s_5b1915a3e133aa::t_7f5b48739ba328 120-121
+site/index.html
+  s_5b1915a3e133aa::t_c8348c6bf7a753 1138
+  s_5b1915a3e133aa::t_8ceaf79af33e6d 2301-2326
+site/py-bundle.json
+  s_5b1915a3e133aa::t_9630987ae1525c 1
+tests/test_transitions.py
+  s_5b1915a3e133aa::t_7d278a8308f577 73-89
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "f7524d68a9f8b4f919e7c9c03c689454b3b35bbb",
+  "prompts": {},
+  "sessions": {
+    "s_5b1915a3e133aa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "bouncy-mask",
+        "model": "unknown"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}
