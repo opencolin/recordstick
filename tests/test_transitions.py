@@ -87,3 +87,18 @@ def test_vocal_track_rides_in_on_its_mid_range():
 def test_instrumental_keeps_the_bass_swap():
     p = tr.plan(track(1, 124, "Am"), track(2, 125, "Em", hot=[9000]))
     assert p["type"] == "bass_swap"
+
+
+def test_long_blends_scale_with_the_requested_bars():
+    a, b = track(1, 124, "Am"), track(2, 125, "Em", hot=[9000])
+    b.update(genre="Vocal House", title="Sunrise feat. M", album="", remixer="")
+    p = tr.plan(a, b, bars=48)
+    assert p["type"] == "vocal_blend" and p["bars"] == 48
+    ins_low = {m["at"]: m["to"] for m in p["moves"] if m.get("deck") == "in" and m["control"] == "low"}
+    assert ins_low[36] == 0                            # the bass swap lands on the third quarter of 48 bars
+    assert tr.plan(a, b, bars=90)["bars"] == 64        # clamped to the longest staged blend
+
+
+def test_echo_out_stays_a_one_bar_drop():
+    p = tr.plan(track(1, 124), track(2, 140), bars=48)
+    assert p["type"] == "echo_out" and p["bars"] == 1

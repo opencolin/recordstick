@@ -1977,7 +1977,7 @@ function playerMenu() {
       for (const n of [1, 2]) { tempo[n].range = r; if (Math.abs(tempo[n].pct) > r) setTempo(n, tempo[n].pct); } playerMenu(); }],
     [`Master tempo (keep the key): ${onOff(tempo[1].mt && tempo[2].mt)}`, () => { const v = !(tempo[1].mt && tempo[2].mt); for (const n of [1, 2]) { tempo[n].mt = v; audioOf(n).preservesPitch = v; } playerMenu(); }],
     ["Reset tempo on both decks", () => { for (const n of [1, 2]) if (!sync[n]) setTempo(n, 0); }],
-    [`Auto play crossfade: ${autoMix} s`, () => { const o = [8, 16, 32]; autoMix = o[(o.indexOf(autoMix) + 1) % o.length]; localStorage.setItem("dj4eva-automix", autoMix); if (auto.on) auto.mix = autoMix; playerMenu(); }],
+    [`Auto play crossfade: ${autoMix} s`, () => { const o = [8, 16, 30, 60, 90, 120]; autoMix = o[(o.indexOf(autoMix) + 1) % o.length]; localStorage.setItem("dj4eva-automix", autoMix); if (auto.on) auto.mix = autoMix; playerMenu(); }],
     ["◀ Back", mainMenu]]);
 }
 function mixerMenu() {
@@ -4090,7 +4090,10 @@ const EQ_BAND = { low: "low", mid: "mid", high: "hi" };
 async function planTransition(outT, inT) {
   try {
     await copyAnalysis([outT.id, inT.id]);
-    return JSON.parse(web.call("plan_transition", JSON.stringify({ from_id: outT.id, to_id: inT.id })));
+    // The chosen crossfade seconds become bars of the outgoing track's tempo: 30/60/90/120 s land
+    // at roughly 16/32/48/64 bars on a ~124 BPM track, so long blends stage their EQ moves wider.
+    const bars = outT.bpm ? Math.max(4, Math.min(64, Math.round(auto.mix * outT.bpm / 240))) : null;
+    return JSON.parse(web.call("plan_transition", JSON.stringify({ from_id: outT.id, to_id: inT.id, bars })));
   } catch { return null; }
 }
 function transValue(moves, start, bar) {
@@ -4151,7 +4154,7 @@ async function startAutoplay(tracks, mixS = 16, name = "") {
   if (!tracks.length) return { error: "no tracks to play" };
   const n = !audioOf(1).paused && audioOf(2).paused ? 2 : 1;          // leave a deck that's already playing alone
   const playingOther = !audioOf(3 - n).paused;
-  auto = { on: true, queue: tracks, i: 0, deck: n, mix: Math.max(4, Math.min(60, mixS)), name, fading: false, skipped: [] };
+  auto = { on: true, queue: tracks, i: 0, deck: n, mix: Math.max(4, Math.min(120, mixS)), name, fading: false, skipped: [] };
   if (!playingOther) { stopAll(); setXfader(n === 1 ? -1 : 1); }
   if (playingOther) {                                                // mix into what's playing instead of cutting it off
     auto.deck = 3 - n; auto.i = -1;
