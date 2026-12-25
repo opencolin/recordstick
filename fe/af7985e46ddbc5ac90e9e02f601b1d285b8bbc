@@ -1,0 +1,21 @@
+api/library.js
+  s_5b1915a3e133aa::t_152beefba849e0 36-37
+  s_5b1915a3e133aa::t_d017b2ae0c8d6d 124,129
+  s_5b1915a3e133aa::t_a2521b4d5affef 238
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "feaf7985e46ddbc5ac90e9e02f601b1d285b8bbc",
+  "prompts": {},
+  "sessions": {
+    "s_5b1915a3e133aa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "bouncy-mask",
+        "model": "unknown"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}
