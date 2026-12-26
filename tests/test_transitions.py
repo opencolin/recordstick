@@ -85,7 +85,9 @@ def test_vocal_track_rides_in_on_its_mid_range():
 
 
 def test_instrumental_keeps_the_bass_swap():
-    p = tr.plan(track(1, 124, "Am"), track(2, 125, "Em", hot=[9000]))
+    incoming = track(2, 125, "Em", hot=[9000])
+    incoming.update(genre="Deep House", title="Feather Trap")
+    p = tr.plan(track(1, 124, "Am"), incoming)
     assert p["type"] == "bass_swap"
 
 

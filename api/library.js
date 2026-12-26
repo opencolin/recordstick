@@ -1,10 +1,8 @@
 // The cloud library: signed-in users get presigned download/upload links for one private R2 bucket,
 // each under their own prefix ("" for the first account, users/<id>/ for everyone after).
 //
-// The bucket holds copies of sticks (see CLOUD-PLAN.md): audio under <prefix>audio/<sha256>, PIONEER/ under
-// <prefix>pioneer/PIONEER/, and <prefix>manifest.json listing every stick path with its key, size and
-// checksum. This function only ever signs paths inside the caller's prefix, and only for files in that
-// user's manifest for downloads — never a key it wasn't told about.
+// Stick files live under <prefix>{audio,pioneer}/<sha256>.<ext>, with older PIONEER keys still readable.
+// <prefix>manifest.json lists the stick paths, sizes and checksums. Public shares only sign listed paths.
 // Accounts live in the bucket itself at auth/users.json; sessions are an HMAC cookie.
 //
 // Env (Vercel project settings, never the repo):
@@ -12,7 +10,8 @@
 //   R2_WRITE_ACCESS_KEY_ID, R2_WRITE_SECRET_ACCESS_KEY              (read+write token, for PUTs/lists)
 //
 // GET                    -> {user:{username,role}|null}
-// GET  ?manifest=1       -> {url} for the caller's manifest
+// GET  ?manifest=1       -> {url,etag} for the caller's manifest
+// GET  ?key=<key>        -> {url} for a file under the caller's prefix
 // GET  ?path=<stickpath> -> {url,size,sha256} for a file in the caller's manifest
 // GET  ?share=<id>       -> public: {id,title,ownerName,created,tracks,files} for a shared playlist
 // GET  ?share=<id>&path= -> public: {url,size,sha256} for a file in that shared playlist only
@@ -23,23 +22,29 @@
 // POST {action:"share_create",title,tracks} -> create a public shareable playlist URL
 // POST {action:"share_delete",id}           -> revoke a shared playlist URL (owner or admin)
 // POST {action:"user_add",username,password} / {action:"user_set",id,role?,disabled?,password?}  (admin)
-// POST {action:"ulist"}              -> {key:size} under the caller's prefix (the resume check)
-// POST {action:"usign",keys:[...]}   -> {key:url} presigned PUTs (max 50)
-// POST {action:"udone",manifest:{...}} -> writes <prefix>manifest.json
+// POST {action:"ulist",scope,cursor} -> {keys,next} under the caller's prefix (the resume check)
+// POST {action:"ucheck",bytes}       -> check capacity before sending any files
+// POST {action:"usign",keys:[{key,size}]} -> {urls} presigned PUTs (max 50)
+// POST {action:"udone",manifest_key,etag} -> conditionally publish <prefix>manifest.json
 // Admins can add &user=<id> to GETs to open someone else's library.
 import { getCache } from "@vercel/functions";
 
 const ORIGINS = [/^https:\/\/(www\.)?(recordstick|rekordstick|yourenevergonnabelieveit)\.com$/, /^https:\/\/dj4eva-library(-[a-z0-9]+)?-dablclub\.vercel\.app$/,
   ...(process.env.VERCEL_ENV === "production" ? [] : [/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/])];
 const LINK_SECONDS = 900, COOKIE = "rsauth", DAYS = 30;
-const CAP = { path: 60, manifest: 30, auth: 20, ulist: 60, usign: 300000, share: 60, sharePath: 180, shareCreate: 30 };  // per IP (or uid) per hour; usign counts files
-const KEY_RE = /^(audio|pioneer)\/[^/].{0,500}$/;   // the only shapes a manifest or upload may point at
+// Allow 20 listing pages per manifest check, including older path-keyed PIONEER files.
+const CAP = { path: 3000, anlz: 60000, manifest: 30, auth: 20, ulist: 600, usign: 300000, share: 60, sharePath: 3000, shareCreate: 30 };
+const KEY_RE = /^(?:(?:audio|pioneer)\/[0-9a-f]{64}(?:\.[^/]+)?|pioneer\/PIONEER\/.{1,950})$/;
 const SHARE_RE = /^[0-9a-f]{16,48}$/;
+const badPath = p => String(p).split("/").some(seg => seg === "." || seg === "..");  // only a whole segment escapes; "L.A..mp3" is fine
+const MAX_ACCOUNTS = Number(process.env.LIBRARY_MAX_ACCOUNTS ?? 50);
+const QUOTA_BYTES = Number(process.env.LIBRARY_QUOTA_GB ?? 10) * 1e9;
+const MAX_MANIFEST = 64 << 20;
+const UPLOAD_KEY_RE = /^((audio|pioneer)\/[0-9a-f]{64}\.[a-z0-9]{1,10}|manifests\/[0-9a-f]{64}\.json)$/;  // uploads are content-addressed
 const USERS_KEY = "auth/users.json", PBKDF2_ITERS = 150000;
 const memory = new Map();                  // counter fallback when the runtime cache isn't there (local runs)
-const manifests = new Map();               // prefix -> Promise<manifest>, fetched once per function instance
-let usersPromise = null, usersAt = 0;      // auth/users.json, cached briefly — a cold instance must not serve stale accounts
-const USERS_TTL = 15000;                   // ms; logins older than this against the file would drop new accounts
+let usersPromise = null, usersAt = 0;
+const USERS_TTL = 12000;                   // leave room for the R2 read within the 15-second revocation window
 
 // Fixed hourly windows. Returns the key's count this window (1 = first request).
 async function bump(key, by = 1) {
@@ -83,7 +88,8 @@ function creds(write = false) {
     kid: (write && e.R2_WRITE_ACCESS_KEY_ID) || e.R2_ACCESS_KEY_ID,
     secret: (write && e.R2_WRITE_SECRET_ACCESS_KEY) || e.R2_SECRET_ACCESS_KEY };
 }
-async function presign(key, { method = "GET", query = {}, write = false } = {}) {
+async function presign(key, { method = "GET", query = {}, write = false, length = null } = {}) {
+  const signedH = length != null ? "content-length;host" : "host";
   const { acc, bucket, kid, secret } = creds(write);
   const host = `${acc}.r2.cloudflarestorage.com`, uri = "/" + bucket + (key ? "/" + key.split("/").map(encSeg).join("/") : "");
   const now = new Date(), pad = n => String(n).padStart(2, "0");
@@ -91,53 +97,121 @@ async function presign(key, { method = "GET", query = {}, write = false } = {}) 
   const amz = `${date}T${pad(now.getUTCHours())}${pad(now.getUTCMinutes())}${pad(now.getUTCSeconds())}Z`;
   const scope = `${date}/auto/s3/aws4_request`;
   const q = new URLSearchParams({ "X-Amz-Algorithm": "AWS4-HMAC-SHA256", "X-Amz-Credential": `${kid}/${scope}`,
-    "X-Amz-Date": amz, "X-Amz-Expires": String(LINK_SECONDS), "X-Amz-SignedHeaders": "host", ...query });
+    "X-Amz-Date": amz, "X-Amz-Expires": String(LINK_SECONDS), "X-Amz-SignedHeaders": signedH, ...query });
   const qs = [...q.entries()].sort(([a], [b]) => a < b ? -1 : 1).map(([k, v]) => `${encSeg(k)}=${encSeg(v)}`).join("&");
-  const canonical = `${method}\n${uri}\n${qs}\nhost:${host}\n\nhost\nUNSIGNED-PAYLOAD`;
+  const heads = length != null ? `content-length:${length}\nhost:${host}\n` : `host:${host}\n`;
+  const canonical = `${method}\n${uri}\n${qs}\n${heads}\n${signedH}\nUNSIGNED-PAYLOAD`;
   const toSign = `AWS4-HMAC-SHA256\n${amz}\n${scope}\n${await sha256(canonical)}`;
   let k = await hmac("AWS4" + secret, date);
   for (const m of ["auto", "s3", "aws4_request"]) k = await hmac(k, m);
   return `https://${host}${uri}?${qs}&X-Amz-Signature=${hex(await hmac(k, toSign))}`;
 }
-async function s3get(key, write = false) {
-  const r = await fetch(await presign(key, { write }));
+async function s3get(key, write = false, method = "GET") {
+  const r = await fetch(await presign(key, { write, method }), { method, cache: "no-store" });
   if (r.status === 404) return null;
   if (!r.ok) throw new Error(`s3 get ${key}: ${r.status}`);
   return r;
 }
-async function s3put(key, body) {
-  const r = await fetch(await presign(key, { method: "PUT", write: true }), { method: "PUT", body });
-  if (!r.ok) throw new Error(`s3 put ${key}: ${r.status}`);
+async function s3put(key, body, cond = {}) {
+  const headers = {};
+  if (cond.ifMatch) headers["If-Match"] = cond.ifMatch;
+  if (cond.ifNoneMatch) headers["If-None-Match"] = cond.ifNoneMatch;
+  const r = await fetch(await presign(key, { method: "PUT", write: true }), { method: "PUT", body, headers });
+  if (!r.ok) { const e = new Error(`s3 put ${key}: ${r.status}`); e.status = r.status; throw e; }
+  return r;
 }
 async function s3delete(key) {
   const r = await fetch(await presign(key, { method: "DELETE", write: true }), { method: "DELETE" });
   if (r.status !== 404 && !r.ok) throw new Error(`s3 delete ${key}: ${r.status}`);
 }
+async function s3listPage(prefix, token = "") {
+  const q = { "list-type": "2", prefix, "max-keys": "1000" };
+  if (token) q["continuation-token"] = token;
+  const r = await fetch(await presign("", { query: q, write: true }));
+  if (!r.ok) throw new Error(`s3 list ${prefix}: ${r.status}`);
+  const xml = await r.text();
+  const out = {};
+  const decode = s => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&");
+  for (const [item] of xml.matchAll(/<Contents>[\s\S]*?<\/Contents>/g)) {
+    const key = decode(item.match(/<Key>([^<]+)</)[1]);
+    if (!key.startsWith(prefix)) throw new Error("unexpected listing prefix");
+    out[key] = Number(item.match(/<Size>(\d+)</)[1]);
+  }
+  return { keys: out, next: decode(xml.match(/<NextContinuationToken>([^<]+)</)?.[1] || "") };
+}
 async function s3list(prefix) {
   const out = {};
   let token = "";
   do {
-    const q = { "list-type": "2", prefix, "max-keys": "1000" };
-    if (token) q["continuation-token"] = token;
-    const r = await fetch(await presign("", { query: q, write: true }));
-    if (!r.ok) throw new Error(`s3 list ${prefix}: ${r.status}`);
-    const xml = await r.text();
-    for (const m of xml.matchAll(/<Key>([^<]+)<\/Key>\s*<Size>(\d+)<\/Size>/g)) out[m[1]] = Number(m[2]);
-    token = (xml.match(/<NextContinuationToken>([^<]+)</) || [])[1] || "";
+    const p = await s3listPage(prefix, token);
+    Object.assign(out, p.keys); token = p.next;
   } while (token);
   return out;
 }
 
+const condition = r => {
+  if (!r) return { ifNoneMatch: "*" };
+  const ifMatch = r.headers.get("etag");
+  if (!ifMatch) throw new Error("missing R2 ETag");
+  return { ifMatch };
+};
+
+// A listing alone misses outstanding PUT links, including ones issued by another instance.
+// Reserve each batch atomically and recount from R2 once the last links have expired.
+async function checkSpace(origin, me, prefix, bytes, batch = "") {
+  const quota = me.quota_bytes ?? (me.role === "admin" ? Infinity : QUOTA_BYTES);
+  if (quota === Infinity) return;
+  const key = `auth/usage/${me.id}.json`;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const r = await s3get(key, true);
+    let state = r && await r.json();
+    if (!state || state.until <= Date.now()) {
+      const scopes = prefix ? [prefix] : ["audio/", "pioneer/", "manifests/"];
+      let used = 0;
+      for (const scope of scopes)
+        for (const size of Object.values(await s3list(scope))) used += size;
+      if (!prefix) used += Number((await s3get("manifest.json", true, "HEAD"))?.headers.get("content-length") || 0);
+      state = { used, batches: [] };
+    }
+    const extra = state.batches.includes(batch) ? 0 : bytes;
+    if (!(state.used + extra <= quota))
+      return json(origin, 413, { error: "quota", used: state.used, quota,
+        message: `This backup won't fit in your ${quota / 1e9} GB cloud library. Ask the owner for more room.` });
+    if (!batch) return;
+    state.used += extra;
+    state.until = Date.now() + (LINK_SECONDS + 60) * 1000;
+    state.batches = [...state.batches.slice(-63), batch];  // recent batches can renew their URLs without paying twice
+    try { await s3put(key, JSON.stringify(state), condition(r)); return; }
+    catch (e) { if (e.status !== 412) throw e; }
+  }
+  return json(origin, 409, { error: "busy", message: "Another backup is running. Try again shortly." });
+}
+
 /* --- Accounts in the bucket: auth/users.json = { users: [{id,username,ph,role,prefix,disabled}] } --- */
 async function users(fresh = false) {
-  if (fresh || Date.now() - usersAt > USERS_TTL) usersPromise = null;
-  usersPromise ||= (async () => {
-    const r = await s3get(USERS_KEY, true);
-    return r ? await r.json() : { users: [] };
-  })();
-  try { const d = await usersPromise; usersAt = Date.now(); return d; } catch (e) { usersPromise = null; throw e; }
+  if (fresh || !usersPromise || Date.now() - usersAt >= USERS_TTL) {
+    usersAt = Date.now();
+    usersPromise = s3get(USERS_KEY, true).then(r => r ? r.json() : { users: [] });
+  }
+  try { return await usersPromise; } catch (e) { usersPromise = null; throw e; }
 }
-const saveUsers = async u => { await s3put(USERS_KEY, JSON.stringify(u)); usersPromise = Promise.resolve(u); };
+
+/* Mutate accounts without losing someone else's: read fresh, apply fn, write only while the file is
+   still the one we read (R2 answers 412 when it isn't) and try again. fn may throw to abort. */
+async function mutateUsers(fn, tries = 4) {
+  for (let i = 0; ; i++) {
+    const r = await s3get(USERS_KEY, true);
+    const u = r ? await r.json() : { users: [] };
+    const out = await fn(u);
+    if (out === undefined) return;         // fn decided not to change anything
+    try {
+      await s3put(USERS_KEY, JSON.stringify(u), condition(r));
+      usersPromise = null;
+      return out;
+    }
+    catch (e) { if (e.status !== 412 || i + 1 >= tries) throw e; }
+  }
+}
 
 async function pbkdf2(password, saltHex) {
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password),
@@ -154,37 +228,44 @@ const checkPass = async (pw, stored) => {
 };
 
 /* --- Session: rsauth = id.role.expiry.hmac (hmac key derived from the R2 secret) --- */
+const sessionSig = async (u, role, exp) => hex(await hmac(process.env.R2_SECRET_ACCESS_KEY + "|auth",
+  `${u.id}|${role}|${exp}${u.sessionVersion || ""}`));
 async function sessionToken(u) {
   const exp = Math.floor(Date.now() / 1000) + DAYS * 86400;
-  const sig = hex(await hmac(process.env.R2_SECRET_ACCESS_KEY + "|auth", `${u.id}|${u.role}|${exp}`));
+  const sig = await sessionSig(u, u.role, exp);
   return `${u.id}.${u.role}.${exp}.${sig}`;
 }
 async function caller(request) {
   const m = (request.headers.get("cookie") || "").match(/(?:^|;\s*)rsauth=([A-Za-z0-9_.-]+)\.(\w+)\.(\d+)\.([0-9a-f]{64})/);
   if (!m || +m[3] < Date.now() / 1000) return null;
-  const want = hex(await hmac(process.env.R2_SECRET_ACCESS_KEY + "|auth", `${m[1]}|${m[2]}|${m[3]}`));
-  if (want !== m[4]) return null;
-  const u = (await users()).users.find(u => u.id === m[1]);
-  return u && !u.disabled ? u : null;
+  const byId = x => x.id === m[1];
+  const u = (await users()).users.find(byId) || (await users(true)).users.find(byId);
+  if (!u || u.disabled) return null;
+  const want = await sessionSig(u, m[2], m[3]);
+  return want === m[4] ? u : null;
 }
 const cookieStr = (token, https = true) => `${COOKIE}=${token}; Path=/api; Max-Age=${DAYS * 86400}; HttpOnly; SameSite=Strict${https ? "; Secure" : ""}`;
 const publicUser = u => ({ id: u.id, username: u.username, role: u.role });
 
-const validName = s => /^[A-Za-z0-9_.-]{2,32}$/.test(s || "");
+const adminUser = u => ({ ...publicUser(u), disabled: !!u.disabled, quota_gb: u.quota_bytes == null ? null : u.quota_bytes / 1e9 });
+async function listAccounts(origin, me) {
+  if (me.role !== "admin") return json(origin, 403, { error: "admin" });
+  return json(origin, 200, { users: (await users(true)).users.map(adminUser), default_gb: QUOTA_BYTES / 1e9 });
+}
+const validName = s => typeof s === "string" && /^[A-Za-z0-9_.-]{2,32}$/.test(s) && !badPath(s);
 const findUser = (u, name) => u.users.find(x => x.username.toLowerCase() === String(name).toLowerCase());
 
-async function manifest(prefix, fresh = false) {
-  if (fresh) manifests.delete(prefix);
-  if (!manifests.has(prefix)) manifests.set(prefix, (async () => {
-    const r = await s3get(prefix + "manifest.json");
-    if (!r) throw new Error("no manifest");
-    return r.json();
-  })());
-  try { return await manifests.get(prefix); } catch (e) { manifests.delete(prefix); throw e; }
+async function manifest(prefix) {
+  const r = await s3get(prefix + "manifest.json");
+  return r && r.json();
 }
 async function getShare(id) {
   const r = await s3get(`shares/${id}.json`);
   return r ? r.json() : null;
+}
+async function shareAlive(sh) {
+  const owner = sh && (await users()).users.find(x => x.id === sh.owner);
+  return !!owner && !owner.disabled;
 }
 
 export async function GET(request) {
@@ -204,23 +285,24 @@ export async function GET(request) {
     if (!spath) {
       if (await bump(`s:${ip}`) > CAP.share)
         return json(origin, 429, { error: "rate", message: "Too many requests — try again in an hour." });
-      const sh = await getShare(shareId).catch(() => null);
-      if (!sh) return json(origin, 404, { error: "no_share", message: "This shared playlist link doesn't exist or was removed." });
+      const sh = await getShare(shareId);
+      if (!sh || !(await shareAlive(sh)))
+        return json(origin, 404, { error: "no_share", message: "This shared playlist link doesn't exist or was removed." });
       const files = {};
       for (const [p, e] of Object.entries(sh.files || {})) files[p] = { size: e.size, sha256: e.sha256 };
       return json(origin, 200, { id: sh.id, title: sh.title, ownerName: sh.ownerName, created: sh.created, tracks: sh.tracks || [], files });
     }
-    if (!spath.startsWith("/") || spath.includes("..")) return json(origin, 400, { error: "bad_path" });
+    if (!spath.startsWith("/") || badPath(spath)) return json(origin, 400, { error: "bad_path" });
     if (await bump(`sp:${ip}`) > CAP.sharePath)
       return json(origin, 429, { error: "rate", message: "That's a lot of downloads — try again in an hour." });
-    const sh = await getShare(shareId).catch(() => null);
-    if (!sh) return json(origin, 404, { error: "no_share" });
+    const sh = await getShare(shareId);
+    if (!sh || !(await shareAlive(sh))) return json(origin, 404, { error: "no_share" });
     let entry = sh.files?.[spath];
     if (!entry) {
       const nfc = spath.normalize("NFC");
       for (const [p, e] of Object.entries(sh.files || {})) if (p.normalize("NFC") === nfc) { entry = e; break; }
     }
-    if (!entry || !KEY_RE.test(entry.key)) return json(origin, 404, { error: "not_in_share" });
+    if (!entry || !KEY_RE.test(entry.key) || badPath(entry.key)) return json(origin, 404, { error: "not_in_share" });
     return json(origin, 200, { url: await presign((sh.prefix || "") + entry.key), size: entry.size, sha256: entry.sha256 });
   }
 
@@ -237,26 +319,34 @@ export async function GET(request) {
   }
   const prefix = acct.prefix ?? `users/${acct.id}/`;
 
-  if (u.searchParams.get("users") === "1") {
-    if (me.role !== "admin") return json(origin, 403, { error: "admin" });
-    return json(origin, 200, { users: (await users()).users.map(x => ({ ...publicUser(x), disabled: !!x.disabled })) });
-  }
+  if (u.searchParams.get("users") === "1") return listAccounts(origin, me);
   if (u.searchParams.get("manifest") === "1") {
-    if (await bump(`m:${ip}`) > CAP.manifest)
+    if (await bump(`m:${me.id}`) > CAP.manifest)
       return json(origin, 429, { error: "rate", message: "Too many requests — try again in an hour." });
-    return json(origin, 200, { url: await presign(prefix + "manifest.json") });
+    const r = await s3get(prefix + "manifest.json", false, "HEAD");
+    return json(origin, 200, { url: await presign(prefix + "manifest.json"), etag: condition(r).ifMatch ?? null,
+      owner: acct.id, size: Number(r?.headers.get("content-length") || 0) });
   }
 
+  const key = u.searchParams.get("key");
+  if (key) {
+    if (!KEY_RE.test(key) || badPath(key)) return json(origin, 400, { error: "bad_key" });
+    const anlz = key.startsWith("pioneer/");
+    if (await bump(`${anlz ? "z" : "p"}:${me.id}`) > (anlz ? CAP.anlz : CAP.path))
+      return json(origin, 429, { error: "rate", message: "That's a lot of downloads — try again in an hour." });
+    return json(origin, 200, { url: await presign(prefix + key) });
+  }
   const path = u.searchParams.get("path");
   if (!path) return json(origin, 200, { user: publicUser(me) });
-  if (!path.startsWith("/") || path.includes("..")) return json(origin, 400, { error: "bad_path" });
+  if (!path.startsWith("/") || badPath(path)) return json(origin, 400, { error: "bad_path" });
   if (path.startsWith("/extras/"))               // shared site content (e.g. the santa mouse drop): one copy at the root
     return json(origin, 200, { url: await presign(`extras/${path.slice(8)}`) });
-  if (await bump(`p:${ip}`) > CAP.path)
+  const anlz = path.startsWith("/PIONEER/");
+  if (await bump(`${anlz ? "z" : "p"}:${me.id}`) > (anlz ? CAP.anlz : CAP.path))
     return json(origin, 429, { error: "rate", message: "That's a lot of downloads — try again in an hour." });
-  const m = await manifest(prefix).catch(() => null);
+  const m = await manifest(prefix);
   const entry = m?.files?.[path];
-  if (!entry || !KEY_RE.test(entry.key)) return json(origin, 404, { error: "not_in_library" });
+  if (!entry || !KEY_RE.test(entry.key) || badPath(entry.key)) return json(origin, 404, { error: "not_in_library" });
   return json(origin, 200, { url: await presign(prefix + entry.key), size: entry.size, sha256: entry.sha256 });
 }
 
@@ -270,6 +360,10 @@ export async function POST(request) {
   const ip = ipOf(request);
 
   const https = request.url.startsWith("https:");
+  if ((body.action === "usign" && Array.isArray(body.keys) && body.keys.some(k => typeof k === "string")) ||
+      (body.action === "udone" && (!body.manifest_key || !("etag" in body))) ||
+      (body.action === "ulist" && !body.scope))
+    return json(origin, 400, { error: "updated", message: "recordstick was updated, reload the page" });
   if (body.action === "logout")
     return json(origin, 200, { ok: true }, { "set-cookie": cookieStr("gone", https).replace(`Max-Age=${DAYS * 86400}`, "Max-Age=0") });
 
@@ -278,19 +372,29 @@ export async function POST(request) {
       return json(origin, 429, { error: "rate", message: "Too many tries — wait an hour." });
     if (!validName(body.username) || typeof body.password !== "string" || !body.password)
       return json(origin, 400, { error: "bad_input", message: "Username 2–32 letters/digits/._- and a password." });
-    const u = await users(body.action === "signup");   // a signup must see the newest list — a stale one overwrites accounts
     if (body.action === "signup") {
       if (body.password.length < 6)
         return json(origin, 400, { error: "bad_input", message: "Password needs at least 6 characters." });
-      if (findUser(u, body.username)) return json(origin, 409, { error: "taken", message: "That username is taken." });
-      const first = u.users.length === 0;    // the first account owns the root library and runs the place
-      const acct = { id: body.username.toLowerCase(), username: body.username, ph: await hashPass(body.password),
-        role: first ? "admin" : "user", prefix: first ? "" : `users/${body.username.toLowerCase()}/` };
-      u.users.push(acct);
-      await saveUsers(u);
+      let taken = false, full = false, acct;
+      try {
+        acct = await mutateUsers(async u => {      // fresh read + If-Match write: simultaneous signups can't lose each other
+          if (findUser(u, body.username)) { taken = true; return; }
+          if (u.users.length >= MAX_ACCOUNTS) { full = true; return; }
+          const first = u.users.length === 0;    // the first account owns the root library and runs the place
+          const a = { id: body.username.toLowerCase(), username: body.username, ph: await hashPass(body.password),
+            role: first ? "admin" : "user", prefix: first ? "" : `users/${body.username.toLowerCase()}/` };
+          u.users.push(a);
+          return a;
+        });
+      } catch (e) {
+        if (e.status === 412) return json(origin, 409, { error: "conflict", message: "The account list was busy — try again." });
+        throw e;
+      }
+      if (taken) return json(origin, 409, { error: "taken", message: "That username is taken." });
+      if (full) return json(origin, 403, { error: "full", message: "The cloud library is full — ask the owner for an account." });
       return json(origin, 200, { user: publicUser(acct) }, { "set-cookie": cookieStr(await sessionToken(acct), https) });
     }
-    const acct = findUser(u, body.username);
+    const acct = findUser(await users(true), body.username);
     if (!acct || acct.disabled || !(await checkPass(body.password, acct.ph)))
       return json(origin, 401, { error: "bad_login", message: "Wrong username or password." });
     return json(origin, 200, { user: publicUser(acct) }, { "set-cookie": cookieStr(await sessionToken(acct), https) });
@@ -298,61 +402,140 @@ export async function POST(request) {
 
   const me = await caller(request);
   if (!me) return json(origin, 401, { error: "sign_in" });
+  if (body.owner != null && body.owner !== me.id)
+    return json(origin, 409, { error: "account", message: "The signed-in account changed. Please reopen the stick." });
   const prefix = me.prefix ?? `users/${me.id}/`;
 
-  if (body.action === "users") {
-    if (me.role !== "admin") return json(origin, 403, { error: "admin" });
-    return json(origin, 200, { users: (await users()).users.map(x => ({ ...publicUser(x), disabled: !!x.disabled })) });
-  }
+  if (body.action === "users") return listAccounts(origin, me);
   if (body.action === "user_add" || body.action === "user_set") {
     if (me.role !== "admin") return json(origin, 403, { error: "admin" });
-    const u = await users(true);
     if (body.action === "user_add") {
       if (!validName(body.username) || typeof body.password !== "string" || body.password.length < 6)
         return json(origin, 400, { error: "bad_input", message: "Username 2–32 letters/digits/._- and a password of 6+ characters." });
-      if (findUser(u, body.username)) return json(origin, 409, { error: "taken", message: "That username is taken." });
-      const acct = { id: body.username.toLowerCase(), username: body.username, ph: await hashPass(body.password),
-        role: "user", prefix: `users/${body.username.toLowerCase()}/` };
-      u.users.push(acct);
-      await saveUsers(u);
-      return json(origin, 200, { user: { ...publicUser(acct), disabled: false } });
+      let taken = false, full = false, acct;
+      try {
+        acct = await mutateUsers(async u => {
+          if (findUser(u, body.username)) { taken = true; return; }
+          if (u.users.length >= MAX_ACCOUNTS) { full = true; return; }
+          const a = { id: body.username.toLowerCase(), username: body.username, ph: await hashPass(body.password),
+            role: "user", prefix: `users/${body.username.toLowerCase()}/` };
+          u.users.push(a);
+          return a;
+        });
+      } catch (e) {
+        if (e.status === 412) return json(origin, 409, { error: "conflict", message: "The account list was busy — try again." });
+        throw e;
+      }
+      if (taken) return json(origin, 409, { error: "taken", message: "That username is taken." });
+      if (full) return json(origin, 403, { error: "full", message: "The account limit has been reached." });
+      return json(origin, 200, { user: adminUser(acct) });
     }
-    const acct = u.users.find(x => x.id === body.id);
-    if (!acct) return json(origin, 404, { error: "no_user" });
-    if (body.role && ["user", "admin"].includes(body.role)) acct.role = body.role;
-    if (typeof body.disabled === "boolean") acct.disabled = body.disabled;
-    if (typeof body.password === "string" && body.password.length >= 6) acct.ph = await hashPass(body.password);
-    await saveUsers(u);
-    return json(origin, 200, { user: { ...publicUser(acct), disabled: !!acct.disabled } });
+    let acct, missing = false;
+    try {
+      acct = await mutateUsers(async u => {
+        const a = u.users.find(x => x.id === body.id);
+        if (!a) { missing = true; return; }
+        if (body.role && ["user", "admin"].includes(body.role)) a.role = body.role;
+        if (typeof body.disabled === "boolean") a.disabled = body.disabled;
+        if (typeof body.password === "string" && body.password.length >= 6) {
+          a.ph = await hashPass(body.password);
+          a.sessionVersion = "|" + randHex(16);
+        }
+        if (body.quota_gb === null || (Number.isFinite(body.quota_gb) && body.quota_gb >= 0))
+          a.quota_bytes = body.quota_gb == null ? null : Math.round(body.quota_gb * 1e9);
+        return a;
+      });
+    } catch (e) {
+      if (e.status === 412) return json(origin, 409, { error: "conflict", message: "The account list was busy — try again." });
+      throw e;
+    }
+    if (missing) return json(origin, 404, { error: "no_user" });
+    return json(origin, 200, { user: adminUser(acct) });
   }
 
-  /* --- the backup: list what's stored, sign PUTs for what's missing, write the manifest last.
-     All keys are bare (audio/<sha>.<ext> or pioneer/PIONEER/...); the caller's prefix is added here. --- */
+  /* --- the backup: the browser pages ulist (audio/ and pioneer/ under its own prefix only), uploads new files
+     straight to R2 ({key, size}: the size is signed into the link and counts against the account's storage),
+     uploads the manifest itself as manifests/<sha256>.json, and udone swaps it in — only while manifest.json is
+     still the ETag the browser compared against. Old request shapes get told to reload. --- */
   if (body.action === "ulist") {
-    if (await bump(`l:${me.id}`) > CAP.ulist) return json(origin, 429, { error: "rate" });
-    const keys = await s3list(prefix), bare = {};
-    for (const [k, s] of Object.entries(keys))
-      if (k.startsWith(prefix) && KEY_RE.test(k.slice(prefix.length))) bare[k.slice(prefix.length)] = s;
-    return json(origin, 200, { keys: bare });
+    if (await bump(`l:${me.id}`) > CAP.ulist)
+      return json(origin, 429, { error: "rate", message: "Too many cloud library checks. Try again in an hour." });
+    if (!["audio", "pioneer"].includes(body.scope)) return json(origin, 400, { error: "bad_scope" });
+    let next = typeof body.cursor === "string" ? body.cursor : "";
+    const bare = {};
+    for (let page = 0; page < 10; page++) {
+      const { keys, next: cursor } = await s3listPage(prefix + body.scope + "/", next);
+      for (const [k, sz] of Object.entries(keys)) {
+        const key = k.slice(prefix.length);
+        if (UPLOAD_KEY_RE.test(key)) bare[key] = sz;
+      }
+      next = cursor;
+      if (!next) break;
+    }
+    return json(origin, 200, { keys: bare, next });
+  }
+  if (body.action === "ucheck") {
+    if (!Number.isSafeInteger(body.bytes) || body.bytes < 0) return json(origin, 400, { error: "bad_size" });
+    return await checkSpace(origin, me, prefix, body.bytes) || json(origin, 200, { ok: true });
   }
   if (body.action === "usign") {
-    const keys = Array.isArray(body.keys) ? body.keys.slice(0, 50) : [];
-    if (!keys.length) return json(origin, 400, { error: "no_keys" });
+    const keys = body.keys;
+    if (!Array.isArray(keys) || !keys.length || keys.length > 50) return json(origin, 400, { error: "bad_keys" });
     for (const k of keys)
-      if (typeof k !== "string" || k.includes("..") || !KEY_RE.test(k)) return json(origin, 400, { error: "bad_key" });
+      if (!k || typeof k.key !== "string" || !UPLOAD_KEY_RE.test(k.key) || !Number.isSafeInteger(k.size) ||
+          k.size < 0 || k.size > (k.key.startsWith("manifests/") ? MAX_MANIFEST : 5e9))
+        return json(origin, 400, { error: "bad_key" });
     if (await bump(`u:${me.id}`, keys.length) > CAP.usign) return json(origin, 429, { error: "rate" });
+    const add = keys.reduce((a, k) => a + k.size, 0);
+    const denied = await checkSpace(origin, me, prefix, add, await sha256(JSON.stringify(keys)));
+    if (denied) return denied;
     const urls = {};
-    for (const k of keys) urls[k] = await presign(prefix + k, { method: "PUT", write: true });
+    for (const k of keys) urls[k.key] = await presign(prefix + k.key, { method: "PUT", write: true, length: k.size });
     return json(origin, 200, { urls });
   }
   if (body.action === "udone") {
-    const m = body.manifest;
-    if (!m || m.version !== 1 || typeof m.files !== "object" || !m.files) return json(origin, 400, { error: "bad_manifest" });
+    const mkey = String(body.manifest_key || "");
+    const etag = body.etag;
+    if (!/^manifests\/[0-9a-f]{64}\.json$/.test(mkey) ||
+        !(etag === null || (typeof etag === "string" && /^"[^"\r\n]{1,250}"$/.test(etag))))
+      return json(origin, 400, { error: "bad_manifest" });
+    const r = await s3get(prefix + mkey, true);         // the manifest the browser just uploaded
+    if (!r) return json(origin, 404, { error: "no_manifest", message: "The uploaded manifest isn't in the bucket — send it again." });
+    if (Number(r.headers.get("content-length")) > MAX_MANIFEST) return json(origin, 413, { error: "too_large" });
+    const data = await r.arrayBuffer();
+    if (mkey !== `manifests/${await sha256(data)}.json`) return json(origin, 400, { error: "bad_checksum" });
+    let m = null;
+    try { m = JSON.parse(new TextDecoder().decode(data)); } catch {}
+    if (!m || m.version !== 1 || !m.files?.["/PIONEER/rekordbox/export.pdb"]) return json(origin, 400, { error: "bad_manifest" });
     for (const [p, e] of Object.entries(m.files))
-      if (!p.startsWith("/") || p.includes("..") || !e || !KEY_RE.test(e.key))
+      if (!p.startsWith("/") || badPath(p) || !e || !Number.isSafeInteger(e.size) || e.size < 0 ||
+          typeof e.key !== "string" || badPath(e.key) || !UPLOAD_KEY_RE.test(e.key) ||
+          !e.key.startsWith((p.toLowerCase().startsWith("/pioneer/") ? "pioneer/" : "audio/") + e.sha256 + "."))
         return json(origin, 400, { error: "bad_manifest" });
-    await s3put(prefix + "manifest.json", JSON.stringify(m));
-    manifests.delete(prefix);              // the new copy is visible now
+    const current = await s3get(prefix + "manifest.json", true);
+    if ((condition(current).ifMatch ?? null) !== etag)
+      return json(origin, 409, { error: "changed", message: "The cloud library changed while this backup ran — start it again." });
+    const previous = current && await current.arrayBuffer();
+    const growth = Math.max(0, data.byteLength - (previous?.byteLength || 0));
+    if (previous) {
+      // The first backup after the upgrade may be replacing a manifest with no history yet.
+      const archive = `manifests/${await sha256(previous)}.json`;
+      if (!await s3get(prefix + archive, true, "HEAD")) {
+        const denied = await checkSpace(origin, me, prefix, previous.byteLength, archive);
+        if (denied) return denied;
+        await s3put(prefix + archive, previous);
+      }
+    }
+    const denied = growth && await checkSpace(origin, me, prefix, growth, `publish:${mkey}:${etag}`);
+    if (denied) return denied;
+    try {
+      await s3put(prefix + "manifest.json", data,
+        etag == null ? { ifNoneMatch: "*" } : { ifMatch: etag });   // only while the library is still the copy we compared
+    } catch (e) {
+      if (e.status === 412)
+        return json(origin, 409, { error: "changed", message: "The cloud library changed while this backup ran — start it again." });
+      throw e;
+    }
     return json(origin, 200, { ok: true, files: Object.keys(m.files).length });
   }
 
@@ -367,7 +550,7 @@ export async function POST(request) {
       if (!target) return json(origin, 404, { error: "no_user" });
       shareOwner = target; sharePrefix = target.prefix ?? `users/${target.id}/`;
     }
-    const m = await manifest(sharePrefix, true).catch(() => null);
+    const m = await manifest(sharePrefix);
     if (!m?.files)
       return json(origin, 400, { error: "no_cloud", message: "Back up your stick to the cloud library first so shared playlists can stream." });
     const byNfc = new Map();
@@ -375,7 +558,7 @@ export async function POST(request) {
     const included = [], files = {};
     let skipped = 0;
     for (const raw of body.tracks.slice(0, 500)) {
-      if (!raw || typeof raw.path !== "string" || !raw.path.startsWith("/") || raw.path.includes("..")) { skipped++; continue; }
+      if (!raw || typeof raw.path !== "string" || !raw.path.startsWith("/") || badPath(raw.path)) { skipped++; continue; }
       const hit = byNfc.get(raw.path.normalize("NFC"));
       if (!hit || !KEY_RE.test(hit.key)) { skipped++; continue; }
       const num = v => (typeof v === "number" && Number.isFinite(v) ? v : null);
@@ -387,7 +570,7 @@ export async function POST(request) {
         path: hit.orig
       });
       files[hit.orig] = { key: hit.key, size: hit.size, sha256: hit.sha256 };
-      if (typeof raw.anlz === "string" && raw.anlz.startsWith("/") && !raw.anlz.includes("..")) {
+      if (typeof raw.anlz === "string" && raw.anlz.startsWith("/") && !badPath(raw.anlz)) {
         for (const ap of [raw.anlz, raw.anlz.replace(/\.DAT$/i, ".EXT")]) {
           const ah = byNfc.get(ap.normalize("NFC"));
           if (ah && KEY_RE.test(ah.key)) files[ah.orig] = { key: ah.key, size: ah.size, sha256: ah.sha256 };

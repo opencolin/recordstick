@@ -97,6 +97,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,420px)
 .xflag{color:#ffb000;font-size:.8em;font-weight:800;letter-spacing:.04em;white-space:nowrap}
 .xpos{color:#7d7d86;font-size:.85em;font-variant-numeric:tabular-nums}
 .xcolbtn{background:#1d1d21;color:#d8dbe2;border:1px solid #3a3a40;border-radius:3px;padding:0 6px;height:calc(var(--hh) - 8px);font:inherit;font-size:.82em;font-weight:700;letter-spacing:.04em}
+.xlist,.xnote{touch-action:none}
 .xlist{height:calc(var(--rh) * var(--rows));position:relative;overflow:hidden}
 .xlist.search{padding-top:var(--rh);height:calc(var(--rh) * (var(--rows) - 1))}
 .xq{position:absolute;left:0;right:0;top:var(--hh);height:var(--rh);border:0;border-bottom:1px solid #3a3a40;border-radius:0;background:#16161a;color:#fff;font:inherit;padding:0 10px;outline:none;z-index:1}
@@ -479,10 +480,11 @@ body.hasstick > header{display:none}
 .zoomout{background:#f2f2f5;color:#111;border:0;border-radius:50%;width:32px;height:32px;padding:0;display:grid;place-items:center;cursor:pointer;flex:none}.zoomout svg{width:18px;height:18px}
 .stickhead > .bgpick > button{width:28px;height:28px}
 .stickhead .sh-logo{font-size:14px}
-.cloudupl{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--soft);flex:none;max-width:34%}
-.cloudupl #cloudUplText{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body:not(.boardview) .stickhead .sh-logo,.stickhead:has(.cloudupl:not([hidden])) .bs-logo,.cloudupl[hidden]{display:none}
+.cloudupl{display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:12px;color:var(--soft);flex:1 0 100%}
 .cloudupl #cloudPause{background:transparent;color:#f2f2f5;border:1.5px solid #ffffff60;font-size:11px;padding:1px 8px;border-radius:8px;flex:none}
-.urow{display:flex;gap:12px;align-items:center;padding:4px 0}
+.urow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:4px 0}
+.urow input[type=number]{width:6em}
 .urow .uname{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis}
 .urow label{display:inline-flex;gap:4px;align-items:center;font-weight:400;margin:0;font-size:13px}
 .urow input[type=checkbox]{width:auto}
@@ -1036,7 +1038,7 @@ body.mobile-deck .board::before{display:none}
 body.mobile-rot90 .board{top:50%;left:50%;right:auto;bottom:auto;width:100vh;width:100dvh;height:100vw;height:100dvw;
   transform:translate(-50%,-50%) rotate(90deg);transform-origin:center center;
   padding:max(4px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left)) max(6px,env(safe-area-inset-top))}
-body.mobile-rot90 dialog[open]{transform:rotate(90deg);max-width:min(480px,calc(100dvh - 28px));max-height:calc(100dvw - 24px);overflow:auto}
+body.mobile-rot90 input[type=range]{touch-action:none}body.mobile-rot90 dialog[open]{transform:rotate(90deg);max-width:min(480px,calc(100dvh - 28px));max-height:calc(100dvw - 24px);overflow:auto}
 body.mobile-deck .bleft,body.mobile-deck .bright{border-radius:8px;padding:3px 4px 0}
 body.mobile-deck .bleft > .bdeck,body.mobile-deck .bright > .bdeck,body.mobile-deck .bleft > .bstick,body.mobile-deck .bright > .chatside{margin:0 -4px;border-radius:0 0 8px 8px}
 body.mobile-deck .bmpanel{padding:1px 2px 3px;margin-bottom:2px;gap:4px;border-bottom-width:1px;align-items:center}
@@ -1525,6 +1527,7 @@ async function openStick(handle, analyze = false) {
   const files = new Map(JSON.parse(web.track_files()).map(t => [t.id, t]));
   let hasOneLibrary = false;
   try { await rb.getFileHandle("exportLibrary.db"); hasOneLibrary = true; } catch {}
+  cancelBackup();
   stick = { handle, name: handle.name, label: localStorage.getItem("dj4eva-label:" + handle.name) || handle.name, root, sha: await sha256(bytes), files, hasOneLibrary, overview, cloud: !!handle.cloud };
   const pn = wantPort || activePort; wantPort = null; ports[pn] = { handle, name: handle.name }; activePort = pn;
   await idbPut(pn === 2 ? "stick2" : "stick", handle.cloud ? "cloud" : handle); paintPorts();   // a virtual handle can't be stored — "cloud" means reopen via sign-in
@@ -1546,6 +1549,7 @@ async function openStick(handle, analyze = false) {
   if (!stick.cloud) cloudBackup(stick);
   if (canUseBoard() && !boardOpen()) openBoard();                    // the full board is the default view
   else if (boardOpen()) { syncHome(); scrollTo(0, 0); document.body.classList.add("boardview"); syncMobileDeck(); setRightTab(isMobileDeck() ? "deck" : "chat"); drawScreen(); drawBoard(); }   // a stick just opened: the chat comes up on desktop, Deck 2 on mobile
+  else syncHome();
   const s = stick; if (!s.cloud) setTimeout(() => warmStick(s), 1500);   // the cloud copy is read-only; the warmup's cue scan would download every analysis file
 }
 // Deck finish: black (default), white or gold. Kept on this computer.
@@ -1627,15 +1631,21 @@ async function portStop(n) {
    in the browser's private storage, so playing it again is instant. The handles have no createWritable: anything
    that misses a cloud check fails instead of writing. */
 let cloud = null;    // { made, byPath: Map(NFC path -> {key,size,sha256,orig}), dirs: Map(dir -> {dirs,files}) }
-const cloudInflight = new Map();   // path -> Promise<File>, so the same track isn't downloaded twice
+const cloudInflight = new Map();   // checksum -> Promise<File>, so the same track isn't downloaded twice
 
 let me = null;    // the signed-in cloud account {id, username, role}
 
 async function cloudApi(q = "", body) {
-  const r = await fetch("/api/library" + q, body ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) } : undefined);
-  const j = await r.json().catch(() => ({}));
-  if (r.status === 401) { me = null; paintAccount(); throw new Error(j.message || "you're signed out — sign in again from the front page"); }
-  if (!r.ok) throw new Error(j.message || j.error || `the library server said ${r.status}`);
+  let r;
+  try { r = await fetch("/api/library" + q, body ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) } : undefined); }
+  catch (e) { e.temp = true; throw e; }                          // offline, or the connection dropped
+  const fail = (msg, temp) => { const e = new Error(msg); e.status = r.status; e.temp = temp; throw e; };
+  const j = await r.json().catch(() => {
+    if (r.ok) fail("The library server's reply was interrupted. Try again.", true);
+    return {};
+  });
+  if (r.status === 401) { me = null; paintAccount(); fail(j.message || "you're signed out — sign in again from the front page", false); }
+  if (!r.ok) fail(j.message || j.error || `the library server said ${r.status}`, r.status === 429 || r.status >= 500);
   return j;
 }
 function paintAccount() {
@@ -1693,49 +1703,82 @@ function cloudFileHandle(path) {
 }
 
 async function cloudFile(path) {
-  if (!cloudInflight.has(path)) {
-    const p = cloudDownload(path).finally(() => cloudInflight.delete(path));
-    cloudInflight.set(path, p);
-  }
-  return cloudInflight.get(path);
-}
-async function cloudDownload(path) {
-  const entry = cloud.byPath.get(path);
+  const entry = cloud.byPath.get(path.normalize("NFC"));
   if (!entry) throw cloudNotFound(path);
+  const key = entry.sha256;
+  if (!cloudInflight.has(key)) {
+    const p = cloudDownload(entry, cloud).finally(() => cloudInflight.delete(key));
+    cloudInflight.set(key, p);
+  }
+  return cloudInflight.get(key);
+}
+async function cloudDownload(entry, source) {
   let dir = null;                                // the download cache (this browser's private storage)
   try { dir = await (await navigator.storage.getDirectory()).getDirectoryHandle("cloud", { create: true }); } catch {}
-  if (dir) try { return await (await dir.getFileHandle(entry.sha256)).getFile(); } catch {}
-  const q = cloud.share
-    ? "?share=" + encodeURIComponent(cloud.share) + "&path=" + encodeURIComponent(entry.orig)
-    : "?path=" + encodeURIComponent(entry.orig) + (cloud.user ? "&user=" + encodeURIComponent(cloud.user) : "");
-  const { url, size } = await cloudApi(q);
-  const r = await fetch(url);
-  if (!r.ok) throw new Error(`the cloud copy refused the download (${r.status})`);
-  const total = size || entry.size || 0, big = total > 4 << 20;
-  if (!dir) return new File([await r.blob()], entry.orig.split("/").pop());    // no cache: play straight from the network
-  const w = await (await dir.getFileHandle(entry.sha256, { create: true })).createWritable();
+  if (dir) try {
+    const hit = await (await dir.getFileHandle(entry.sha256)).getFile();
+    if (hit.size === entry.size && (!pioneerFile(entry.orig) || await sha256(await hit.arrayBuffer()) === entry.sha256))
+      return hit;
+    await dir.removeEntry(entry.sha256).catch(() => {});         // a truncated cache repairs itself here
+  } catch {}
+  const q = source.share
+    ? "?share=" + encodeURIComponent(source.share) + "&path=" + encodeURIComponent(entry.orig)
+    : "?key=" + encodeURIComponent(entry.key) + (source.user ? "&user=" + encodeURIComponent(source.user) : "");
+  const { url } = await cloudApi(q);
+  let r;
+  try { r = await fetch(url); } catch (e) { e.temp = true; throw e; }
+  if (!r.ok) { const e = new Error(`the cloud copy refused the download (${r.status})`); e.status = r.status; e.temp = r.status === 429 || r.status >= 500; throw e; }
+  const total = entry.size, big = total > 4 << 20;
+  const w = dir && await (await dir.getFileHandle(entry.sha256, { create: true })).createWritable();
+  const chunks = [];
   let got = 0, shown = 0;
   try {
     for (const reader = r.body.getReader();;) {
       const { done, value } = await reader.read();
       if (done) break;
-      await w.write(value); got += value.length;
+      if (w) await w.write(value); else chunks.push(value);
+      got += value.length;
       if (big && performance.now() - shown > 250) { shown = performance.now(); say(`Downloading from the cloud: ${Math.round(got / total * 100)}%`); }
     }
-  } finally { await w.close(); }
+    if (got !== total) throw new Error(`The cloud download stopped at ${got} of ${total} bytes. Try again.`);
+    if (w) await w.close();
+  } catch (e) {
+    if (w) {
+      await w.abort().catch(() => {});
+      await dir.removeEntry(entry.sha256).catch(() => {});
+    }
+    e.temp = true;
+    throw e;
+  }
   if (big) say("");
+  if (!dir) return new File(chunks, entry.orig.split("/").pop());
   return (await dir.getFileHandle(entry.sha256)).getFile();
+}
+
+async function currentManifest(user = "") {
+  const meta = await cloudApi("?manifest=1" + (user ? "&user=" + encodeURIComponent(user) : ""));
+  if (meta.etag === null) return meta;
+  if (!meta.etag) throw new Error("Can't check the cloud library version. Reload and try again.");
+  const r = await fetch(meta.url, { cache: "no-store" });
+  if (!r.ok) throw new Error(`Couldn't check the current cloud library (${r.status}).`);
+  if (r.headers.get("etag") !== meta.etag) throw new Error("The cloud library changed. Reopen it and try again.");
+  const manifest = await r.json();
+  if (manifest?.version !== 1 || !manifest.files || typeof manifest.files !== "object" || Array.isArray(manifest.files))
+    throw new Error("Couldn't read the current cloud library.");
+  return { ...meta, manifest };
 }
 
 async function openCloud(user = "") {     // admins can pass another account's id
   setStickStatus("Reading the cloud copy…");
   try {
-    const { url } = await cloudApi("?manifest=1" + (user ? "&user=" + encodeURIComponent(user) : ""));
-    const m = await (await fetch(url)).json();
+    const { manifest: m } = await currentManifest(user);
+    if (!m) return setStickStatus("Your cloud library is empty. Open a rekordbox stick while signed in to back it up.");
     cloud = cloudIndex(m); cloud.user = user;
     await openStick(cloudDir("/"));
     if (stick?.cloud) say(`Cloud copy made ${new Date(cloud.made).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })} — the USB stick is still the master copy.`, true);
-  } catch (e) { setStickStatus("The cloud library wouldn't open: " + e.message, "bad"); }
+  } catch (e) {
+    setStickStatus("The cloud library wouldn't open: " + e.message, "bad");
+  }
 }
 function shareableList() {
   if (!stick || stick.shared) return null;
@@ -1822,6 +1865,7 @@ async function openSharedPlaylist(shareId) {
     cloud = cloudIndex({ files: data.files || {}, made: data.created }); cloud.share = shareId;
     const handle = cloudDir("/");
     const filesMap = new Map(tracks.map(t => [t.id, { id: t.id, title: t.title, artist: t.artist, file: t.path, anlz: "" }]));
+    cancelBackup();
     stick = {
       handle, name: data.title || "Shared playlist", label: data.title || "Shared playlist",
       root: "", sha: shareId, files: filesMap, hasOneLibrary: false, overview: null,
@@ -1841,6 +1885,7 @@ async function openSharedPlaylist(shareId) {
     refresh(nav[0]); drawScreen();
     if (innerWidth >= 900 && !boardOpen()) openBoard();
     else if (boardOpen()) { syncHome(); scrollTo(0, 0); document.body.classList.add("boardview"); setRightTab("deck"); drawScreen(); drawBoard(); }
+    else syncHome();
     say(`${stick.sharedBy ? `Shared by ${stick.sharedBy} · ` : ""}${plural(tracks.length, "track")} — tap a track to load, or press AUTO PLAY.`, true);
   } catch (e) { setStickStatus("Couldn't open shared playlist: " + e.message, "bad"); }
 }
@@ -1922,7 +1967,10 @@ async function signIn(action) {
   try {
     me = (await cloudApi("", { action, username: $("authUser").value.trim(), password: $("authPass").value })).user;
     paintAccount(); $("authDlg").close();
-    if (authWhy === "menu") openAuth("menu");
+    if (authWhy === "menu") {
+      openAuth("menu");
+      if (stick && !stick.cloud) cloudBackup(stick);
+    }
     else if (authWhy === "share") shareCurrentPlaylist();
     else if (stick && !stick.cloud && authWhy !== "cloud") cloudBackup(stick);   // a real stick is open: start its backup
     else openCloud();                                                      // nothing open (or they asked for the cloud): straight into their library
@@ -1932,6 +1980,7 @@ $("authSignIn").onclick = () => signIn("login");
 $("authSignUp").onclick = () => signIn("signup");
 $("authPass").onkeydown = e => { if (e.key === "Enter") signIn("login"); };
 $("authSignOut").onclick = async () => {
+  cancelBackup();
   await cloudApi("", { action: "logout" }).catch(() => {});
   me = null; paintAccount(); $("authDlg").close();
 };
@@ -1964,7 +2013,7 @@ async function renderShares() {
 async function renderUsers() {
   const box = $("authUsers");
   try {
-    const { users } = await cloudApi("", { action: "users" });
+    const { users, default_gb } = await cloudApi("", { action: "users" });
     box.replaceChildren(...users.map(u => {
       const row = document.createElement("div"); row.className = "urow";
       const name = document.createElement("span"); name.className = "uname"; name.textContent = u.username;
@@ -1973,21 +2022,34 @@ async function renderUsers() {
       const dis = document.createElement("label"), disIn = document.createElement("input");
       disIn.type = "checkbox"; disIn.checked = u.disabled; dis.append(disIn, "disabled");
       const open = document.createElement("button"); open.className = "small ghost"; open.textContent = "Library";
-      admIn.onchange = async () => { try { await cloudApi("", { action: "user_set", id: u.id, role: admIn.checked ? "admin" : "user" }); }
+      const quota = document.createElement("label"), gb = document.createElement("input");
+      gb.type = "number"; gb.min = "0"; gb.step = "any"; gb.value = u.quota_gb ?? "";
+      gb.placeholder = admIn.checked ? "No limit" : String(default_gb);
+      gb.title = "Storage limit in GB. Clear to restore the default."; quota.append(gb, " GB");
+      gb.onchange = async () => {
+        try {
+          if (!gb.checkValidity()) throw new Error("Enter a non-negative storage limit in GB.");
+          const { user } = await cloudApi("", { action: "user_set", id: u.id, quota_gb: gb.value === "" ? null : gb.valueAsNumber });
+          u.quota_gb = user.quota_gb;
+        } catch (e) { gb.value = u.quota_gb ?? ""; $("acctStatus").textContent = e.message; }
+      };
+      admIn.onchange = async () => { try { await cloudApi("", { action: "user_set", id: u.id, role: admIn.checked ? "admin" : "user" });
+        gb.placeholder = admIn.checked ? "No limit" : String(default_gb); }
         catch (e) { admIn.checked = !admIn.checked; $("acctStatus").textContent = e.message; } };
       disIn.onchange = async () => { try { await cloudApi("", { action: "user_set", id: u.id, disabled: disIn.checked }); }
         catch (e) { disIn.checked = !disIn.checked; $("acctStatus").textContent = e.message; } };
       open.onclick = () => { $("authDlg").close(); openCloud(u.id); };
-      row.append(name, adm, dis, open);
+      row.append(name, adm, dis, quota, open);
       return row;
     }));
   } catch (e) { $("acctStatus").textContent = e.message; $("acctStatus").className = "status bad"; }
 }
 
 /* ---------------- Cloud backup ----------------
-   A stick that's opened while signed in walks itself and uploads whatever the bucket is missing:
-   same layout the Python uploader writes (audio/<sha>.<ext>, pioneer/PIONEER/..., manifest last).
-   Hashes are cached in IDB per stick (size + mtime), so re-plugging only reads what changed. */
+   A stick that's opened while signed in backs up the files its rekordbox library actually uses — every
+   track file, plus all of /PIONEER/ — each stored by checksum (audio/<sha>.<ext>, pioneer/<sha>.<ext>),
+   the manifest going up as manifests/<sha>.json and swapped in only while the cloud library is still
+   the copy this compared against. Hashes are cached in IDB per stick (size + mtime), saved along the way. */
 const CLOUD_SKIP_DIRS = new Set([".Spotlight-V100", ".Trashes", ".fseventsd", ".TemporaryItems", "System Volume Information", "$RECYCLE.BIN", "RECYCLER"]);
 const CLOUD_SKIP_FILES = new Set([".DS_Store", "desktop.ini", "Thumbs.db"]);
 let backup = null;   // { stick, paused, cancelled }
@@ -1997,73 +2059,168 @@ let authWhy = "";       // what raised the dialog: "cloud" = the user asked for 
 async function* cloudWalk(dir, pre) {
   for await (const [name, h] of dir.entries()) {
     if (h.kind === "directory") { if (!CLOUD_SKIP_DIRS.has(name)) yield* cloudWalk(h, pre + "/" + name); }
-    else if (!CLOUD_SKIP_FILES.has(name)) yield { rel: pre + "/" + name, handle: h };
+    else if (!CLOUD_SKIP_FILES.has(name) && !name.startsWith("._")) yield { rel: pre + "/" + name, handle: h };
   }
 }
-const cloudExt = rel => { const d = rel.lastIndexOf("."); return d > rel.lastIndexOf("/") ? rel.slice(d).toLowerCase() : ""; };
+const cloudExt = rel => rel.match(/\.[a-z0-9]{1,10}$/i)?.[0].toLowerCase() || ".bin";
+const songPath = path => path.normalize("NFC").toLowerCase();
+const pioneerFile = path => path.toLowerCase().startsWith("/pioneer/");
+
+function cancelBackup() {
+  clearTimeout(authTimer);
+  if (backup) { backup.cancelled = true; backup.dismiss?.(); backup = null; }
+  $("cloudUpl").hidden = true;
+}
+
+/* A question on the upload line, not a modal — the decks keep running. Resolves true only for "Replace it". */
+function askBackup(B, text) {
+  return new Promise(res => {
+    const el = $("cloudUpl");
+    el.hidden = false; $("cloudPause").hidden = true;
+    $("cloudUplText").textContent = text;
+    const bs = [];
+    const tidy = v => { B.dismiss = null; bs.forEach(b => b.remove()); res(v); };
+    B.dismiss = () => tidy(false);
+    for (const [label, v] of [["Keep my cloud library", false], ["Replace it", true]]) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "small" + (v ? " ghost" : ""); b.textContent = label;
+      b.onclick = () => tidy(v); el.append(b); bs.push(b);
+    }
+  });
+}
 
 async function cloudBackup(s) {
   if (backup) return;
-  if (!(await whoami())) {
-    setStickStatus("Sign in to keep a cloud backup of this stick.");
+  const account = await whoami();
+  if (backup || stick !== s) return;
+  if (!account) {
+    setStickStatus("Press SHARE to sign in and back up this stick.");
     clearTimeout(authTimer);
-    authTimer = setTimeout(() => {    // give them two minutes in the library before asking
-      if (stick === s && !me && !$("authDlg").open) openAuth("backup");
+    authTimer = setTimeout(() => {    // give them two minutes in the library before asking — on the status line, never a modal
+      if (stick === s && !me) setStickStatus("Press SHARE to create a free account and keep a private cloud copy of this stick.");
     }, 120e3);
     return;
   }
   const B = backup = { stick: s, paused: false, cancelled: false };
-  const upl = t => { $("cloudUpl").hidden = false; $("cloudPause").hidden = false; $("cloudUplText").textContent = t; };
+  $("cloudPause").textContent = "pause";
+  const post = body => cloudApi("", { ...body, owner: account.id });
+  const upl = t => { if (B.cancelled) return; $("cloudUpl").hidden = false; $("cloudPause").hidden = false; $("cloudUplText").textContent = t; };
   const done = t => { upl(t); $("cloudPause").hidden = true; setTimeout(() => { if (!backup) $("cloudUpl").hidden = true; }, 12000); };
-  const hold = async () => { while (B.paused && !B.cancelled) await sleep(200); };
+  const hold = async () => {
+    while (B.paused && !B.cancelled) await sleep(200);
+    if (B.cancelled || s !== stick) throw new Error("Backup cancelled.");
+  };
   try {
     upl("Checking the stick against your cloud copy…");
-    const items = [];
-    for await (const it of cloudWalk(s.handle, "")) { if (B.cancelled) return; items.push(it); }
-    const { keys } = await cloudApi("", { action: "ulist" });
+
+    // The library already in the cloud: another stick must not quietly overwrite it. Compare song
+    // paths on disk, not just in the database: a missing audio file won't be backed up.
+    const { manifest: cur, etag, owner, size: previousSize } = await currentManifest();
+    if (owner !== account.id) throw new Error("The signed-in account changed. Reopen the stick.");
+    const wanted = new Map();
+    for (const { file } of s.files.values()) if (file) wanted.set(songPath(file), file);
+    const items = [], stickSongs = new Set();
+    for await (const it of cloudWalk(s.handle, "")) {
+      if (B.cancelled) return;
+      if (!pioneerFile(it.rel)) {
+        const path = songPath(it.rel);
+        if (!wanted.has(path)) continue;
+        stickSongs.add(path);
+        it.rel = wanted.get(path);
+      }
+      items.push(it);
+    }
+    await hold();
+    if (cur?.files) {
+      const cloudSongs = new Set(Object.keys(cur.files).filter(p => !pioneerFile(p)).map(songPath));
+      const missing = [...cloudSongs].filter(p => !stickSongs.has(p)).length;
+      if (missing && !(cur.stick === s.name && missing <= cloudSongs.size / 4)) {
+        const go = await askBackup(B,
+          `${s.label} is missing ${missing.toLocaleString()} of the ${cloudSongs.size.toLocaleString()} songs in the cloud library.`);
+        if (B.cancelled) return;
+        if (!go) { done("Kept your cloud library — the backup didn't run."); return; }
+      }
+    }
+
+    const keys = {};
+    for (const scope of ["audio", "pioneer"]) {
+      let cursor = "";
+      do {
+        await hold();
+        const page = await post({ action: "ulist", scope, cursor });
+        Object.assign(keys, page.keys); cursor = page.next || "";
+      } while (cursor);
+      if (B.cancelled) return;
+    }
     const cache = (await idbGet("cloudhash:" + s.name)) || {};
     const manifest = { version: 1, made: new Date().toISOString(), stick: s.name, files: {} };
     const todo = [];
-    let i = 0;
+    let i = 0, dirty = 0;
     for (const it of items) {
       if (B.cancelled) return; await hold();
       it.file = await it.handle.getFile(); it.size = it.file.size;
       const c = cache[it.rel];
-      it.sha = c && c.s === it.size && c.m === it.file.lastModified ? c.h
+      it.sha = !/^\/pioneer\/rekordbox\//i.test(it.rel) && c && c.s === it.size && c.m === it.file.lastModified ? c.h
         : await sha256(new Uint8Array(await it.file.arrayBuffer()));
-      cache[it.rel] = { s: it.size, m: it.file.lastModified, h: it.sha };
-      it.key = it.rel.startsWith("/PIONEER/") ? "pioneer" + it.rel : `audio/${it.sha}${cloudExt(it.rel)}`;
+      if (c?.s !== it.size || c?.m !== it.file.lastModified || c?.h !== it.sha) {
+        cache[it.rel] = { s: it.size, m: it.file.lastModified, h: it.sha };
+        if (++dirty % 1000 === 0) await idbPut("cloudhash:" + s.name, cache);   // a first read is slow; keep the work done so far
+      }
+      it.key = (pioneerFile(it.rel) ? "pioneer/" : "audio/") + it.sha + cloudExt(it.rel);
       manifest.files[it.rel] = { key: it.key, size: it.size, sha256: it.sha };
-      if (keys[it.key] !== it.size) todo.push(it);
+      if (keys[it.key] !== it.size) { todo.push(it); keys[it.key] = it.size; }
       if (++i % 40 === 0) upl(`Reading the stick: ${i.toLocaleString()} / ${items.length.toLocaleString()} files…`);
     }
     await idbPut("cloudhash:" + s.name, cache);
     manifest.bytes = items.reduce((a, it) => a + it.size, 0);
     const gb = (manifest.bytes / 1e9).toFixed(1);
-    if (!todo.length) {
-      await cloudApi("", { action: "udone", manifest });
+
+    // The manifest itself goes up as a file (a big one would not fit in an API request), then udone
+    // swaps it in — only while manifest.json is still the copy compared above (its ETag).
+    await hold();
+    if (!todo.length && cur?.stick === s.name && Object.keys(cur.files).length === items.length &&
+        items.every(it => cur.files[it.rel]?.key === it.key && cur.files[it.rel].size === it.size && cur.files[it.rel].sha256 === it.sha)) {
       done(`Cloud copy is up to date — ${items.length.toLocaleString()} files, ${gb} GB.`); return;
     }
-    const todoGb = (todo.reduce((a, it) => a + it.size, 0) / 1e9).toFixed(1);
+    const body = new TextEncoder().encode(JSON.stringify(manifest));
+    const mkey = `manifests/${await sha256(body)}.json`;
+    todo.push({ key: mkey, size: body.byteLength, file: body });
+    const bytes = todo.reduce((a, it) => a + it.size, 0);
+    const legacy = cur?.files["/PIONEER/rekordbox/export.pdb"]?.key.startsWith("pioneer/PIONEER/");
+    await post({ action: "ucheck", bytes: bytes + Math.max(0, body.byteLength - previousSize) + (legacy ? previousSize : 0) });
+    const todoGb = (bytes / 1e9).toFixed(1);
     let sent = 0;
-    for (let i = 0; i < todo.length; i += 50) {
+    for (let i = 0; i < todo.length;) {                    // links live 15 minutes: sign 64 MB at most, right before sending
       if (B.cancelled) return; await hold();
-      const batch = todo.slice(i, i + 50);
-      const { urls } = await cloudApi("", { action: "usign", keys: batch.map(it => it.key) });
+      const batch = []; let bytes = 0;
+      while (i < todo.length && batch.length < 50 && bytes + todo[i].size <= 64 << 20) { batch.push(todo[i]); bytes += todo[i].size; i++; }
+      if (!batch.length) { batch.push(todo[i++]); }        // a single file over 64 MB goes on its own
+      const sign = () => post({ action: "usign", keys: batch.map(({ key, size }) => ({ key, size })) });
+      const { urls } = await sign();
       for (let j = 0; j < batch.length; j += 6) {
         if (B.cancelled) return; await hold();
+        let retry;
         await Promise.all(batch.slice(j, j + 6).map(async it => {
-          const r = await fetch(urls[it.key], { method: "PUT", body: it.file });
+          // A typed File adds Content-Type, which R2 doesn't allow in a browser preflight.
+          const body = it.file instanceof Blob ? it.file.slice() : it.file;
+          const put = url => fetch(url, { method: "PUT", body });
+          let r = await put(urls[it.key]).catch(() => null);
+          if (!r?.ok) {
+            await hold();
+            retry ||= sign();
+            r = await put((await retry).urls[it.key]);
+          }
           if (!r.ok) throw new Error(`the cloud copy refused a file (${r.status})`);
           sent++;
         }));
         upl(`Backing up to your cloud: ${sent.toLocaleString()} / ${todo.length.toLocaleString()} new files (${todoGb} GB)…`);
       }
     }
-    await cloudApi("", { action: "udone", manifest });
+    await hold();
+    await post({ action: "udone", manifest_key: mkey, etag });
     done(`Backed up. Your cloud copy covers ${items.length.toLocaleString()} files (${gb} GB).`);
   } catch (e) {
-    if (B.cancelled) { $("cloudUpl").hidden = true; return; }
+    if (B.cancelled) return;
     upl("Cloud backup stopped: " + e.message); $("cloudPause").hidden = true;
   } finally { if (backup === B) backup = null; }
 }
@@ -2387,7 +2544,7 @@ function playerMenu() {
       for (const n of [1, 2]) { tempo[n].range = r; if (Math.abs(tempo[n].pct) > r) setTempo(n, tempo[n].pct); } playerMenu(); }],
     [`Master tempo (keep the key): ${onOff(tempo[1].mt && tempo[2].mt)}`, () => { const v = !(tempo[1].mt && tempo[2].mt); for (const n of [1, 2]) { tempo[n].mt = v; audioOf(n).preservesPitch = v; } playerMenu(); }],
     ["Reset tempo on both decks", () => { for (const n of [1, 2]) if (!sync[n]) setTempo(n, 0); }],
-    [`Auto play crossfade: ${autoMix} s`, () => { const o = [8, 16, 30, 60, 90, 120]; autoMix = o[(o.indexOf(autoMix) + 1) % o.length]; localStorage.setItem("dj4eva-automix", autoMix); if (auto.on) auto.mix = autoMix; playerMenu(); }],
+    [`Auto play crossfade: ${autoMix} s`, () => { const o = [8, 16, 30, 60, 90, 120]; autoMix = o[(o.indexOf(autoMix) + 1) % o.length]; localStorage.setItem("dj4eva-automix", autoMix); if (auto.on) { auto.mix = autoMix; auto.picked = true; } playerMenu(); }],
     ["◀ Back", mainMenu]]);
 }
 function mixerMenu() {
@@ -2491,18 +2648,29 @@ $("xlist").onclick = e => {
 };
 $("xlist").addEventListener("wheel", e => { e.preventDefault(); move(Math.sign(e.deltaY) * (Math.abs(e.deltaY) > 60 ? 2 : 1)); }, { passive: false });
 // Touch swipe scrolling on the track list (respects 90deg forced-landscape rotation on portrait phones).
-{ let start = null, acc = 0;
-  $("xlist").addEventListener("pointerdown", e => { if (e.pointerType !== "touch") return; start = document.body.classList.contains("mobile-rot90") ? e.clientX : e.clientY; acc = 0; });
-  $("xlist").addEventListener("pointermove", e => {
-    if (start == null || e.pointerType !== "touch") return;
+{
+  const screen = $("xlist").parentElement;
+  let pointer = null, start, acc;
+  screen.addEventListener("pointerdown", e => {
+    if (e.pointerType !== "touch" || $("xlist").hidden || !e.target.closest("#xlist, #xnote")) return;
+    pointer = e.pointerId;
+    start = document.body.classList.contains("mobile-rot90") ? e.clientX : e.clientY;
+    acc = 0;
+  });
+  screen.addEventListener("pointermove", e => {
+    if (e.pointerId !== pointer) return;
     const rot = document.body.classList.contains("mobile-rot90");
     const cur = rot ? e.clientX : e.clientY, delta = rot ? cur - start : start - cur;
     start = cur; acc += delta;
     const step = 22;
+    if (Math.abs(acc) >= step) {
+      $("xlist").setPointerCapture(e.pointerId);
+      say("");
+    }
     while (Math.abs(acc) >= step) { move(Math.sign(acc)); acc -= Math.sign(acc) * step; }
   });
-  $("xlist").addEventListener("pointerup", () => { start = null; });
-  $("xlist").addEventListener("pointercancel", () => { start = null; });
+  for (const name of ["pointerup", "pointercancel"])
+    screen.addEventListener(name, e => { if (pointer === e.pointerId) pointer = null; });
 }
 $("xmenu").onclick = e => { const m = e.target.closest(".mi"); if (m) pickMenu(Number(m.dataset.m)); };
 // A menu is a popup, not a mode: a click anywhere outside it closes it (the panel buttons close it in press()).
@@ -2543,7 +2711,7 @@ const fitChat = () => {
   // Fit visible tracklist rows cleanly to the vertically stretched zoomed screen.
   const listEl = $("xlist"), rh = listEl?.querySelector(".xrow")?.offsetHeight || Math.max(20, sc.clientWidth * 0.0455);
   if (listEl && listEl.clientHeight > 0 && rh > 0) {
-    const r = Math.max(10, Math.floor(listEl.clientHeight / rh));
+    const r = Math.max(4, Math.floor(listEl.clientHeight / rh));
     if (String(r) !== sc.style.getPropertyValue("--rows")) {
       sc.style.setProperty("--rows", String(r));
       if (!deckView && nav.length) drawScreen();
@@ -2795,15 +2963,15 @@ const b64 = s => s ? Uint8Array.from(atob(s), c => c.charCodeAt(0)) : null;
 const dataCache = new Map();
 async function deckData(t) {        // cues, beat grid and waveforms from the stick's analysis files
   if (stick?.shared) return { available: false };
-  const key = (stick?.name || "") + "|" + t.id;   // track numbers repeat from one stick to the next
+  const key = stick?.root + "|" + t.id;
   if (dataCache.has(key)) return dataCache.get(key);
-  let d = { available: false };
+  let d = { available: false }, temp = false;
   try {
     await copyAnalysis([t.id]);
     d = JSON.parse(web.deck_data(t.id));
     if (d.available) { d.preview = b64(d.preview); d.blue = b64(d.blue); d.color = b64(d.color); }
-  } catch {}
-  dataCache.set(key, d);
+  } catch (e) { temp = !!e?.temp; }
+  if (!temp) dataCache.set(key, d);
   return d;
 }
 function buildDeck(n) {
@@ -2955,9 +3123,9 @@ function drawWaveFallback(ctx, W, H, n) {
   ctx.fillStyle = "#6c7a8e"; ctx.font = `${Math.max(11, Math.round(H * .13))}px system-ui`;
   ctx.fillText(state === "loading" ? "Analyzing waveform…" : "Live audio", 10, H - 10);
 }
-async function synthWaveform(blob, key) {
+async function synthWaveform(blob, key, seconds) {
   if (key && waveCache.has(key)) return waveCache.get(key);
-  if (!blob || blob.size > MAX_WAVE_DECODE_BYTES) return null;
+  if (!blob || blob.size > MAX_WAVE_DECODE_BYTES || !seconds || seconds > 15 * 60) return null;
   const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
   if (!OfflineCtx) return null;
   try {
@@ -3105,10 +3273,14 @@ async function load(n, t) {
     drawOverview(n); drawWaves(); drawDeck(n);
   });
   let file;
+  d.loadErr = null;
   try { file = await fileOnStick(t.path); }
-  catch {
+  catch (e) {
+    if (d.track !== t) return;
+    d.loadErr = e;
     if (d.track === t) { d.waveState = "fallback"; drawWaves(); }
-    say(`Deck ${n}: ${stick?.cloud ? "couldn't download this file from the cloud copy" : "the browser can't open this file on the stick (hidden characters in its name, or it's missing)"}.`);
+    const reason = stick?.cloud ? e?.message || "couldn't download this file from the cloud copy" : "the browser can't open this file on the stick (hidden characters in its name, or it's missing)";
+    say(`Deck ${n}: ${reason}${/[.!?]$/.test(reason) ? "" : "."}`);
     return;
   }
   if (d.track !== t) return;
@@ -3134,7 +3306,9 @@ async function load(n, t) {
     if (d.data?.available && (d.data.blue || d.data.color)) return;
     const key = `${stick?.name || ""}|${t.path || t.id}|${blob.size}|${file.lastModified || 0}`;
     d.waveState = "loading"; drawWaves();
-    const gen = await synthWaveform(blob, key);
+    if (!a.duration) await untilReady(n);
+    if (d.track !== t) return;
+    const gen = await synthWaveform(blob, key, duration(n));
     if (d.track !== t) return;
     if (gen) {
       d.data = {
@@ -3639,10 +3813,11 @@ function syncMobileDeck() {
 }
 let boardWanted = false;      // open when the window got narrow: comes back when it widens again
 const onViewportChange = () => {
-  if (!canUseBoard()) { boardWanted = boardOpen(); if (boardWanted) closeBoard(); else syncHome(); }
-  else if ((boardWanted && stick) || (!stick && canBoardHome() && !boardOpen()) || (isMobileDeck() && !boardOpen())) { boardWanted = false; openBoard(); }
+  if (!canUseBoard()) { if (boardOpen()) { boardWanted = true; closeBoard(); } else syncHome(); }
+  else if ((boardWanted && (stick || canBoardHome())) || (isMobileDeck() && !boardOpen())) { boardWanted = false; openBoard(); }
+  else if (!boardOpen()) syncHome();
   syncMobileDeck();
-  renderWelcome?.();
+  if ($("welcome") && !messages.length) renderWelcome();
 };
 NARROW.addEventListener("change", onViewportChange);
 addEventListener("resize", () => { placeBoard(); onViewportChange(); });
@@ -3817,6 +3992,7 @@ for (const n of [1, 2]) {
 // (grab the wave — dragging left moves forward). Hot cues inside the overview still jump on click.
 let wdrag = null;
 document.addEventListener("pointerdown", e => {
+  if (wdrag || e.button !== 0 || e.ctrlKey) return;
   const dov = e.target.closest?.(".dov"), wave = e.target.closest?.("#wave1, #wave2");
   if (dov) {
     if (e.target.closest(".hc")) return;
@@ -3830,11 +4006,15 @@ document.addEventListener("pointerdown", e => {
     const t0 = a.currentTime, x0 = e.clientX, w = wave.getBoundingClientRect().width || 1;
     wdrag = { n, go: x => { a.currentTime = Math.max(0, Math.min(len - 0.05, t0 - (x - x0) * 8 / w)); } };
   }
-  if (wdrag) { e.preventDefault(); wdrag.go(e.clientX); }
+  if (wdrag) { wdrag.id = e.pointerId; e.preventDefault(); wdrag.go(e.clientX); }
 });
-addEventListener("pointermove", e => { if (wdrag) { wdrag.go(e.clientX); drawDeck(wdrag.n); drawWaves(); } });
-addEventListener("pointerup", () => { wdrag = null; });
-addEventListener("pointercancel", () => { wdrag = null; });
+addEventListener("pointermove", e => {
+  if (e.pointerId !== wdrag?.id) return;
+  if (!(e.buttons & 1)) { wdrag = null; return; }
+  wdrag.go(e.clientX); drawDeck(wdrag.n); drawWaves();
+});
+for (const event of ["pointerup", "pointercancel"])
+  addEventListener(event, e => { if (e.pointerId === wdrag?.id) wdrag = null; });
 addEventListener("resize", () => { drawOverview(1); drawOverview(2); drawWaves(); });
 requestAnimationFrame(frame);
 const setStickStatus = (text, cls = "") => { const el = stick ? $("checkStatus") : $("connectStatus"); el.textContent = text; el.className = "status " + cls; };
@@ -3870,7 +4050,8 @@ async function eachLimit(items, n, fn, label) {
   await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => {
     while (next < items.length) {
       const t = items[next++];
-      await fn(t); done++;
+      try { await fn(t); done++; }
+      catch (e) { next = items.length; throw e; }
       if (performance.now() - shown > 200) { shown = performance.now(); show(); }
     }
   }));
@@ -3920,7 +4101,8 @@ async function findWithoutCues(ids, limit = 100, quiet = false) {
   const fileOf = async rel => {
     const parts = rel.replace(/^\//, "").split("/"), name = parts.pop(), d = await dirOf(parts);
     if (!d) return null;
-    try { return await (await d.getFileHandle(name)).getFile(); } catch { return null; }
+    try { return await (await d.getFileHandle(name)).getFile(); }
+    catch (e) { if (s.cloud && e.name !== "NotFoundError" && e.status !== 404) throw e; return null; }
   };
   // The .EXT is mostly waveforms (about 175 KB). Step through its section headers and read only the cue sections (PCO2).
   const extHasCues = async f => {
@@ -3963,7 +4145,8 @@ async function copyAnalysis(ids) {
     for (const n of [name, name.replace(/\.DAT$/i, ".EXT")]) {
       const target = `${stick.root}/${parts.join("/")}/${n}`;
       if (py.FS.analyzePath(target).exists) continue;
-      try { const bytes = await readFile(dir, n); py.FS.mkdirTree(`${stick.root}/${parts.join("/")}`); py.FS.writeFile(target, bytes); } catch {}
+      try { const bytes = await readFile(dir, n); py.FS.mkdirTree(`${stick.root}/${parts.join("/")}`); py.FS.writeFile(target, bytes); }
+      catch (e) { if (e?.temp) throw e; }
     }
   }
 }
@@ -4466,7 +4649,10 @@ async function runTool(name, args) {
   try { const st = await stickTool(name, args); if (st) return st; } catch (e) { return { error: e.message }; }
   if (name === "check_stick") return checkStick(args.limit || 20);
   if (name === "change_stick_playlists") return changePlaylists(args.changes || []);
-  if (name === "find_tracks_without_cues") return findWithoutCues(args.ids, args.limit || 100);
+  if (name === "find_tracks_without_cues") {
+    try { return await findWithoutCues(args.ids, args.limit || 100); }
+    catch (e) { return { error: e.message }; }
+  }
   if (name === "plan_transition") await copyAnalysis([args.from_id, args.to_id]);
   if (name === "get_track_cues") {
     const max = 50;
@@ -4706,7 +4892,11 @@ function untilReady(n, ms = 8000) {
 async function loadOnDeck(n, t, play) {
   await load(n, t);
   if (decks[n].track !== t) return { error: `deck ${n} got another track while loading` };
-  if (!audioOf(n).src || !(await untilReady(n))) return { error: `deck ${n} couldn't open this file: ${$("xnote").textContent || "unknown reason"}` };
+  if (!audioOf(n).src || !(await untilReady(n))) {
+    const e = decks[n].loadErr;
+    return { error: `deck ${n} couldn't open this file: ${e?.message || $("xnote").textContent || "unknown reason"}`,
+      temp: !!e?.temp, stop: e?.status === 401 || e?.status === 403 };
+  }
   if (play) { ensureAudio(); alignBeats(n); try { await audioOf(n).play(); } catch { return { error: `deck ${n}: the browser wouldn't start playback; ask the DJ to press PLAY` }; } }
   return null;
 }
@@ -4740,11 +4930,12 @@ function stopAutoplay(why) {
    whatever tempo it plays at. Moves ramp from the value before them to their target between bar "at" and at + over. */
 const EQ_BAND = { low: "low", mid: "mid", high: "hi" };
 async function planTransition(outT, inT) {
+  if (stick?.shared) return null;
   try {
     await copyAnalysis([outT.id, inT.id]);
     // The chosen crossfade seconds become bars of the outgoing track's tempo: 30/60/90/120 s land
     // at roughly 16/32/48/64 bars on a ~124 BPM track, so long blends stage their EQ moves wider.
-    const bars = outT.bpm ? Math.max(4, Math.min(64, Math.round(auto.mix * outT.bpm / 240))) : null;
+    const bars = auto.picked && outT.bpm ? Math.max(4, Math.min(64, Math.round(auto.mix * outT.bpm / 240))) : undefined;
     return JSON.parse(web.call("plan_transition", JSON.stringify({ from_id: outT.id, to_id: inT.id, bars })));
   } catch { return null; }
 }
@@ -4801,36 +4992,52 @@ function endTransition(t, finished) {
   if (t.lanes["out:echo"]) { fx.on = false; updateFx(); }
   if (finished) setXfader(t.in === 1 ? -1 : 1);
 }
-async function startAutoplay(tracks, mixS = 16, name = "") {
+async function autoLoad(run, n, track, play) {
+  for (let tries = 1; auto === run; tries++) {
+    const err = await loadOnDeck(n, track, play);
+    if (auto !== run || !err?.temp) return err;
+    say(`AUTOPLAY: ${err.error} — waiting to retry this track…`, true);
+    await sleep(Math.min(15000, 3000 * tries));
+  }
+}
+async function startAutoplay(tracks, mixS, name = "") {
   stopAutoplay();
   if (!tracks.length) return { error: "no tracks to play" };
   const n = !audioOf(1).paused && audioOf(2).paused ? 2 : 1;          // leave a deck that's already playing alone
   const playingOther = !audioOf(3 - n).paused;
-  auto = { on: true, queue: tracks, i: 0, deck: n, mix: Math.max(4, Math.min(120, mixS)), name, fading: false, skipped: [] };
+  const run = auto = { on: true, queue: tracks, i: 0, deck: n, mix: Math.max(4, Math.min(120, mixS || 16)), picked: !!mixS, name, fading: false, skipped: [] };
+  $("autoBtn").classList.add("on");
   if (!playingOther) { stopAll(); setXfader(n === 1 ? -1 : 1); }
   if (playingOther) {                                                // mix into what's playing instead of cutting it off
     auto.deck = 3 - n; auto.i = -1;
   } else {
-    let err = await loadOnDeck(n, tracks[0], true);
-    while (err && auto.on && auto.i < tracks.length - 1) { auto.skipped.push(tracks[auto.i].title); auto.i++; err = await loadOnDeck(n, tracks[auto.i], true); }
-    if (err) { stopAutoplay(); return err; }
+    for (;;) {
+      const err = await autoLoad(run, n, tracks[run.i], true);
+      if (auto !== run) return { stopped: true };
+      if (!err) break;
+      if (err.stop || run.i >= tracks.length - 1) { stopAutoplay(); return err; }
+      run.skipped.push(tracks[run.i++].title);
+    }
   }
   await preloadNext();
-  auto.timer = setInterval(autoTick, 40);   // fine-grained so EQ swaps land on the bar $("autoBtn").classList.add("on");
+  if (auto !== run) return { stopped: true };
+  auto.timer = setInterval(autoTick, 40);   // fine-grained so EQ swaps land on the bar
   say(`AUTOPLAY${name ? " · " + name : ""}: ${tracks.length} tracks, ${auto.mix} s crossfades. Pause the playing deck to stop.`, true);
   return { playing: deckStatus(auto.deck), queue: tracks.length, mix_seconds: auto.mix, skipped: auto.skipped };
 }
 function stopAll() { for (const n of [1, 2]) audioOf(n).pause(); }
 async function preloadNext() {
   if (!auto.on) return;
-  const n = 3 - auto.deck;
+  const run = auto, n = 3 - auto.deck;
   for (let j = auto.i + 1; j < auto.queue.length; j++) {
-    const err = await loadOnDeck(n, auto.queue[j], false);
-    if (!auto.on) return;
+    const err = await autoLoad(run, n, auto.queue[j], false);
+    if (auto !== run) return;
+    if (err?.stop) return stopAutoplay(err.error);
     if (!err) {
       auto.nextAt = j;
       const p = decks[auto.deck].track && await planTransition(decks[auto.deck].track, auto.queue[j]);
-      auto.plan = p && p.type !== "crossfade" ? p : null;
+      if (auto !== run) return;
+      auto.plan = p?.moves?.length ? p : null;
       if (stick?.cloud && auto.queue[j + 1]?.path) cloudFile(auto.queue[j + 1].path).catch(() => {});   // and the one after, while there's time
       return;
     }
@@ -4878,7 +5085,8 @@ function finishChange(cur, nxt) {
   }
   auto.deck = nxt; auto.i = auto.nextAt; auto.fading = false; auto.busy = true;
   const msg = `AUTOPLAY${auto.name ? " · " + auto.name : ""}: track ${auto.i + 1} of ${auto.queue.length}. Pause the playing deck to stop.`;
-  preloadNext().finally(() => { auto.busy = false; if (auto.on) say(msg, true); });
+  const run = auto;
+  preloadNext().finally(() => { if (auto === run) { auto.busy = false; say(msg, true); } });
 }
 function playlistByName(name) {
   const tree = JSON.parse(web.call("list_stick_playlists", "{}")).tree || [], all = [];
@@ -4951,7 +5159,7 @@ async function deckTool(name, args) {
       } else return { error: "pass playlist (a name) or ids" };
       if (args.shuffle) tracks.sort(() => Math.random() - 0.5);
       if (args.start_at) tracks = tracks.slice(Math.max(0, Number(args.start_at) - 1));
-      return await startAutoplay(tracks, Number(args.mix_seconds) || 16, label);
+      return await startAutoplay(tracks, Number(args.mix_seconds), label);
     }
     if (name === "stop_autoplay") { const was = auto.on; stopAutoplay("Autoplay stopped."); return { stopped: was }; }
     if (name === "open_board") {
@@ -4993,8 +5201,7 @@ async function stickTool(name, args) {
 async function ejectStick() {
   if (!stick) return;
   const name = stick.label, isCloud = stick.cloud, isShared = !!stick.shared;
-  if (backup) { backup.cancelled = true; $("cloudUpl").hidden = true; }
-  clearTimeout(authTimer);
+  cancelBackup();
   stopAutoplay(); closeBoard();
   for (const n of [1, 2]) { const a = audioOf(n); a.pause(); a.removeAttribute("src"); a.load(); if (decks[n].url) URL.revokeObjectURL(decks[n].url); Object.assign(decks[n], { track: null, url: null, data: null, cue: null, previewing: false }); }
   await idbPut(activePort === 2 ? "stick2" : "stick", null).catch(() => {}); ports[activePort] = null;
@@ -5027,7 +5234,7 @@ $("autoBtn").onclick = async () => {
   const L = here(), rows = (L?.rows || []).filter(r => r.path), at = L?.rows?.[L.cur];
   if (!rows.length) return say("Open a playlist or a list of tracks, then press AUTO PLAY.");
   const from = at?.path ? rows.indexOf(at) : 0;
-  const err = await startAutoplay(rows.slice(Math.max(0, from)), autoMix, L.title || "");
+  const err = await startAutoplay(rows.slice(Math.max(0, from)), Number(localStorage.getItem("dj4eva-automix")), L.title || "");
   if (err?.error) say(err.error);
   $("xdj").focus();
 };

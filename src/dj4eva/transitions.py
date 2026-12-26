@@ -17,19 +17,22 @@ A move ramps from the previous value to "to" between bar "at" and bar "at" + "ov
 """
 from __future__ import annotations
 
+import re
+
 from .library import bpm_gap, camelot, keys_compatible
 
 PHRASE = 16          # bars in a phrase: EDM, house and techno are built in 8- and 16-bar blocks
 CUT = -26.0          # dB, the deck EQ's minimum
 MAX_SYNC_GAP = 8.0   # percent: past this, beat-matching sounds forced, so echo out instead
 VOCAL_GENRES = ("vocal", "disco", "pop", "r&b", "rnb", "soul", "funk", "gospel", "hip hop",
-                "rap", "reggae", "dancehall", "garage", "afrobeat", "house")
+                "rap", "reggae", "dancehall", "afrobeat")
+_VOCAL_RE = re.compile(r"\b(?:feat|featuring|ft|%s)\b" % "|".join(re.escape(g) for g in VOCAL_GENRES))
 
 
 def _vocalish(t: dict) -> bool:
     """The incoming track probably has vocals worth bringing in early over the outgoing groove."""
     text = " ".join(str(t.get(k) or "") for k in ("genre", "title", "artist", "album", "remixer")).lower()
-    return "feat" in text or " ft." in text or " ft " in text or any(g in text for g in VOCAL_GENRES)
+    return bool(_VOCAL_RE.search(text))
 
 
 def _downbeats(beats: list) -> list[int]:
