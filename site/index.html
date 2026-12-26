@@ -1021,6 +1021,8 @@ body:is(.finish-white,.finish-gold) .board #chatSide textarea,body:is(.finish-wh
 .bmp-view button.binstall svg{width:1.1em;height:1.1em;filter:none}
 .bmp-view .bs-logo{margin-right:auto}
 .binstall[hidden]{display:none}
+#xconnect #acctBtn{display:none}
+#mouseBtn[aria-pressed=true]{background:#1d3f74;border-color:#3d8bff;box-shadow:0 0 .7em #3d8bff99}
 .binstall:hover{border-color:#ffffff70;background:linear-gradient(#35353c,#232328)}
 .binstall svg{width:1.1em;height:1.1em;flex:none}
 body:is(.finish-white,.finish-gold) .board .binstall{background:var(--btn);color:var(--ink);border-color:var(--edge)}
@@ -1214,7 +1216,7 @@ body.mobile-portrait #connectBtn:disabled{display:none}
       <button class="huge ghost" id="reopenBtn" hidden></button>
       <button class="huge ghost" id="cloudBtn">Open my cloud library</button>
       <button class="huge ghost" id="installBtn" title="Install recordstick as an app on iOS or Mac">Install app</button>
-      <button class="huge ghost" id="acctBtn" hidden title="Your cloud account"></button>
+      <button class="huge ghost" id="acctBtn" hidden title="Sharing menu and account" aria-haspopup="dialog" aria-controls="authDlg">Share</button>
     </div>
       <p class="status bad" id="connectStatus"></p>
       <figure class="pickhint" aria-label="In the window that opens, pick your USB drive under Locations, then click Select">
@@ -1330,7 +1332,7 @@ body.mobile-portrait #connectBtn:disabled{display:none}
         <button type="button" class="xk" data-k="tag" title="Tag or untag the track (Shift+T)">TAG<br>TRACK</button>
         <button type="button" class="xk" data-k="filter" title="Track filter (Shift+F)">TRACK<br>FILTER</button>
         <button type="button" class="xk" id="autoBtn" title="AUTO PLAY: play the list on screen from the highlighted track, crossfading from deck to deck with beat sync. Press again to stop">AUTO<br>PLAY</button>
-        <button type="button" class="xk" id="mouseBtn" title="Santa Mouse: drop the meme over whatever's playing">🎅🐭</button>
+        <button type="button" class="xk" id="shareBtn" title="Sharing menu and account" aria-haspopup="dialog" aria-controls="authDlg">SHARE</button>
         <button type="button" class="xicon xview xk" id="viewBtn" title="Zoom out" aria-label="Zoom out"><svg viewBox="0 0 24 24"><g class="max"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M7.5 10.5h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g><g class="min"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M7.5 10.5h6M10.5 7.5v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g></svg><span>ZOOM</span></button>
       </div>
       <div class="xtransport" aria-label="Deck transport">
@@ -1355,7 +1357,7 @@ body.mobile-portrait #connectBtn:disabled{display:none}
     </section>
   </section>
   <aside class="chatside" id="chatSide" aria-label="USB stick and chat">
-  <div class="stickhead"><div class="bkmenu" id="backups" hidden role="menu" aria-label="Saved copies on this computer"></div><button type="button" class="zoomout" id="zoomOut" title="Zoom out to the full board" aria-label="Zoom out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button><div class="chip" id="stickChip" hidden><span class="dot"></span><span id="stickLabel">No stick open</span><input id="stickName" hidden maxlength="24" spellcheck="false" aria-label="Stick name"><button type="button" class="pencil" id="renameBtn" hidden title="Rename the stick" aria-label="Rename the stick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M13.5 6.5l4 4" stroke="currentColor" stroke-width="2"/></svg></button><button type="button" class="small ghost bk" id="backupBtn" title="Save a copy of the stick's rekordbox database on this computer">Backup</button><button type="button" class="small ghost bk" id="restoreBtn" hidden aria-haspopup="true" aria-expanded="false" title="Put the stick back as it was in a saved copy">Restore</button><button type="button" class="small ghost bk" id="shareBtn" hidden title="Create a shareable URL for this playlist (no account needed to play)">Share</button><button class="small" id="pickBtn">Eject</button></div><span class="cloudupl" id="cloudUpl" hidden><span id="cloudUplText"></span><button type="button" id="cloudPause" title="Pause the cloud backup">pause</button></span><span class="bs-logo sh-logo" id="shLogo"><span class="bs-mark" aria-hidden="true"></span>recordstick</span></div>
+  <div class="stickhead"><div class="bkmenu" id="backups" hidden role="menu" aria-label="Saved copies on this computer"></div><button type="button" class="zoomout" id="zoomOut" title="Zoom out to the full board" aria-label="Zoom out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button><div class="chip" id="stickChip" hidden><span class="dot"></span><span id="stickLabel">No stick open</span><input id="stickName" hidden maxlength="24" spellcheck="false" aria-label="Stick name"><button type="button" class="pencil" id="renameBtn" hidden title="Rename the stick" aria-label="Rename the stick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M13.5 6.5l4 4" stroke="currentColor" stroke-width="2"/></svg></button><button type="button" class="small ghost bk" id="backupBtn" title="Save a copy of the stick's rekordbox database on this computer">Backup</button><button type="button" class="small ghost bk" id="restoreBtn" hidden aria-haspopup="true" aria-expanded="false" title="Put the stick back as it was in a saved copy">Restore</button><button type="button" class="small ghost bk" id="mouseBtn" aria-label="Santa Mouse" aria-pressed="false" title="Santa Mouse: drop the meme over whatever's playing">🎅🐭</button><button class="small" id="pickBtn">Eject</button></div><span class="cloudupl" id="cloudUpl" hidden><span id="cloudUplText"></span><button type="button" id="cloudPause" title="Pause the cloud backup">pause</button></span><span class="bs-logo sh-logo" id="shLogo"><span class="bs-mark" aria-hidden="true"></span>recordstick</span></div>
   <div class="status" id="checkStatus"></div>
 
   <section class="panel chat" aria-label="Chat">
@@ -1408,16 +1410,17 @@ body.mobile-portrait #connectBtn:disabled{display:none}
     <label for="authPass">Password</label>
     <input id="authPass" type="password" autocomplete="current-password" maxlength="100">
     <div class="status" id="authStatus"></div>
-    <div class="actions"><button class="ghost" id="authSignUp">Create account</button><button id="authSignIn">Sign in</button></div>
+    <div class="actions"><button class="ghost" id="authCancel">Cancel</button><button class="ghost" id="authSignUp">Create account</button><button id="authSignIn">Sign in</button></div>
   </div>
   <div id="authAcct" hidden>
     <p>Signed in as <b id="authWho"></b></p>
+    <button id="shareCurrent" hidden>Share current playlist</button>
+    <div id="authShares"><p><b>Shared playlists</b></p><div id="authShareList"></div></div>
     <div id="authAdmin" hidden>
       <p><b>Accounts</b></p>
       <div id="authUsers"></div>
       <div class="row" style="margin-top:8px"><input id="authNewUser" placeholder="username" maxlength="32" style="flex:1;width:auto"><input id="authNewPass" placeholder="password" type="password" maxlength="100" style="flex:1;width:auto"><button class="small" id="authAddUser">Add</button></div>
     </div>
-    <div id="authShares"><p><b>Shared playlists</b></p><div id="authShareList"></div></div>
     <div class="status" id="acctStatus"></div>
     <div class="actions"><button class="ghost" id="authSignOut">Sign out</button><button id="authDone">Done</button></div>
   </div>
@@ -1637,7 +1640,6 @@ async function cloudApi(q = "", body) {
 }
 function paintAccount() {
   $("acctBtn").hidden = !me;
-  if (me) { $("acctBtn").textContent = me.username; $("acctBtn").title = `Cloud account (${me.role}) — sign out and manage`; }
 }
 async function whoami() {
   try { me = (await cloudApi()).user || null; } catch { me = null; }
@@ -1758,18 +1760,13 @@ function shareableList() {
   }
   return null;
 }
-function updateShareBtn() {
-  const show = !!stick && !stick.shared;
-  if ($("shareBtn")) $("shareBtn").hidden = !show;
-  if ($("boardShareBtn")) $("boardShareBtn").hidden = !show;
-}
 let lastShareId = null;
 async function shareCurrentPlaylist() {
   const list = shareableList();
   if (!list) {
     const p = nav[0]?.base?.find(r => r.label === "PLAYLIST");
     if (p) { if (info) closeInfo(); deckView = false; nav = [nav[0]]; go(p.go); }
-    return say("Pick a playlist and press Share.");
+    return say("Pick a playlist, then choose Share → Share current playlist.");
   }
   if (!me && !(await whoami())) return openAuth("share");
   say(`Creating share link for “${list.title}”…`);
@@ -1798,7 +1795,7 @@ async function shareCurrentPlaylist() {
     say(`Share link ready for “${res.title}”.`, true);
   } catch (e) { say("Couldn't share playlist: " + e.message); }
 }
-$("shareBtn").onclick = shareCurrentPlaylist;
+$("shareCurrent").onclick = () => { $("authDlg").close(); shareCurrentPlaylist(); };
 $("shareRevoke").onclick = async () => {
   if (!lastShareId) return;
   const st = $("shareStatus"); st.textContent = ""; st.className = "status";
@@ -1837,7 +1834,7 @@ async function openSharedPlaylist(shareId) {
     (boardOpen() ? $("bgSlot") : document.querySelector(".stickhead")).append(document.querySelector(".bgpick"));
     (boardOpen() ? $("viewSlot") : document.querySelector(".stickhead"))[boardOpen() ? "prepend" : "append"]($("bigBtn"));
     $("stickLabel").textContent = stick.sharedBy ? `${stick.label} · by ${stick.sharedBy}` : stick.label;
-    $("renameBtn").hidden = true; $("backupBtn").hidden = true; $("restoreBtn").hidden = true; updateShareBtn();
+    $("renameBtn").hidden = true; $("backupBtn").hidden = true; $("restoreBtn").hidden = true;
     $("pickBtn").textContent = "Close"; $("pickBtn").title = "Close this shared playlist";
     allTracks = null; loadTags(); summaryOpen = false; menu = null; info = null; deckView = false;
     nav = [{ req: {}, title: stick.label, base: tracks, rows: tracks, sorted: false, cur: 0, top: 0, sort: "" }];
@@ -1905,12 +1902,15 @@ const AUTH_INTRO_BACKUP = "Create a free account and this stick keeps a private 
 const AUTH_INTRO_SHARE = "Sign in to your cloud account to create a shareable playlist URL that anyone can play without an account.";
 function openAuth(why = "") {
   authWhy = why;
-  $("authIntro").textContent = why === "backup" ? AUTH_INTRO_BACKUP : why === "share" ? AUTH_INTRO_SHARE : AUTH_INTRO;
+  $("authTitle").textContent = why === "menu" ? "Sharing menu" : "Cloud library";
+  $("authIntro").textContent = why === "backup" ? AUTH_INTRO_BACKUP : why === "menu" || why === "share" ? AUTH_INTRO_SHARE : AUTH_INTRO;
   const signed = !!me;
   $("authForm").hidden = signed; $("authAcct").hidden = !signed;
   $("authStatus").textContent = ""; $("acctStatus").textContent = "";
   if (signed) {
     $("authWho").textContent = me.username + (me.role === "admin" ? " (admin)" : "");
+    $("shareCurrent").hidden = !stick || stick.shared;
+    $("shareCurrent").textContent = shareableList() ? "Share current playlist" : "Choose a playlist";
     $("authAdmin").hidden = me.role !== "admin";
     if (me.role === "admin") renderUsers();
     renderShares();
@@ -1922,7 +1922,8 @@ async function signIn(action) {
   try {
     me = (await cloudApi("", { action, username: $("authUser").value.trim(), password: $("authPass").value })).user;
     paintAccount(); $("authDlg").close();
-    if (authWhy === "share") shareCurrentPlaylist();
+    if (authWhy === "menu") openAuth("menu");
+    else if (authWhy === "share") shareCurrentPlaylist();
     else if (stick && !stick.cloud && authWhy !== "cloud") cloudBackup(stick);   // a real stick is open: start its backup
     else openCloud();                                                      // nothing open (or they asked for the cloud): straight into their library
   } catch (e) { st.textContent = e.message; st.className = "status bad"; }
@@ -1934,8 +1935,8 @@ $("authSignOut").onclick = async () => {
   await cloudApi("", { action: "logout" }).catch(() => {});
   me = null; paintAccount(); $("authDlg").close();
 };
-$("authDone").onclick = () => $("authDlg").close();
-$("acctBtn").onclick = openAuth;
+$("authCancel").onclick = $("authDone").onclick = () => $("authDlg").close();
+$("acctBtn").onclick = $("shareBtn").onclick = () => openAuth("menu");
 $("authAddUser").onclick = async () => {
   try {
     await cloudApi("", { action: "user_add", username: $("authNewUser").value.trim(), password: $("authNewPass").value });
@@ -2285,7 +2286,6 @@ function drawScreen() {
   $("xlist").hidden = deckView; $("xwaves").hidden = !deckView;
   $("xq").hidden = deckView || !L.search || summaryOpen;
   $("colBtn").hidden = deckView;
-  updateShareBtn();
   if (deckView) { $("crumb").textContent = "[DECKS]"; $("xpos").textContent = ""; drawWaves(); return; }
   $("crumb").textContent = nav.length === 1 ? `[${stick?.label || "USB"}]` : `[${L.title || ""}]`;
   $("colBtn").textContent = (COLUMNS.find(c => c[0] === col) || COLUMNS[0])[1];
@@ -2302,7 +2302,6 @@ function drawScreen() {
     }
     return;
   }
-  updateShareBtn();
   if (L.cur < L.top) L.top = L.cur;
   if (L.cur >= L.top + rowsShown) L.top = L.cur - rowsShown + 1;
   const slice = L.rows.slice(L.top, L.top + rowsShown);
@@ -2747,24 +2746,29 @@ function routeFx() {
 // SANTA MOUSE: the meme rides its own channel straight into the bus — press to drop it over whatever's playing.
 const mouse = { a: new Audio(), g: null, on: false };
 mouse.a.preload = "none";
-mouse.a.onended = () => { mouse.on = false; $("mouseBtn").classList.remove("on"); };
+mouse.a.crossOrigin = "anonymous";
+function mouseState(on) {
+  mouse.on = on;
+  $("mouseBtn").setAttribute("aria-pressed", on);
+}
+mouse.a.onended = () => mouseState(false);
 async function mouseToggle() {
   if (mouse.on) return mouseOff();
   if (!me) { openAuth(); return say("Sign in first — Santa Mouse lives in the cloud library.", true); }
   ensureAudio();
   if (!mouse.g) { mouse.g = mix.ctx.createGain(); mouse.g.gain.value = 0; mix.ctx.createMediaElementSource(mouse.a).connect(mouse.g); mouse.g.connect(mix.bus); }
   if (!mouse.a.src) {
-    try { mouse.a.src = (await cloudApi("path=" + encodeURIComponent("/extras/santamouse.mp3"))).url; }
+    try { mouse.a.src = (await cloudApi("?path=" + encodeURIComponent("/extras/santamouse.mp3"))).url; }
     catch (e) { return say(e.message, true); }
   }
-  mouse.on = true; $("mouseBtn").classList.add("on");
+  mouseState(true);
   if (mouse.a.ended) mouse.a.currentTime = 0;
   ramp(mouse.g.gain, .9); mouse.a.play().catch(() => mouseOff("Santa Mouse wouldn't play."));
   say("SANTA MOUSE in the mix.", true);
 }
 function mouseOff(msg) {
   if (!mouse.on) return;
-  mouse.on = false; $("mouseBtn").classList.remove("on");
+  mouseState(false);
   if (mouse.g) ramp(mouse.g.gain, 0);
   setTimeout(() => mouse.a.pause(), 400);
   if (msg) say(msg, true);
@@ -3415,7 +3419,7 @@ function buildBoard() {
   el.className = "board"; el.id = "board"; el.hidden = true; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Full board");
   el.innerHTML = `<section class="bleft" id="bleft" data-tab="deck">
     <div class="bmpanel blpanel" aria-label="recordstick and AI apps">
-      <div class="blp-sec blp-col"><div class="bmp-view" id="viewSlot"><span class="bs-logo"><span class="bs-mark" aria-hidden="true"></span>recordstick</span><button type="button" class="binstall" id="boardShareBtn" hidden title="Create a shareable URL for this playlist (no account needed to play)" aria-label="Share playlist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>Share</button><button type="button" class="binstall" id="boardInstallBtn" title="Install recordstick as an app on iOS or Mac" aria-label="Install app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>Install</button><span class="bs-ai" id="aiSlot" role="group" aria-label="Add recordstick to your AI"></span></div></div>
+      <div class="blp-sec blp-col"><div class="bmp-view" id="viewSlot"><span class="bs-logo"><span class="bs-mark" aria-hidden="true"></span>recordstick</span><button type="button" class="binstall" id="boardInstallBtn" title="Install recordstick as an app on iOS or Mac" aria-label="Install app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>Install</button><span class="bs-ai" id="aiSlot" role="group" aria-label="Add recordstick to your AI"></span></div></div>
     </div>
     ${boardDeck(1)}
     <div class="bstick" id="bstick">
@@ -3480,10 +3484,8 @@ function buildBoard() {
   el.addEventListener("dblclick", e => { const s = e.target.closest("input.bvs[data-p]"); if (s) setParam(s.dataset.p, PARAMS[s.dataset.p].def); });
   { const h = document.querySelector(".pickhint").cloneNode(true); h.removeAttribute("aria-label"); h.setAttribute("aria-hidden", "true"); el.querySelector(".bchint").append(h); }
   el.querySelector("#bcPick").onclick = () => $("connectBtn").click();
-  el.querySelector("#boardShareBtn").onclick = shareCurrentPlaylist;
   el.querySelector("#boardInstallBtn").onclick = openInstall;
   syncInstallBtns();
-  updateShareBtn();
   el.querySelector(".bfinish").onclick = e => { const b = e.target.closest("[data-finish]"); if (b) setFinish(b.dataset.finish); };
   el.querySelector("#bcFaq").onclick = () => { setLeftTab("rs"); el.querySelector("#bstick .w-faq")?.scrollIntoView({ block: "start", behavior: "smooth" }); };
   el.querySelector("#bright .btabs").onclick = e => { const t = e.target.closest("[data-tab]"); if (t) setRightTab(t.dataset.tab, true); };
@@ -3654,6 +3656,8 @@ function openBoard(force = false) {
   $("xdj").querySelector(".xscreen").style.removeProperty("--rows");
   $("bright").append($("chatSide")); setRightTab(stick && !isMobilePhone() ? localStorage.getItem("dj4eva-righttab") || "chat" : "deck");   // mobile & no-stick: DECK 2
   setLeftTab("deck");   // deck 1 always shows
+  $("mouseBtn").className = "binstall";
+  $("boardInstallBtn").before($("mouseBtn"));
   $("bgSlot").prepend(document.querySelector(".bgpick")); $("viewSlot").prepend($("bigBtn")); 
   setBg(myBg(), false);
   $("viewBtn").title = $("viewBtn").ariaLabel = "Zoom in on the screen";
@@ -3679,6 +3683,8 @@ function closeBoard(keepFull = false) {
   if (!keepFull && (document.fullscreenElement === board || document.fullscreenElement === document.documentElement)) document.exitFullscreen?.();
   board.hidden = true; document.querySelector(".screenpane").prepend($("xdj")); $("xdj").classList.remove("inboard");
   $("workspace").append($("chatSide")); showPal(false); homeModel();
+  $("mouseBtn").className = "small ghost bk";
+  $("pickBtn").before($("mouseBtn"));
   $("shLogo").after(document.querySelector(".bgpick"), $("bigBtn"));
   document.body.classList.remove("boardview", "mobile-deck", "mobile-rot90"); document.documentElement.style.removeProperty("--hdr");
   screen.orientation?.unlock?.();
