@@ -2,13 +2,12 @@
 
 Reads only: this never writes to the stick or to ~/Music. Keys live in
 ~/.config/recordstick/cloud.env (R2_ACCOUNT_ID, R2_BUCKET, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY),
-put there by hand. Audio files are stored under their checksum (audio/<sha256>.<ext>), which
-sidesteps paths with #, ? or decomposed accents and stores duplicates once; PIONEER/ keeps its
-own paths (pioneer/PIONEER/...) so a rebuilt stick can be checked. The manifest (every stick path,
+put there by hand. Audio and PIONEER files are stored under their checksum, which
+sidesteps paths with #, ? or decomposed accents and stores duplicates once. The manifest (every stick path,
 its key, size and checksum) is uploaded last, so a half-finished upload is never visible, and
 running upload again skips what is already there.
 
-  python -m dj4eva.cloud upload "/Volumes/SANDISK USB"                  # everything on the stick
+  python -m dj4eva.cloud upload "/Volumes/SANDISK USB"                  # rekordbox tracks and PIONEER
   python -m dj4eva.cloud upload "/Volumes/SANDISK USB" --playlist "Tkit Test"   # a pilot
   python -m dj4eva.cloud upload --source ~/Music/Music/Media.localized  # without the stick
   python -m dj4eva.cloud verify "/Volumes/SANDISK USB" --sample 100     # spot-check the copy
@@ -28,8 +27,10 @@ import concurrent.futures
 import hashlib
 import json
 import os
+import re
 import sys
 import time
+import unicodedata
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
@@ -83,11 +84,21 @@ def iter_files(root: Path):
             yield Item("/" + p.relative_to(root).as_posix(), p, p.stat().st_size)
 
 
+def normal(path: str) -> str:
+    return unicodedata.normalize("NFC", path).lower()
+
+
 def stick_items(root: Path, only: set[str] | None = None) -> list[Item]:
     """The upload set read straight from the stick (only = pilot paths, keeps PIONEER/rekordbox)."""
-    only_lower = {p.lower() for p in only} if only is not None else None   # FAT32 case can differ from the pdb's
-    return [f for f in iter_files(root)
-            if only_lower is None or f.rel.lower() in only_lower or f.rel.startswith("/PIONEER/rekordbox/")]
+    from .library import Library
+    if only is None:
+        lib = Library(str(root / "PIONEER" / "rekordbox" / "export.pdb"), str(root))
+        wanted = {normal(t.file_path) for t in lib.tracks.values() if t.file_path}
+        keep = "/pioneer/"
+    else:
+        wanted = {normal(p) for p in only}
+        keep = "/pioneer/rekordbox/"
+    return [f for f in iter_files(root) if normal(f.rel) in wanted or normal(f.rel).startswith(keep)]
 
 
 AUDIO_EXTS = {".mp3", ".wav", ".aif", ".aiff", ".flac", ".m4a", ".aac", ".ogg"}
@@ -95,7 +106,6 @@ AUDIO_EXTS = {".mp3", ".wav", ".aif", ".aiff", ".flac", ".m4a", ".aac", ".ogg"}
 
 def _tokens(path: str) -> set[str]:
     """Loose word set of a filename, for judging fuzzy matches."""
-    import re, unicodedata
     n = unicodedata.normalize("NFC", PurePosixPath(path).stem).lower()
     n = re.sub(r"^\d+[_\- ]+", "", n)                      # track numbers, download ids
     return set(re.sub(r"[^a-z0-9]+", " ", n).split())
@@ -176,25 +186,26 @@ def sha256_file(path: Path) -> str:
 
 def key_for(item: Item, sha: str) -> str:
     """Where this file lives in the bucket."""
-    if item.rel.startswith("/PIONEER/"):
-        return "pioneer" + item.rel
+    scope = "pioneer" if normal(item.rel).startswith("/pioneer/") else "audio"
     ext = PurePosixPath(item.rel).suffix.lower()
-    return f"audio/{sha}{ext}"
+    if not re.fullmatch(r"\.[a-z0-9]{1,10}", ext):
+        ext = ".bin"
+    return f"{scope}/{sha}{ext}"
 
 
 def existing_keys(s3, bucket: str) -> dict:
-    """key -> size for everything already in the bucket (the resume check)."""
-    out, token = {}, None
-    while True:
-        kw = {"Bucket": bucket, "MaxKeys": 1000}
-        if token:
-            kw["ContinuationToken"] = token
-        r = s3.list_objects_v2(**kw)
-        for o in r.get("Contents", []):
-            out[o["Key"]] = o["Size"]
-        if not r.get("IsTruncated"):
-            return out
-        token = r.get("NextContinuationToken")
+    """key -> size for this library only (the resume check)."""
+    out = {}
+    for prefix in ("audio/", "pioneer/", "manifests/"):
+        kw = {"Bucket": bucket, "MaxKeys": 1000, "Prefix": prefix}
+        while True:
+            r = s3.list_objects_v2(**kw)
+            for o in r.get("Contents", []):
+                out[o["Key"]] = o["Size"]
+            if not r.get("IsTruncated"):
+                break
+            kw["ContinuationToken"] = r["NextContinuationToken"]
+    return out
 
 
 def playlist_paths(pdb: Path, name: str) -> set[str]:
@@ -221,17 +232,36 @@ def playlist_paths(pdb: Path, name: str) -> set[str]:
     return paths
 
 
-def upload(files: list[Item], cfg: dict, stick_name: str, dry_run: bool = False, workers: int = 12) -> dict:
+def read_manifest(s3, bucket: str):
+    try:
+        r = s3.get_object(Bucket=bucket, Key=MANIFEST_KEY)
+    except Exception as e:
+        if getattr(e, "response", {}).get("Error", {}).get("Code") in ("NoSuchKey", "404"):
+            return None, None
+        raise
+    return r["Body"].read(), r["ETag"]
+
+
+def upload(files: list[Item], cfg: dict, stick_name: str, dry_run: bool = False, workers: int = 12,
+           replace: bool = False) -> dict:
     """Copy files to the bucket and write the manifest last. Returns the manifest.
     Checksums run one at a time (the disk reads are sequential anyway); the PUTs go out
     on a small pool, because most of the files are tiny and latency-bound."""
     s3 = r2_client(cfg) if not dry_run else None
-    have = existing_keys(s3, cfg["R2_BUCKET"]) if not dry_run else {}
+    bucket = cfg["R2_BUCKET"]
+    old, etag = read_manifest(s3, bucket) if s3 else (None, None)
+    if old is not None and not replace:
+        current = json.loads(old)
+        songs = {normal(p) for p in current["files"] if not normal(p).startswith("/pioneer/")}
+        missing = len(songs.difference(normal(f.rel) for f in files))
+        if missing and (current.get("stick") != stick_name or missing > len(songs) / 4):
+            raise SystemExit(f"This upload leaves out {missing} of {len(songs)} cloud songs. "
+                             "Use --replace to replace the cloud library.")
+    have = existing_keys(s3, bucket) if s3 else {}
     total = sum(f.size for f in files)
     manifest = {"version": 1, "made": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                 "stick": stick_name, "files": {}}
-    done = skipped = 0
-    by_sha: dict[str, str] = {}     # sha -> key, so duplicate files upload once
+    done = skipped = read = 0
     t0 = time.time()
     pending = []
     pool = concurrent.futures.ThreadPoolExecutor(max_workers=workers) if s3 else None
@@ -239,9 +269,12 @@ def upload(files: list[Item], cfg: dict, stick_name: str, dry_run: bool = False,
         try:
             sha = sha256_file(f.abs)
         except OSError as e:
-            print(f"  !! unreadable, left out: {f.rel} ({e})", file=sys.stderr)
-            continue
-        key = key_for(f, sha) if f.rel.startswith("/PIONEER/") else by_sha.setdefault(sha, key_for(f, sha))
+            if dry_run:
+                print(f"  !! unreadable, left out: {f.rel} ({e})", file=sys.stderr)
+                continue
+            raise SystemExit(f"Unreadable file: {f.rel} ({e}). Cloud library unchanged.") from e
+        read += f.size
+        key = key_for(f, sha)
         manifest["files"][f.rel] = {"key": key, "size": f.size, "sha256": sha}
         if have.get(key) == f.size:
             skipped += 1
@@ -250,7 +283,7 @@ def upload(files: list[Item], cfg: dict, stick_name: str, dry_run: bool = False,
             pending.append(pool.submit(s3.upload_file, str(f.abs), cfg["R2_BUCKET"], key))
             have[key] = f.size
         done += 1
-        gb = sum(e["size"] for e in manifest["files"].values()) / 1e9
+        gb = read / 1e9
         rate = gb / max(1, time.time() - t0)
         print(f"  {done + skipped}/{len(files)}  {f.rel}  ({gb:.1f} GB read, {rate * 60:.1f} GB/min)", flush=True)
     if pool:
@@ -263,21 +296,28 @@ def upload(files: list[Item], cfg: dict, stick_name: str, dry_run: bool = False,
     print(f"{verb} {done} files, skipped {skipped} already there, manifest covers {len(manifest['files'])} paths "
           f"({manifest['bytes'] / 1e9:.1f} GB of {total / 1e9:.1f} GB walked)", flush=True)
     if not dry_run:
-        s3.put_object(Bucket=cfg["R2_BUCKET"], Key=MANIFEST_KEY,
-                      Body=json.dumps(manifest, ensure_ascii=False, sort_keys=True).encode(),
-                      ContentType="application/json")
+        body = json.dumps(manifest, ensure_ascii=False, sort_keys=True).encode()
+        for data in (old, body):
+            if data is not None:
+                key = f"manifests/{hashlib.sha256(data).hexdigest()}.json"
+                if have.get(key) != len(data):
+                    s3.put_object(Bucket=bucket, Key=key, Body=data, ContentType="application/json")
+        try:
+            s3.put_object(Bucket=bucket, Key=MANIFEST_KEY, Body=body, ContentType="application/json",
+                          **({"IfMatch": etag} if etag else {"IfNoneMatch": "*"}))
+        except Exception as e:
+            if getattr(e, "response", {}).get("Error", {}).get("Code") in ("PreconditionFailed", "412"):
+                raise SystemExit("The cloud library changed while uploading. Start again.") from e
+            raise
         print("manifest.json written last: the copy is now visible.", flush=True)
     return manifest
 
 
 def fetch_manifest(cfg: dict) -> dict:
-    s3 = r2_client(cfg)
-    try:
-        return json.loads(s3.get_object(Bucket=cfg["R2_BUCKET"], Key=MANIFEST_KEY)["Body"].read())
-    except Exception as e:
-        if getattr(e, "response", {}).get("Error", {}).get("Code") in ("NoSuchKey", "404"):
-            raise SystemExit("No manifest.json in the bucket: nothing has been fully uploaded yet.")
-        raise
+    data, _ = read_manifest(r2_client(cfg), cfg["R2_BUCKET"])
+    if data is None:
+        raise SystemExit("No manifest.json in the bucket: nothing has been fully uploaded yet.")
+    return json.loads(data)
 
 
 def verify(root: Path, cfg: dict, sample: int = 100) -> int:
@@ -286,20 +326,27 @@ def verify(root: Path, cfg: dict, sample: int = 100) -> int:
     s3 = r2_client(cfg)
     manifest = fetch_manifest(cfg)
     files = manifest["files"]
-    pick = random.Random().sample(sorted(files), min(sample, len(files)))
+    pick = set(random.Random().sample(sorted(files), min(sample, len(files))))
+    pick.update(p for p in files if normal(p).startswith("/pioneer/rekordbox/"))
     bad = 0
     for rel in pick:
         e = files[rel]
         p = root / rel.lstrip("/")
         try:
-            head = s3.head_object(Bucket=cfg["R2_BUCKET"], Key=e["key"])
+            args = {"Bucket": cfg["R2_BUCKET"], "Key": e["key"]}
+            remote = e["sha256"]
+            if remote not in e["key"]:
+                head = s3.get_object(**args)
+                remote = hashlib.file_digest(head["Body"], "sha256").hexdigest()
+            else:
+                head = s3.head_object(**args)
         except Exception:
             print(f"  MISSING {rel}"); bad += 1; continue
         local = sha256_file(p) if p.exists() else None
-        ok = head["ContentLength"] == e["size"] and local == e["sha256"]
+        ok = head["ContentLength"] == e["size"] and local == e["sha256"] == remote
         if not ok:
             bad += 1
-            print(f"  MISMATCH {rel}: bucket {head['ContentLength']}B, manifest {e['size']}B, sha {'ok' if local == e['sha256'] else 'DIFFERS'}")
+            print(f"  MISMATCH {rel}: bucket {head['ContentLength']}B, manifest {e['size']}B, sha {'ok' if local == e['sha256'] == remote else 'DIFFERS'}")
     print(f"verify: {len(pick) - bad}/{len(pick)} match")
     return 1 if bad else 0
 
@@ -322,6 +369,7 @@ def main(argv=None):
     ap.add_argument("command", choices=["upload", "verify", "status"])
     ap.add_argument("stick", nargs="?", help="the mounted stick, e.g. /Volumes/SANDISK USB")
     ap.add_argument("--playlist", help="upload only this playlist's files (a pilot run)")
+    ap.add_argument("--replace", action="store_true", help="allow replacing a cloud library that contains other songs")
     ap.add_argument("--source", help="upload without the stick: find audio under this folder "
                                      "(e.g. ~/Music/Music/Media.localized); needs --pioneer too")
     ap.add_argument("--pioneer", help="a PIONEER backup folder for --source (default: newest in ~/dj-usb-backups)")
@@ -357,7 +405,7 @@ def main(argv=None):
             print(f"note: {len(missing)} library paths aren't under {source} (Tkit-renamed copies and "
                   f"stick-only files) — listed in {miss_file}; a later upload with the stick fills them in")
         print(f"{len(files)} files to consider ({sum(f.size for f in files) / 1e9:.1f} GB)")
-        upload(files, cfg, "SANDISK USB", args.dry_run)
+        upload(files, cfg, Path(args.usb_mount).name, args.dry_run, replace=args.replace)
         return
     if not args.stick:
         ap.error(f"{args.command} needs the stick path")
@@ -369,7 +417,7 @@ def main(argv=None):
     only = playlist_paths(root / "PIONEER" / "rekordbox" / "export.pdb", args.playlist) if args.playlist else None
     if only is not None:
         print(f"pilot run: playlist \"{args.playlist}\" needs {len(only)} files + PIONEER/rekordbox")
-    upload(stick_items(root, only), cfg, root.name, args.dry_run)
+    upload(stick_items(root, only), cfg, root.name, args.dry_run, replace=args.replace)
 
 
 if __name__ == "__main__":

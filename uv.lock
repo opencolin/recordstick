@@ -438,7 +438,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "boto3", marker = "extra == 'cloud'", specifier = ">=1.28" },
+    { name = "boto3", marker = "extra == 'cloud'", specifier = ">=1.36" },
     { name = "mcp", specifier = ">=1.20" },
     { name = "sqlcipher3-wheels", specifier = ">=0.5.5" },
     { name = "ytmusicapi", marker = "extra == 'metadata'", specifier = ">=1.10" },

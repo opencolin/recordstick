@@ -15,7 +15,7 @@ dependencies = [
 # YouTube Music suggestions for track info (search only, no audio). Deezer needs nothing extra.
 metadata = ["ytmusicapi>=1.10"]
 # Uploading the stick to Cloudflare R2 (python -m dj4eva.cloud). This Mac only; the site reads the bucket.
-cloud = ["boto3>=1.28"]
+cloud = ["boto3>=1.36"]
 
 [project.scripts]
 recordstick-mcp = "dj4eva.server:main"

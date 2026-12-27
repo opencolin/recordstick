@@ -6,3 +6,4 @@ __pycache__/
 .vercel
 .env*
 node_modules/
+cloud-missing.txt
