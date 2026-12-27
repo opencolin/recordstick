@@ -107,7 +107,10 @@ async function presign(key, { method = "GET", query = {}, write = false, length 
   return `https://${host}${uri}?${qs}&X-Amz-Signature=${hex(await hmac(k, toSign))}`;
 }
 async function s3get(key, write = false, method = "GET") {
-  const r = await fetch(await presign(key, { write, method }), { method, cache: "no-store" });
+  // R2 gzip responses have a weak ETag (unusable for If-Match) and no Content-Length.
+  const r = await fetch(await presign(key, { write, method }), {
+    method, cache: "no-store", headers: { "accept-encoding": "identity" },
+  });
   if (r.status === 404) return null;
   if (!r.ok) throw new Error(`s3 get ${key}: ${r.status}`);
   return r;
@@ -152,7 +155,7 @@ async function s3list(prefix) {
 const condition = r => {
   if (!r) return { ifNoneMatch: "*" };
   const ifMatch = r.headers.get("etag");
-  if (!ifMatch) throw new Error("missing R2 ETag");
+  if (!ifMatch || ifMatch.startsWith("W/")) throw new Error("missing strong R2 ETag");
   return { ifMatch };
 };
 
@@ -227,22 +230,24 @@ const checkPass = async (pw, stored) => {
   return (await pbkdf2(pw, salt)) === want;
 };
 
-/* --- Session: rsauth = id.role.expiry.hmac (hmac key derived from the R2 secret) --- */
-const sessionSig = async (u, role, exp) => hex(await hmac(process.env.R2_SECRET_ACCESS_KEY + "|auth",
-  `${u.id}|${role}|${exp}${u.sessionVersion || ""}`));
+/* --- Session: rsauth = id.role.expiry.hmac[|version]. Only accounts with a reset have a version. --- */
+const sessionSig = async (id, role, exp, version) => hex(await hmac(process.env.R2_SECRET_ACCESS_KEY + "|auth",
+  `${id}|${role}|${exp}${version}`));
 async function sessionToken(u) {
   const exp = Math.floor(Date.now() / 1000) + DAYS * 86400;
-  const sig = await sessionSig(u, u.role, exp);
-  return `${u.id}.${u.role}.${exp}.${sig}`;
+  const version = u.sessionVersion || "";
+  const sig = await sessionSig(u.id, u.role, exp, version);
+  return `${u.id}.${u.role}.${exp}.${sig}${version}`;
 }
 async function caller(request) {
-  const m = (request.headers.get("cookie") || "").match(/(?:^|;\s*)rsauth=([A-Za-z0-9_.-]+)\.(\w+)\.(\d+)\.([0-9a-f]{64})/);
-  if (!m || +m[3] < Date.now() / 1000) return null;
-  const byId = x => x.id === m[1];
-  const u = (await users()).users.find(byId) || (await users(true)).users.find(byId);
-  if (!u || u.disabled) return null;
-  const want = await sessionSig(u, m[2], m[3]);
-  return want === m[4] ? u : null;
+  const m = (request.headers.get("cookie") || "").match(/(?:^|;\s*)rsauth=([A-Za-z0-9_.-]+)\.(\w+)\.(\d+)\.([0-9a-f]{64})(\|[0-9a-f]{32})?(?=;|$)/);
+  if (!m) return null;
+  const [, id, role, exp, sig, version = ""] = m;
+  if (+exp < Date.now() / 1000 || await sessionSig(id, role, exp, version) !== sig) return null;
+  const byId = x => x.id === id;
+  let u = (await users()).users.find(byId);
+  if (!u || (version && version !== u.sessionVersion)) u = (await users(true)).users.find(byId);
+  return u && !u.disabled && (u.sessionVersion || "") === version ? u : null;
 }
 const cookieStr = (token, https = true) => `${COOKIE}=${token}; Path=/api; Max-Age=${DAYS * 86400}; HttpOnly; SameSite=Strict${https ? "; Secure" : ""}`;
 const publicUser = u => ({ id: u.id, username: u.username, role: u.role });

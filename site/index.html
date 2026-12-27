@@ -1761,7 +1761,8 @@ async function currentManifest(user = "") {
   if (!meta.etag) throw new Error("Can't check the cloud library version. Reload and try again.");
   const r = await fetch(meta.url, { cache: "no-store" });
   if (!r.ok) throw new Error(`Couldn't check the current cloud library (${r.status}).`);
-  if (r.headers.get("etag") !== meta.etag) throw new Error("The cloud library changed. Reopen it and try again.");
+  // R2 marks the browser's gzip representation weak. Keep the server's strong ETag for publication.
+  if (r.headers.get("etag")?.replace(/^W\//, "") !== meta.etag) throw new Error("The cloud library changed. Reopen it and try again.");
   const manifest = await r.json();
   if (manifest?.version !== 1 || !manifest.files || typeof manifest.files !== "object" || Array.isArray(manifest.files))
     throw new Error("Couldn't read the current cloud library.");

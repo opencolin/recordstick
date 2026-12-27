@@ -10,6 +10,7 @@ test("cloud accounts and publication against a conditional object store", async 
     R2_SECRET_ACCESS_KEY: "test", RUNTIME_CACHE_DISABLE_BUILD_CACHE: "true", LIBRARY_MAX_ACCOUNTS: "3" });
   const { GET, POST } = await import("../api/library.js");
   const store = new Map();
+  let accountReads = 0;
   t.mock.method(globalThis, "fetch", async (url, { method = "GET", body, headers = {} } = {}) => {
     const u = new URL(url), key = decodeURIComponent(u.pathname.slice("/test/".length));
     const previous = store.get(key);
@@ -29,9 +30,12 @@ test("cloud accounts and publication against a conditional object store", async 
       store.set(key, Buffer.from(body));
       return new Response();
     }
+    if (key === "auth/users.json") accountReads++;
     if (!previous) return new Response(null, { status: 404 });
+    const gzip = key.endsWith(".json") && headers["accept-encoding"] !== "identity";
     return new Response(method === "HEAD" ? null : previous, {
-      headers: { etag: `"${hash(previous)}"`, "content-length": String(previous.length) },
+      headers: gzip ? { etag: `W/"${hash(previous)}"` } :
+        { etag: `"${hash(previous)}"`, "content-length": String(previous.length) },
     });
   });
   const request = (cookie, body, query = "") => (body ? POST : GET)(new Request(`http://localhost/api/library${query}`,
@@ -42,6 +46,9 @@ test("cloud accounts and publication against a conditional object store", async 
     return r.headers.get("set-cookie").split(";")[0];
   };
   const admin = await signup("admin");
+  const reads = accountReads;
+  assert.equal((await request(`rsauth=unknown.user.4102444800.${"0".repeat(64)}`)).status, 401);
+  assert.equal(accountReads, reads);
   const [dj] = await Promise.all([signup("dj"), signup("second")]);
   assert.equal((await (await request(admin, { action: "users" })).json()).users.length, 3);
   assert.equal((await request("", { action: "signup", username: "next", password: "sample" })).status, 403);
@@ -55,6 +62,7 @@ test("cloud accounts and publication against a conditional object store", async 
   assert.equal((await sign(1e9)).status, 413);
   const { urls } = await (await sign(6e8)).json();
   assert.equal(new URL(urls[key]).searchParams.get("X-Amz-SignedHeaders"), "content-length;host");
+  assert.equal((await sign(6e8)).status, 200);
   assert.equal((await sign(5e8)).status, 413);
   const path = "/Contents/L.A..mp3";
   const manifest = Buffer.from(JSON.stringify({ version: 1, files: {
@@ -66,14 +74,19 @@ test("cloud accounts and publication against a conditional object store", async 
   assert.equal((await request(admin, publish)).status, 200);
   assert.equal((await request(admin, publish)).status, 409);
   assert.equal((await request(admin, null, "?path=" + encodeURIComponent(path))).status, 200);
-  const { etag } = await (await request(admin, null, "?manifest=1")).json();
+  const { etag, size } = await (await request(admin, null, "?manifest=1")).json();
   assert.equal(etag, `"${hash(manifest)}"`);
+  assert.equal(size, manifest.length);
   assert.equal((await request(admin, { ...publish, etag })).status, 200);
   const share = "0123456789abcdef";
   store.set(`shares/${share}.json`, Buffer.from(JSON.stringify({ owner: "dj" })));
   assert.equal((await request("", null, "?share=" + share)).status, 200);
   assert.equal((await request(admin, { action: "user_set", id: "dj", password: "updated" })).status, 200);
   assert.equal((await request(dj)).status, 401);
+  const login = await request("", { action: "login", username: "dj", password: "updated" });
+  const renewed = login.headers.get("set-cookie").split(";")[0];
+  assert.equal((await request(renewed)).status, 200);
+  assert.equal((await request(renewed.split("|")[0])).status, 401);
   assert.equal((await request(admin, { action: "user_set", id: "dj", disabled: true })).status, 200);
   assert.equal((await request("", null, "?share=" + share)).status, 404);
   // Five reopens of a large library can require 15 listing pages each.
